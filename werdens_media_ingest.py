@@ -8,7 +8,7 @@ import re
 import shutil
 import tempfile
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Iterable
 
 CHUNK = 4 * 1024 * 1024
@@ -47,6 +47,79 @@ def _hash_file(path: Path) -> str:
         while chunk := stream.read(CHUNK):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def verify_manifest(manifest_path: str | Path) -> dict:
+    """Verify one destination against its sidecar without modifying any files."""
+    supplied = Path(manifest_path).expanduser()
+    if supplied.is_symlink():
+        raise ValueError("Het manifest mag geen symbolische link zijn.")
+    manifest_file = supplied.resolve(strict=True)
+    if not manifest_file.is_file() or manifest_file.name != "WERDENS_MEDIA_SHA256.json":
+        raise ValueError("Selecteer het bestand WERDENS_MEDIA_SHA256.json.")
+    root = manifest_file.parent
+    manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+    if not isinstance(manifest, dict) or manifest.get("algorithm") != "SHA-256":
+        raise ValueError("Onbekend of ongeldig checksummanifest.")
+    entries = manifest.get("files")
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("Manifest bevat geen bestandslijst.")
+
+    expected: set[str] = set()
+    missing: list[str] = []
+    modified: list[str] = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise ValueError("Ongeldige bestandsregel in manifest.")
+        relative = entry.get("path")
+        size = entry.get("size")
+        digest = entry.get("sha256")
+        if not isinstance(relative, str) or not relative or "\\" in relative:
+            raise ValueError("Ongeldig relatief bestandspad in manifest.")
+        rel = PurePosixPath(relative)
+        if not rel.parts or rel.is_absolute() or any(part in ("", ".", "..") for part in rel.parts) or ":" in rel.parts[0]:
+            raise ValueError("Manifestpad mag de bestemmingsmap niet verlaten.")
+        normalized = rel.as_posix()
+        if normalized in expected:
+            raise ValueError(f"Dubbel bestandspad in manifest: {normalized}")
+        if not isinstance(size, int) or isinstance(size, bool) or size < 0:
+            raise ValueError(f"Ongeldige bestandsgrootte in manifest: {normalized}")
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError(f"Ongeldige SHA-256-waarde in manifest: {normalized}")
+        expected.add(normalized)
+
+        candidate = root.joinpath(*rel.parts)
+        current = root
+        for part in rel.parts:
+            current = current / part
+            if current.is_symlink():
+                raise ValueError(f"Symbolische link geweigerd: {normalized}")
+        resolved = candidate.resolve(strict=False)
+        if not _inside(resolved, root):
+            raise ValueError("Manifestpad mag de bestemmingsmap niet verlaten.")
+        if not candidate.is_file():
+            missing.append(normalized)
+        elif candidate.stat().st_size != size or _hash_file(candidate) != digest:
+            modified.append(normalized)
+
+    actual: set[str] = set()
+    for candidate in root.rglob("*"):
+        if candidate.is_symlink():
+            raise ValueError(f"Symbolische link geweigerd: {candidate.relative_to(root).as_posix()}")
+        if candidate.is_file() and candidate != manifest_file:
+            actual.add(candidate.relative_to(root).as_posix())
+    extra = sorted(actual - expected)
+    missing.sort()
+    modified.sort()
+    mismatches = sorted(set(missing + modified))
+    return {
+        "status": "verified" if not mismatches and not extra else "mismatch",
+        "checked_files": len(entries),
+        "mismatches": mismatches,
+        "missing_files": missing,
+        "modified_files": modified,
+        "extra_files": extra,
+    }
 
 
 def ingest_card(source: str | Path, destinations: Iterable[str | Path], card_id: str, shoot: str) -> dict:
@@ -140,11 +213,25 @@ def ingest_card(source: str | Path, destinations: Iterable[str | Path], card_id:
 def main() -> None:
     import argparse
     parser = argparse.ArgumentParser(description="Werdens Media Media Ingest — gecontroleerde media-inname")
-    parser.add_argument("--bron", required=True, help="Gemounte kaartmap (alleen lezen)")
-    parser.add_argument("--doel", required=True, nargs=2, metavar=("SSD1", "SSD2"), help="Twee bestaande, onafhankelijke doelmappen")
-    parser.add_argument("--kaart", required=True, help="Unieke kaart-ID, bijvoorbeeld CAM-A-001")
-    parser.add_argument("--productie", required=True, help="Naam van productie/draaidag")
+    parser.add_argument("--controleer", metavar="MANIFEST",
+                        help="Controleer een bestaande kopie aan de hand van WERDENS_MEDIA_SHA256.json")
+    parser.add_argument("--bron", help="Gemounte kaartmap (alleen lezen)")
+    parser.add_argument("--doel", nargs=2, metavar=("SSD1", "SSD2"), help="Twee bestaande, onafhankelijke doelmappen")
+    parser.add_argument("--kaart", help="Unieke kaart-ID, bijvoorbeeld CAM-A-001")
+    parser.add_argument("--productie", help="Naam van productie/draaidag")
     args = parser.parse_args()
+    if args.controleer:
+        if any((args.bron, args.doel, args.kaart, args.productie)):
+            parser.error("--controleer gaat niet samen met ingest-opties.")
+        try:
+            print(json.dumps(verify_manifest(args.controleer), ensure_ascii=False, indent=2))
+        except Exception as exc:
+            parser.exit(2, f"FOUT: {exc}\n")
+        return
+    missing = [name for name, value in (("--bron", args.bron), ("--doel", args.doel),
+                                        ("--kaart", args.kaart), ("--productie", args.productie)) if not value]
+    if missing:
+        parser.error("de volgende argumenten zijn vereist: " + ", ".join(missing))
     try:
         print(json.dumps(ingest_card(args.bron, args.doel, args.kaart, args.productie), ensure_ascii=False, indent=2))
     except Exception as exc:
