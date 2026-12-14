@@ -8,7 +8,7 @@ Een compacte Werdens Media-pilot voor het gecontroleerd innemen van camerakaarte
 
 [![Bekijk de ingest-console](docs/screenshots/02-resultaat.jpg)](docs/screenshots/02-resultaat.jpg)
 
-> **Dit is op dit moment console-software, geen touchscreen- of GUI-app.** De afbeeldingen en video hieronder tonen de echte CLI-help, een succesvolle testrun en het SHA-256-manifest. De test gebruikte uitsluitend synthetische bestanden; er zijn geen echte cameramedia afgebeeld.
+> **Dit is op dit moment console-software, geen touchscreen- of GUI-app.** De beelden zijn verzorgde terminalpresentaties van uitvoer uit de echte CLI, niet opnamen van een Windows-desktopvenster. Ze tonen de helptekst, een succesvolle testrun en het SHA-256-manifest. De test gebruikte uitsluitend synthetische bestanden; er zijn geen echte cameramedia afgebeeld.
 
 ## In beeld
 
