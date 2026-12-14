@@ -204,7 +204,7 @@ class MediaIngestDashboard:
         tk.Label(frame, text=title, bg=COLORS["background"], fg=COLORS["text"],
                  font=("Segoe UI", 23, "bold")).pack(anchor="w")
         tk.Label(frame, text=subtitle, bg=COLORS["background"], fg=COLORS["muted"],
-                 font=("Segoe UI", 10), wraplength=760, justify="left").pack(anchor="w", pady=(6, 0))
+                 font=("Segoe UI", 10), wraplength=620, justify="left").pack(anchor="w", pady=(6, 0))
 
     def _card(self, parent, *, padx=18, pady=18):
         frame = tk.Frame(parent, bg=COLORS["surface"], padx=padx, pady=pady,
@@ -233,7 +233,7 @@ class MediaIngestDashboard:
         tk.Label(card, text=title, bg=COLORS["surface"], fg=COLORS["text"],
                  font=("Segoe UI", 14, "bold")).pack(anchor="w", pady=(12, 4))
         tk.Label(card, text=description, bg=COLORS["surface"], fg=COLORS["muted"],
-                 font=("Segoe UI", 9), wraplength=360, justify="left").pack(anchor="w", fill="x", pady=(0, 15))
+                 font=("Segoe UI", 9), wraplength=258, justify="left").pack(anchor="w", fill="x", pady=(0, 15))
         self._secondary_button(card, action, lambda: self.show_view(view_id)).pack(anchor="w")
 
     def _render_overview(self):
@@ -270,7 +270,7 @@ class MediaIngestDashboard:
                  font=("Segoe UI", 14, "bold")).pack(anchor="w", pady=(12, 4))
         tk.Label(info, text="Nog niet gevalideerd met fysieke camera's, kaarten of kaartlezers. Test eerst met niet-kritische bestanden.",
                  bg=COLORS["surface"], fg=COLORS["muted"], font=("Segoe UI", 9),
-                 wraplength=360, justify="left").pack(anchor="w")
+                 wraplength=258, justify="left").pack(anchor="w")
 
     def _section(self, title: str, subtitle: str):
         self._heading(title, subtitle)
@@ -381,7 +381,7 @@ class MediaIngestDashboard:
             tk.Label(card, text=title, bg=COLORS["surface"], fg=COLORS["text"],
                      font=("Segoe UI", 14, "bold")).pack(anchor="w", pady=(12, 4))
             tk.Label(card, text=description, bg=COLORS["surface"], fg=COLORS["muted"],
-                     font=("Segoe UI", 9), wraplength=680, justify="left").pack(anchor="w", pady=(0, 14))
+                     font=("Segoe UI", 9), wraplength=560, justify="left").pack(anchor="w", pady=(0, 14))
             self._secondary_button(card, "Open PDF", lambda p=relative: self._open_document(p)).pack(anchor="w")
         tk.Label(self.page, text="De hardwarekeuze moet nog aan de eigen cameramedia en kaartlezers worden getoetst.",
                  bg=COLORS["background"], fg=COLORS["muted"], font=("Segoe UI", 9),
@@ -541,8 +541,11 @@ class MediaIngestDashboard:
             for label, key in (("Ontbreekt", "missing_files"), ("Gewijzigd", "modified_files"), ("Niet in manifest", "extra_files")):
                 details.extend(f"{label}: {name}" for name in payload[key])
             self.verify_result_text = (
-                f"CONTROLE NIET GESLAAGD · {len(payload['mismatches'])} afwijkingen"
-                f" · {len(payload['extra_files'])} extra bestanden\n" + "\n".join(details)
+                f"CONTROLE NIET GESLAAGD · {len(payload['mismatches'])} "
+                f"{'afwijking' if len(payload['mismatches']) == 1 else 'afwijkingen'}"
+                f" · {len(payload['extra_files'])} "
+                f"{'extra bestand' if len(payload['extra_files']) == 1 else 'extra bestanden'}\n"
+                + "\n".join(details)
             )
             self.status_var.set("Afwijkingen gevonden — controleer de kopie")
             self.status_label.configure(bg=COLORS["warning_pale"], fg=COLORS["warning"])
