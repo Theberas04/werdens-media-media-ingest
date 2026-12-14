@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Release version (without v), e.g. 0.1.0
+        description: Release version (without v), e.g. 0.2.0
         required: true
-        default: 0.1.0
+        default: 0.2.0
         type: string
 
 permissions:
@@ -28,6 +28,23 @@ jobs:
         run: |
           python -m pip install --upgrade pyinstaller
           python -m PyInstaller --clean --noconfirm --onefile --console --name WerdensMediaMediaIngest werdens_media_ingest.py
+      - name: Build Windows dashboard executable
+        run: python -m PyInstaller --clean --noconfirm --onefile --windowed --name WerdensMediaIngestDashboard --add-data "docs;docs" --add-data "werdens-media-logo.png;." main_gui.py
+      - name: Smoke-test the packaged dashboard
+        run: python tests/smoke_gui_packaged.py dist/WerdensMediaIngestDashboard.exe
+      - name: Capture dashboard screenshots
+        continue-on-error: true
+        run: |
+          python -m pip install --upgrade pillow
+          python main_gui.py --screenshot docs/screenshots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        continue-on-error: true
+        with:
+          name: dashboard-screenshots
+          path: docs/screenshots/dashboard-*.png
+          if-no-files-found: warn
+          retention-days: 7
       - name: Smoke-test the packaged executable
         run: python tests/smoke_packaged.py dist/WerdensMediaMediaIngest.exe
       - name: Assemble download package
@@ -37,12 +54,14 @@ jobs:
           $out = "${{ runner.temp }}\wm-output"
           New-Item -ItemType Directory -Force $bundle, $out | Out-Null
           Copy-Item dist\WerdensMediaMediaIngest.exe $bundle\
+          Copy-Item dist\WerdensMediaIngestDashboard.exe $bundle\
           Copy-Item README.md $bundle\
           New-Item -ItemType Directory -Force "$bundle\docs" | Out-Null
           Copy-Item docs\handleiding.pdf, docs\bouwplan.pdf "$bundle\docs\"
           Compress-Archive -Path "$bundle\*" -DestinationPath "$out\WerdensMediaMediaIngest.zip" -CompressionLevel Optimal
           Copy-Item dist\WerdensMediaMediaIngest.exe $out\
-          python -c "import zipfile; z=zipfile.ZipFile(r'$out\WerdensMediaMediaIngest.zip'); assert z.testzip() is None; assert 'WerdensMediaMediaIngest.exe' in z.namelist(); print('PACKAGE_ZIP=PASS', len(z.namelist()), 'entries')"
+          Copy-Item dist\WerdensMediaIngestDashboard.exe $out\
+          python -c "import zipfile; z=zipfile.ZipFile(r'$out\WerdensMediaMediaIngest.zip'); assert z.testzip() is None; namen=z.namelist(); assert 'WerdensMediaMediaIngest.exe' in namen and 'WerdensMediaIngestDashboard.exe' in namen and 'docs/bouwplan.pdf' in namen; print('PACKAGE_ZIP=PASS', len(namen), 'entries')"
       - uses: actions/upload-artifact@v7
         with:
           name: windows-release-files
@@ -65,8 +84,13 @@ jobs:
           mkdir -p iso-root
           unzip -q windows-release-files/WerdensMediaMediaIngest.zip -d iso-root
           xorriso -as mkisofs -r -J -iso-level 3 -V WERDENSMEDIA -o WerdensMediaMediaIngest.iso iso-root
-          xorriso -indev WerdensMediaMediaIngest.iso -ls /
+          xorriso -indev WerdensMediaMediaIngest.iso -ls / > iso-listing.txt
+          cat iso-listing.txt
           xorriso -indev WerdensMediaMediaIngest.iso -ls /docs
+          if ! grep -q WerdensMediaIngestDashboard.exe iso-listing.txt; then
+            echo "Dashboard-exe ontbreekt in de ISO" >&2
+            exit 1
+          fi
           test -s WerdensMediaMediaIngest.iso
       - uses: actions/upload-artifact@v7
         with:
@@ -100,5 +124,5 @@ jobs:
           if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Werdens Media Media Ingest $tag" --notes "Standalone Windows .exe, ZIP met software/documentatie en niet-bootbare data-ISO."
           fi
-          gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber release-files/WerdensMediaMediaIngest.exe release-files/WerdensMediaMediaIngest.zip release-files/WerdensMediaMediaIngest.iso
+          gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber release-files/WerdensMediaMediaIngest.exe release-files/WerdensMediaIngestDashboard.exe release-files/WerdensMediaMediaIngest.zip release-files/WerdensMediaMediaIngest.iso
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json name,tagName,assets --jq '{name,tagName,assets:[.assets[].name]}'
