@@ -65,7 +65,8 @@ jobs:
           mkdir -p iso-root
           unzip -q windows-release-files/WerdensMediaMediaIngest.zip -d iso-root
           xorriso -as mkisofs -r -J -iso-level 3 -V WERDENSMEDIA -o WerdensMediaMediaIngest.iso iso-root
-          xorriso -indev WerdensMediaMediaIngest.iso -find / -type f -print
+          xorriso -indev WerdensMediaMediaIngest.iso -ls /
+          xorriso -indev WerdensMediaMediaIngest.iso -ls /docs
           test -s WerdensMediaMediaIngest.iso
       - uses: actions/upload-artifact@v7
         with:
