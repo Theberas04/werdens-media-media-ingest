@@ -106,7 +106,9 @@ def run_screenshots(out_dir: str | Path) -> int:
     app.ingest_vars["production"].set("Pilot draaidag 1")
     app.confirm_var.set(True)
 
-    def capture(name: str) -> str:
+    def capture(name: str, scroll_bottom: bool = False) -> str:
+        if scroll_bottom:
+            app.canvas.yview_moveto(1.0)
         for _ in range(6):
             root.update()
             root.update_idletasks()
@@ -135,6 +137,7 @@ def run_screenshots(out_dir: str | Path) -> int:
     capture("overzicht")
     app.show_view("ingest")
     capture("ingest")
+    capture("resultaat", scroll_bottom=True)
 
     manifest_b = Path(app.last_ingest["destinations"][1]) / "WERDENS_MEDIA_SHA256.json"
     app.manifest_var.set(str(manifest_b))
