@@ -6,3 +6,11 @@ __pycache__/
 *.iso
 *.exe
 *.zip
+
+# Lokale gegevens: horen in de gegevensmap van de app, nooit in de repository.
+accounts.json
+accounts.tmp
+uploadqueue.json
+uploadqueue.tmp
+settings.json
+settings.tmp
