@@ -116,6 +116,10 @@ Wat er verder in het resultaat staat:
 
 De tussenstand opruimen kan bewust met `discard_incomplete(destination, card_id, shoot)`; er verdwijnt dan niets uit de bestemming zelf, alleen het onafgemaakte werk.
 
+[![Ruimteprognose vóór het kopiëren: beide SSD's met vrije ruimte en welk deel van de schijf nodig is](docs/screenshots/dashboard-ruimteprognose.png)](docs/screenshots/dashboard-ruimteprognose.png)
+
+[![Na een gestopte ingest verdergegaan met het bestand dat al gecontroleerd was](docs/screenshots/dashboard-herstel.png)](docs/screenshots/dashboard-herstel.png)
+
 ## Download
 
 Open [de nieuwste GitHub Release](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest) voor:
