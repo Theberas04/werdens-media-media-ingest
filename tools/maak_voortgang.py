@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Maakt docs/voortgang.md: de stand van zaken per geselecteerde optie.
+
+De geselecteerde opties zijn de keuzes die Tom in de chat heeft aangevinkt:
+35 nummers uit het 50-boek, 150 nummers uit het 250-boek en de groepen F en M
+uit het 250-boek. De status komt uit een expliciete tabel; alles wat daar niet
+in staat is 'open'. Nooit een optie als af melden zonder onderbouwing.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from make_250_opties_pdf import GROUPS as G250  # noqa: E402
+from make_opties_pdf import GROUPS as G50  # noqa: E402
+
+UIT = ROOT / "docs" / "voortgang.md"
+
+KEUZE50 = [2, 4, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 21, 22, 23, 24, 25, 30, 31, 32, 33, 34, 35,
+           36, 37, 38, 39, 40, 41, 44, 45, 47, 48, 49, 50]
+KEUZE250 = [1, 2, 3, 4, 5, 7, 10, 11, 12, 13, 16, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31,
+            32, 33, 34, 35, 36, 40, 41, 42, 43, 44, 45, 46, 47, 48, 50, 51, 52, 53, 54, 55, 56,
+            57, 58, 59, 60, 61, 62, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 75, 77, 81, 82, 84,
+            85, 86, 104, 105, 106, 107, 108, 109, 110, 111, 112, 116, 117, 118, 119, 120, 121,
+            122, 123, 124, 125, 126, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139,
+            140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 151, 152, 153, 158, 159, 160, 165,
+            171, 176, 177, 178, 179, 180, 188, 189, 190, 192, 193, 194, 195, 196, 197, 198, 200,
+            201, 202, 203, 223, 228, 229, 230, 232, 233, 236, 237, 238, 239, 240, 246, 249, 250]
+GROEPEN250 = ("F", "M")
+
+STATUS: dict[tuple[str, int], tuple[str, str]] = {
+    ("50", 21): ("gedeeltelijk", "de wachtrij toont de status per taak; sorteren op leeftijd ontbreekt nog"),
+    ("50", 23): ("gedeeltelijk", "de cloudmap is per machine instelbaar, nog niet automatisch per klant, productie en datum"),
+    ("50", 35): ("gedeeltelijk", "het logboek is er en is volledig; filteren op gebruiker, kaart, productie en datum ontbreekt"),
+    ("250", 92): ("gedeeltelijk", "PBKDF2-HMAC-SHA256 met eigen salt en blokkade na vijf pogingen; verloop- en hergebruikregels ontbreken"),
+    ("250", 93): ("gedeeltelijk", "aanmeldingen staan in het logboek; een melding naar buiten toe is er nog niet"),
+    ("250", 99): ("gedeeltelijk", "geweigerde handelingen staan als 'geweigerd' in het logboek; nog geen bericht daarover"),
+    ("250", 101): ("gedeeltelijk", "meerdere beheerders kunnen bestaan en de laatste beheerder is beschermd; een reserve vastleggen ontbreekt"),
+    ("250", 104): ("gedeeltelijk", "het logboek groeit alleen maar aan in de praktijk, maar is nog niet aantoonbaar verzegeld"),
+    ("250", 120): ("gedeeltelijk", "verify_manifest rekent een kopie na; een planning of herinnering daarvoor ontbreekt"),
+}
+
+VOLGENDE_BLOK = [
+    "Onderbrekingspunt: na een crash of stroomuitval verdergaan bij het laatste volledig geverifieerde bestand (50-boek 9, 250-boek 29).",
+    "Leesfoutenrapport: een beschadigd bestand stopt niet de hele ingest (50-boek 2, 250-boek 7).",
+    "Ruimteprognose: vooraf melden of de draaidag nog op beide SSD's past (50-boek 17, 250-boek 51).",
+    "Bestandsfilters en uitsluitlijsten: systeembestanden en thumbnails overslaan (50-boek 4, 250-boek 15).",
+    "Rustiger kopiëren: instelbare vertraging per bestand voor oudere of warme kaartlezers (50-boek 10, 250-boek 34).",
+    "Pauzeren en doorgaan: een ingest stilzetten zonder verlies (250-boek 25).",
+]
+
+
+def titel_per_boek() -> dict[tuple[str, int], tuple[str, str]]:
+    uit: dict[tuple[str, int], tuple[str, str]] = {}
+    for boek, groepen in (("50", G50), ("250", G250)):
+        nummer = 0
+        for _letter, _titel, items in groepen:
+            for naam, uitleg in items:
+                nummer += 1
+                uit[(boek, nummer)] = (naam, uitleg)
+    return uit
+
+
+def groepsnummers(boek_letter: str) -> list[int]:
+    nummer = 0
+    uit = []
+    for letter, _titel, items in G250:
+        for _naam, _uitleg in items:
+            nummer += 1
+            if letter == boek_letter:
+                uit.append(nummer)
+    return uit
+
+
+def bouw() -> str:
+    titels = titel_per_boek()
+    keuze = [("50", n) for n in KEUZE50]
+    keuze += [("250", n) for n in KEUZE250]
+    keuze += [("250", n) for letter in GROEPEN250 for n in groepsnummers(letter)]
+    keuze = sorted(set(keuze), key=lambda p: (p[0], p[1]))
+
+    af = [k for k in keuze if STATUS.get(k, ("open", ""))[0] == "af"]
+    deel = [k for k in keuze if STATUS.get(k, ("open", ""))[0] == "gedeeltelijk"]
+    open_ = [k for k in keuze if STATUS.get(k, ("open", ""))[0] == "open"]
+
+    regels = [
+        "# Voortgang media ingest",
+        "",
+        "Deze lijst volgt de opties die in de chat zijn aangevinkt. Alleen een optie die echt in de",
+        "software zit staat op af; twijfel telt als open.",
+        "",
+        "## Stand van zaken",
+        "",
+        f"- Aangevinkt: **{len(keuze)}** opties (35 uit het 50-boek, 150 nummers uit het 250-boek, de groepen F en M uit het 250-boek).",
+        f"- Af: **{len(af)}**.",
+        f"- Gedeeltelijk: **{len(deel)}**.",
+        f"- Open: **{len(open_)}**.",
+        "",
+        "> Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met",
+        "> rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0 in de release.",
+        "",
+        "## Gedeeltelijk af",
+        "",
+    ]
+    for sleutel in deel:
+        naam, _uitleg = titels[sleutel]
+        _status, reden = STATUS[sleutel]
+        regels.append(f"- **{naam}** ({sleutel[0]}-boek {sleutel[1]}) — {reden}")
+
+    regels += ["", "## Als eerste aan de beurt", ""]
+    regels += [f"{i}. {punt}" for i, punt in enumerate(VOLGENDE_BLOK, start=1)]
+
+    for boek, kop in (("50", "50-boek"), ("250", "250-boek")):
+        regels += ["", f"## {kop}", "", "| Nr | Optie | Status |", "| --- | --- | --- |"]
+        for sleutel in [k for k in keuze if k[0] == boek]:
+            naam, _uitleg = titels[sleutel]
+            status = STATUS.get(sleutel, ("open", ""))[0]
+            regels.append(f"| {sleutel[1]} | {naam} | {status} |")
+
+    regels += ["", "---", "",
+               "Deze lijst wordt met `tools/maak_voortgang.py` opnieuw opgebouwd zodra er werk is",
+               "afgerond; de status staat in dat script, niet in dit bestand.", ""]
+    return "\n".join(regels)
+
+
+def main() -> int:
+    tekst = bouw()
+    UIT.write_text(tekst, encoding="utf-8")
+    kop = [r for r in tekst.splitlines() if r.startswith("- Aangevinkt") or r.startswith("- Af:")
+           or r.startswith("- Gedeeltelijk") or r.startswith("- Open")]
+    print(UIT)
+    print("\n".join(kop))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
