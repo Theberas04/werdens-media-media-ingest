@@ -7,9 +7,14 @@
 - **Draaidag van vandaag** in één oogopslag: het dashboard toont met de knop **Planning inlezen…** de draaidagen van die dag met kaarten, operator en klant; op de opdrachtregel doet `--planning BESTAND --datum 2026-12-15` hetzelfde.
 - Regels zonder leesbare datum of zonder productie worden overgeslagen, met de reden erbij; er verdwijnt niets stil.
 
-## 0.7.2 — instellingen in twee kolommen
+## 0.7.4 — instellingen weer in één kolom
 
-- Het instellingenscherm staat nu in twee kolommen: links de OneDrive-map en de uploadkeuzes, rechts het tempo, de schijfcontrole, het afleverbewijs en de meldingen. Alle instellingen zijn in één oogopslag te zien zonder te schuiven; de teksten zijn korter gemaakt zodat niets buiten de kaart valt. Dezelfde uitleg staat nu onder de rechterkolom.
+- Het instellingenscherm staat weer in één kolom. De tweekoloms opzet uit 0.7.2 paste niet in de vensterbreedte van het dashboard: labels en keuzeteksten werden afgesneden en de buffer-, volgorde- en webhookvelden vielen buiten de kaart. Op één kolom is alles leesbaar; het scherm is langer en schuift, en dat is beter dan tekst die wegvalt.
+- De teksten van de keuzelijst zijn kort gehouden en de uitleg staat in één blok onderaan.
+
+## 0.7.2 — kortere labels op het instellingenscherm
+
+- Labels en keuzeteksten op het instellingenscherm zijn ingekort zodat ze binnen de kaart passen (tweekoloms opzet, in 0.7.4 teruggedraaid omdat de tekst afgesneden werd).
 
 ## 0.7.1 — filterregel van het logboek binnen de kaart
 
