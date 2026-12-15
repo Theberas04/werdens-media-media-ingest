@@ -21,6 +21,7 @@ from accounts import AccountsStore, app_data_dir
 from app_settings import SETTINGS_NAME, SettingsStore
 from dashboard_ui import APP_VERSION, asset_path, MediaIngestDashboard
 from login_ui import LoginWindow
+from notifications import Melder
 from onedrive import UploadQueue
 from werdens_media_ingest import IngestCancelled, ingest_card, ruimte_prognose_opdracht, verify_manifest
 
@@ -83,7 +84,8 @@ class App:
     def start(self):
         """Toont het aanmeldscherm, of de eerste installatie als er nog geen beheerder is."""
         self._clear()
-        LoginWindow(self.root, self.store, self.toon_dashboard, logo=self.logo)
+        LoginWindow(self.root, self.store, self.toon_dashboard, logo=self.logo,
+                    melder=Melder(self.settings))
 
     def _clear(self):
         self.dashboard = None

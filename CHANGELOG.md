@@ -1,5 +1,11 @@
 # Wijzigingen
 
+## 0.8.3 — meldingen bij aanmelden en bij een geweigerde handeling
+
+- **Mislukte aanmelding gaat naar buiten.** Een verkeerd of geraden wachtwoord blijft niet ongemerkt: de beheerder krijgt een bericht met wie het probeerde, de reden en de naam van de machine. Een geslaagde aanmelding wordt alleen gemeld als de beheerder dat zelf aanzet (Instellingen → *Melden bij elke geslaagde aanmelding*).
+- **Geweigerde handeling gaat naar buiten.** Probeert iemand iets wat zijn rol niet mag (gebruikers beheren, instellingen wijzigen, wachtwoord opnieuw instellen), dan staat dat niet alleen als "geweigerd" in het logboek maar gaat er ook een bericht uit met zijn rol en wat hij wilde. Uit te zetten met *Melden wanneer iemand iets probeert dat zijn rol niet mag*.
+- Een melding mag de app nooit laten vallen: lukt versturen niet, dan staat de reden in de statusbalk en gaat de app gewoon door.
+
 ## 0.8.2 — doorvoer per schijf, direct schrijven en de cloudmap
 
 - **Doorvoer per bestemming.** Het resultaat meldt per schijf de gemeten snelheid, het aantal bestanden en het aantal bytes, naast de doorvoer over de hele ingest. Is er te weinig data om iets over de snelheid te zeggen, dan blijft die leeg in plaats van verzonnen.
