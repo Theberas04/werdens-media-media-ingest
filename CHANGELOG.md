@@ -1,5 +1,9 @@
 # Wijzigingen
 
+## 0.7.2 — instellingen in twee kolommen
+
+- Het instellingenscherm staat nu in twee kolommen: links de OneDrive-map en de uploadkeuzes, rechts het tempo, de schijfcontrole, het afleverbewijs en de meldingen. Alle instellingen zijn in één oogopslag te zien zonder te schuiven; de teksten zijn korter gemaakt zodat niets buiten de kaart valt. Dezelfde uitleg staat nu onder de rechterkolom.
+
 ## 0.7.1 — filterregel van het logboek binnen de kaart
 
 - De filtervelden van het logboek (gebruiker, kaart of productie, actie, vanaf, tot) passen nu binnen de kaartbreedte; de uitleg over de datumnotatie staat bij de knoppen in plaats van tussen de velden.
