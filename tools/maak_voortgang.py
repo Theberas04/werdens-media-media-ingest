@@ -41,6 +41,11 @@ GROEPEN500 = ("A", "B", "C", "D", "E", "F", "G", "H", "J", "K", "L", "M", "O", "
               "T", "U", "W")
 
 STATUS: dict[tuple[str, int], tuple[str, str]] = {
+    ("500", 186): ("af", "maandrapport: `--rapport maand --rapport-map MAP --maand jjjj-mm` telt per maand de opleveringen, bestanden, omvang, kaarten en klanten uit de manifesteren en zet ze in een tabel; naar het scherm of naar een bestand"),
+    ("500", 187): ("af", "jaarrapport: `--rapport jaar` groepeert per jaar en telt per jaar de opleveringen en de omvang"),
+    ("500", 188): ("af", "klantrapport: `--rapport klant --rapport-waarde \"Naam\"` laat alleen de opleveringen van die klant zien, met de totalen van die klant; de klantnaam komt sinds deze versie uit het manifest (`--opdrachtgever`), en een manifest zonder klant blijft eerlijk onder \"zonder klant\" staan"),
+    ("500", 189): ("af", "productierapport: `--rapport productie` zet alles van één productie bij elkaar met de kaarten en de omvang"),
+    ("500", 190): ("af", "kaartrapport: `--rapport kaart` laat per kaartnummer zien wat erop stond, wanneer het is ingenomen en waar het nu staat (het pad naar de gecontroleerde kopie)"),
     ("500", 497): ("af", "webportaal: één zelfstandige pagina per oplevering die de klant zonder software opent — bestanden, groottes, controlewaarden, opnieuw nagekeken of niet, een uitleg om zelf te controleren en een akkoordblok om af te drukken; zonder internet, javascript of externe bestanden en met alle namen veilig overgenomen"),
     ("500", 361): ("af", "prijslijst per dienst: innemen, archiveren en uploaden per terabyte, uren op locatie, voorrijkosten en de btw, met een eigen tarievenbestand naast de app"),
     ("500", 362): ("af", "kostenberekening per draaidag: --kosten --tb 2 --uren 4 --voorrijkosten geeft een indicatie met losse posten, korting, btw en totaal, en kan als CSV naar de boekhouding"),

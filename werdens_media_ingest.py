@@ -287,6 +287,7 @@ def ingest_card(
     pause_event=None,
     cancel_event=None,
     direct_write: bool = False,
+    client: str = "",
 ) -> dict:
     """Kopieer alle bruikbare bestanden en controleer elke bestemming.
 
@@ -538,6 +539,7 @@ def ingest_card(
             "card_id": card,
             "shoot": shoot_name,
             "shoot_label": str(shoot).strip(),
+            "client": str(client).strip(),
             "created_utc": datetime.now(timezone.utc).isoformat(),
             "algorithm": "SHA-256",
             "files": [{"path": rel, "size": (src / Path(rel)).stat().st_size,
@@ -820,6 +822,7 @@ def main() -> None:
     parser.add_argument("--doel", nargs=2, metavar=("SSD1", "SSD2"), help="Twee bestaande, onafhankelijke doelmappen")
     parser.add_argument("--kaart", help="Unieke kaart-ID, bijvoorbeeld CAM-A-001")
     parser.add_argument("--productie", help="Naam van productie/draaidag")
+    parser.add_argument("--opdrachtgever", default="", help="Naam van de klant; komt in het manifest, het klantportaal en de rapporten")
     parser.add_argument("--vertraging", type=float, default=0.0,
                         help="Seconden rust tussen twee bestanden (oudere of warme kaartlezers)")
     parser.add_argument("--plafond", type=float, default=None,
@@ -876,6 +879,15 @@ def main() -> None:
                         help="Maak een zelfstandige pagina voor de klant van een gecontroleerde kopie")
     parser.add_argument("--klant", default="", help="Naam van de klant op het klantportaal en het afleverbewijs")
     parser.add_argument("--portaal-uit", metavar="BESTAND", help="Waar de klantpagina moet komen")
+    parser.add_argument("--rapport", choices=("maand", "jaar", "klant", "productie", "kaart", "alles"),
+                        help="Maak een rapport uit de manifesteren onder de opgegeven mappen")
+    parser.add_argument("--rapport-map", action="append", default=[], metavar="MAP",
+                        help="Map met gecontroleerde kopieën om te tellen (mag vaker)")
+    parser.add_argument("--rapport-waarde", default="", metavar="WAARDE",
+                        help="Beperk het rapport tot deze maand (jjjj-mm), dit jaar, deze klant, productie of kaart")
+    parser.add_argument("--maand", help="Maand voor het maandrapport (jjjj-mm)")
+    parser.add_argument("--jaar", help="Jaar voor het jaarrapport (jjjj)")
+    parser.add_argument("--rapport-uit", metavar="BESTAND", help="Schrijf het rapport naar dit bestand")
     args = parser.parse_args()
     if args.controleer:
         if any((args.bron, args.doel, args.kaart, args.productie)):
@@ -884,6 +896,27 @@ def main() -> None:
             print(json.dumps(verify_manifest(args.controleer), ensure_ascii=False, indent=2))
         except Exception as exc:
             parser.exit(2, f"FOUT: {exc}\n")
+        return
+    if args.rapport:
+        from rapportage import maak_rapport, schrijf_rapport, totalen, verzamel
+
+        if not args.rapport_map:
+            parser.error("--rapport heeft minstens één --rapport-map nodig")
+        try:
+            opleveringen = verzamel(args.rapport_map)
+            waarde = args.rapport_waarde or {"maand": args.maand, "jaar": args.jaar,
+                                             "klant": args.klant, "productie": args.productie,
+                                             "kaart": args.kaart}.get(args.rapport, "") or ""
+            inhoud = maak_rapport(opleveringen, args.rapport, waarde=waarde,
+                                  bron=", ".join(str(m) for m in args.rapport_map))
+        except Exception as exc:
+            parser.exit(2, f"FOUT: {exc}\n")
+        if args.rapport_uit:
+            pad = schrijf_rapport(args.rapport_uit, inhoud)
+            print(json.dumps({"rapport": str(pad), "soort": args.rapport, "waarde": waarde,
+                              "totalen": totalen(opleveringen)}, ensure_ascii=False, indent=2))
+        else:
+            print(inhoud)
         return
     if args.klantportaal:
         from klantportaal import schrijf_portaal
@@ -992,7 +1025,7 @@ def main() -> None:
             file_delay_seconds=args.vertraging, max_megabytes_per_second=args.plafond,
             streams=args.stromen, buffer_bytes=args.buffer or None, order=args.volgorde,
             health_check=not args.geen_schijfcontrole, direct_write=args.direct_schrijven,
-            resume=not args.geen_vervolg)
+            resume=not args.geen_vervolg, client=args.opdrachtgever)
         if args.bewijs:
             from delivery_report import bewijs_bij_ingest
 
