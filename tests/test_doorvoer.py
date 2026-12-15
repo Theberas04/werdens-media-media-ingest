@@ -89,6 +89,40 @@ class DoorvoerPerBestemmingTests(unittest.TestCase):
             self.assertTrue(all(regel["mbps"] is None for regel in resultaat["throughput_per_destination"]))
 
 
+class VoortgangTellersTests(unittest.TestCase):
+    def test_voortgang_meldt_bestanden_omvang_tempo_en_tijd(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            kaart = maak_kaart(root)
+            a, b = root / "copy-a", root / "copy-b"
+            a.mkdir(); b.mkdir()
+            gezien: list[dict] = []
+            resultaat = ingest_card(kaart, [a, b], "TEST-TELLERS", "Demo shoot", health_check=False,
+                                    progress=gezien.append)
+            self.assertEqual(resultaat["status"], "verified")
+            self.assertEqual(len(gezien), 2)
+            laatste = gezien[-1]
+            self.assertEqual(laatste["files_done"], 2)
+            self.assertEqual(laatste["files_total"], 2)
+            self.assertEqual(laatste["percent"], 100.0)
+            self.assertEqual(laatste["bytes_total"], 3_000_000)
+            self.assertEqual(laatste["bytes_done"], 3_000_000)
+            self.assertTrue(laatste["mbps"] > 0)
+            self.assertTrue(laatste["seconds"] >= 0)
+            self.assertEqual(laatste["errors"], 0)
+
+    def test_tellers_lopen_mee_met_elk_bestand(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            kaart = maak_kaart(root, bytes_per_bestand=1_200_000)
+            a, b = root / "copy-a", root / "copy-b"
+            a.mkdir(); b.mkdir()
+            gezien: list[dict] = []
+            ingest_card(kaart, [a, b], "TEST-LOOP", "Demo shoot", health_check=False,
+                        progress=gezien.append)
+            self.assertEqual([stand["bytes_done"] for stand in gezien], [1_200_000, 2_400_000])
+
+
 class OpdrachtregelTests(unittest.TestCase):
     def test_direct_schrijven_is_een_schakelaar_op_de_opdrachtregel(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -35,7 +35,7 @@ VIEWS = (
     ("users", "Gebruikers"),
     ("audit", "Logboek"),
 )
-APP_VERSION = "0.8.3"
+APP_VERSION = "0.8.4"
 COLORS = {
     "background": "#f4f7fb",
     "surface": "#ffffff",
@@ -116,6 +116,7 @@ class MediaIngestDashboard:
         self.last_report = None
         self.planning = None
         self._active_progress = None
+        self._voortgang: dict = {}
         self._logo = None
 
         self._configure_window()
@@ -573,6 +574,11 @@ class MediaIngestDashboard:
         overslaan = bool(self.skip_system_var.get())
         hervatten = bool(self.settings.get("resume_incomplete"))
         pause_event, cancel_event = self.pause_event, self.cancel_event
+
+        def zet_voortgang(stand: dict) -> None:
+            """Bewaar alleen de tellers; deze functie loopt in een werkdraad."""
+            self._voortgang = dict(stand)
+
         self._launch_job(
             lambda: ingest_card(values["source"], [values["ssd_a"], values["ssd_b"]],
                                 values["card_id"], values["production"],
@@ -585,6 +591,7 @@ class MediaIngestDashboard:
                                 health_check=gezondheid,
                                 temperature_limit=temperatuurgrens,
                                 resume=hervatten,
+                                progress=zet_voortgang,
                                 pause_event=pause_event,
                                 cancel_event=cancel_event),
             job_type="ingest",
@@ -896,8 +903,24 @@ class MediaIngestDashboard:
 
     def _drain_jobs(self):
         self.pump_jobs()
+        self._update_tellers()
         if not self.test_mode:
             self.root.after(120, self._drain_jobs)
+
+    def _update_tellers(self) -> None:
+        """Toon de tellers van de lopende ingest: bestanden, omvang, tempo en tijd."""
+        if not (self.busy and getattr(self, "job_type", "") == "ingest"):
+            return
+        stand = getattr(self, "_voortgang", None) or {}
+        houder = getattr(self, "ingest_status_label", None)
+        if houder is None or not stand:
+            return
+        regel = (f"{stand.get('files_done', 0)}/{stand.get('files_total', 0)} bestanden · "
+                 f"{_grootte(stand.get('bytes_done', 0))} van {_grootte(stand.get('bytes_total', 0))} · "
+                 f"{stand.get('mbps', 0):.1f} MB/s · {stand.get('seconds', 0):.0f}s")
+        if stand.get("errors"):
+            regel += f" · {stand['errors']} leesfout(en)"
+        houder.configure(text=regel)
 
     def pump_jobs(self) -> int:
         """Verwerk elke afgeronde taak; geeft terug hoeveel er zijn verwerkt."""

@@ -1,5 +1,10 @@
 # Wijzigingen
 
+## 0.8.4 — tellers tijdens de ingest
+
+- **Aparte tellerweergave tijdens het kopiëren.** Naast de voortgangsbalk staat nu wat er echt gebeurt: `12/48 bestanden · 78,4 GB van 310 GB · 210,5 MB/s · 372s`, plus het aantal leesfouten als die er zijn. De teller wordt acht keer per seconde bijgewerkt.
+- De voortgang wordt in een werkdraad bijgehouden en pas op de hoofddraad in het venster gezet, zodat de ingest nooit vastloopt op het tekenen van het scherm.
+
 ## 0.8.3 — meldingen bij aanmelden en bij een geweigerde handeling
 
 - **Mislukte aanmelding gaat naar buiten.** Een verkeerd of geraden wachtwoord blijft niet ongemerkt: de beheerder krijgt een bericht met wie het probeerde, de reden en de naam van de machine. Een geslaagde aanmelding wordt alleen gemeld als de beheerder dat zelf aanzet (Instellingen → *Melden bij elke geslaagde aanmelding*).
