@@ -754,6 +754,9 @@ def main() -> None:
                         help="Toon het weekoverzicht uit de geschiedenis (standaard zeven dagen)")
     parser.add_argument("--geschiedenis", metavar="BESTAND",
                         help="Ander bestand met de ingestgeschiedenis dan het standaardbestand")
+    parser.add_argument("--planning", metavar="BESTAND",
+                        help="Draaiplanning (CSV of ICS) inlezen; zonder --bron laat dit de draaidag zien")
+    parser.add_argument("--datum", help="Datum (jjjj-mm-dd) waarop de planning wordt bekeken")
     args = parser.parse_args()
     if args.controleer:
         if any((args.bron, args.doel, args.kaart, args.productie)):
@@ -763,8 +766,20 @@ def main() -> None:
         except Exception as exc:
             parser.exit(2, f"FOUT: {exc}\n")
         return
-    if not args.bron and not args.schijfcontrole and args.samenvatting is None:
+    if not args.bron and not args.schijfcontrole and args.samenvatting is None and not args.planning:
         parser.error("--bron is vereist.")
+    planning = None
+    if args.planning:
+        from planning import lees_planning, samenvatting
+
+        try:
+            planning = lees_planning(args.planning)
+        except Exception as exc:
+            parser.exit(2, f"FOUT: {exc}\n")
+        if not args.bron:
+            print(json.dumps({**planning, "dag": samenvatting(planning, args.datum)},
+                             ensure_ascii=False, indent=2))
+            return
     if args.samenvatting is not None:
         if args.bron or args.doel:
             parser.error("--samenvatting gaat niet samen met een ingest.")
@@ -792,8 +807,18 @@ def main() -> None:
         except Exception as exc:
             parser.exit(2, f"FOUT: {exc}\n")
         return
-    missing = [name for name, value in (("--bron", args.bron), ("--doel", args.doel),
-                                        ("--kaart", args.kaart), ("--productie", args.productie)) if not value]
+    missing = [name for name, value in (("--bron", args.bron), ("--doel", args.doel)) if not value]
+    if planning and not (args.kaart and args.productie):
+        from planning import voorstel_voor_ingest
+
+        voorstel = voorstel_voor_ingest(planning, datum=args.datum, productie=args.productie or "",
+                                        kaart=args.kaart or "")
+        if voorstel["gevonden"]:
+            args.kaart = args.kaart or voorstel["kaart"]
+            args.productie = args.productie or voorstel["productie"]
+            print(f"# {voorstel['melding']}")
+    missing += [name for name, value in (("--kaart", args.kaart), ("--productie", args.productie))
+                if not value]
     if missing:
         parser.error("de volgende argumenten zijn vereist: " + ", ".join(missing))
     try:

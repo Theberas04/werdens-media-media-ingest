@@ -34,7 +34,7 @@ VIEWS = (
     ("users", "Gebruikers"),
     ("audit", "Logboek"),
 )
-APP_VERSION = "0.7.2"
+APP_VERSION = "0.7.3"
 COLORS = {
     "background": "#f4f7fb",
     "surface": "#ffffff",
@@ -113,6 +113,7 @@ class MediaIngestDashboard:
         self.upload_result_text = "Nog geen upload uitgevoerd."
         self.last_ingest = None
         self.last_report = None
+        self.planning = None
         self._active_progress = None
         self._logo = None
 
@@ -430,6 +431,8 @@ class MediaIngestDashboard:
         self.ruimte_button = self._secondary_button(actions, "Ruimte vooraf bekijken",
                                                     self._start_ruimteprognose)
         self.ruimte_button.pack(side="left", padx=(10, 0))
+        self.planning_button = self._secondary_button(actions, "Planning inlezen…", self._kies_planning)
+        self.planning_button.pack(side="left", padx=(10, 0))
         self.pauze_button = self._secondary_button(actions, "Pauzeren", self._toggle_pauze)
         self.pauze_button.pack(side="left", padx=(10, 0))
         self.stop_button = self._secondary_button(actions, "Stoppen", self._stop_ingest)
@@ -597,6 +600,47 @@ class MediaIngestDashboard:
                                              skip_system_files=overslaan),
             job_type="ruimte",
         )
+
+    def _kies_planning(self):
+        """Lees de draaiplanning in en vul kaart-ID en productie aan als ze nog leeg zijn."""
+        pad = filedialog.askopenfilename(
+            title="Kies de draaiplanning (CSV of ICS)",
+            filetypes=(("Planning", "*.csv *.ics"), ("Alle bestanden", "*.*")),
+        )
+        if not pad:
+            return
+        try:
+            from planning import lees_planning, samenvatting, voor_datum, voorstel_voor_ingest
+
+            planning = lees_planning(pad)
+        except Exception as fout:
+            self._show_warning(f"De planning kon niet worden gelezen: {fout}")
+            return
+        self.planning = planning
+        voorstel = voorstel_voor_ingest(planning,
+                                        productie=self.ingest_vars["production"].get(),
+                                        kaart=self.ingest_vars["card_id"].get())
+        if voorstel["gevonden"]:
+            if not self.ingest_vars["card_id"].get().strip():
+                self.ingest_vars["card_id"].set(voorstel["kaart"])
+            if not self.ingest_vars["production"].get().strip():
+                self.ingest_vars["production"].set(voorstel["productie"])
+        overzicht = samenvatting(planning)
+        regels = [f"PLANNING · {overzicht['datum']} · {overzicht['aantal']} draaidag(en)"]
+        for regel in voor_datum(planning):
+            kaarten = ", ".join(regel["kaarten"]) or "geen kaart in de planning"
+            extra = f"  ·  {regel['operator']}" if regel["operator"] else ""
+            klant = f"  ·  {regel['klant']}" if regel["klant"] else ""
+            regels.append(f"• {regel['productie']}  —  {kaarten}{extra}{klant}")
+        regels.extend(f"Let op: {melding}" for melding in planning["warnings"])
+        self.ingest_result_text = "\n".join(regels)
+        houder = getattr(self, "ingest_result", None)
+        if houder is not None:
+            self._set_box_text(houder, self.ingest_result_text)
+        self.status_var.set(voorstel["melding"])
+        self.status_label.configure(
+            bg=COLORS["success_pale"] if voorstel["gevonden"] else COLORS["warning_pale"],
+            fg=COLORS["success"] if voorstel["gevonden"] else COLORS["warning"])
 
     def _bewijs_map(self) -> Path | None:
         """Waar het afleverbewijs terechtkomt.
