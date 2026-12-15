@@ -1598,15 +1598,17 @@ class MediaIngestDashboard:
             }
         zoek = tk.Frame(kaart, bg=COLORS["surface"])
         zoek.pack(fill="x", pady=(0, 8))
-        for sleutel, label, breedte in (("actor", "Gebruiker", 14),
-                                        ("target", "Kaart of productie", 20),
-                                        ("action", "Actie", 16),
-                                        ("vanaf", "Vanaf (jjjj-mm-dd)", 12),
-                                        ("tot", "Tot (jjjj-mm-dd)", 12)):
+        for sleutel, label, breedte in (("actor", "Gebruiker", 12),
+                                        ("target", "Kaart/productie", 16),
+                                        ("action", "Actie", 12),
+                                        ("vanaf", "Vanaf", 10),
+                                        ("tot", "Tot", 10)):
             tk.Label(zoek, text=label, bg=COLORS["surface"], fg=COLORS["muted"],
-                     font=("Segoe UI", 8, "bold")).pack(side="left", padx=(0 if sleutel == "actor" else 10, 4))
+                     font=("Segoe UI", 8, "bold")).pack(side="left", padx=(0 if sleutel == "actor" else 8, 4))
             tk.Entry(zoek, textvariable=self.audit_filters[sleutel], width=breedte, relief="solid", bd=1,
                      bg=COLORS["surface"], fg=COLORS["text"], font=("Segoe UI", 9)).pack(side="left")
+        tk.Label(zoek, text="datums als jjjj-mm-dd", bg=COLORS["surface"], fg=COLORS["muted"],
+                 font=("Segoe UI", 8, "italic")).pack(side="left", padx=(8, 0))
         knoppen = tk.Frame(kaart, bg=COLORS["surface"])
         knoppen.pack(fill="x", pady=(0, 10))
         self._primary_button(knoppen, "Zoeken", self._toon_logboek).pack(side="left")
