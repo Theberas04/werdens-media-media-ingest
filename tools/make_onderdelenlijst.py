@@ -1,0 +1,260 @@
+"""Maakt twee documenten voor Werdens Media: de onderdelenlijst en het ontwerp.
+
+De onderdelenlijst is bedoeld om te bestellen: per regel wat je nodig hebt, met
+aantallen en waarom. Het ontwerp laat zien hoe de software in elkaar zit en hoe
+de gegevens stromen, zodat er iets te bespreken valt zonder de code open te doen.
+
+Beide bestanden komen in docs/ en gaan mee op de schijf.
+"""
+from __future__ import annotations
+
+import sys
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from simple_pdf import PdfDocument  # noqa: E402
+
+DOCS = ROOT / "docs"
+
+# (onderdeel, wat het doet, bestand) — voor het ontwerpdocument.
+MODULES: list[tuple[str, str, str]] = [
+    ("Innamekern", "Kopiëren naar twee bestemmingen, teruglezen en met SHA-256 vergelijken, "
+                   "journaal en tussenstand per bestemming, hervatten na een onderbreking, "
+                   "uiteindelijke volgorde, parallelle stromen, buffergrootte en direct schrijven.",
+     "werdens_media_ingest.py"),
+    ("Dashboard", "De schermen met rollen en rechten, de knoppen, de voortgangsbalk en de tellers "
+                  "tijdens het kopiëren.", "dashboard_ui.py"),
+    ("Aanmelden", "Inloggen, de eerste installatie en het starten van het dashboard na aanmelding.",
+     "login_ui.py, main_gui.py"),
+    ("Accounts", "Gebruikers, rollen en rechten, wachtwoordbeleid, blokkade na vijf pogingen en het "
+                 "verzegelde logboek.", "accounts.py"),
+    ("Instellingen", "Alles wat per machine instelbaar is, met een grens per veld zodat een typefout "
+                     "geen rare waarde oplevert.", "app_settings.py"),
+    ("Uploadwachtrij", "Gecontroleerde kopieën klaarzetten voor OneDrive, opnieuw proberen, sorteren "
+                       "op leeftijd en het padsjabloon per klant, productie en datum.", "onedrive.py"),
+    ("Afleverbewijs", "PDF per draaidag met kaart, productie, bestemmingen, controlelijst en een "
+                      "veld voor de handtekening.", "delivery_report.py"),
+    ("Hashlijst", "CSV per draaidag met alle SHA-256-waarden, puntkomma en UTF-8 met BOM zodat Excel "
+                  "hem direct goed opent.", "delivery_report.py"),
+    ("Schijfgezondheid", "Gezondheid, slijtage, draaiuren en temperatuur van de bestemmingsschijven, "
+                         "met een vervangingsadvies en een eerlijk 'onbekend' als het systeem het "
+                         "niet kan zeggen.", "drive_health.py"),
+    ("Geschiedenis", "Wat er per draaidag is ingenomen en het weekoverzicht daarvan.", "history.py"),
+    ("Planning", "De draaiplanning inlezen (CSV of een agenda-bestand), kaarten per dag tonen en "
+                 "kaart-ID en productie voorstellen.", "planning.py"),
+    ("Tarieven", "Prijslijst per dienst, vaste pakketten, kostenberekening per draaidag en een CSV "
+                 "voor de boekhouding.", "tarieven.py"),
+    ("Meldingen", "Webhook of sms via CheapConnect bij een mislukte controle of ingest, bij "
+                  "aanmeldingen en bij een geweigerde handeling.", "notifications.py"),
+]
+
+# (onderdeel, aantal, waarvoor, let op)
+ONDERDELEN: list[tuple[str, list[tuple[str, str, str, str]]]] = [
+    ("Camera's, kaarten en dragers", [
+        ("Camerakaart per draaiende camera", "2 tot 6",
+         "Elke camera zijn eigen kaart, zodat een draaidag niet op één kaart past.",
+         "Zelfde merk en soort per camera; kaartnummers in de planning zetten."),
+        ("Kaartlezer met vaste kabel of hub", "2",
+         "Innemen van CFexpress/SD; een tweede lezer vangt op als er één hapert.",
+         "UASP en eigen voeding; goedkope hubs vallen weg bij grote bestanden."),
+        ("Reservekaartlezer", "1",
+         "Vervanging als een lezer tijdens een draaidag uitvalt.",
+         "Zelfde type als de lezers in gebruik; houd hem getest."),
+        ("Labelprinter of nummerstickers", "1 set",
+         "Kaarten fysiek nummeren dat overeenkomt met de kaart-ID in de software.",
+         "Nummering moet overeenkomen met het veld Kaart-ID."),
+    ]),
+    ("Innamemachines", [
+        ("Innamecomputer (mini-pc of laptop)", "1, later 2",
+         "De machine die kaarten inneemt en naar de twee bestemmingen schrijft.",
+         "Windows 10/11 64-bit, 16 GB, NVMe voor het besturingssysteem; "
+         "USB-poorten die los van elkaar hun snelheid halen."),
+        ("Reserve-innamemachine", "1",
+         "Als de eerste uitvalt kun je direct door, met dezelfde accounts en instellingen.",
+         "Zelfde softwareversie en dezelfde gegevensmap; test hem per kwartaal."),
+        ("Behuizing of kiosk voor de innameplek", "1",
+         "Vast opgestelde innameplek met de lezers en de schijven op één plek.",
+         "Ruimte voor ventilatie; de schijven mogen niet in de zon of op een warme plank staan."),
+    ]),
+    ("Opslag en back-up", [
+        ("SSD voor bestemming 1", "1",
+         "Eerste onafhankelijke kopie van elke kaart.",
+         "Vaste eigen schijf, geen systeemschijf; minimaal 2 TB, liefst 4 TB."),
+        ("SSD voor bestemming 2", "1",
+         "Tweede onafhankelijke kopie; dat is het vangnet als de eerste uitvalt.",
+         "Andere behuizing dan bestemming 1; nooit dezelfde schijf of dezelfde behuizing."),
+        ("NAS of server voor archief", "1",
+         "Bewaren van geleverd werk en van de hashlijsten.",
+         "Twee schijven in spiegel (RAID1) en een externe schijf die buiten de deur staat."),
+        ("Externe schijf voor de off-site kopie", "2",
+         "Om beurten mee naar huis: één schijf in gebruik, één op een andere plek.",
+         "Versleutelen en labelen met de periode die erop staat."),
+        ("USB-kabels en stroomadapters op reserve", "2 van elk",
+         "Kabels en voedingen zijn de meest voorkomende storing bij hoge doorvoer.",
+         "Korte, dikke kabels; geen verlengstukken tussen kaartlezer en computer."),
+    ]),
+    ("Netwerk en verbinding", [
+        ("Netwerkswitch, 1 Gbit of liever 2,5 Gbit", "1",
+         "Upload naar de cloud en verbinding met de NAS.",
+         "Uploads van honderden gigabytes zijn met 1 Gbit traag; 2,5 Gbit is merkbaar sneller."),
+        ("Bedrade verbinding (geen wifi) voor de innamecomputers", "per machine",
+         "Wifi valt weg bij grote uploads; een draad is de enige betrouwbare weg.",
+         "Leg de kabel naar de vaste plek waar de inname staat."),
+    ]),
+    ("Werkplek en stroom", [
+        ("UPS voor de schijven en de innamecomputer", "1",
+         "Stroomuitval tijdens het schrijven is de belangrijkste oorzaak van half werk.",
+         "Met eigen accu en minimaal vijftien minuten; getest met de zwaarste belasting."),
+        ("Schakelbare stekkerdoos per bestemming", "2",
+         "Schijven pas aanzetten als de computer draait, in de vaste volgorde.",
+         "Volgorde op de doos schrijven; aanzetten in dezelfde volgorde als de software meldt."),
+    ]),
+    ("Software en licenties", [
+        ("Windows 10 of 11 Pro, 64-bit", "per machine",
+         "De software draait op Windows; Pro voor beleid en versleuteling.",
+         "Windows 10 Home kan ook, maar zonder schijfversleuteling en beleidsregels."),
+        ("Microsoft 365 OneDrive-abonnement", "1 gezin/team",
+         "De uploadwachtrij zet gecontroleerde kopieën in de map die OneDrive synchroniseert.",
+         "Onbeperkte opslag vraagt het juiste abonnement; reken de ruimte door."),
+        ("736 MB tot 300 GB aan videobewerking (optioneel)", "-",
+         "Voor het bekijken van het ingelezen materiaal op de innamecomputer.",
+         "Op de innamecomputer is een viewer genoeg; monteren gebeurt op de montagecomputer."),
+    ]),
+    ("Diensten en abonnementen", [
+        ("Sms-tegoed bij CheapConnect", "-",
+         "Melding bij een mislukte ingest of controle, ook buiten kantoor.",
+         "Afzender is eigen nummer of maximaal elf letters; reken op circa 7 cent per bericht."),
+        ("Cloudopslag", "per gebruik",
+         "De kopie die naar OneDrive gaat is de derde plek naast de twee schijven.",
+         "De cloud vervangt geen schijf; houd de twee lokale kopieën leidend."),
+        ("Back-up van de gegevensmap", "-",
+         "Accounts, instellingen, logboek en uploadwachtrij staan in de gegevensmap.",
+         "Die map hoort in de back-up; zonder logboek verlies je het bewijs."),
+    ]),
+]
+
+
+def maak_onderdelenlijst() -> Path:
+    pdf = PdfDocument("Onderdelenlijst")
+    pdf.kop("Onderdelenlijst media-inname")
+    pdf.regel(f"Werdens Media · opgesteld {date.today().strftime('%d-%m-%Y')}", grootte=9)
+    pdf.alinea(
+        "Deze lijst is bedoeld om te bestellen en te controleren. Per regel staat wat je nodig hebt, "
+        "hoeveel, waarvoor het dient en waar je op moet letten. De eerste twee regels onder Opslag "
+        "zijn niet optioneel: twee werkelijk onafhankelijke kopieën zijn de kern van de hele opzet. "
+        "Wat als optioneel staat aangemerkt mag wachten; de rest is nodig om de software zoals "
+        "beschreven te gebruiken.")
+    for titel, regels in ONDERDELEN:
+        pdf.kop(titel, grootte=13)
+        for naam, aantal, waarvoor, let_op in regels:
+            pdf.regel(f"{naam}  —  {aantal}", grootte=10, vet=True)
+            pdf.alinea(f"Waarvoor: {waarvoor}", grootte=9.5, ruimte_na=2)
+            pdf.alinea(f"Let op: {let_op}", grootte=9, ruimte_na=8)
+        pdf.ruimte(4)
+    pdf.kop("In welke volgorde aanschaffen", grootte=13)
+    for stap in (
+        "1. Twee bestemmingsschijven en een UPS. Zonder deze twee begint het innemen niet.",
+        "2. Twee kaartlezers met eigen voeding en korte kabels, plus één reserve.",
+        "3. Bedrade netwerkverbinding en, als uploads groot zijn, een 2,5 Gbit-switch.",
+        "4. Nas en de twee externe schijven voor de kopie buiten de deur.",
+        "5. Reserve-innamemachine en de kioskbehuizing als de innameplek vast wordt.",
+        "6. Pas daarna de extra's: labelprinter, extra camera's, extra kaarten.",
+    ):
+        pdf.regel(stap, grootte=10, inspring=8)
+    pdf.pagina_einde()
+    uit = DOCS / "onderdelenlijst.pdf"
+    return pdf.opslaan(uit)
+
+
+def maak_ontwerp() -> Path:
+    pdf = PdfDocument("Ontwerp")
+    pdf.kop("Ontwerp media-inname")
+    pdf.regel(f"Werdens Media · opgesteld {date.today().strftime('%d-%m-%Y')}", grootte=9)
+    pdf.kop("Uitgangspunten", grootte=13)
+    for punt in (
+        "De bronkaart wordt nooit gewijzigd, verplaatst of geformatteerd. De kaart gaat pas weg als "
+        "er twee gecontroleerde kopieën zijn.",
+        "Elke kopie wordt teruggelezen en met SHA-256 vergeleken voordat hij zijn definitieve naam "
+        "krijgt. Het manifest per kopie is het bewijs.",
+        "Nooit stil iets overslaan: overgeslagen bestanden, leesfouten en mislukte uploads staan met "
+        "de reden in het resultaat en in het logboek.",
+        "Werken met rollen: kijken, controleren, innemen en beheren zijn losse rechten.",
+        "Eén bestand per keer is de kern, en de software kan tot acht bestanden tegelijk kopiëren "
+        "voor wie snelheid nodig heeft.",
+    ):
+        pdf.regel(f"• {punt}", grootte=10, inspring=6)
+
+    pdf.kop("Opbouw van de software", grootte=13)
+    for onderdeel, doet, bestand in MODULES:
+        pdf.regel(f"{onderdeel}  ·  {bestand}", grootte=10, vet=True)
+        pdf.alinea(doet, grootte=9.5, ruimte_na=6)
+
+    pdf.kop("Gegevensstroom tijdens een ingest", grootte=13)
+    for stap in (
+        "1. De kaart wordt gelezen; systeembestanden en eigen uitsluitpatronen worden overgeslagen "
+        "en met de reden gemeld.",
+        "2. Voor elke bestemming wordt een tussenmap gemaakt met een journaal. Er wordt nooit direct "
+        "op de eindnaam geschreven.",
+        "3. Elk bestand wordt gekopieerd met een eigen hash, direct naar de schijf geschreven en "
+        "daarna geforceerd naar de schijf (fsync).",
+        "4. Na alle bestanden wordt elke tussenmap teruggelezen en met het manifest vergeleken.",
+        "5. Pas als de controle slaagt krijgt de tussenmap zijn definitieve naam.",
+        "6. De gecontroleerde kopie gaat in de uploadwachtrij naar OneDrive, met het padsjabloon "
+        "per klant, productie en datum.",
+        "7. Afleverbewijs (PDF) en hashlijst (CSV) worden in de map Bewijs naast de productiemap "
+        "geschreven en de ingest komt in de geschiedenis.",
+    ):
+        pdf.regel(stap, grootte=10, inspring=6)
+
+    pdf.kop("Rollen en rechten", grootte=13)
+    pdf.tabel(["Rol", "Mag"],
+              [["Beheerder", "Alles: innemen, controleren, uploaden, instellingen, gebruikers, logboek"],
+               ["Operator", "Innemen, kopieën controleren en uploaden naar OneDrive"],
+               ["Controleur", "Bestaande kopieën controleren en documenten lezen"],
+               ["Kijker", "Alleen documenten en uitleg lezen"]],
+              breedtes=[0.22, 0.78])
+
+    pdf.kop("Waar de gegevens staan", grootte=13)
+    pdf.alinea(
+        "Instellingen, accounts, het logboek en de uploadwachtrij staan in de gegevensmap van de app "
+        "(standaard onder de lokale toepassingsgegevens, in te stellen met een omgevingsvariabele). "
+        "Nooit in de map van de software en nooit in het archief van de broncode. Van elke kopie "
+        "staat het manifest in de kopie zelf; daarmee is elke controle later te herhalen zonder de "
+        "software van die dag.")
+
+    pdf.kop("Beveiliging en bewijs", grootte=13)
+    for punt in (
+        "Wachtwoorden als PBKDF2-HMAC-SHA256 met eigen salt; blokkade na vijf pogingen en een "
+        "wachtwoordbeleid met verloop en hergebruik.",
+        "Elke regel in het logboek heeft een eigen zegel in een ketting, zodat aanpassen, tussenvoegen "
+        "of weghalen zichtbaar is; het dashboard toont of de ketting klopt.",
+        "Eén reservebeheerder die de beheerderstaak kan overnemen, beschermd tegen verwijderen.",
+        "Melding naar buiten bij een mislukte controle, een ingest met leesfouten, een geslaagde of "
+        "mislukte aanmelding en een geweigerde handeling.",
+    ):
+        pdf.regel(f"• {punt}", grootte=10, inspring=6)
+
+    pdf.kop("Grenzen van dit ontwerp", grootte=13)
+    for punt in (
+        "Het innemen van de bronkaart formatteren of de enige kopie opruimen zit er bewust niet in: "
+        "de tweede kopie is het vangnet.",
+        "Het meten van twee kaartlezers tegelijk en de slijtagecijfers van de schijven zijn alleen op "
+        "de eigen hardware te bevestigen; de software meldt wat het systeem zegt en anders onbekend.",
+        "De software is geen montagesoftware; hij levert gecontroleerd materiaal en bewijs.",
+    ):
+        pdf.regel(f"• {punt}", grootte=10, inspring=6)
+    pdf.pagina_einde()
+    uit = DOCS / "ontwerp.pdf"
+    return pdf.opslaan(uit)
+
+
+def main() -> None:
+    for pad in (maak_onderdelenlijst(), maak_ontwerp()):
+        print(pad)
+
+
+if __name__ == "__main__":
+    main()

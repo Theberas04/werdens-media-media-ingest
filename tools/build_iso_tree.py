@@ -182,6 +182,8 @@ def hoofdbestanddelen(versie: str, staging: Path) -> dict:
         "software/WerdensMediaMediaIngest.zip": ROOT / "dist" / "WerdensMediaMediaIngest.zip",
         "documenten/handleiding.pdf": ROOT / "docs" / "handleiding.pdf",
         "documenten/bouwplan.pdf": ROOT / "docs" / "bouwplan.pdf",
+        "documenten/onderdelenlijst.pdf": ROOT / "docs" / "onderdelenlijst.pdf",
+        "documenten/ontwerp.pdf": ROOT / "docs" / "ontwerp.pdf",
     }
     gevonden = {}
     for doel, bron in gezocht.items():

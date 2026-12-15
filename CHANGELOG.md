@@ -1,9 +1,11 @@
 # Wijzigingen
 
-## 0.8.4 — tellers tijdens de ingest
+## 0.9.0 — tellers tijdens de ingest, plus de onderdelenlijst en het ontwerp
 
-- **Aparte tellerweergave tijdens het kopiëren.** Naast de voortgangsbalk staat nu wat er echt gebeurt: `12/48 bestanden · 78,4 GB van 310 GB · 210,5 MB/s · 372s`, plus het aantal leesfouten als die er zijn. De teller wordt acht keer per seconde bijgewerkt.
-- De voortgang wordt in een werkdraad bijgehouden en pas op de hoofddraad in het venster gezet, zodat de ingest nooit vastloopt op het tekenen van het scherm.
+- **Aparte tellerweergave tijdens het kopiëren.** Naast de voortgangsbalk staat nu wat er echt gebeurt: `12/48 bestanden · 78,4 GB van 310 GB · 210,5 MB/s · 372s`, plus het aantal leesfouten als die er zijn. De teller wordt acht keer per seconde bijgewerkt, bijgehouden in de werkdraad en pas op de hoofddraad getekend, zodat de ingest nooit vastloopt op het scherm.
+- **Onderdelenlijst (`docs/onderdelenlijst.pdf`).** Een concrete bestellijst: per onderdeel het aantal, waarvoor het dient en waar je op moet letten — camera's en kaarten, kaartlezers, innamemachines, opslag en back-up, netwerk, werkplek en stroom, software en licenties, diensten en abonnementen. Met een aanbevolen aanschafvolgorde.
+- **Ontwerp (`docs/ontwerp.pdf`).** Uitgangspunten, de opbouw van de software per onderdeel, de gegevensstroom tijdens een ingest in zeven stappen, rollen en rechten, waar de gegevens staan, beveiliging en bewijs, en de grenzen van dit ontwerp.
+- Beide documenten staan op de opstartschijf onder `documenten/` en zijn met `python3 tools/make_onderdelenlijst.py` opnieuw te maken.
 
 ## 0.8.3 — meldingen bij aanmelden en bij een geweigerde handeling
 
