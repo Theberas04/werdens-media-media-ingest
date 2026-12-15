@@ -753,7 +753,7 @@ class MediaIngestDashboard:
             for job in jobs:
                 pogingen = f"{job['attempts']}/{queue.max_attempts}"
                 regels.append(f"{job['card_id'][:13]:<14}{job['shoot'][:19]:<20}"
-                              f"{job['status']:<12}{pogingen:<9}{job['last_error'][:58]}")
+                              f"{job['status']:<12}{pogingen:<9}{job['last_error'][:42]}")
             if not jobs:
                 regels.append("(nog geen uploads in de wachtrij)")
             tekst = "\n".join(regels)
@@ -956,11 +956,12 @@ class MediaIngestDashboard:
 
         acties = tk.Frame(overzicht, bg=COLORS["surface"])
         acties.pack(fill="x", pady=(12, 0))
-        self._secondary_button(acties, "Rol wijzigen", self._change_role).pack(side="left")
-        self._secondary_button(acties, "Account aan/uit", self._toggle_active).pack(side="left", padx=(8, 0))
-        self._secondary_button(acties, "Wachtwoord opnieuw instellen", self._reset_password).pack(side="left", padx=(8, 0))
-        self._secondary_button(acties, "Ontgrendelen", self._unlock_user).pack(side="left", padx=(8, 0))
-        self._secondary_button(acties, "Verwijderen", self._delete_user).pack(side="left", padx=(8, 0))
+        knoppen = (("Rol wijzigen", self._change_role), ("Account aan/uit", self._toggle_active),
+                   ("Ontgrendelen", self._unlock_user), ("Wachtwoord opnieuw instellen", self._reset_password),
+                   ("Verwijderen", self._delete_user))
+        for index, (tekst, opdracht) in enumerate(knoppen):
+            self._secondary_button(acties, tekst, opdracht).grid(
+                row=index // 3, column=index % 3, sticky="w", padx=(0, 8), pady=(0, 6))
 
         nieuw = self._card(self.page, padx=22, pady=18)
         nieuw.pack(fill="x", padx=38, pady=(0, 12))
