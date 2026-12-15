@@ -75,6 +75,7 @@ class MediaIngestDashboard:
         self.test_mode = test_mode
         self.current_view = "overview"
         self.busy = False
+        self._lopend = 0
         self.jobs: queue.Queue = queue.Queue()
         self.nav_buttons = {}
         self.ingest_vars = {
@@ -515,17 +516,18 @@ class MediaIngestDashboard:
         if self.busy:
             self._show_warning("Er loopt al een taak. Wacht tot die klaar is.")
             return
+        self._lopend += 1
         self.busy = True
         self.job_type = job_type
-        self.status_var.set("Bezig met kopiëren en controleren…" if job_type == "ingest" else "Manifest en bestanden controleren…")
+        self.status_var.set("Bezig met kopiëren en controleren…" if job_type == "ingest" else "Bezig met de taak…")
         self.status_label.configure(bg=COLORS["accent_pale"], fg=COLORS["accent_dark"])
         self._apply_busy_state()
 
         def work():
             try:
-                self.jobs.put(("ok", operation()))
+                self.jobs.put((job_type, "ok", operation()))
             except Exception as exc:  # surfaced in the dashboard, never lost in a worker thread
-                self.jobs.put(("error", f"{type(exc).__name__}: {exc}"))
+                self.jobs.put((job_type, "error", f"{type(exc).__name__}: {exc}"))
 
         threading.Thread(target=work, daemon=True).start()
 
@@ -557,27 +559,28 @@ class MediaIngestDashboard:
             self.root.after(120, self._drain_jobs)
 
     def pump_jobs(self) -> int:
-        """Apply every finished job to the UI; returns how many were handled."""
+        """Verwerk elke afgeronde taak; geeft terug hoeveel er zijn verwerkt."""
         handled = 0
         while True:
             try:
-                kind, payload = self.jobs.get_nowait()
+                job_type, kind, payload = self.jobs.get_nowait()
             except queue.Empty:
                 return handled
-            self.busy = False
+            self._lopend = max(0, self._lopend - 1)
+            self.busy = self._lopend > 0
             handled += 1
-            self._apply_result(kind, payload)
+            self._apply_result(kind, payload, job_type)
 
-    def _apply_result(self, kind: str, payload):
+    def _apply_result(self, kind: str, payload, job_type: str):
         if kind == "error":
             self.status_var.set("Taak niet voltooid")
             self.status_label.configure(bg=COLORS["danger_pale"], fg=COLORS["danger"])
             message = f"FOUT\n{payload}\n\nEr is geen succesvolle verificatie gemeld. Controleer de doelmappen voordat je verdergaat."
-            if self.job_type == "ingest":
+            if job_type == "ingest":
                 self.ingest_result_text = message
             else:
                 self.verify_result_text = message
-        elif self.job_type == "ingest":
+        elif job_type == "ingest":
             manifest = payload["manifest"]
             paths = "\n".join(f"• {path}/WERDENS_MEDIA_SHA256.json" for path in payload["destinations"])
             self.ingest_result_text = (
@@ -590,7 +593,7 @@ class MediaIngestDashboard:
             self.status_label.configure(bg=COLORS["success_pale"], fg=COLORS["success"])
             self.last_ingest = payload
             self._queue_after_ingest(payload)
-        elif self.job_type == "upload":
+        elif job_type == "upload":
             rapport = payload.get("report", payload)
             melding = self._upload_melding(rapport)
             self.last_report = rapport
@@ -600,7 +603,7 @@ class MediaIngestDashboard:
             self.status_var.set("Upload bijgewerkt")
             self.status_label.configure(bg=COLORS["success_pale"], fg=COLORS["success"])
             self._refresh_onedrive_view()
-        elif payload["status"] == "verified":
+        elif job_type == "verify" and payload.get("status") == "verified":
             self.verify_result_text = (
                 f"CONTROLE GESLAAGD · {payload['checked_files']} bestanden\n"
                 "Alle manifestbestanden komen overeen met de geregistreerde grootte en SHA-256-hash.\n"
@@ -611,13 +614,13 @@ class MediaIngestDashboard:
         else:
             details = []
             for label, key in (("Ontbreekt", "missing_files"), ("Gewijzigd", "modified_files"), ("Niet in manifest", "extra_files")):
-                details.extend(f"{label}: {name}" for name in payload[key])
+                details.extend(f"{label}: {name}" for name in payload.get(key, []))
             self.verify_result_text = (
-                f"CONTROLE NIET GESLAAGD · {len(payload['mismatches'])} "
-                f"{'afwijking' if len(payload['mismatches']) == 1 else 'afwijkingen'}"
-                f" · {len(payload['extra_files'])} "
-                f"{'extra bestand' if len(payload['extra_files']) == 1 else 'extra bestanden'}\n"
-                + "\n".join(details)
+                f"CONTROLE NIET GESLAAGD · {len(payload.get('mismatches', []))} "
+                f"{'afwijking' if len(payload.get('mismatches', [])) == 1 else 'afwijkingen'}"
+                f" · {len(payload.get('extra_files', []))} "
+                f"{'extra bestand' if len(payload.get('extra_files', [])) == 1 else 'extra bestanden'}\n"
+                + ("\n".join(details) or f"Onbekende uitkomst: {payload!r}")
             )
             self.status_var.set("Afwijkingen gevonden — controleer de kopie")
             self.status_label.configure(bg=COLORS["warning_pale"], fg=COLORS["warning"])
@@ -664,14 +667,14 @@ class MediaIngestDashboard:
         self._launch_job(werk, job_type="upload")
 
     def run_job_sync(self, operation, *, job_type: str):
-        """Run one job in the calling thread and show the outcome (screenshot mode)."""
+        """Voer één taak direct uit en toon de uitkomst (voor test en schermafdruk)."""
         self.job_type = job_type
         try:
             kind, payload = "ok", operation()
         except Exception as exc:
             kind, payload = "error", f"{type(exc).__name__}: {exc}"
         self.busy = False
-        self._apply_result(kind, payload)
+        self._apply_result(kind, payload, job_type)
         self.root.update_idletasks()
         return kind, payload
 
