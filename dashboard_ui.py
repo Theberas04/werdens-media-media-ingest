@@ -409,7 +409,7 @@ class MediaIngestDashboard:
                        font=("Segoe UI", 9), selectcolor=COLORS["surface"], anchor="w").pack(
             fill="x", padx=38, pady=(0, 4))
         tk.Label(self.page, text=self._tempo_tekst(), bg=COLORS["background"], fg=COLORS["muted"],
-                 font=("Segoe UI", 9), wraplength=700, justify="left").pack(anchor="w", padx=38, pady=(0, 10))
+                 font=("Segoe UI", 9), wraplength=620, justify="left").pack(anchor="w", padx=38, pady=(0, 10))
         actions = tk.Frame(self.page, bg=COLORS["background"])
         actions.pack(fill="x", padx=38, pady=(0, 12))
         self.ingest_button = self._primary_button(actions, "Start veilige ingest", self._start_ingest)
@@ -516,10 +516,10 @@ class MediaIngestDashboard:
         rust = int(self.settings.get("file_delay_seconds"))
         plafond = int(self.settings.get("max_megabytes_per_second"))
         vervolg = "aan" if self.settings.get("resume_incomplete") else "uit"
-        delen = [f"Rust tussen bestanden: {rust} s" if rust else "Geen rust tussen bestanden",
-                 f"doorvoerplafond: {plafond} MB/s" if plafond else "geen doorvoerplafond",
+        delen = [f"rust tussen bestanden {rust} s" if rust else "geen rust tussen bestanden",
+                 f"plafond {plafond} MB/s" if plafond else "geen doorvoerplafond",
                  f"verdergaan na een onderbreking: {vervolg}"]
-        return "Tempo en herstel · " + " · ".join(delen) + " (aan te passen bij Instellingen)."
+        return "Tempo en herstel · " + " · ".join(delen) + " · aan te passen bij Instellingen."
 
     def _start_ingest(self):
         values = {key: value.get().strip() for key, value in self.ingest_vars.items()}
