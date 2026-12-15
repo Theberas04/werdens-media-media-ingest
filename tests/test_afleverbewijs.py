@@ -113,5 +113,44 @@ class AfleverbewijsTests(unittest.TestCase):
             self.assertNotIn(b"kon niet in dit bewijs worden opgenomen", pdf)
 
 
+class BewijsMapTests(unittest.TestCase):
+    """Het bewijs mag nooit in de map met het manifest komen."""
+
+    class NepDashboard:
+        def __init__(self, ingesteld: str = "", doelen: list[str] | None = None):
+            self.settings = {"delivery_folder": ingesteld}
+            self.last_ingest = {"destinations": doelen or []} if doelen else None
+
+        def get(self, sleutel):
+            return self.settings.get(sleutel, "")
+
+    def test_ingestelde_map_wint(self):
+        import dashboard_ui
+
+        class MetMap(BewijsMapTests.NepDashboard):
+            def __init__(self, pad):
+                self.settings = {"delivery_folder": str(pad)}
+                self.last_ingest = {"destinations": ["/mnt/ssd/Draaidag/KAART"]}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            dashboard = MetMap(tmp)
+            self.assertEqual(dashboard_ui.MediaIngestDashboard._bewijs_map(dashboard), Path(tmp))
+
+    def test_terugval_ligt_naast_de_productiemap(self):
+        import dashboard_ui
+
+        dashboard = BewijsMapTests.NepDashboard(
+            doelen=["/mnt/ssd/Draaidag 5/KAART-5", "/mnt/ssd2/Draaidag 5/KAART-5"])
+        uitkomst = dashboard_ui.MediaIngestDashboard._bewijs_map(dashboard)
+        self.assertEqual(uitkomst, Path("/mnt/ssd/Draaidag 5/Bewijs"))
+        self.assertNotIn("KAART-5", str(uitkomst))
+
+    def test_zonder_ingest_geen_map(self):
+        import dashboard_ui
+
+        dashboard = BewijsMapTests.NepDashboard()
+        self.assertIsNone(dashboard_ui.MediaIngestDashboard._bewijs_map(dashboard))
+
+
 if __name__ == "__main__":
     unittest.main()

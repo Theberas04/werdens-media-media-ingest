@@ -599,7 +599,13 @@ class MediaIngestDashboard:
         )
 
     def _bewijs_map(self) -> Path | None:
-        """Waar het afleverbewijs terechtkomt: de ingestelde map, anders de eerste bestemming."""
+        """Waar het afleverbewijs terechtkomt.
+
+        De ingestelde map als die er is; anders een map ``Bewijs`` naast de
+        productiemap op de eerste bestemming. Bewust niet ín de map met het
+        manifest: anders ziet de controle op die kopie het bewijs als een extra
+        bestand en meldt hij een afwijking.
+        """
         ingesteld = str(self.settings.get("delivery_folder") or "").strip()
         if ingesteld:
             pad = Path(ingesteld).expanduser()
@@ -608,7 +614,7 @@ class MediaIngestDashboard:
         if self.last_ingest:
             doelen = self.last_ingest.get("destinations") or []
             if doelen:
-                return Path(str(doelen[0]))
+                return Path(str(doelen[0])).parent / "Bewijs"
         return None
 
     def _vang_schermafdruk(self) -> Path | None:
