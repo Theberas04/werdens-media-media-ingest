@@ -50,7 +50,7 @@ class UploadTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_upload_kopieert_en_verifieert_een_gecontroleerde_map(self):
-        doel = self.onedrive / "Werdens Media Ingest" / "Pilot_draaidag_1" / "CAM-A-001"
+        doel = self.onedrive / "Werdens Media Ingest" / "Pilot draaidag 1" / "CAM-A-001"
         rapport = upload_copy(self.bron, doel)
         self.assertEqual(rapport["status"], "geüpload")
         self.assertEqual(rapport["files"], 2)
@@ -130,7 +130,7 @@ class WachtrijTests(unittest.TestCase):
         self.assertEqual(klaar["status"], STATUS_VOLTOOID)
         self.assertEqual(klaar["files"], 2)
         self.assertTrue(klaar["completed_utc"])
-        doel = self.onedrive / "Werdens Media Ingest" / "Pilot_draaidag_1" / "CAM-A-001"
+        doel = self.onedrive / "Werdens Media Ingest" / "Pilot draaidag 1" / "CAM-A-001"
         self.assertEqual(verify_manifest(doel / "WERDENS_MEDIA_SHA256.json")["status"], "verified")
 
     def test_zonder_onedrive_map_wordt_niets_geprobeerd(self):

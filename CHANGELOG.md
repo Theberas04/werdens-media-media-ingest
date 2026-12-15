@@ -1,5 +1,26 @@
 # Wijzigingen
 
+## 0.8.2 — doorvoer per schijf, direct schrijven en de cloudmap
+
+- **Doorvoer per bestemming.** Het resultaat meldt per schijf de gemeten snelheid, het aantal bestanden en het aantal bytes, naast de doorvoer over de hele ingest. Is er te weinig data om iets over de snelheid te zeggen, dan blijft die leeg in plaats van verzonnen.
+- **Direct schrijven (`--direct-schrijven`).** De schrijfsysteemcache wordt overgeslagen: elke schrijfactie wacht op de schijf zelf. Langzamer, maar de tussenstand staat dan ook bij stroomuitval op de schijf.
+- **De wachtrij op leeftijd.** Taken staan oudste-eerst, met een kolom WACHT die laat zien hoe lang een taak al wacht ("3m", "5u", "2d"); sorteren kan ook nieuwste-eerst of op kaartnummer.
+- **De cloudmap per klant, productie en datum.** Een padsjabloon (standaard `{productie}/{kaart}`) bepaalt de mapstructuur in OneDrive; beschikbaar zijn `{klant}`, `{productie}`, `{kaart}`, `{datum}`, `{jaar}` en `{maand}`. Ontbrekende waarden krijgen een nette naam in plaats van een lege map. Elk stuk wordt apart schoongemaakt, zodat een schuine streep in een kaartnummer geen extra mapniveau maakt. In te stellen bij Instellingen.
+
+## 0.8.1 — prijslijst, pakketten en kostenberekening
+
+- **Prijslijst per dienst.** Innemen, archiveren en uploaden per terabyte, uren op locatie, voorrijkosten en de btw staan in een eigen bestand naast de app (`tarieven.json`). Ontbreekt dat bestand, dan gelden de standaardtarieven; een half ingevuld bestand valt per regel terug op de standaard in plaats van een verkeerde prijs te geven. Zichtbaar met `--prijslijst`.
+- **Kostenberekening per draaidag.** `--kosten --tb 2 --uren 4 --voorrijkosten --korting 10` geeft een indicatie met de losse posten, de korting vóór de btw en het totaal. Met `--kosten-csv BESTAND` gaat dezelfde berekening als CSV (puntkomma, UTF-8 met BOM) naar de boekhouding.
+- **Pakketten.** Een vaste combinatie voor een kleine productie (tot 2 TB en 4 uur) of een grote (tot 8 TB en 10 uur), met de inhoud op de regel. Een draaidag die buiten het pakket valt wordt geweigerd met de uitleg erbij in plaats van stil door te rekenen.
+- De Windows-pakketten krijgen de modules die pas tijdens het draaien geladen worden nu expliciet mee (`--hidden-import`), zodat een vers gebouwde `.exe` de planning, tarieven en geschiedenis ook echt kan gebruiken.
+
+## 0.8.0 — beveiliging en bewijs
+
+- **Wachtwoordbeleid.** Een wachtwoord moet na 365 dagen vervangen worden, en de laatste vijf wachtwoorden mogen niet terugkomen. Bij het instellen of wijzigen hoort de gebruiker waarom een keuze geweigerd wordt; bij het aanmelden met een verlopen wachtwoord staat dat in het logboek.
+- **Verzegeld logboek.** Elke regel krijgt een eigen zegel: een SHA-256 over de inhoud plus het zegel van de regel ervoor, met het plaatsnummer erin. Aanpassen, tussenvoegen of weghalen is daarmee zichtbaar. Het logboekenscherm meldt of de ketting klopt en bij welke regel het misgaat; regels van vóór deze versie worden geteld in plaats van als vervalsing opgevoerd.
+- **Reservebeheerder.** Naast de beheerder kan één reservebeheerder worden aangewezen die de taak kan overnemen; zolang die aangewezen is, kan hij niet verwijderd of uitgezet worden.
+- **Hercontrole van bestaande kopieën.** `--verificatieplanning MAP [MAP …] --dagen 30` zoekt zelf uit welke kopieën aan een nieuwe controle toe zijn, oudste eerst, met kaart, productie, leeftijd en aantal bestanden.
+
 ## 0.7.3 — koppeling met de draaiplanning
 
 - **Planning inlezen (CSV of ICS).** De software leest de draaiplanning van de zaak: een spreadsheet met puntkomma's (kolommen datum, productie, kaart, operator, klant, bestemming) of een agenda-bestand. Meerdere kaarten per draaidag mogen, gescheiden door een komma of spatie.

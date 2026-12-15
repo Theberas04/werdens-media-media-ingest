@@ -114,10 +114,13 @@ class UploadQueue:
     """Wachtrij die taken bewaart tot OneDrive bereikbaar is."""
 
     def __init__(self, path: str | Path, *, onedrive_root: str | Path | None = None,
-                 remote_folder: str = "Werdens Media Ingest", max_attempts: int = 3):
+                 remote_folder: str = "Werdens Media Ingest", max_attempts: int = 3,
+                 remote_template: str = "{productie}/{kaart}"):
         self.path = Path(path)
         self.onedrive_root = Path(onedrive_root).expanduser() if onedrive_root else None
         self.remote_folder = remote_folder.strip("/\\") or "Werdens Media Ingest"
+        self.remote_template = (remote_template or "{productie}/{kaart}").strip().strip("/") \
+            or "{productie}/{kaart}"
         self.max_attempts = max(1, int(max_attempts))
         self.data: dict = {"version": 1, "jobs": []}
 
@@ -145,10 +148,24 @@ class UploadQueue:
                 return job
         raise KeyError(f"Onbekende uploadtaak: {job_id}")
 
-    def pending(self) -> list[dict]:
-        return [job for job in self.data["jobs"] if job["status"] != STATUS_VOLTOOID]
+    def pending(self, sortering: str = "leeftijd") -> list[dict]:
+        """Taken die nog moeten, gesorteerd.
 
-    def add(self, source_dir: str | Path, *, card_id: str, shoot: str) -> dict:
+        ``leeftijd`` zet de oudste eerst (eerlijk: wie het langst wacht gaat
+        voor), ``nieuwste`` de jongste eerst en ``kaart`` op kaartnummer. Een
+        onbekende sortering valt terug op de leeftijd in plaats van stil iets
+        anders te doen.
+        """
+        taken = [job for job in self.data["jobs"] if job["status"] != STATUS_VOLTOOID]
+        if sortering == "nieuwste":
+            return sorted(taken, key=lambda job: str(job.get("added_utc", "")), reverse=True)
+        if sortering == "kaart":
+            return sorted(taken, key=lambda job: (str(job.get("card_id", "")).casefold(),
+                                                  str(job.get("added_utc", ""))))
+        return sorted(taken, key=lambda job: str(job.get("added_utc", "")))
+
+    def add(self, source_dir: str | Path, *, card_id: str, shoot: str,
+            klant: str = "", datum: str = "") -> dict:
         """Zet een gecontroleerde ingest-map in de wachtrij."""
         source = Path(source_dir).expanduser()
         manifest = source / MANIFEST_NAME
@@ -163,6 +180,8 @@ class UploadQueue:
             "source": str(source),
             "card_id": card_id,
             "shoot": shoot,
+            "klant": klant.strip(),
+            "datum": datum.strip(),
             "status": STATUS_WACHTEND,
             "attempts": 0,
             "last_error": "",
@@ -184,11 +203,37 @@ class UploadQueue:
         return dict(job)
 
     def remote_target(self, job: dict) -> Path:
+        """Het doelpad in OneDrive, opgebouwd uit het padsjabloon.
+
+        Standaard ``{productie}/{kaart}``. Met ``{klant}``, ``{datum}``, ``{jaar}``
+        en ``{maand}`` kan de map per klant, productie en datum ingedeeld worden.
+        Ontbreekt een waarde, dan komt er een nette plaatsvervanger in plaats van
+        een lege mapnaam.
+        """
         if self.onedrive_root is None:
             raise UploadError("Geen OneDrive-map gevonden. Stel de OneDrive-map eerst in bij Instellingen.")
-        veilig = [re.sub(r"[^A-Za-z0-9._-]+", "_", part).strip("._-") or "_"
-                  for part in (job["shoot"], job["card_id"])]
-        return self.onedrive_root.joinpath(self.remote_folder, *veilig)
+        toegevoegd = str(job.get("added_utc") or "")
+        datum = str(job.get("datum") or "").strip() or toegevoegd[:10]
+        waarden = {
+            "kaart": job.get("card_id", ""),
+            "productie": job.get("shoot", ""),
+            "klant": str(job.get("klant") or "").strip() or "Zonder klant",
+            "datum": datum or "Onbekende datum",
+            "jaar": datum[:4] if len(datum) >= 4 else "Onbekend jaar",
+            "maand": datum[5:7] if len(datum) >= 7 else "Onbekende maand",
+        }
+        try:
+            # Eerst elk stuk apart schoonmaken, anders kan een schuine streep in
+            # bijvoorbeeld een kaartnummer een extra mapniveau maken.
+            veilig = {naam: re.sub(r"[^A-Za-z0-9._ -]+", "_", str(waarde)).strip("._- ") or "_"
+                      for naam, waarde in waarden.items()}
+            opbouw = self.remote_template.format(**veilig)
+        except (KeyError, IndexError) as fout:
+            raise UploadError(f"Onbekende plaatshouder in het padsjabloon: {fout}") from None
+        delen = [deel.strip() for deel in opbouw.split("/") if deel.strip()]
+        if not delen:
+            raise UploadError("Het padsjabloon levert geen map op.")
+        return self.onedrive_root.joinpath(self.remote_folder, *delen)
 
     def run_pending(self, *, online: bool | None = None, uploader=upload_copy,
                     checker=is_online) -> dict:

@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+from datetime import datetime, timezone
 from pathlib import Path
 
 try:
@@ -34,7 +35,7 @@ VIEWS = (
     ("users", "Gebruikers"),
     ("audit", "Logboek"),
 )
-APP_VERSION = "0.8.1"
+APP_VERSION = "0.8.2"
 COLORS = {
     "background": "#f4f7fb",
     "surface": "#ffffff",
@@ -1068,6 +1069,7 @@ class MediaIngestDashboard:
         root = self._onedrive_root()
         self.queue.onedrive_root = root
         self.queue.remote_folder = self.settings.get("remote_folder")
+        self.queue.remote_template = self.settings.get("remote_template") or "{productie}/{kaart}"
         self.queue.max_attempts = int(self.settings.get("max_attempts"))
         return self.queue
 
@@ -1102,6 +1104,24 @@ class MediaIngestDashboard:
         self.queue_box.pack(fill="x", pady=(8, 0))
         self._refresh_onedrive_view()
 
+    @staticmethod
+    def _wachtijd(moment: str) -> str:
+        """Hoe lang staat deze uploadtaak al te wachten? Oudste taken gaan voor."""
+        if not moment:
+            return "?"
+        try:
+            geplaatst = datetime.fromisoformat(str(moment))
+        except ValueError:
+            return "?"
+        if geplaatst.tzinfo is None:
+            geplaatst = geplaatst.replace(tzinfo=timezone.utc)
+        minuten = max(0.0, (datetime.now(timezone.utc) - geplaatst).total_seconds() / 60)
+        if minuten < 60:
+            return f"{minuten:.0f}m"
+        if minuten < 60 * 24:
+            return f"{minuten / 60:.0f}u"
+        return f"{minuten / 60 / 24:.0f}d"
+
     def _refresh_onedrive_view(self):
         if not hasattr(self, "queue_box"):
             return
@@ -1109,12 +1129,13 @@ class MediaIngestDashboard:
         if queue is None:
             tekst = "Geen wachtrij beschikbaar."
         else:
-            jobs = queue.jobs()
-            regels = [f"{'KAART':<14}{'PRODUCTIE':<20}{'STATUS':<12}{'POGINGEN':<9}LAATSTE MELDING"]
+            jobs = sorted(queue.jobs(), key=lambda job: str(job.get("added_utc", "")))
+            regels = [f"{'KAART':<14}{'PRODUCTIE':<20}{'STATUS':<12}{'POGINGEN':<9}{'WACHT':<8}LAATSTE MELDING"]
             for job in jobs:
                 pogingen = f"{job['attempts']}/{queue.max_attempts}"
                 regels.append(f"{job['card_id'][:13]:<14}{job['shoot'][:19]:<20}"
-                              f"{job['status']:<12}{pogingen:<9}{job['last_error'][:42]}")
+                              f"{job['status']:<12}{pogingen:<9}"
+                              f"{self._wachtijd(job.get('added_utc', '')):<8}{job['last_error'][:34]}")
             if not jobs:
                 regels.append("(nog geen uploads in de wachtrij)")
             tekst = "\n".join(regels)
@@ -1214,6 +1235,8 @@ class MediaIngestDashboard:
         self.instelling_vars = {
             "onedrive_root": tk.StringVar(master=self.root, value=str(self.settings.get("onedrive_root"))),
             "remote_folder": tk.StringVar(master=self.root, value=str(self.settings.get("remote_folder"))),
+            "remote_template": tk.StringVar(master=self.root,
+                                            value=str(self.settings.get("remote_template"))),
             "max_attempts": tk.IntVar(master=self.root, value=int(self.settings.get("max_attempts"))),
             "check_interval_seconds": tk.IntVar(master=self.root,
                                                 value=int(self.settings.get("check_interval_seconds"))),
@@ -1246,6 +1269,11 @@ class MediaIngestDashboard:
         self._secondary_button(rij, "Bladeren…", self._kies_onedrive_map).pack(side="left")
         self._secondary_button(rij, "Automatisch zoeken", self._zoek_onedrive_map).pack(side="left", padx=(8, 0))
         self._text_row(kaart, "Mapnaam in de cloud", self.instelling_vars["remote_folder"])
+        self._text_row(kaart, "Padsjabloon in de cloud", self.instelling_vars["remote_template"])
+        tk.Label(kaart, text=("Beschikbaar in het sjabloon: {klant}, {productie}, {kaart}, {datum}, "
+                              "{jaar} en {maand}. Bijvoorbeeld: {klant}/{jaar}/{productie}."),
+                 bg=COLORS["surface"], fg=COLORS["muted"], font=("Segoe UI", 8, "italic"),
+                 wraplength=620, justify="left").pack(anchor="w", pady=(2, 0))
 
         self.instelling_checks = {
             "auto_upload": tk.BooleanVar(master=self.root, value=bool(self.settings.get("auto_upload"))),
@@ -1390,6 +1418,7 @@ class MediaIngestDashboard:
             self.settings.update(
                 onedrive_root=self.instelling_vars["onedrive_root"].get().strip(),
                 remote_folder=self.instelling_vars["remote_folder"].get().strip(),
+                remote_template=self.instelling_vars["remote_template"].get().strip() or "{productie}/{kaart}",
                 max_attempts=int(self.instelling_vars["max_attempts"].get()),
                 check_interval_seconds=int(self.instelling_vars["check_interval_seconds"].get()),
                 file_delay_seconds=int(self.instelling_vars["file_delay_seconds"].get()),
