@@ -283,9 +283,19 @@ def run_screenshots(out_dir: str | Path) -> int:
     root.lift()
     root.attributes("-topmost", True)
 
+    def _scroll_naar_onder() -> None:
+        """Het hele scherm naar beneden schuiven; de schuifregio wordt eerst opnieuw gemeten."""
+        if app.dashboard is None:
+            return
+        canvas = app.dashboard.canvas
+        canvas.update_idletasks()
+        canvas.configure(scrollregion=canvas.bbox("all"))
+        canvas.yview_moveto(1.0)
+        canvas.update_idletasks()
+
     def capture(naam: str, scroll_bottom: bool = False, lees_verder: bool = False) -> str:
-        if scroll_bottom and app.dashboard is not None:
-            app.dashboard.canvas.yview_moveto(1.0)
+        if scroll_bottom:
+            _scroll_naar_onder()
         if lees_verder and app.dashboard is not None:
             box = getattr(app.dashboard, "ingest_result", None)
             tekstvak = getattr(box, "text_widget", None)
@@ -414,6 +424,8 @@ def run_screenshots(out_dir: str | Path) -> int:
 
     # Het beheer van de werkruimtes zelf: toevoegen, toewijzen aan rollen en weghalen.
     app.dashboard.show_view("users")
+    root.update()
+    _scroll_naar_onder()
     capture("werkruimtes-per-rol", scroll_bottom=True)
 
     # Echte afwijking: een bestand in de SSD-kopie wijzigen en er een bestand bij zetten.
