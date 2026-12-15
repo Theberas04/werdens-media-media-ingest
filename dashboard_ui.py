@@ -34,7 +34,7 @@ VIEWS = (
     ("users", "Gebruikers"),
     ("audit", "Logboek"),
 )
-APP_VERSION = "0.7.4"
+APP_VERSION = "0.8.0"
 COLORS = {
     "background": "#f4f7fb",
     "surface": "#ffffff",
@@ -1447,7 +1447,7 @@ class MediaIngestDashboard:
         acties.pack(fill="x", pady=(12, 0))
         knoppen = (("Rol wijzigen", self._change_role), ("Account aan/uit", self._toggle_active),
                    ("Ontgrendelen", self._unlock_user), ("Wachtwoord opnieuw instellen", self._reset_password),
-                   ("Verwijderen", self._delete_user))
+                   ("Reserve aanwijzen", self._wijs_reserve_aan), ("Verwijderen", self._delete_user))
         for index, (tekst, opdracht) in enumerate(knoppen):
             self._secondary_button(acties, tekst, opdracht).grid(
                 row=index // 3, column=index % 3, sticky="w", padx=(0, 8), pady=(0, 6))
@@ -1515,17 +1515,19 @@ class MediaIngestDashboard:
         user = self.store.find(user_id)
         self.users_melding.configure(
             text=(f"Geselecteerd: {user['display_name']} · rol {role_label(user['role'])} · "
-                  f"pogingen {user.get('failed_attempts', 0)} · aangemaakt {user.get('created_utc', '?')}"),
+                  f"pogingen {user.get('failed_attempts', 0)} · aangemaakt {user.get('created_utc', '?')}"
+                  + (" · reservebeheerder" if user.get("reserve") else "")),
             fg=COLORS["muted"])
 
     def _refresh_users(self):
         if not hasattr(self, "users_box"):
             return
-        regels = [f"{'NAAM':<24}{'ROL':<13}{'STATUS':<14}POGINGEN"]
+        regels = [f"{'NAAM':<24}{'ROL':<13}{'STATUS':<14}{'POGINGEN':<10}RESERVE"]
         for user, label in zip(self.store.users(), self._user_labels()):
             onderdelen = label.split(" — ")
             regels.append(f"{user['display_name'][:23]:<24}{role_label(user['role'])[:12]:<13}"
-                          f"{onderdelen[-1][:13]:<14}{user.get('failed_attempts', 0)}")
+                          f"{onderdelen[-1][:13]:<14}{user.get('failed_attempts', 0):<10}"
+                          f"{'ja' if user.get('reserve') else '-'}")
         self._set_box_text(self.users_box, "\n".join(regels))
         self.user_pick.configure(values=self._user_labels())
         if self._user_labels() and not self.user_pick.get():
@@ -1551,6 +1553,18 @@ class MediaIngestDashboard:
                                      fg=COLORS["success"])
         self.new_user_vars["display_name"].set("")
         self.new_user_vars["password"].set("")
+
+    def _wijs_reserve_aan(self):
+        """Wijs de gekozen gebruiker aan als reservebeheerder."""
+        user_id = self._selected_user_id()
+        if user_id is None:
+            self.users_melding.configure(text="Kies eerst een gebruiker.", fg=COLORS["danger"])
+            return
+        if self._with_admin(self.store.wijs_reserve_aan, user_id) is not None:
+            self.users_melding.configure(
+                text=(f"{self.store.find(user_id)['display_name']} is nu de reservebeheerder; "
+                      "die kan de beheerderstaak overnemen."),
+                fg=COLORS["success"])
 
     def _change_role(self):
         user_id = self._selected_user_id()
@@ -1680,8 +1694,17 @@ class MediaIngestDashboard:
             inhoud.append("Geen regels die bij deze filters passen.")
         self._set_box_text(self.audit_box, "\n".join(inhoud))
         actief = any(filters.values())
+        oordeel = self.store.controleer_verzegeling()
+        if oordeel["ok"]:
+            verzegeling = f" · logboek verzegeld: {oordeel['verzegeld']} regels"
+            if oordeel["ongezegeld"]:
+                verzegeling += f" ({oordeel['ongezegeld']} van voor deze versie)"
+        else:
+            verzegeling = f" · LET OP: het logboek klopt niet bij regel {oordeel['regel']}"
         self.audit_teller.configure(
-            text=(f"{len(regels)} van {totaal} regels" + (" (gefilterd)" if actief else "")))
+            text=(f"{len(regels)} van {totaal} regels" + (" (gefilterd)" if actief else "")
+                  + verzegeling),
+            fg=COLORS["danger"] if not oordeel["ok"] else COLORS["muted"])
 
     def _wis_logboekfilters(self):
         for var in getattr(self, "audit_filters", {}).values():

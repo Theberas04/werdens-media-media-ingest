@@ -6,8 +6,8 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **25**.
-- Gedeeltelijk: **11**.
+- Af: **29**.
+- Gedeeltelijk: **7**.
 - Open: **612**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
@@ -41,6 +41,10 @@ software zit staat op af; twijfel telt als open.
 - **Herstel zonder dataverlies** (250-boek 36) — herstel zonder dataverlies: niets wordt overschreven en de tussenstand blijft staan
 - **Schijfvervanging voorspellen** (250-boek 41) — vervangingsadvies op basis van slijtage, draaiuren, temperatuur en de gezondheidsmelding van het systeem
 - **Ruimte begroten per draaidag** (250-boek 51) — ruimte begroten per draaidag: nodig, vrij en welk deel van de schijf
+- **Wachtwoordbeleid** (250-boek 92) — PBKDF2-HMAC-SHA256 met eigen salt en blokkade na vijf pogingen, plus een wachtwoordbeleid: na 365 dagen moet het vervangen worden en de laatste vijf wachtwoorden mogen niet terugkomen
+- **Reserve-beheerder** (250-boek 101) — meerdere beheerders kunnen bestaan, de laatste beheerder is beschermd en er kan één reservebeheerder worden aangewezen die de taak kan overnemen; die is tegen verwijderen en uitzetten beschermd
+- **Onveranderlijk logboek** (250-boek 104) — elke logregel krijgt een eigen zegel in een ketting (SHA-256 over de regel plus het zegel ervoor, met plaatsnummer); het dashboard toont of de ketting klopt en bij welke regel het misgaat
+- **Periodieke hercontrole** (250-boek 120) — verify_manifest rekent een kopie na en de software zoekt zelf uit welke kopieën aan hercontrole toe zijn (--verificatieplanning MAP --dagen N, oudste eerst)
 
 ## Gedeeltelijk af
 
@@ -49,20 +53,15 @@ software zit staat op af; twijfel telt als open.
 - **Snelheidsmeting per schijf** (250-boek 23) — doorvoer wordt over de hele ingest gemeten, nog niet per schijf apart
 - **Schrijfcache uitzetten** (250-boek 32) — elke schrijfactie wordt geforceerd naar de schijf, maar er is nog geen schakelaar voor de systeemcache
 - **Bestandsteller** (250-boek 35) — tellers in het resultaat en in de voortgang, nog geen aparte tellerweergave
-- **Wachtwoordbeleid** (250-boek 92) — PBKDF2-HMAC-SHA256 met eigen salt en blokkade na vijf pogingen; verloop- en hergebruikregels ontbreken
 - **Aanmeldmelding** (250-boek 93) — aanmeldingen staan in het logboek; een melding naar buiten toe is er nog niet
 - **Geweigerde handeling melden** (250-boek 99) — geweigerde handelingen staan als 'geweigerd' in het logboek; nog geen bericht daarover
-- **Reserve-beheerder** (250-boek 101) — meerdere beheerders kunnen bestaan en de laatste beheerder is beschermd; een reserve vastleggen ontbreekt
-- **Onveranderlijk logboek** (250-boek 104) — het logboek groeit alleen maar aan in de praktijk, maar is nog niet aantoonbaar verzegeld
-- **Periodieke hercontrole** (250-boek 120) — verify_manifest rekent een kopie na; een planning of herinnering daarvoor ontbreekt
 
 ## Als eerste aan de beurt
 
-1. Koppeling met de planning: per draaidag automatisch de juiste kaarten en mappen klaarzetten (500-boek 241, 242).
-2. Facturatie en administratie: geleverd werk direct doorgeven aan de boekhouding (500-boek 361, 362).
-3. Klantportaal: de klant laat meekijken zonder software op zijn machine (500-boek 481, 482).
-4. Meerdere talen en valuta voor buitenlandse opdrachten (500-boek 461, 462).
-5. Twee kaartlezers tegelijk: echt meten op de hardware van Tom voordat dit als af geldt (50-boek 12).
+1. Facturatie en administratie: geleverd werk direct doorgeven aan de boekhouding (500-boek 361, 362).
+2. Klantportaal: de klant laat meekijken zonder software op zijn machine (500-boek 481, 482).
+3. Meerdere talen en valuta voor buitenlandse opdrachten (500-boek 461, 462).
+4. Twee kaartlezers tegelijk: echt meten op de hardware van Tom voordat dit als af geldt (50-boek 12).
 
 ## 50-boek
 
@@ -180,7 +179,7 @@ software zit staat op af; twijfel telt als open.
 | 89 | Sessie op afstand beëindigen | open |
 | 90 | Rechten op tijdvenster | open |
 | 91 | Rechten per machine | open |
-| 92 | Wachtwoordbeleid | gedeeltelijk |
+| 92 | Wachtwoordbeleid | af |
 | 93 | Aanmeldmelding | gedeeltelijk |
 | 94 | Vergrendeling bij inactiviteit | open |
 | 95 | Sleutelbeheer | open |
@@ -189,10 +188,10 @@ software zit staat op af; twijfel telt als open.
 | 98 | Noodtoegang | open |
 | 99 | Geweigerde handeling melden | gedeeltelijk |
 | 100 | Rolgeschiedenis | open |
-| 101 | Reserve-beheerder | gedeeltelijk |
+| 101 | Reserve-beheerder | af |
 | 102 | Machinegebonden licentie | open |
 | 103 | Licentie overdragen | open |
-| 104 | Onveranderlijk logboek | gedeeltelijk |
+| 104 | Onveranderlijk logboek | af |
 | 105 | Logboek ondertekend | open |
 | 106 | Naar een centrale logserver | open |
 | 107 | Bewaarplicht instellen | open |
@@ -205,7 +204,7 @@ software zit staat op af; twijfel telt als open.
 | 117 | Bewijs voor de verzekering | open |
 | 118 | Doorzoekbaar logboek | open |
 | 119 | Foutmeldingen bundelen | open |
-| 120 | Periodieke hercontrole | gedeeltelijk |
+| 120 | Periodieke hercontrole | af |
 | 121 | Rapport in eigen huisstijl | open |
 | 122 | Rapport in klantstijl | open |
 | 123 | Samenvatting van één pagina | open |

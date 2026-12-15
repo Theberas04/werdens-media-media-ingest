@@ -20,6 +20,15 @@ MAX_ATTEMPTS = 5
 LOCK_MINUTES = 5
 STORE_NAME = "accounts.json"
 
+# Wachtwoordbeleid: na deze tijd moet een wachtwoord vervangen worden, en de
+# laatste zoveel wachtwoorden mogen niet opnieuw gekozen worden.
+WACHTWOORD_MAX_DAGEN = 365
+WACHTWOORD_HERGEBRUIK = 5
+
+# Velden die in het zegel van een logregel meegaan. Verandert hier iets, dan
+# klopt de ketting van oudere regels niet meer; daarom staat de lijst los.
+ZEGELVELDEN = ("nummer", "utc", "actor", "action", "target", "result", "vorige")
+
 INGEST_START = "ingest.start"
 VERIFY_RUN = "verify.run"
 DOCUMENTS_OPEN = "documents.open"
@@ -123,6 +132,36 @@ def allowed_views(role: str) -> tuple[str, ...]:
                  if capability is None or can(role, capability))
 
 
+def wachtwoord_verlopen(user: dict, *, nu: datetime | None = None,
+                        max_dagen: int = WACHTWOORD_MAX_DAGEN) -> bool:
+    """Is het wachtwoord van deze gebruiker ouder dan de toegestane leeftijd?"""
+    if max_dagen <= 0:
+        return False
+    gewijzigd_op = user.get("password_changed_at")
+    if not gewijzigd_op:
+        return False
+    moment = nu or utc_now()
+    try:
+        gewijzigd = datetime.fromisoformat(str(gewijzigd_op))
+    except ValueError:
+        return False
+    if gewijzigd.tzinfo is None:
+        gewijzigd = gewijzigd.replace(tzinfo=timezone.utc)
+    return (moment - gewijzigd) > timedelta(days=max_dagen)
+
+
+def _zegel(regel: dict) -> str:
+    """Zegel van een logregel: SHA-256 over de vaste velden plus het zegel ervoor.
+
+    Omdat elke regel zijn eigen plaatsnummer en het zegel van de vorige regel
+    meeneemt, is achteraf iets aanpassen, tussenvoegen of weghalen altijd
+    zichtbaar: ``controleer_verzegeling`` loopt de ketting na.
+    """
+    velden = {naam: regel.get(naam, "") for naam in ZEGELVELDEN}
+    tekst = json.dumps(velden, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(tekst.encode("utf-8")).hexdigest()
+
+
 class AccountsStore:
     """Beheert gebruikers, rechten en het controlelogboek op schijf."""
 
@@ -177,6 +216,9 @@ class AccountsStore:
             "role_label": role_label(user["role"]),
             "active": user.get("active", True),
             "must_change_password": user.get("must_change_password", False),
+            "reserve": bool(user.get("reserve", False)),
+            "password_changed_at": user.get("password_changed_at", ""),
+            "password_expired": wachtwoord_verlopen(user),
         }
 
     def audit_log(self) -> list[dict]:
@@ -207,13 +249,51 @@ class AccountsStore:
         return regels
 
     def _log(self, actor: str, action: str, target: str = "", result: str = "ok") -> None:
-        self.data["audit"].append({
+        vorige = self._laatste_zegel()
+        regel = {
+            "nummer": len(self.data["audit"]) + 1,
             "utc": utc_now().isoformat(timespec="seconds"),
             "actor": actor,
             "action": action,
             "target": target,
             "result": result,
-        })
+            "vorige": vorige,
+        }
+        regel["zegel"] = _zegel(regel)
+        self.data["audit"].append(regel)
+
+    def _laatste_zegel(self) -> str:
+        """Het zegel van de laatste regel; een lege regel zonder zegel stopt de ketting."""
+        for regel in reversed(self.data["audit"]):
+            if regel.get("zegel"):
+                return regel["zegel"]
+        return ""
+
+    def controleer_verzegeling(self) -> dict:
+        """Loop de ketting van zegels na en meld de eerste regel die niet klopt.
+
+        Regels van vóór deze versie hebben nog geen zegel; die worden geteld en
+        overgeslagen in plaats van als vervalsing opgevoerd.
+        """
+        vorige = ""
+        aantal = len(self.data["audit"])
+        ongezegeld = 0
+        for nummer, regel in enumerate(self.data["audit"], start=1):
+            if not regel.get("zegel"):
+                ongezegeld += 1
+                continue
+            if regel.get("nummer", nummer) != nummer:
+                return {"ok": False, "regel": nummer, "aantal": aantal, "ongezegeld": ongezegeld,
+                        "reden": "de ketting is verbroken: er ontbreekt een regel of er is iets tussen gezet"}
+            if regel.get("vorige", "") != vorige:
+                return {"ok": False, "regel": nummer, "aantal": aantal, "ongezegeld": ongezegeld,
+                        "reden": "de ketting is verbroken: deze regel verwijst niet naar zijn voorganger"}
+            if regel["zegel"] != _zegel(regel):
+                return {"ok": False, "regel": nummer, "aantal": aantal, "ongezegeld": ongezegeld,
+                        "reden": "de inhoud van deze regel is gewijzigd sinds hij is geschreven"}
+            vorige = regel["zegel"]
+        return {"ok": True, "aantal": aantal, "ongezegeld": ongezegeld,
+                "verzegeld": aantal - ongezegeld, "laatste": vorige}
 
     # ---------- rechten ----------
 
@@ -248,6 +328,8 @@ class AccountsStore:
             "failed_attempts": 0,
             "locked_until": None,
             "created_utc": utc_now().isoformat(timespec="seconds"),
+            "password_changed_at": utc_now().isoformat(timespec="seconds"),
+            "password_history": [],
         }
         self.data["users"].append(user)
         self._log(actor["display_name"] if actor else name, "gebruiker aanmaken", f"{name} ({role})")
@@ -271,6 +353,8 @@ class AccountsStore:
         user = self.find(user_id)
         if not active and user["role"] == "beheerder" and self._active_admins() == 1:
             raise ValueError("Er moet minimaal één actieve beheerder blijven.")
+        if not active and user.get("reserve"):
+            raise ValueError("Dit is de reservebeheerder. Wijs eerst iemand anders als reserve aan.")
         user["active"] = bool(active)
         user["locked_until"] = None
         user["failed_attempts"] = 0
@@ -279,10 +363,69 @@ class AccountsStore:
         self.save()
         return self.public(user)
 
+    def _controleer_hergebruik(self, user: dict, wachtwoord: str) -> None:
+        """Weiger een wachtwoord dat recent al voor deze gebruiker gold."""
+        if WACHTWOORD_HERGEBRUIK <= 0:
+            return
+        eerder = list(user.get("password_history", []))[-WACHTWOORD_HERGEBRUIK:]
+        if user.get("password"):
+            eerder.append(user["password"])
+        if any(check_password(opgeslagen, wachtwoord) for opgeslagen in eerder):
+            raise ValueError(
+                f"Dit wachtwoord is de laatste {WACHTWOORD_HERGEBRUIK} keer al gebruikt. "
+                "Kies een wachtwoord dat je hier nog niet had.")
+
+    def _bewaar_wachtwoordgeschiedenis(self, user: dict) -> None:
+        """Zet het huidige wachtwoord in de geschiedenis voordat het vervangen wordt."""
+        geschiedenis = list(user.get("password_history", []))
+        if user.get("password"):
+            geschiedenis.append(user["password"])
+        user["password_history"] = geschiedenis[-max(1, WACHTWOORD_HERGEBRUIK):]
+        user["password_changed_at"] = utc_now().isoformat(timespec="seconds")
+
+    # ---------- reservebeheerder ----------
+
+    def reserve_beheerder(self) -> dict | None:
+        """De aangewezen reservebeheerder, of niets als die er niet is."""
+        for user in self.data["users"]:
+            if user.get("reserve") and user.get("active", True) and user["role"] == "beheerder":
+                return user
+        return None
+
+    def wijs_reserve_aan(self, user_id: str, *, actor: dict | None = None) -> dict:
+        """Wijs een reservebeheerder aan die de beheerderstaak kan overnemen."""
+        self._require_admin(actor, "reservebeheerder aanwijzen")
+        user = self.find(user_id)
+        if not user.get("active", True):
+            raise ValueError("Deze gebruiker staat uit; zet het account eerst aan.")
+        if user["role"] != "beheerder":
+            raise ValueError("Een reservebeheerder moet de rol beheerder hebben.")
+        huidige = self.reserve_beheerder()
+        if huidige and huidige["id"] != user_id:
+            huidige["reserve"] = False
+        user["reserve"] = True
+        self._log(actor["display_name"] if actor else user["display_name"],
+                  "reservebeheerder aanwijzen", user["display_name"])
+        self.save()
+        return self.public(user)
+
+    def haal_reserve_weg(self, *, actor: dict | None = None) -> None:
+        """Haal de aanwijzing reservebeheerder weg."""
+        self._require_admin(actor, "reservebeheerder weghalen")
+        huidige = self.reserve_beheerder()
+        if huidige:
+            huidige["reserve"] = False
+            self._log(actor["display_name"] if actor else "?",
+                      "reservebeheerder weghalen", huidige["display_name"])
+            self.save()
+
     def reset_password(self, user_id: str, password: str, *, actor: dict,
-                       must_change_password: bool = True) -> dict:
+                       must_change_password: bool = True, forceer: bool = False) -> dict:
         self._require_admin(actor, "wachtwoord opnieuw instellen")
         user = self.find(user_id)
+        if not forceer:
+            self._controleer_hergebruik(user, password)
+        self._bewaar_wachtwoordgeschiedenis(user)
         user["password"] = hash_password(password)
         user["must_change_password"] = must_change_password
         user["failed_attempts"] = 0
@@ -296,6 +439,8 @@ class AccountsStore:
         if not check_password(user["password"], current):
             self._log(user["display_name"], "eigen wachtwoord wijzigen", result="geweigerd")
             raise AuthError("Het huidige wachtwoord is niet juist.")
+        self._controleer_hergebruik(user, new)
+        self._bewaar_wachtwoordgeschiedenis(user)
         user["password"] = hash_password(new)
         user["must_change_password"] = False
         self._log(user["display_name"], "eigen wachtwoord wijzigen")
@@ -316,6 +461,8 @@ class AccountsStore:
         user = self.find(user_id)
         if user["role"] == "beheerder" and self._active_admins() == 1:
             raise ValueError("Er moet minimaal één actieve beheerder blijven.")
+        if user.get("reserve"):
+            raise ValueError("Dit is de reservebeheerder. Wijs eerst iemand anders als reserve aan.")
         self.data["users"] = [item for item in self.data["users"] if item["id"] != user_id]
         self._log(actor["display_name"], "gebruiker verwijderen", user["display_name"])
         self.save()
@@ -356,6 +503,8 @@ class AccountsStore:
         user["failed_attempts"] = 0
         user["locked_until"] = None
         self._log(user["display_name"], "aanmelden")
+        if wachtwoord_verlopen(user):
+            self._log(user["display_name"], "aanmelden", result="wachtwoord is verlopen")
         self.save()
         return self.public(user)
 

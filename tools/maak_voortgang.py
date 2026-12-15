@@ -72,16 +72,15 @@ STATUS: dict[tuple[str, int], tuple[str, str]] = {
     ("250", 35): ("gedeeltelijk", "tellers in het resultaat en in de voortgang, nog geen aparte tellerweergave"),
     ("250", 36): ("af", "herstel zonder dataverlies: niets wordt overschreven en de tussenstand blijft staan"),
     ("250", 51): ("af", "ruimte begroten per draaidag: nodig, vrij en welk deel van de schijf"),
-    ("250", 92): ("gedeeltelijk", "PBKDF2-HMAC-SHA256 met eigen salt en blokkade na vijf pogingen; verloop- en hergebruikregels ontbreken"),
+    ("250", 92): ("af", "PBKDF2-HMAC-SHA256 met eigen salt en blokkade na vijf pogingen, plus een wachtwoordbeleid: na 365 dagen moet het vervangen worden en de laatste vijf wachtwoorden mogen niet terugkomen"),
     ("250", 93): ("gedeeltelijk", "aanmeldingen staan in het logboek; een melding naar buiten toe is er nog niet"),
     ("250", 99): ("gedeeltelijk", "geweigerde handelingen staan als 'geweigerd' in het logboek; nog geen bericht daarover"),
-    ("250", 101): ("gedeeltelijk", "meerdere beheerders kunnen bestaan en de laatste beheerder is beschermd; een reserve vastleggen ontbreekt"),
-    ("250", 104): ("gedeeltelijk", "het logboek groeit alleen maar aan in de praktijk, maar is nog niet aantoonbaar verzegeld"),
-    ("250", 120): ("gedeeltelijk", "verify_manifest rekent een kopie na; een planning of herinnering daarvoor ontbreekt"),
+    ("250", 101): ("af", "meerdere beheerders kunnen bestaan, de laatste beheerder is beschermd en er kan één reservebeheerder worden aangewezen die de taak kan overnemen; die is tegen verwijderen en uitzetten beschermd"),
+    ("250", 104): ("af", "elke logregel krijgt een eigen zegel in een ketting (SHA-256 over de regel plus het zegel ervoor, met plaatsnummer); het dashboard toont of de ketting klopt en bij welke regel het misgaat"),
+    ("250", 120): ("af", "verify_manifest rekent een kopie na en de software zoekt zelf uit welke kopieën aan hercontrole toe zijn (--verificatieplanning MAP --dagen N, oudste eerst)"),
 }
 
 VOLGENDE_BLOK = [
-    "Koppeling met de planning: per draaidag automatisch de juiste kaarten en mappen klaarzetten (500-boek 241, 242).",
     "Facturatie en administratie: geleverd werk direct doorgeven aan de boekhouding (500-boek 361, 362).",
     "Klantportaal: de klant laat meekijken zonder software op zijn machine (500-boek 481, 482).",
     "Meerdere talen en valuta voor buitenlandse opdrachten (500-boek 461, 462).",
