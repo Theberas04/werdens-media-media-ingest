@@ -266,6 +266,7 @@ def run_screenshots(out_dir: str | Path) -> int:
     capture("controle")
 
     # Een echte mislukte upload: tweede kaart, waarvan het manifest verdwijnt.
+    dashboard.upload_after_var.set(False)
     tweede = build_demo(demo_root, naam="CARD-B")
     dashboard.run_job_sync(
         lambda: ingest_card(tweede["card"], [tweede["ssd_a"], tweede["ssd_b"]],
@@ -276,6 +277,11 @@ def run_screenshots(out_dir: str | Path) -> int:
     queue.add(kopie_b, card_id="CAM-A-002", shoot="Pilot draaidag 1")
     (kopie_b / "WERDENS_MEDIA_SHA256.json").unlink()
     queue.run_pending(online=True)
+    deadline = time.time() + 15
+    while (dashboard.busy or dashboard.jobs.qsize()) and time.time() < deadline:
+        root.update()
+        dashboard.pump_jobs()
+        time.sleep(0.05)
     dashboard.show_view("onedrive")
     capture("onedrive")
 

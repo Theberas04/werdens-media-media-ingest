@@ -33,8 +33,14 @@ class LoginWindow:
         self.on_success = on_success
         self.logo = logo
         self.selected_id = None
-        self.frame = tk.Frame(master, bg=COLORS["background"])
+        self.frame = tk.Frame(master, bg=COLORS["background"], width=900, height=620)
         self.frame.pack(fill="both", expand=True)
+        self.frame.pack_propagate(False)
+        try:
+            master.geometry("900x620")
+            master.minsize(700, 520)
+        except tk.TclError:
+            pass
         if store.needs_setup:
             self._build_setup()
         else:
