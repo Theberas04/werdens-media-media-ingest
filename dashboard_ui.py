@@ -537,15 +537,20 @@ class MediaIngestDashboard:
         self.pauze_button.configure(text="Pauzeren")
         rust = float(self.settings.get("file_delay_seconds"))
         plafond = float(self.settings.get("max_megabytes_per_second")) or None
+        # Alles wat met tkinter te maken heeft wordt hier op de hoofddraad gelezen;
+        # de taak zelf loopt in een werkdraad en mag geen venster aanraken.
+        overslaan = bool(self.skip_system_var.get())
+        hervatten = bool(self.settings.get("resume_incomplete"))
+        pause_event, cancel_event = self.pause_event, self.cancel_event
         self._launch_job(
             lambda: ingest_card(values["source"], [values["ssd_a"], values["ssd_b"]],
                                 values["card_id"], values["production"],
-                                skip_system_files=self.skip_system_var.get(),
+                                skip_system_files=overslaan,
                                 file_delay_seconds=rust,
                                 max_megabytes_per_second=plafond,
-                                resume=bool(self.settings.get("resume_incomplete")),
-                                pause_event=self.pause_event,
-                                cancel_event=self.cancel_event),
+                                resume=hervatten,
+                                pause_event=pause_event,
+                                cancel_event=cancel_event),
             job_type="ingest",
         )
 
@@ -554,9 +559,10 @@ class MediaIngestDashboard:
         if not values["source"] or not values["ssd_a"] or not values["ssd_b"]:
             self._show_warning("Vul de bronkaart en beide SSD-bestemmingen in.")
             return
+        overslaan = bool(self.skip_system_var.get())
         self._launch_job(
             lambda: ruimte_prognose_opdracht(values["source"], [values["ssd_a"], values["ssd_b"]],
-                                             skip_system_files=self.skip_system_var.get()),
+                                             skip_system_files=overslaan),
             job_type="ruimte",
         )
 
