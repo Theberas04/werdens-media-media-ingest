@@ -25,6 +25,7 @@ from pathlib import Path
 WACHT_SECONDEN = float(os.environ.get("ISO_BOOT_WACHT", "55"))
 MIN_AANDEEL = 0.15  # deel van het beeld dat in de huisstijlkleur moet zitten
 MIN_TEKST = 0.002  # deel van het beeld dat lichte menu- of uitlegtekst moet zijn
+MENU_MARKERS = ("Deze computer normaal opstarten", "Lees mij eerst", "Uitschakelen")
 
 
 def ppm_naar_png(ppm: Path, png: Path) -> tuple[int, int, bytes]:
@@ -93,8 +94,13 @@ def start_op(iso: Path, uit: Path, modus: str, qemu: str) -> dict:
     uit.mkdir(parents=True, exist_ok=True)
     monitor = uit / f"monitor-{modus}.sock"
     monitor.unlink(missing_ok=True)
+    afdruk = uit / f"opstart-{modus}.ppm"
+    png = uit / f"opstart-{modus}.png"
+    serieel = uit / f"serieel-{modus}.log"
+    serieel.unlink(missing_ok=True)
     opdracht = [qemu, "-m", "1024", "-cdrom", str(iso), "-boot", "d", "-vga", "std",
-                "-display", "none", "-no-reboot", "-monitor", f"unix:{monitor},server,nowait"]
+                "-display", "none", "-no-reboot", "-monitor", f"unix:{monitor},server,nowait",
+                "-serial", f"file:{serieel}"]
     bemoei = []
     gegevensmap = os.environ.get("QEMU_DATA_DIR")
     if gegevensmap:
@@ -111,13 +117,12 @@ def start_op(iso: Path, uit: Path, modus: str, qemu: str) -> dict:
                     "-drive", f"if=pflash,format=raw,readonly=on,file={code}",
                     "-drive", f"if=pflash,format=raw,file={vars_kopie}",
                     "-cdrom", str(iso), "-boot", "d", "-vga", "std", "-display", "none",
-                    "-no-reboot", "-monitor", f"unix:{monitor},server,nowait"]
+                    "-no-reboot", "-monitor", f"unix:{monitor},server,nowait",
+                    "-serial", f"file:{serieel}"]
     opdracht[1:1] = bemoei
     # Op een systeem waar QEMU niet in de standaardmap staat (bijvoorbeeld een eigen
     # uitpaksel) kan de gegevensmap via de omgeving worden meegegeven.
     proces = subprocess.Popen(opdracht, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-    afdruk = uit / f"opstart-{modus}.ppm"
-    png = uit / f"opstart-{modus}.png"
     verbinding: socket.socket | None = None
     try:
         einde = time.time() + WACHT_SECONDEN
@@ -165,7 +170,12 @@ def start_op(iso: Path, uit: Path, modus: str, qemu: str) -> dict:
     breedte, hoogte, pixels = ppm_naar_png(afdruk, png)
     analyse = beeld_analyse(pixels)
     afdruk.unlink(missing_ok=True)
-    analyse.update({"modus": modus, "beeld": str(png), "breedte": breedte, "hoogte": hoogte})
+    log = serieel.read_text(encoding="utf-8", errors="replace") if serieel.exists() else ""
+    fouten = [regel.strip() for regel in log.splitlines() if regel.strip().startswith("error:")]
+    analyse.update({"modus": modus, "beeld": str(png), "breedte": breedte, "hoogte": hoogte,
+                    "serieel": str(serieel),
+                    "menu_gevonden": all(marker in log for marker in MENU_MARKERS),
+                    "fouten": sorted(set(fouten))[:5]})
     return analyse
 
 
@@ -186,6 +196,14 @@ def main() -> int:
         if uitkomst.get("fout") or uitkomst.get("overgeslagen"):
             if uitkomst.get("fout"):
                 mislukt.append(modus)
+            continue
+        if uitkomst.get("fouten"):
+            print(f"FOUT: {modus} meldde fouten tijdens het opstarten: {uitkomst['fouten']}", flush=True)
+            mislukt.append(modus)
+            continue
+        if not uitkomst.get("menu_gevonden"):
+            print(f"FOUT: {modus} toont het menu niet (seriele uitvoer mist de menuregels)", flush=True)
+            mislukt.append(modus)
             continue
         if uitkomst["aandeel_huisstijl"] < MIN_AANDEEL:
             print(f"FOUT: {modus} toont geen opstartmenu in de huisstijl "

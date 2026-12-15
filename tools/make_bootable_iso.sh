@@ -24,8 +24,9 @@ for bestand in "$GRUB_LIB/i386-pc" "$GRUB_LIB/x86_64-efi"; do
   [ -d "$bestand" ] || { echo "FOUT: GRUB-modules ontbreken: $bestand" >&2; exit 2; }
 done
 
-BOOT_MODULES="biosdisk iso9660 part_msdos part_gpt search search_label search_fs_file normal configfile linux loopback chain echo test cat sleep halt reboot png gfxterm gfxterm_background all_video font vbe videoinfo"
-EFI_MODULES="iso9660 part_msdos part_gpt search search_label search_fs_file normal configfile linux loopback chain echo test cat sleep halt reboot png gfxterm gfxterm_background all_video font videoinfo efi_gop"
+GRUB_MODULES="iso9660 part_msdos part_gpt search search_fs_file search_fs_uuid search_label normal configfile linux loopback chain echo test cat sleep halt reboot ls read png gfxterm gfxterm_background gfxmenu font videoinfo all_video video video_bochs fat exfat ntfs ext2 serial terminal"
+BOOT_MODULES="$GRUB_MODULES biosdisk vbe"
+EFI_MODULES="$GRUB_MODULES efi_gop"
 
 werk="$(mktemp -d)"
 trap 'rm -rf "$werk"' EXIT
@@ -34,19 +35,16 @@ mkdir -p "$STAGING/boot/grub"
 
 cat > "$STAGING/boot/grub/efi-inspring.cfg" <<'EFI'
 # Zoek de schijf en lees het echte menu.
-# Er wordt gezocht op LEESMIJ.TXT: dat bestand staat alleen op deze schijf en
-# niet in het eigen opstartgeheugen, zodat dit bestand zichzelf niet opnieuw leest.
+# Er wordt gezocht op LEESMIJ.TXT: dat bestand staat alleen op deze schijf en niet
+# in het eigen opstartgeheugen, zodat dit bestand zichzelf niet opnieuw leest.
 insmod iso9660
 insmod part_msdos
 insmod part_gpt
 insmod fat
 insmod search_fs_file
-insmod search_label
+insmod normal
 search --no-floppy --set=root --file /LEESMIJ.TXT
-if [ -z "$root" ]; then
-  search --no-floppy --set=root --label WERDENS_MEDIA_INGEST
-fi
-if [ -f ($root)/boot/grub/grub.cfg ]; then
+if [ -f ($root)/LEESMIJ.TXT ]; then
   set prefix=($root)/boot/grub
   export prefix
   configfile ($root)/boot/grub/grub.cfg

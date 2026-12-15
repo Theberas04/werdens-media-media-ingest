@@ -107,9 +107,15 @@ set default=0
 set menu_color_normal=light-gray/black
 set menu_color_highlight=black/green
 {grafisch_blok}
+# Dezelfde tekst ook naar de seriele poort, zodat een bouwpijplijn kan controleren
+# dat het menu werkelijk verschijnt.
+if serial --unit=0 --speed=115200; then
+  terminal_output --append serial
+fi
 insmod part_gpt
 insmod part_msdos
 insmod fat
+insmod exfat
 insmod ntfs
 insmod chain
 insmod search_fs_file
