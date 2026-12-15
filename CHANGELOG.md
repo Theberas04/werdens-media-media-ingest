@@ -1,5 +1,13 @@
 # Wijzigingen
 
+## 0.9.3 — uploadbewijs en verzendrapport
+
+- **Uploadbewijs (`--uploadbewijs WACHTRIJ`).** Per afgeronde upload staat er waar de kopie in de cloud staat, hoeveel mediabestanden er zijn, wanneer het klaar was, en of die kopie nú nog gelijk is aan het manifest. Staat de map er niet meer of is er iets gewijzigd, dan zegt het bewijs dat met zoveel woorden en waarschuwt het voordat je de SSD-kopie laat vervallen.
+- **Verzendrapport (`--verzendrapport WACHTRIJ`).** Elke upload op een rij met klant, productie, kaart, doelpad, omvang, tijdstip en de uitkomst van de controle, plus de mislukte taken met hun fout en het aantal pogingen.
+- **Een uploadtaak onthoudt nu waar de kopie terechtkwam**, zodat een bewijs later niet afhangt van het padsjabloon van dat moment; taken van vóór deze versie krijgen met `--onedrive-map` alsnog hun pad, en anders staat er eerlijk "onbekend" in plaats van een gegokt pad.
+- **Media en manifest worden apart geteld.** "1 mediabestand(en) en het manifest" in plaats van een getal waarin het manifest als beeldmateriaal meetelt.
+- 18 nieuwe tests, waaronder een echte uploadronde naar een OneDrive-map, een gewijzigde cloudkopie en een mislukte upload met drie pogingen.
+
 ## 0.9.2 — rapporten
 
 > Deze uitgave bevat ook het werk dat onder 0.9.0 (onderdelenlijst, ontwerp, tellers tijdens de

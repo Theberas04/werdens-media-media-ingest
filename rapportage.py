@@ -221,3 +221,169 @@ def schrijf_rapport(pad: str | Path, inhoud: str) -> Path:
     bestemming.parent.mkdir(parents=True, exist_ok=True)
     bestemming.write_text(inhoud, encoding="utf-8")
     return bestemming
+
+
+# --- uploads: bewijs dat de cloudkopie er is, en wat waarheen ging ---------
+
+def lees_wachtrij(pad: str | Path) -> dict:
+    """Lees de uploadwachtrij (het bestand dat de app zelf bijhoudt)."""
+    bestand = Path(pad).expanduser()
+    if not bestand.is_file():
+        raise ValueError(f"Geen wachtrijbestand: {bestand}")
+    try:
+        inhoud = json.loads(bestand.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as fout:
+        raise ValueError(f"Onleesbare wachtrij: {fout}") from fout
+    taken = inhoud.get("jobs")
+    if not isinstance(taken, list):
+        raise ValueError("De wachtrij heeft geen takenlijst.")
+    return inhoud
+
+
+def _tijd(iso: object) -> str:
+    moment = _moment(iso)
+    return moment.astimezone().strftime("%d-%m-%Y %H:%M") if moment else ""
+
+
+def _doel_van(taak: dict, onedrive_map: str | Path | None, sjabloon: str) -> tuple[str, str]:
+    """Het doelpad van een uploadtaak plus hoe zeker we daarvan zijn."""
+    vastgelegd = str(taak.get("target") or "").strip()
+    if vastgelegd:
+        return vastgelegd, "vastgelegd bij de upload"
+    if not onedrive_map:
+        return "", "onbekend (deze taak is van vóór het vastleggen van het doelpad; geef --onedrive-map mee)"
+    try:
+        from onedrive import UploadQueue
+
+        wachtrij = UploadQueue("niet-gebruikt.json", onedrive_root=onedrive_map,
+                               remote_template=sjabloon)
+        return str(wachtrij.remote_target(taak)), "opnieuw berekend uit het padsjabloon"
+    except Exception as fout:  # pragma: no cover - alleen bij een kapot sjabloon
+        return "", f"kon niet berekend worden ({fout})"
+
+
+def controleer_doel(doel: str | Path) -> dict:
+    """Kijk of de kopie op het doel er nog is en nog bij het manifest hoort."""
+    from werdens_media_ingest import verify_manifest
+
+    map_ = Path(doel)
+    if not str(doel).strip():
+        return {"status": "onbekend", "melding": "Geen doelpad bekend."}
+    if not map_.is_dir():
+        return {"status": "ontbreekt", "melding": f"De map staat niet (meer) op deze computer: {map_}"}
+    manifest = map_ / MANIFEST
+    if not manifest.is_file():
+        return {"status": "zonder manifest",
+                "melding": f"Wel de map, maar geen {MANIFEST}; niet te controleren."}
+    uitslag = verify_manifest(manifest)
+    if uitslag.get("status") == "verified":
+        return {"status": "in orde", "melding": "Alle bestanden komen overeen met het manifest."}
+    return {"status": "afwijking",
+            "melding": str(uitslag.get("reason") or "Er is een verschil met het manifest.")}
+
+
+def uploadbewijs(pad: str | Path, *, job_id: str = "", onedrive_map: str | Path | None = None,
+                 sjabloon: str = "{productie}/{kaart}", controleer: bool = True,
+                 klant: str = "") -> str:
+    """Bewijs dat de cloudkopie er is: per voltooide upload wat er staat en of het klopt."""
+    wachtrij = lees_wachtrij(pad)
+    taken = [taak for taak in wachtrij["jobs"] if isinstance(taak, dict)]
+    if job_id:
+        taken = [taak for taak in taken if taak.get("id") == job_id]
+        if not taken:
+            raise ValueError(f"Geen uploadtaak met id {job_id} in de wachtrij.")
+    voltooid = [taak for taak in taken if taak.get("status") == "voltooid"]
+    regels = [
+        "# Uploadbewijs",
+        "",
+        f"Gemaakt op {datetime.now().astimezone().strftime('%d-%m-%Y %H:%M')}",
+        "",
+    ]
+    if not voltooid:
+        regels += ["Nog geen upload afgerond; er valt niets te bevestigen.", ""]
+        return "\n".join(regels)
+    regels += [
+        f"Hieronder staat per afgeronde upload waar de kopie in de cloud staat en of die kopie nog "
+        f"klopt. {len(voltooid)} van {len(taken)} taak(en) is voltooid.",
+        "",
+    ]
+    onvolledig: list[str] = []
+    for taak in voltooid:
+        doel, herkomst = _doel_van(taak, onedrive_map, sjabloon)
+        uitslag = controleer_doel(doel) if controleer else {"status": "niet nagekeken", "melding": ""}
+        media = taak.get("media_files")
+        aantal = (f"{media} mediabestand(en) en het manifest" if isinstance(media, int)
+                  else f"{taak.get('files') or 0} bestand(en)")
+        regels += [
+            f"## {taak.get('card_id') or 'onbekend'} — {taak.get('shoot') or 'zonder productie'}",
+            "",
+            f"- Klant: {taak.get('klant') or klant or 'niet ingevuld'}",
+            f"- Doel in de cloud: `{doel or 'onbekend'}` ({herkomst})",
+            f"- Geüpload: {aantal}, samen {omvang(taak.get('bytes') or 0)}",
+            f"- Afgerond op: {_tijd(taak.get('completed_utc')) or 'onbekend'}",
+            f"- Kopie nu: **{uitslag['status']}**"
+            + (f" — {uitslag['melding']}" if uitslag.get("melding") else ""),
+            "",
+        ]
+        if uitslag["status"] != "in orde":
+            onvolledig.append(f"{taak.get('card_id') or 'onbekend'}: {uitslag['status']}")
+    if onvolledig:
+        regels += ["> Let op: niet elke kopie is nu als in orde bevestigd — " + "; ".join(onvolledig)
+                   + ". Controleer dit voordat je de SSD-kopie als reserve laat vervallen.", ""]
+    regels += ["Met de controlewaarde in het manifest kun je dit zelf narekenen: open een "
+               "opdrachtvenster in de map op de cloud en gebruik "
+               "`certutil -hashfile \"bestandsnaam\" SHA256`.", ""]
+    return "\n".join(regels)
+
+
+def verzendrapport(pad: str | Path, *, onedrive_map: str | Path | None = None,
+                   sjabloon: str = "{productie}/{kaart}", controleer: bool = True) -> str:
+    """Wat is waarheen gegaan: elke uploadtaak met doel, omvang, status en controlesom."""
+    wachtrij = lees_wachtrij(pad)
+    taken = [taak for taak in wachtrij["jobs"] if isinstance(taak, dict)]
+    per_status: dict[str, int] = {}
+    for taak in taken:
+        sleutel = str(taak.get("status") or "onbekend")
+        per_status[sleutel] = per_status.get(sleutel, 0) + 1
+    verzonden = sum(int(taak.get("media_bytes") if taak.get("media_bytes") is not None
+                        else (taak.get("bytes") or 0))
+                    for taak in taken if taak.get("status") == "voltooid")
+    regels = [
+        "# Verzendrapport",
+        "",
+        f"Gemaakt op {datetime.now().astimezone().strftime('%d-%m-%Y %H:%M')}",
+        "",
+        f"- Taken in de wachtrij: **{len(taken)}**",
+    ]
+    for status, aantal in sorted(per_status.items()):
+        regels.append(f"- {status}: **{aantal}**")
+    regels += [
+        f"- Verzonden: **{omvang(verzonden)}** in {per_status.get('voltooid', 0)} upload(s)",
+        "",
+        "| Kaart | Klant | Productie | Status | Doel | Bestanden | Omvang | Afgerond | Kopie |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for taak in taken:
+        doel, _herkomst = _doel_van(taak, onedrive_map, sjabloon)
+        if taak.get("status") == "voltooid" and controleer:
+            kopie = controleer_doel(doel)["status"]
+        elif taak.get("status") == "voltooid":
+            kopie = "niet nagekeken"
+        else:
+            kopie = "—"
+        regels.append(
+            f"| {taak.get('card_id') or '—'} | {taak.get('klant') or '—'} | "
+            f"{taak.get('shoot') or '—'} | {taak.get('status') or '—'} | `{doel or '—'}` | "
+            f"{taak.get('media_files') if taak.get('media_files') is not None else '—'} | "
+            f"{omvang(taak.get('media_bytes') if taak.get('media_bytes') is not None else (taak.get('bytes') or 0)) if taak.get('bytes') is not None else '—'} | "
+            f"{_tijd(taak.get('completed_utc')) or '—'} | {kopie} |")
+    regels.append("")
+    mislukt = [taak for taak in taken if str(taak.get("status")) == "mislukt"]
+    if mislukt:
+        regels += ["## Niet gelukt", ""]
+        for taak in mislukt:
+            regels.append(f"- {taak.get('card_id') or 'onbekend'}: {taak.get('last_error') or 'onbekende fout'} "
+                          f"(pogingen: {taak.get('attempts') or 0})")
+        regels.append("")
+    return "\n".join(regels)
+

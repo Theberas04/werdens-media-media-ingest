@@ -48,7 +48,9 @@ MODULES: list[tuple[str, str, str]] = [
                      "rekenen en een akkoordblok; zonder internet, javascript of externe bestanden.",
      "klantportaal.py"),
     ("Rapporten", "Maand-, jaar-, klant-, productie- en kaartrapporten uit de manifesteren, met "
-                  "totalen, periode en het pad naar elke gecontroleerde kopie.", "rapportage.py"),
+                  "totalen, periode en het pad naar elke gecontroleerde kopie; plus het uploadbewijs "
+                  "en het verzendrapport uit de uploadwachtrij, met de uitkomst van de controle op de "
+                  "cloudkopie.", "rapportage.py"),
     ("Planning", "De draaiplanning inlezen (CSV of een agenda-bestand), kaarten per dag tonen en "
                  "kaart-ID en productie voorstellen.", "planning.py"),
     ("Tarieven", "Prijslijst per dienst, vaste pakketten, kostenberekening per draaidag en een CSV "

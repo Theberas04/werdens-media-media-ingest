@@ -888,6 +888,15 @@ def main() -> None:
     parser.add_argument("--maand", help="Maand voor het maandrapport (jjjj-mm)")
     parser.add_argument("--jaar", help="Jaar voor het jaarrapport (jjjj)")
     parser.add_argument("--rapport-uit", metavar="BESTAND", help="Schrijf het rapport naar dit bestand")
+    parser.add_argument("--uploadbewijs", metavar="WACHTRIJ",
+                        help="Bevestig per afgeronde upload waar de cloudkopie staat en of die nog klopt")
+    parser.add_argument("--verzendrapport", metavar="WACHTRIJ",
+                        help="Wat is waarheen gegaan: elke upload met doel, omvang, status en controlesom")
+    parser.add_argument("--job", default="", metavar="ID", help="Beperk het uploadbewijs tot één uploadtaak")
+    parser.add_argument("--onedrive-map", metavar="MAP",
+                        help="De OneDrive-map, om het doelpad van oudere taken opnieuw te berekenen")
+    parser.add_argument("--padsjabloon", default="{productie}/{kaart}",
+                        help="Padsjabloon voor de cloudmap (standaard {productie}/{kaart})")
     args = parser.parse_args()
     if args.controleer:
         if any((args.bron, args.doel, args.kaart, args.productie)):
@@ -896,6 +905,24 @@ def main() -> None:
             print(json.dumps(verify_manifest(args.controleer), ensure_ascii=False, indent=2))
         except Exception as exc:
             parser.exit(2, f"FOUT: {exc}\n")
+        return
+    if args.uploadbewijs or args.verzendrapport:
+        from rapportage import schrijf_rapport, uploadbewijs, verzendrapport
+
+        try:
+            if args.uploadbewijs:
+                inhoud = uploadbewijs(args.uploadbewijs, job_id=args.job,
+                                      onedrive_map=args.onedrive_map, sjabloon=args.padsjabloon,
+                                      klant=args.klant)
+            else:
+                inhoud = verzendrapport(args.verzendrapport, onedrive_map=args.onedrive_map,
+                                        sjabloon=args.padsjabloon)
+        except Exception as exc:
+            parser.exit(2, f"FOUT: {exc}\n")
+        if args.rapport_uit:
+            print(str(schrijf_rapport(args.rapport_uit, inhoud)))
+        else:
+            print(inhoud)
         return
     if args.rapport:
         from rapportage import maak_rapport, schrijf_rapport, totalen, verzamel
