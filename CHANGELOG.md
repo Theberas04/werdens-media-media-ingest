@@ -2,6 +2,10 @@
 
 ## 0.9.2 — rapporten
 
+> Deze uitgave bevat ook het werk dat onder 0.9.0 (onderdelenlijst, ontwerp, tellers tijdens de
+> ingest) en 0.9.1 (klantportaal) is gebouwd. Die twee kregen geen eigen uitgave: de pijplijn kon
+> vanwege een leesrecht op de workflow geen release aanmaken, en dat is hier verholpen.
+
 - **Rapporten uit de manifesteren (`--rapport maand|jaar|klant|productie|kaart|alles`).** Geef met `--rapport-map` een of meer mappen op met gecontroleerde kopieën; de rapporten lezen de manifesteren en tellen wat er werkelijk staat: opleveringen, bestanden, omvang, kaarten, klanten en de periode. Naar het scherm of met `--rapport-uit` naar een markdownbestand, met een samenvatting als json.
 - **De klant hoort in het manifest.** `--opdrachtgever "Naam"` zet de klant in het manifest, zodat een klantrapport alleen die klant laat zien (en zo ook op het klantportaal komt te staan). Een manifest van vóór deze versie blijft eerlijk onder "zonder klant" staan in plaats van bij een verzonnen klant.
 - Een kapot of ontbrekend manifest wordt overgeslagen en geteld, niet geraden; overgeslagen en mislukte bestanden staan als waarschuwing in het rapport.
