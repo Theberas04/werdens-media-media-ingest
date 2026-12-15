@@ -1,5 +1,12 @@
 # Wijzigingen
 
+## 0.7.3 — koppeling met de draaiplanning
+
+- **Planning inlezen (CSV of ICS).** De software leest de draaiplanning van de zaak: een spreadsheet met puntkomma's (kolommen datum, productie, kaart, operator, klant, bestemming) of een agenda-bestand. Meerdere kaarten per draaidag mogen, gescheiden door een komma of spatie.
+- **Kaart-ID en productie worden aangevuld** vanuit de planning zodra je één van de twee invult; wat je zelf hebt ingevuld blijft staan. Zonder duidelijke draaidag zegt de software dat er een keuze nodig is in plaats van te gokken.
+- **Draaidag van vandaag** in één oogopslag: het dashboard toont met de knop **Planning inlezen…** de draaidagen van die dag met kaarten, operator en klant; op de opdrachtregel doet `--planning BESTAND --datum 2026-12-15` hetzelfde.
+- Regels zonder leesbare datum of zonder productie worden overgeslagen, met de reden erbij; er verdwijnt niets stil.
+
 ## 0.7.2 — instellingen in twee kolommen
 
 - Het instellingenscherm staat nu in twee kolommen: links de OneDrive-map en de uploadkeuzes, rechts het tempo, de schijfcontrole, het afleverbewijs en de meldingen. Alle instellingen zijn in één oogopslag te zien zonder te schuiven; de teksten zijn korter gemaakt zodat niets buiten de kaart valt. Dezelfde uitleg staat nu onder de rechterkolom.
