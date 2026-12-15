@@ -116,6 +116,31 @@ class AfleverbewijsTests(unittest.TestCase):
 class BewijsMapTests(unittest.TestCase):
     """Het bewijs mag nooit in de map met het manifest komen."""
 
+    def test_bijwerken_van_een_verdwenen_venster_faalt_niet(self):
+        """Het tekstvak kan weg zijn (schermafdrukmodus); dat mag geen fout geven."""
+        import dashboard_ui
+
+        class Klas:
+            def __init__(self):
+                class Houder:
+                    pass
+
+                houder = Houder()
+
+                class StukVak:
+                    def configure(self, **_kw):
+                        raise RuntimeError("invalid command name")
+
+                houder.text_widget = StukVak()
+                self.ingest_result = houder
+                self.ingest_result_text = ""
+
+        klas = Klas()
+        dashboard_ui.MediaIngestDashboard._toon_bewijspaden(
+            klas, {"pdf": "C:/bewijs.pdf", "csv": "C:/hash.csv"})
+        self.assertIn("C:/bewijs.pdf", klas.ingest_result_text)
+
+
     class NepDashboard:
         def __init__(self, ingesteld: str = "", doelen: list[str] | None = None):
             self.settings = {"delivery_folder": ingesteld}
