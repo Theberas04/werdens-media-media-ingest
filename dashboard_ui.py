@@ -21,7 +21,7 @@ from accounts import allowed_views, can, role_label
 from app_settings import SettingsStore
 from delivery_report import bewijs_bij_ingest
 from history import bewaar_ingest, week_samenvatting
-from notifications import Melder
+from notifications import Melder, machine_naam
 from onedrive import STATUS_MISLUKT, STATUS_VOLTOOID, STATUS_WACHTEND, UploadError, UploadQueue
 from werdens_media_ingest import ingest_card, ruimte_prognose_opdracht, verify_manifest
 
@@ -35,7 +35,7 @@ VIEWS = (
     ("users", "Gebruikers"),
     ("audit", "Logboek"),
 )
-APP_VERSION = "0.8.2"
+APP_VERSION = "0.8.3"
 COLORS = {
     "background": "#f4f7fb",
     "surface": "#ffffff",
@@ -743,6 +743,19 @@ class MediaIngestDashboard:
         else:
             self.status_var.set(f"Melding niet verstuurd: {uitkomst.get('fout', 'onbekende reden')}")
 
+    def _meld_geweigerd(self, handeling: str) -> None:
+        """Laat de beheerder weten dat iemand iets probeerde wat zijn rol niet mag."""
+        try:
+            uitkomst = self._melder().meld_geweigerde_handeling(
+                naam=self.session.get("display_name", "?"),
+                rol=role_label(self.session.get("role", "?")),
+                handeling=handeling.replace("_", " "),
+                machine=machine_naam())
+        except Exception as fout:  # noqa: BLE001 - een melding mag nooit de app laten vallen
+            self.status_var.set(f"Melding niet verstuurd: {fout}")
+            return
+        self._meld_uitkomst(uitkomst)
+
     def _verwerk_geschiedenis(self, resultaat: dict) -> None:
         """Leg de ingest vast in de geschiedenis en meld het als er iets misging."""
         try:
@@ -1293,6 +1306,10 @@ class MediaIngestDashboard:
                 master=self.root, value=bool(self.settings.get("delivery_screenshot"))),
             "notify_on_failure": tk.BooleanVar(
                 master=self.root, value=bool(self.settings.get("notify_on_failure"))),
+            "notify_on_signin": tk.BooleanVar(
+                master=self.root, value=bool(self.settings.get("notify_on_signin"))),
+            "notify_on_denied": tk.BooleanVar(
+                master=self.root, value=bool(self.settings.get("notify_on_denied"))),
         }
         for sleutel, tekst in (("auto_upload", "Na een geslaagde ingest automatisch uploaden naar OneDrive"),
                                ("require_ingest_confirmation", "Bij elke ingest een bevestiging vragen"),
@@ -1302,6 +1319,8 @@ class MediaIngestDashboard:
                                ("write_delivery_report", "Na elke ingest automatisch een afleverbewijs (PDF) en hashlijst (CSV) maken"),
                                ("delivery_screenshot", "De schermafdruk van het resultaat in het afleverbewijs zetten"),
                                ("notify_on_failure", "Melden wanneer een controle of ingest mislukt"),
+                               ("notify_on_signin", "Melden bij elke geslaagde aanmelding"),
+                               ("notify_on_denied", "Melden wanneer iemand iets probeert dat zijn rol niet mag"),
                                ("resume_incomplete", "Na een onderbreking verdergaan waar de ingest gebleven was")):
             tk.Checkbutton(kaart, text=tekst, variable=self.instelling_checks[sleutel],
                            bg=COLORS["surface"], activebackground=COLORS["surface"], fg=COLORS["text"],
@@ -1567,6 +1586,8 @@ class MediaIngestDashboard:
             resultaat = functie(*argumenten, actor=self.session, **sleutels)
         except (PermissionError, ValueError, KeyError) as fout:
             self.users_melding.configure(text=str(fout), fg=COLORS["danger"])
+            if isinstance(fout, PermissionError):
+                self._meld_geweigerd(functie.__name__)
             return None
         self._refresh_users()
         return resultaat

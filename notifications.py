@@ -22,6 +22,17 @@ CHEAPCONNECT_URL = "https://account.cheapconnect.net/API/v1/sms/SendSMS"
 WEBHOOK_TIJD = 15
 
 
+def machine_naam() -> str:
+    """Naam van deze machine, zodat een melding te plaatsen is."""
+    try:
+        import socket
+
+        naam = socket.gethostname().strip()
+    except OSError:
+        naam = ""
+    return naam or "onbekende machine"
+
+
 def _open(url: str, data: bytes | None, headers: dict[str, str], timeout: int,
           opener: Callable) -> tuple[int, str]:
     verzoek = urllib.request.Request(url, data=data, headers=headers, method="POST" if data else "GET")
@@ -122,6 +133,34 @@ class Melder:
 
     def meld_samenvatting(self, samenvatting: dict) -> dict:
         return self.stuur("Weekoverzicht media-inname", samenvatting_tekst(samenvatting))
+
+    def meld_aanmelding(self, *, naam: str, rol: str, gelukt: bool, reden: str = "",
+                        machine: str = "") -> dict:
+        """Meld dat iemand zich aanmeldt — of dat het niet lukte.
+
+        Een geslaagde aanmelding is alleen interessant als de beheerder dat zelf
+        aanzet (``notify_on_signin``); een mislukte poging is dat wel, want dat
+        kan op een verkeerd of geraden wachtwoord wijzen.
+        """
+        if gelukt and not self.settings.get("notify_on_signin"):
+            return {"verstuurd": False, "fout": "Meldingen bij aanmelden staan uit.", "kanaal": "uit"}
+        where = f"\nMachine: {machine}" if machine else ""
+        if gelukt:
+            return self.stuur(f"Aanmelding: {naam}",
+                              f"Rol: {rol}\nAangemeld.{where}")
+        return self.stuur(f"Mislukte aanmelding: {naam}",
+                          f"Rol: {rol}\nReden: {reden or 'onbekend'}{where}\n"
+                          "Controleer of dit klopt; bij herhaling het account tijdelijk uitzetten.")
+
+    def meld_geweigerde_handeling(self, *, naam: str, rol: str, handeling: str,
+                                  machine: str = "") -> dict:
+        """Meld dat iemand iets wilde doen wat zijn rol niet mag."""
+        if not self.settings.get("notify_on_denied"):
+            return {"verstuurd": False, "fout": "Meldingen bij geweigerde handelingen staan uit.",
+                    "kanaal": "uit"}
+        where = f"\nMachine: {machine}" if machine else ""
+        return self.stuur(f"Geweigerde handeling: {naam}",
+                          f"Rol: {rol}\nWilde: {handeling}{where}")
 
 
 def samenvatting_tekst(samenvatting: dict) -> str:

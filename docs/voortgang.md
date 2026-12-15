@@ -6,8 +6,8 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **32**.
-- Gedeeltelijk: **7**.
+- Af: **38**.
+- Gedeeltelijk: **1**.
 - Open: **609**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
@@ -23,6 +23,8 @@ software zit staat op af; twijfel telt als open.
 - **Rustiger kopiëren** (50-boek 10) — rust tussen bestanden en een doorvoerplafond in MB/s
 - **SMART-controle vooraf** (50-boek 11) — schijfcontrole vóór de ingest: gezondheid, slijtage, draaiuren en temperatuur, met een waarschuwing en vervangingsadvies
 - **Ruimteprognose** (50-boek 17) — ruimteprognose per bestemming, ook los te bekijken zonder te kopiëren
+- **Duidelijke wachtrijstatus** (50-boek 21) — de wachtrij toont per taak de status, de pogingen en hoe lang de taak al wacht; de lijst staat op leeftijd, oudste eerst (ook nieuwste-eerst en op kaartnummer)
+- **Cloudmap per klant** (50-boek 23) — de cloudmap is per machine én met een padsjabloon per klant, productie, kaart, datum, jaar en maand in te delen; ontbrekende waarden krijgen een nette plaatsvervanger in plaats van een lege mapnaam
 - **Afleverbewijs als PDF** (50-boek 32) — afleverbewijs als PDF met kaart, productie, bestemmingen, controlelijst en een veld voor de handtekening
 - **Hashlijst als CSV** (50-boek 33) — hashlijst als CSV per draaidag (puntkomma en UTF-8 met BOM, zodat Excel het direct goed opent)
 - **Schermafdruk in het rapport** (50-boek 34) — het resultaatscherm wordt als afbeelding in het afleverbewijs gezet; lukt dat niet, dan staat dat er met de reden
@@ -31,17 +33,21 @@ software zit staat op af; twijfel telt als open.
 - **Wekelijkse samenvatting** (50-boek 37) — weekoverzicht uit de ingestgeschiedenis: kaarten, bestanden, verwerkte terabytes, mislukte innames en mislukte uploads
 - **Parallelle stromen** (250-boek 20) — parallelle stromen: een tot acht bestanden tegelijk, instelbaar per machine en met --stromen op de opdrachtregel
 - **Buffergrootte instellen** (250-boek 21) — buffergrootte instelbaar van 64 kB tot 64 MB (0 = automatisch), op de opdrachtregel met --buffer
+- **Snelheidsmeting per schijf** (250-boek 23) — doorvoer over de hele ingest én per bestemming apart, met het aantal bestanden en de gemeten tijd per schijf; bij te weinig data blijft de snelheid leeg in plaats van verzonnen
 - **Temperatuurbewaking** (250-boek 24) — temperatuurbewaking tijdens de ingest met een instelbare grens en een melding per schijf
 - **Pauzeren en doorgaan** (250-boek 25) — pauzeren, doorgaan en stoppen; de tussenstand blijft bewaard
 - **Bestandsvolgorde per grootte** (250-boek 27) — bestandsvolgorde per machine instelbaar: klein-eerst, groot-eerst of de volgorde van de kaart
 - **Vooraf inventariseren** (250-boek 28) — vooraf inventariseren: bestandslijst, totale omvang en ruimteprognose voor het kopiëren
 - **Tussenstand bewaren** (250-boek 29) — tussenstand bewaren in een journaal per bestemming
+- **Schrijfcache uitzetten** (250-boek 32) — elke schrijfactie wordt geforceerd naar de schijf en met --direct-schrijven wordt de schrijfsysteemcache overgeslagen, zodat ook bij stroomuitval de tussenstand op de schijf staat
 - **Trage kaart melden** (250-boek 33) — waarschuwing als de overdracht onder de twintig MB/s blijft
 - **Doorvoerplafond** (250-boek 34) — doorvoerplafond in MB/s
 - **Herstel zonder dataverlies** (250-boek 36) — herstel zonder dataverlies: niets wordt overschreven en de tussenstand blijft staan
 - **Schijfvervanging voorspellen** (250-boek 41) — vervangingsadvies op basis van slijtage, draaiuren, temperatuur en de gezondheidsmelding van het systeem
 - **Ruimte begroten per draaidag** (250-boek 51) — ruimte begroten per draaidag: nodig, vrij en welk deel van de schijf
 - **Wachtwoordbeleid** (250-boek 92) — PBKDF2-HMAC-SHA256 met eigen salt en blokkade na vijf pogingen, plus een wachtwoordbeleid: na 365 dagen moet het vervangen worden en de laatste vijf wachtwoorden mogen niet terugkomen
+- **Aanmeldmelding** (250-boek 93) — aanmeldingen staan in het logboek én gaan naar buiten: een mislukte aanmelding wordt altijd gemeld (met de reden en de machinenaam), een geslaagde aanmelding alleen als de beheerder dat zelf aanzet
+- **Geweigerde handeling melden** (250-boek 99) — een geweigerde handeling staat als 'geweigerd' in het logboek en gaat als bericht naar de beheerder, met wie het probeerde, zijn rol en wat hij wilde; uit te zetten in de instellingen
 - **Reserve-beheerder** (250-boek 101) — meerdere beheerders kunnen bestaan, de laatste beheerder is beschermd en er kan één reservebeheerder worden aangewezen die de taak kan overnemen; die is tegen verwijderen en uitzetten beschermd
 - **Onveranderlijk logboek** (250-boek 104) — elke logregel krijgt een eigen zegel in een ketting (SHA-256 over de regel plus het zegel ervoor, met plaatsnummer); het dashboard toont of de ketting klopt en bij welke regel het misgaat
 - **Periodieke hercontrole** (250-boek 120) — verify_manifest rekent een kopie na en de software zoekt zelf uit welke kopieën aan hercontrole toe zijn (--verificatieplanning MAP --dagen N, oudste eerst)
@@ -51,13 +57,7 @@ software zit staat op af; twijfel telt als open.
 
 ## Gedeeltelijk af
 
-- **Duidelijke wachtrijstatus** (50-boek 21) — de wachtrij toont de status per taak; sorteren op leeftijd ontbreekt nog
-- **Cloudmap per klant** (50-boek 23) — de cloudmap is per machine instelbaar, nog niet automatisch per klant, productie en datum
-- **Snelheidsmeting per schijf** (250-boek 23) — doorvoer wordt over de hele ingest gemeten, nog niet per schijf apart
-- **Schrijfcache uitzetten** (250-boek 32) — elke schrijfactie wordt geforceerd naar de schijf, maar er is nog geen schakelaar voor de systeemcache
 - **Bestandsteller** (250-boek 35) — tellers in het resultaat en in de voortgang, nog geen aparte tellerweergave
-- **Aanmeldmelding** (250-boek 93) — aanmeldingen staan in het logboek; een melding naar buiten toe is er nog niet
-- **Geweigerde handeling melden** (250-boek 99) — geweigerde handelingen staan als 'geweigerd' in het logboek; nog geen bericht daarover
 
 ## Als eerste aan de beurt
 
@@ -82,9 +82,9 @@ software zit staat op af; twijfel telt als open.
 | 15 | Twee kaarten tegelijk | open |
 | 17 | Ruimteprognose | af |
 | 18 | Extra clouddoelen | open |
-| 21 | Duidelijke wachtrijstatus | gedeeltelijk |
+| 21 | Duidelijke wachtrijstatus | af |
 | 22 | Uploadbewijs per bestand | open |
-| 23 | Cloudmap per klant | gedeeltelijk |
+| 23 | Cloudmap per klant | af |
 | 24 | Netwerkshare als bestemming | open |
 | 25 | Eigen rollen samenstellen | open |
 | 30 | Productietoewijzing per gebruiker | open |
@@ -125,7 +125,7 @@ software zit staat op af; twijfel telt als open.
 | 20 | Parallelle stromen | af |
 | 21 | Buffergrootte instellen | af |
 | 22 | Netwerkopslag als eerste kopie | open |
-| 23 | Snelheidsmeting per schijf | gedeeltelijk |
+| 23 | Snelheidsmeting per schijf | af |
 | 24 | Temperatuurbewaking | af |
 | 25 | Pauzeren en doorgaan | af |
 | 26 | Procesprioriteit | open |
@@ -133,7 +133,7 @@ software zit staat op af; twijfel telt als open.
 | 28 | Vooraf inventariseren | af |
 | 29 | Tussenstand bewaren | af |
 | 31 | Leespatroon optimaliseren | open |
-| 32 | Schrijfcache uitzetten | gedeeltelijk |
+| 32 | Schrijfcache uitzetten | af |
 | 33 | Trage kaart melden | af |
 | 34 | Doorvoerplafond | af |
 | 35 | Bestandsteller | gedeeltelijk |
@@ -183,13 +183,13 @@ software zit staat op af; twijfel telt als open.
 | 90 | Rechten op tijdvenster | open |
 | 91 | Rechten per machine | open |
 | 92 | Wachtwoordbeleid | af |
-| 93 | Aanmeldmelding | gedeeltelijk |
+| 93 | Aanmeldmelding | af |
 | 94 | Vergrendeling bij inactiviteit | open |
 | 95 | Sleutelbeheer | open |
 | 96 | Beveiligde gegevensmap | open |
 | 97 | Back-up van accounts | open |
 | 98 | Noodtoegang | open |
-| 99 | Geweigerde handeling melden | gedeeltelijk |
+| 99 | Geweigerde handeling melden | af |
 | 100 | Rolgeschiedenis | open |
 | 101 | Reserve-beheerder | af |
 | 102 | Machinegebonden licentie | open |

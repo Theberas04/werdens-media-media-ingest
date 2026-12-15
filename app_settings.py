@@ -39,6 +39,8 @@ DEFAULTS: dict = {
     "notify_sms_sender": "",
     "notify_sms_to": "",
     "notify_on_failure": True,
+    "notify_on_signin": False,
+    "notify_on_denied": True,
     "resume_incomplete": True,
 }
 

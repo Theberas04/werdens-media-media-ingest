@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import tkinter as tk
 
-from accounts import ROLES, AccountsStore, AuthError
+from accounts import AccountsStore, AuthError, ROLES
+from notifications import machine_naam
 
 COLORS = {
     "background": "#f4f7fb",
@@ -27,11 +28,12 @@ class LoginWindow:
     actieve gebruikers en aanmelden.
     """
 
-    def __init__(self, master: tk.Misc, store: AccountsStore, on_success, logo=None):
+    def __init__(self, master: tk.Misc, store: AccountsStore, on_success, logo=None, melder=None):
         self.master = master
         self.store = store
         self.on_success = on_success
         self.logo = logo
+        self.melder = melder
         self.selected_id = None
         self.frame = tk.Frame(master, bg=COLORS["background"], width=900, height=620)
         self.frame.pack(fill="both", expand=True)
@@ -157,13 +159,39 @@ class LoginWindow:
         except AuthError as fout:
             self._zeg(str(fout))
             self.wachtwoord.delete(0, "end")
+            self._meld_afgewezen(str(fout))
             return
         except KeyError:
             self._zeg("Deze gebruiker bestaat niet meer. Herstart de software.")
             return
+        self._meld_gelukt(gebruiker)
         self._zeg("Aangemeld.", COLORS["success"])
         self.sluit()
         self.on_success(gebruiker)
+
+    def _meld_gelukt(self, gebruiker: dict) -> None:
+        """Laat naar buiten weten wie zich aanmeldt, als dat is ingesteld."""
+        if self.melder is None:
+            return
+        try:
+            self.melder.meld_aanmelding(naam=gebruiker.get("display_name", "?"),
+                                       rol=gebruiker.get("role_label") or gebruiker.get("role", "?"),
+                                       gelukt=True, machine=machine_naam())
+        except Exception:
+            pass
+
+    def _meld_afgewezen(self, reden: str) -> None:
+        """Meld een mislukte aanmelding; dat kan op een geraden wachtwoord wijzen."""
+        if self.melder is None:
+            return
+        try:
+            naam = "?"
+            if self.selected_id is not None:
+                naam = self.store.find(self.selected_id).get("display_name", "?")
+            self.melder.meld_aanmelding(naam=naam, rol="?", gelukt=False, reden=reden,
+                                        machine=machine_naam())
+        except Exception:
+            pass
 
 
 def rol_labels() -> list[tuple[str, str]]:
