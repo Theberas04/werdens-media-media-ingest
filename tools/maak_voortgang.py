@@ -2,9 +2,11 @@
 """Maakt docs/voortgang.md: de stand van zaken per geselecteerde optie.
 
 De geselecteerde opties zijn de keuzes die Tom in de chat heeft aangevinkt:
-35 nummers uit het 50-boek, 150 nummers uit het 250-boek en de groepen F en M
-uit het 250-boek. De status komt uit een expliciete tabel; alles wat daar niet
-in staat is 'open'. Nooit een optie als af melden zonder onderbouwing.
+35 nummers uit het 50-boek, 150 nummers uit het 250-boek, de groepen F en M uit
+het 250-boek, en uit het 500-boek 50 losse nummers plus 19 hele groepen (A tot en
+met H, J tot en met M, O, P, R tot en met U en W). De status komt uit een
+expliciete tabel; alles wat daar niet in staat is 'open'. Nooit een optie als af
+melden zonder onderbouwing.
 """
 from __future__ import annotations
 
@@ -15,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from make_250_opties_pdf import GROUPS as G250  # noqa: E402
+from make_500_opties_pdf import groepen as groepen500  # noqa: E402
 from make_opties_pdf import GROUPS as G50  # noqa: E402
 
 UIT = ROOT / "docs" / "voortgang.md"
@@ -30,6 +33,12 @@ KEUZE250 = [1, 2, 3, 4, 5, 7, 10, 11, 12, 13, 16, 18, 20, 21, 22, 23, 24, 25, 26
             171, 176, 177, 178, 179, 180, 188, 189, 190, 192, 193, 194, 195, 196, 197, 198, 200,
             201, 202, 203, 223, 228, 229, 230, 232, 233, 236, 237, 238, 239, 240, 246, 249, 250]
 GROEPEN250 = ("F", "M")
+KEUZE500 = [162, 163, 168, 170, 171, 174, 175, 176, 177, 178, 179, 180, 268, 277,
+            322, 323, 324, 325, 327, 328, 330, 331, 333, 339, 340,
+            422, 432, 433, 434, 437, 438, 439, 440,
+            464, 476, 477, 478, 485, 486, 487, 488, 489, 490, 491, 494, 496, 497, 498, 499, 500]
+GROEPEN500 = ("A", "B", "C", "D", "E", "F", "G", "H", "J", "K", "L", "M", "O", "P", "R", "S",
+              "T", "U", "W")
 
 STATUS: dict[tuple[str, int], tuple[str, str]] = {
     ("50", 2): ("af", "leesfoutenrapport per bestand; de rest wordt wel overgezet en gecontroleerd"),
@@ -71,7 +80,7 @@ VOLGENDE_BLOK = [
 
 def titel_per_boek() -> dict[tuple[str, int], tuple[str, str]]:
     uit: dict[tuple[str, int], tuple[str, str]] = {}
-    for boek, groepen in (("50", G50), ("250", G250)):
+    for boek, groepen in (("50", G50), ("250", G250), ("500", groepen500())):
         nummer = 0
         for _letter, _titel, items in groepen:
             for naam, uitleg in items:
@@ -80,10 +89,11 @@ def titel_per_boek() -> dict[tuple[str, int], tuple[str, str]]:
     return uit
 
 
-def groepsnummers(boek_letter: str) -> list[int]:
+def groepsnummers(boek_letter: str, boek: str = "250") -> list[int]:
+    groepen = G250 if boek == "250" else groepen500() if boek == "500" else G50
     nummer = 0
     uit = []
-    for letter, _titel, items in G250:
+    for letter, _titel, items in groepen:
         for _naam, _uitleg in items:
             nummer += 1
             if letter == boek_letter:
@@ -95,8 +105,10 @@ def bouw() -> str:
     titels = titel_per_boek()
     keuze = [("50", n) for n in KEUZE50]
     keuze += [("250", n) for n in KEUZE250]
-    keuze += [("250", n) for letter in GROEPEN250 for n in groepsnummers(letter)]
-    keuze = sorted(set(keuze), key=lambda p: (p[0], p[1]))
+    keuze += [("250", n) for letter in GROEPEN250 for n in groepsnummers(letter, "250")]
+    keuze += [("500", n) for n in KEUZE500]
+    keuze += [("500", n) for letter in GROEPEN500 for n in groepsnummers(letter, "500")]
+    keuze = sorted(set(keuze), key=lambda p: ({"50": 0, "250": 1, "500": 2}[p[0]], p[1]))
 
     af = [k for k in keuze if STATUS.get(k, ("open", ""))[0] == "af"]
     deel = [k for k in keuze if STATUS.get(k, ("open", ""))[0] == "gedeeltelijk"]
@@ -110,14 +122,18 @@ def bouw() -> str:
         "",
         "## Stand van zaken",
         "",
-        f"- Aangevinkt: **{len(keuze)}** opties (35 uit het 50-boek, 150 nummers uit het 250-boek, de groepen F en M uit het 250-boek).",
+        f"- Aangevinkt: **{len(keuze)}** opties — {len(KEUZE50)} uit het 50-boek, "
+        f"{len(set(KEUZE250) | {n for letter in GROEPEN250 for n in groepsnummers(letter, '250')})} "
+        f"uit het 250-boek (losse nummers plus de groepen {' en '.join(GROEPEN250)}), en "
+        f"{len(set(KEUZE500) | {n for letter in GROEPEN500 for n in groepsnummers(letter, '500')})} "
+        f"uit het 500-boek (losse nummers plus {len(GROEPEN500)} hele groepen).",
         f"- Af: **{len(af)}**.",
         f"- Gedeeltelijk: **{len(deel)}**.",
         f"- Open: **{len(open_)}**.",
         "",
         "> Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met",
-        "> rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, en het",
-        "> robuustheidsblok als versie 0.4.0 in de release.",
+        "> rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het",
+        "> robuustheidsblok als versie 0.4.0 en de bootbare schijf als versie 0.5.0 in de release.",
         "",
         "## Af",
         "",
@@ -140,7 +156,7 @@ def bouw() -> str:
     regels += ["", "## Als eerste aan de beurt", ""]
     regels += [f"{i}. {punt}" for i, punt in enumerate(VOLGENDE_BLOK, start=1)]
 
-    for boek, kop in (("50", "50-boek"), ("250", "250-boek")):
+    for boek, kop in (("50", "50-boek"), ("250", "250-boek"), ("500", "500-boek")):
         regels += ["", f"## {kop}", "", "| Nr | Optie | Status |", "| --- | --- | --- |"]
         for sleutel in [k for k in keuze if k[0] == boek]:
             naam, _uitleg = titels[sleutel]

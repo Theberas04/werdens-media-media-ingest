@@ -5,17 +5,22 @@ software zit staat op af; twijfel telt als open.
 
 ## Stand van zaken
 
-- Aangevinkt: **218** opties (35 uit het 50-boek, 150 nummers uit het 250-boek, de groepen F en M uit het 250-boek).
+- Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
 - Af: **12**.
 - Gedeeltelijk: **12**.
-- Open: **194**.
+- Open: **624**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
-> rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, en het
-> robuustheidsblok als versie 0.4.0 in de release.
+> rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
+> robuustheidsblok als versie 0.4.0 en de bootbare schijf als versie 0.5.0 in de release.
 
 ## Af
 
+- **Leesfoutenrapport** (50-boek 2) — leesfoutenrapport per bestand; de rest wordt wel overgezet en gecontroleerd
+- **Bestandsfilters en uitsluitlijsten** (50-boek 4) — systeembestanden, thumbnails en tijdelijke bestanden worden overgeslagen, met eigen patronen
+- **Onderbrekingspunt** (50-boek 9) — onderbrekingspunt met journaal per bestemming; opnieuw starten gaat verder
+- **Rustiger kopiëren** (50-boek 10) — rust tussen bestanden en een doorvoerplafond in MB/s
+- **Ruimteprognose** (50-boek 17) — ruimteprognose per bestemming, ook los te bekijken zonder te kopiëren
 - **Pauzeren en doorgaan** (250-boek 25) — pauzeren, doorgaan en stoppen; de tussenstand blijft bewaard
 - **Vooraf inventariseren** (250-boek 28) — vooraf inventariseren: bestandslijst, totale omvang en ruimteprognose voor het kopiëren
 - **Tussenstand bewaren** (250-boek 29) — tussenstand bewaren in een journaal per bestemming
@@ -23,14 +28,12 @@ software zit staat op af; twijfel telt als open.
 - **Doorvoerplafond** (250-boek 34) — doorvoerplafond in MB/s
 - **Herstel zonder dataverlies** (250-boek 36) — herstel zonder dataverlies: niets wordt overschreven en de tussenstand blijft staan
 - **Ruimte begroten per draaidag** (250-boek 51) — ruimte begroten per draaidag: nodig, vrij en welk deel van de schijf
-- **Leesfoutenrapport** (50-boek 2) — leesfoutenrapport per bestand; de rest wordt wel overgezet en gecontroleerd
-- **Bestandsfilters en uitsluitlijsten** (50-boek 4) — systeembestanden, thumbnails en tijdelijke bestanden worden overgeslagen, met eigen patronen
-- **Onderbrekingspunt** (50-boek 9) — onderbrekingspunt met journaal per bestemming; opnieuw starten gaat verder
-- **Rustiger kopiëren** (50-boek 10) — rust tussen bestanden en een doorvoerplafond in MB/s
-- **Ruimteprognose** (50-boek 17) — ruimteprognose per bestemming, ook los te bekijken zonder te kopiëren
 
 ## Gedeeltelijk af
 
+- **Duidelijke wachtrijstatus** (50-boek 21) — de wachtrij toont de status per taak; sorteren op leeftijd ontbreekt nog
+- **Cloudmap per klant** (50-boek 23) — de cloudmap is per machine instelbaar, nog niet automatisch per klant, productie en datum
+- **Doorzoekbaar logboek** (50-boek 35) — het logboek is er en is volledig; filteren op gebruiker, kaart, productie en datum ontbreekt
 - **Snelheidsmeting per schijf** (250-boek 23) — doorvoer wordt over de hele ingest gemeten, nog niet per schijf apart
 - **Schrijfcache uitzetten** (250-boek 32) — elke schrijfactie wordt geforceerd naar de schijf, maar er is nog geen schakelaar voor de systeemcache
 - **Bestandsteller** (250-boek 35) — tellers in het resultaat en in de voortgang, nog geen aparte tellerweergave
@@ -40,9 +43,6 @@ software zit staat op af; twijfel telt als open.
 - **Reserve-beheerder** (250-boek 101) — meerdere beheerders kunnen bestaan en de laatste beheerder is beschermd; een reserve vastleggen ontbreekt
 - **Onveranderlijk logboek** (250-boek 104) — het logboek groeit alleen maar aan in de praktijk, maar is nog niet aantoonbaar verzegeld
 - **Periodieke hercontrole** (250-boek 120) — verify_manifest rekent een kopie na; een planning of herinnering daarvoor ontbreekt
-- **Duidelijke wachtrijstatus** (50-boek 21) — de wachtrij toont de status per taak; sorteren op leeftijd ontbreekt nog
-- **Cloudmap per klant** (50-boek 23) — de cloudmap is per machine instelbaar, nog niet automatisch per klant, productie en datum
-- **Doorzoekbaar logboek** (50-boek 35) — het logboek is er en is volledig; filteren op gebruiker, kaart, productie en datum ontbreekt
 
 ## Als eerste aan de beurt
 
@@ -280,6 +280,441 @@ software zit staat op af; twijfel telt als open.
 | 246 | Facturatie-overzicht | open |
 | 249 | Opleiding en instructie | open |
 | 250 | Demonstratiemodus | open |
+
+## 500-boek
+
+| Nr | Optie | Status |
+| --- | --- | --- |
+| 1 | Sony CineAlta en FX | open |
+| 2 | ARRI Alexa | open |
+| 3 | RED | open |
+| 4 | Blackmagic Design | open |
+| 5 | Canon C-serie | open |
+| 6 | Panasonic | open |
+| 7 | Nikon | open |
+| 8 | Fujifilm | open |
+| 9 | Leica | open |
+| 10 | DJI | open |
+| 11 | GoPro | open |
+| 12 | Insta360 | open |
+| 13 | Z CAM | open |
+| 14 | Kinefinity | open |
+| 15 | Panavision | open |
+| 16 | Vision Research | open |
+| 17 | Ikegami | open |
+| 18 | Aaton | open |
+| 19 | Atomos-recorders | open |
+| 20 | Sound Devices | open |
+| 21 | ARRIRAW | open |
+| 22 | R3D | open |
+| 23 | BRAW | open |
+| 24 | ProRes 422 | open |
+| 25 | ProRes 4444 | open |
+| 26 | ProRes RAW | open |
+| 27 | DNxHR | open |
+| 28 | X-OCN | open |
+| 29 | XAVC | open |
+| 30 | AVCHD | open |
+| 31 | H.264 | open |
+| 32 | H.265 en HEVC | open |
+| 33 | AV1 | open |
+| 34 | MXF OP1a | open |
+| 35 | MXF OP-Atom | open |
+| 36 | MOV en MP4 | open |
+| 37 | WAV en BWF | open |
+| 38 | AIFF | open |
+| 39 | DPX en EXR | open |
+| 40 | TIFF- en JPEG-reeksen | open |
+| 41 | Microsoft OneDrive | open |
+| 42 | SharePoint | open |
+| 43 | Microsoft Teams | open |
+| 44 | Google Drive | open |
+| 45 | Dropbox | open |
+| 46 | Box | open |
+| 47 | Backblaze B2 | open |
+| 48 | Wasabi | open |
+| 49 | Amazon S3 | open |
+| 50 | Azure Blob | open |
+| 51 | Google Cloud Storage | open |
+| 52 | iCloud Drive | open |
+| 53 | Synology C2 | open |
+| 54 | pCloud | open |
+| 55 | MEGA | open |
+| 56 | Nextcloud | open |
+| 57 | ownCloud | open |
+| 58 | NAS via SMB | open |
+| 59 | Eigen FTP- of SFTP-server | open |
+| 60 | MinIO | open |
+| 61 | Adobe Premiere Pro | open |
+| 62 | DaVinci Resolve | open |
+| 63 | Avid Media Composer | open |
+| 64 | Final Cut Pro | open |
+| 65 | Adobe After Effects | open |
+| 66 | Baselight | open |
+| 67 | Nuke | open |
+| 68 | Silverstack | open |
+| 69 | YoYotta | open |
+| 70 | Hedge OffShoot | open |
+| 71 | ShotPut Pro | open |
+| 72 | Pomfort Livegrade | open |
+| 73 | Frame.io | open |
+| 74 | Vimeo | open |
+| 75 | YouTube | open |
+| 76 | ShotGrid | open |
+| 77 | ftrack | open |
+| 78 | Celtx | open |
+| 79 | StudioBinder | open |
+| 80 | Movie Magic Scheduling | open |
+| 81 | Producent | open |
+| 82 | Productieleider | open |
+| 83 | Productieassistent | open |
+| 84 | Digital Imaging Technician | open |
+| 85 | Datawranger | open |
+| 86 | Editor | open |
+| 87 | Assistent-editor | open |
+| 88 | Kleurist | open |
+| 89 | Geluidsman | open |
+| 90 | Mixage | open |
+| 91 | Regisseur | open |
+| 92 | Director of Photography | open |
+| 93 | Camera-assistent | open |
+| 94 | Script | open |
+| 95 | Klant | open |
+| 96 | Eindredacteur | open |
+| 97 | Omroeptechnicus | open |
+| 98 | IT-beheerder | open |
+| 99 | Stagiair | open |
+| 100 | Externe leverancier | open |
+| 101 | CFexpress Type A | open |
+| 102 | CFexpress Type B | open |
+| 103 | SD UHS-I | open |
+| 104 | SD UHS-II | open |
+| 105 | SD Express | open |
+| 106 | microSD | open |
+| 107 | CFast 2.0 | open |
+| 108 | XQD | open |
+| 109 | SxS | open |
+| 110 | RED MINI-MAG | open |
+| 111 | Codex Compact Drive | open |
+| 112 | ARRI Codex | open |
+| 113 | Atomos SSD | open |
+| 114 | NVMe SSD | open |
+| 115 | SATA SSD | open |
+| 116 | Harddisk | open |
+| 117 | LTO-9 | open |
+| 118 | LTO-8 | open |
+| 119 | USB-stick | open |
+| 120 | Losse camerakaart met eigen formattering | open |
+| 121 | Windows 11 Pro | open |
+| 122 | Windows 10 | open |
+| 123 | Windows Server | open |
+| 124 | macOS Intel | open |
+| 125 | macOS Apple Silicon | open |
+| 126 | Ubuntu LTS | open |
+| 127 | Debian | open |
+| 128 | Rocky Linux | open |
+| 129 | Red Hat Enterprise Linux | open |
+| 130 | Proxmox VE | open |
+| 131 | TrueNAS | open |
+| 132 | Unraid | open |
+| 133 | Docker-container | open |
+| 134 | Windows Subsystem for Linux | open |
+| 135 | Windows in een virtuele machine | open |
+| 136 | Linux in een virtuele machine | open |
+| 137 | Raspberry Pi | open |
+| 138 | Intel NUC | open |
+| 139 | Mini-pc | open |
+| 140 | Laptop op de set | open |
+| 141 | 1 GbE | open |
+| 142 | 2,5 GbE | open |
+| 143 | 10 GbE | open |
+| 144 | 25 GbE | open |
+| 145 | Wifi 6 | open |
+| 146 | Wifi 7 | open |
+| 147 | USB 3.2 | open |
+| 148 | USB4 en Thunderbolt 4 | open |
+| 149 | eSATA | open |
+| 150 | SMB | open |
+| 151 | NFS | open |
+| 152 | AFP | open |
+| 153 | FTP | open |
+| 154 | FTPS | open |
+| 155 | SFTP | open |
+| 156 | WebDAV | open |
+| 157 | S3-API | open |
+| 158 | iSCSI | open |
+| 159 | VPN | open |
+| 160 | Directe kabel tussen twee machines | open |
+| 162 | E-mail via SMTP | open |
+| 163 | Slack | open |
+| 168 | Pushmelding | open |
+| 170 | Statuslampje op de kast | open |
+| 171 | Webhook | open |
+| 174 | Logboekregel | open |
+| 175 | Dagelijkse samenvatting | open |
+| 176 | Wekelijkse samenvatting | open |
+| 177 | Melding bij een fout | open |
+| 178 | Melding bij gereed | open |
+| 179 | Melding bij een volle schijf | open |
+| 180 | Melding bij inactiviteit | open |
+| 181 | Afleverbewijs per draaidag | open |
+| 182 | Hashlijst als spreadsheet | open |
+| 183 | Hashlijst als PDF | open |
+| 184 | Leveringsnota | open |
+| 185 | Weekrapport | open |
+| 186 | Maandrapport | open |
+| 187 | Jaarrapport | open |
+| 188 | Klantrapport | open |
+| 189 | Productierapport | open |
+| 190 | Kaartrapport | open |
+| 191 | Uploadbewijs | open |
+| 192 | Verzendrapport | open |
+| 193 | Uitzonderingenrapport | open |
+| 194 | Fotorapport | open |
+| 195 | Schijflabel | open |
+| 196 | QR-label op de schijf | open |
+| 197 | Inventarislijst | open |
+| 198 | Archiefindex | open |
+| 199 | Onderhoudsrapport | open |
+| 200 | Controlebewijs | open |
+| 201 | SHA-256 | open |
+| 202 | SHA-512 | open |
+| 203 | BLAKE3 | open |
+| 204 | XXH3 | open |
+| 205 | CRC32 | open |
+| 206 | Bestandsgrootte vergelijken | open |
+| 207 | Tijdcode vergelijken | open |
+| 208 | Aantal bestanden vergelijken | open |
+| 209 | Mediavergelijking | open |
+| 210 | Bitvergelijk | open |
+| 211 | Leesfouten registreren | open |
+| 212 | Bestandstype controleren | open |
+| 213 | Metadatacontrole | open |
+| 214 | Gaten in de nummering | open |
+| 215 | Dubbele hashes | open |
+| 216 | Volledige mapvergelijking | open |
+| 217 | Teruglezen na kopiëren | open |
+| 218 | Steekproefcontrole | open |
+| 219 | Oude hashlijsten hergebruiken | open |
+| 220 | Periodieke hercontrole | open |
+| 221 | Uploadvenster | open |
+| 222 | Nachtvenster | open |
+| 223 | Weekendvenster | open |
+| 224 | Draaidagplanning | open |
+| 225 | Weekplanning | open |
+| 226 | Maandplanning | open |
+| 227 | Herinnering | open |
+| 228 | Deadlinebewaking | open |
+| 229 | Aftellen | open |
+| 230 | Verwachte duur | open |
+| 231 | Geschatte wachttijd | open |
+| 232 | Pauzeren | open |
+| 233 | Stille uren | open |
+| 234 | Meldingsstilte | open |
+| 235 | Automatische herstart | open |
+| 236 | Planning importeren | open |
+| 237 | Planning exporteren | open |
+| 238 | Agenda-koppeling | open |
+| 239 | Feestdagen | open |
+| 240 | Zomertijd | open |
+| 241 | Omroep | open |
+| 242 | Nieuws | open |
+| 243 | Sport | open |
+| 244 | Documentaire | open |
+| 245 | Commercieel | open |
+| 246 | Corporate | open |
+| 247 | Bruiloft | open |
+| 248 | Muziekvideo | open |
+| 249 | Speelfilm | open |
+| 250 | Serie | open |
+| 251 | Animatie | open |
+| 252 | Fashion | open |
+| 253 | Vastgoed | open |
+| 254 | Overheid | open |
+| 255 | Onderwijs | open |
+| 256 | Zorg | open |
+| 257 | Sportclub | open |
+| 258 | Kerkgenootschap | open |
+| 259 | Evenement | open |
+| 260 | Livestream | open |
+| 268 | Sessietimeout | open |
+| 277 | Noodtoegang | open |
+| 281 | Aanraakscherm | open |
+| 282 | Toetsenbord | open |
+| 283 | Muis | open |
+| 284 | Barcode-scanner | open |
+| 285 | Labelprinter | open |
+| 286 | Statuslamp | open |
+| 287 | Noodaccu | open |
+| 288 | Temperatuursensor | open |
+| 289 | Kastventilator | open |
+| 290 | Montagebeugel | open |
+| 291 | Kabelgoot | open |
+| 292 | USB-hub | open |
+| 293 | Tweede kaartlezer | open |
+| 294 | Dockingstation | open |
+| 295 | Tweede monitor | open |
+| 296 | Monitorstaander | open |
+| 297 | Kastslot | open |
+| 298 | RFID-lezer | open |
+| 299 | Toetsenbordverlichting | open |
+| 300 | Noodstop | open |
+| 301 | SMART-controle | open |
+| 302 | Temperatuurmeting | open |
+| 303 | Urenteller | open |
+| 304 | Schrijfvolume per schijf | open |
+| 305 | Vervangingsadvies | open |
+| 306 | Schijftest | open |
+| 307 | Leessnelheidstest | open |
+| 308 | Schrijfsnelheidstest | open |
+| 309 | Firmwareversie | open |
+| 310 | Updates | open |
+| 311 | Terugroloptie | open |
+| 312 | Onderhoudslog | open |
+| 313 | Onderhoudsherinnering | open |
+| 314 | Reservelezer | open |
+| 315 | Reserveschijf | open |
+| 316 | Kabeltest | open |
+| 317 | Stofvrij houden | open |
+| 318 | Reiniging | open |
+| 319 | Jaarlijkse keuring | open |
+| 320 | Afschrijving | open |
+| 322 | Stroomuitval | open |
+| 323 | Kaart plots weg | open |
+| 324 | Schijf vol | open |
+| 325 | Leesfout op de kaart | open |
+| 327 | Netwerkstoring | open |
+| 328 | Cloud uitval | open |
+| 330 | Account geblokkeerd | open |
+| 331 | Beschadigde administratie | open |
+| 333 | Gedeeltelijke upload | open |
+| 339 | Antivirusblokkade | open |
+| 340 | Schijf losgeraakt | open |
+| 341 | Sneltoetsen | open |
+| 342 | Donkere modus | open |
+| 343 | Lichte modus | open |
+| 344 | Grote letters | open |
+| 345 | Kleurenblindvriendelijk | open |
+| 346 | Meertalig | open |
+| 347 | Spraakbediening | open |
+| 348 | Aanraakbediening | open |
+| 349 | Muisbediening | open |
+| 350 | Toetsenbordnavigatie | open |
+| 351 | Voortgangsbalk | open |
+| 352 | Voortgang per bestand | open |
+| 353 | Pictogrammen | open |
+| 354 | Uitleg in de app | open |
+| 355 | Eerste-keer-uitleg | open |
+| 356 | Foutmeldingen in gewone taal | open |
+| 357 | Ongedaan maken | open |
+| 358 | Bevestigingsvenster | open |
+| 359 | Schermafdruk maken | open |
+| 360 | Logboek exporteren | open |
+| 361 | Prijslijst per dienst | open |
+| 362 | Kostenberekening per draaidag | open |
+| 363 | Pakketten | open |
+| 364 | Abonnement | open |
+| 365 | Licentie per jaar | open |
+| 366 | Eenmalige licentie | open |
+| 367 | Proefperiode | open |
+| 368 | Servicecontract | open |
+| 369 | Serviceafspraken | open |
+| 370 | Meerwerk | open |
+| 371 | Facturatie-overzicht | open |
+| 372 | Kosten per terabyte | open |
+| 373 | Tarief per upload | open |
+| 374 | Prijs per draaidag | open |
+| 375 | Korting bij volume | open |
+| 376 | Offerte-sjabloon | open |
+| 377 | Betalingsvoorwaarden | open |
+| 378 | Winstberekening | open |
+| 379 | Groeiplanning | open |
+| 380 | Investeringsplan | open |
+| 381 | Gebruikershandleiding | open |
+| 382 | Quickstart | open |
+| 383 | Video-instructie | open |
+| 384 | Spiekbriefje | open |
+| 385 | Sticker op de machine | open |
+| 386 | Training op locatie | open |
+| 387 | Online cursus | open |
+| 388 | Oefenomgeving | open |
+| 389 | Testset | open |
+| 390 | Veelgestelde vragen | open |
+| 391 | Foutcode-uitleg | open |
+| 392 | Onderhoudshandleiding | open |
+| 393 | Installatiehandleiding | open |
+| 394 | Netwerkhandleiding | open |
+| 395 | Checklist voor draaidagen | open |
+| 396 | Checklist voor storingen | open |
+| 397 | Rollen-uitleg | open |
+| 398 | Overdrachtsdocument | open |
+| 399 | Release notes | open |
+| 400 | Demonstratie voor klanten | open |
+| 401 | Unittests | open |
+| 402 | Integratietests | open |
+| 403 | Rooktest | open |
+| 404 | Acceptatietest | open |
+| 405 | Testset met echte media | open |
+| 406 | Stresstest | open |
+| 407 | Grote kaart | open |
+| 408 | Kleine bestanden | open |
+| 409 | Veel bestanden in één map | open |
+| 410 | Lange bestandsnamen | open |
+| 411 | Vreemde tekens | open |
+| 412 | Lege bestanden | open |
+| 413 | Beschadigde bestanden | open |
+| 414 | Langzame kaart | open |
+| 415 | Snelheidsmeting | open |
+| 416 | Terugleescontrole | open |
+| 417 | Foutinjectie | open |
+| 418 | Herstarttest | open |
+| 419 | Netwerktest | open |
+| 420 | Regressietest | open |
+| 422 | Cloudarchief | open |
+| 432 | Archieflabel | open |
+| 433 | Juridische bewaring | open |
+| 434 | Einde-project archivering | open |
+| 437 | Archiefrapport | open |
+| 438 | Archiefmelding | open |
+| 439 | Archiefruimte | open |
+| 440 | Archiefbeleid | open |
+| 441 | Leveringsafspraken | open |
+| 442 | Geheimhouding | open |
+| 443 | Gebruiksrecht | open |
+| 444 | Eigendom van materiaal | open |
+| 445 | Bewaarplicht | open |
+| 446 | Uitleverplichting | open |
+| 447 | Aansprakelijkheid | open |
+| 448 | Verzekering | open |
+| 449 | Garantie | open |
+| 450 | Klachtenprocedure | open |
+| 451 | Escalatiepad | open |
+| 452 | Contactpersonen | open |
+| 453 | Responstijden | open |
+| 454 | Onderhoudsvenster | open |
+| 455 | Wijzigingsbeheer | open |
+| 456 | Releasebeleid | open |
+| 457 | Bewaartermijnen per klant | open |
+| 458 | Verwijderafspraken | open |
+| 459 | Meldplicht bij een datalek | open |
+| 460 | Jaarlijkse evaluatie | open |
+| 464 | Noodstroom | open |
+| 476 | Back-up van instellingen | open |
+| 477 | Back-up van het logboek | open |
+| 478 | Hersteltest | open |
+| 485 | Grotere volumes | open |
+| 486 | Snellere netwerken | open |
+| 487 | 8K-materiaal | open |
+| 488 | HDR-workflow | open |
+| 489 | Automatische transcriptie | open |
+| 490 | Beeldherkenning | open |
+| 491 | Scènedetectie | open |
+| 494 | Koppeling met facturatie | open |
+| 496 | Eigen koppelvlak | open |
+| 497 | Webportaal | open |
+| 498 | Mobiele app | open |
+| 499 | Status op afstand | open |
+| 500 | Buitenlandse uitbreiding | open |
 
 ---
 
