@@ -3,33 +3,72 @@
 Een compacte Werdens Media-pilot voor het gecontroleerd innemen van camerakaarten. Er zijn twee manieren om mee te werken: een **desktopdashboard** met kiesbare functies en een **opdrachtregelversie** voor scriptgebruik. Beide kopiëren een kaart naar twee onafhankelijke bestemmingen, vergelijken de inhoud met SHA-256 en bewaren per kopie een controleerbaar manifest. De bronkaart wordt niet gewist of gewijzigd.
 
 [![Build en tests](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml)
-[![Release v0.2.0](https://img.shields.io/badge/release-v0.2.0-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
+[![Release v0.3.0](https://img.shields.io/badge/release-v0.3.0-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
 [![Licentie: alle rechten voorbehouden](https://img.shields.io/badge/licentie-alle%20rechten%20voorbehouden-55657f)](#licentie)
 
-[![Dashboard met kiesbare functies](docs/screenshots/dashboard-overzicht.png)](docs/screenshots/dashboard-overzicht.png)
+[![Aanmelden met een rol](docs/screenshots/dashboard-aanmelden.png)](docs/screenshots/dashboard-aanmelden.png)
+
+## Aanmelden en rollen
+
+Vóór het dashboard opent, kiest de gebruiker zijn naam en vult het wachtwoord in. Wat daarna zichtbaar en toegestaan is, hangt af van de rol. Er is geen server nodig: accounts staan lokaal op de machine.
+
+| Rol | Mag innemen | Mag controleren | Mag uploaden | Mag instellen |
+|---|---|---|---|---|
+| Beheerder | ja | ja | ja | ja |
+| Operator | ja | ja | ja | nee |
+| Controleur | nee | ja | nee | nee |
+| Kijker | nee | nee | nee | nee |
+
+- Wachtwoorden worden opgeslagen als PBKDF2-HMAC-SHA256 met 260.000 herhalingen en een eigen salt per gebruiker; er staat nooit een wachtwoord in platte tekst in het bestand.
+- Na vijf mislukte aanmeldingen gaat een account vijf minuten op slot; een beheerder kan het direct ontgrendelen.
+- De laatste actieve beheerder kan zichzelf niet degraderen, uitzetten of verwijderen.
+- Alle aanmeldingen en beheeracties komen in het logboek, inclusief geweigerde pogingen.
+
+![Beheerdersscherm voor gebruikers en rechten](docs/screenshots/dashboard-gebruikers.png)
 
 ## Dashboard
 
-`WerdensMediaIngestDashboard.exe` opent een lokaal Windows-venster met links vier werkruimtes. Er is geen server, account of internetverbinding nodig.
+`WerdensMediaIngestDashboard.exe` opent een lokaal Windows-venster met links de werkruimtes die bij de rol horen. Er is geen internetverbinding nodig voor de ingest zelf.
 
 - **Overzicht** — de veilige workflow in één regel: bronkaart → twee onafhankelijke kopieën → SHA-256-controle.
-- **Nieuwe ingest** — mappen kiezen met Bladeren, kaart-ID en productie invullen, een bevestigingsvakje aanvinken en starten. Het kopiëren en verifiëren loopt op de achtergrond, zodat het venster reageert.
+- **Nieuwe ingest** — mappen kiezen met Bladeren, kaart-ID en productie invullen, bevestigen en starten. Kopiëren en verifiëren loopt op de achtergrond, zodat het venster reageert.
 - **Kopie controleren** — een `WERDENS_MEDIA_SHA256.json` van een eerdere ingest kiezen en de kopie opnieuw laten doorrekenen: ontbrekende, gewijzigde en niet-geregistreerde bestanden worden apart gemeld.
+- **OneDrive** — de uploadwachtrij, de status van de verbinding en de laatste melding per taak.
 - **Documenten** — de handleiding en het bouwplan openen vanuit de app.
+- **Instellingen** — de OneDrive-map, de mapnaam in de cloud, het aantal pogingen en het controle-interval.
+- **Gebruikers** — accounts aanmaken, rollen wijzigen, aan- of uitzetten, wachtwoord opnieuw instellen, ontgrendelen en verwijderen.
+- **Logboek** — wie deed wat, wanneer en met welk resultaat.
 
 | Overzicht | Nieuwe ingest |
 |---|---|
-| ![Dashboardoverzicht met drie functiekaarten](docs/screenshots/dashboard-overzicht.png) | ![Ingestformulier met bronkaart, twee SSD-doelen en veiligheidsbevestiging](docs/screenshots/dashboard-ingest.png) |
+| ![Dashboardoverzicht met functiekaarten](docs/screenshots/dashboard-overzicht.png) | ![Ingestformulier met bronkaart, twee SSD-doelen en veiligheidsbevestiging](docs/screenshots/dashboard-ingest.png) |
 
 | Resultaat van de ingest | Kopie controleren |
 |---|---|
 | ![Resultaatvak met status, kaart-ID en beide manifestpaden](docs/screenshots/dashboard-resultaat.png) | ![Controlescherm met gekozen manifestbestand en geslaagde controle](docs/screenshots/dashboard-controle.png) |
 
-| Afwijkingen worden bij naam gemeld |
-|---|
-| ![Controlescherm met een gewijzigd bestand en een bestand dat niet in het manifest staat](docs/screenshots/dashboard-afwijking.png) |
+| Afwijkingen worden bij naam gemeld | Instellingen |
+|---|---|
+| ![Controlescherm met een gewijzigd bestand en een bestand dat niet in het manifest staat](docs/screenshots/dashboard-afwijking.png) | ![Instellingenscherm met OneDrive-map, cloudmap en uploadgedrag](docs/screenshots/dashboard-instellingen.png) |
+
+| Dezelfde app gezien door een operator | Logboek |
+|---|---|
+| ![Overzicht met minder werkruimtes omdat de rol beperkter is](docs/screenshots/dashboard-rol-operator.png) | ![Logboek met aanmeldingen en beheeracties](docs/screenshots/dashboard-logboek.png) |
 
 Deze beelden komen uit de echte Windows-versie zoals die in de bouwpijplijn wordt gestart; de testbestanden zijn synthetisch en er zijn geen klantmedia te zien.
+
+## OneDrive
+
+Zodra een ingest geslaagd is, kan de app de kopie naar OneDrive zetten. Dat gebeurt via de map die de **OneDrive-desktopapp** op deze pc gesynchroniseerd houdt:
+
+![Uploadwachtrij met een voltooide en een wachtende taak](docs/screenshots/dashboard-onedrive.png)
+
+- **Geen internet?** De taak blijft in de wachtrij staan en er wordt geen poging verbruikt. Zodra de verbinding terug is, gaat hij verder.
+- **Mislukte upload?** De taak telt een poging en toont de echte foutmelding; na het ingestelde aantal pogingen staat hij op mislukt, met een knop om het alsnog te proberen.
+- **Eén kopie naar de cloud.** Beide SSD-kopieën zijn identiek; er gaat één kopie omhoog en de tweede blijft lokaal als vangnet.
+- **De bron wordt nooit opgeruimd.** Er wordt alleen gekopieerd; de SSD-kopie en de kaart blijven staan.
+- **Met echte OneDrive-API** (Graph, met app-registratie) is nog niet gebouwd; deze versie gebruikt de gesynchroniseerde map, zodat er geen sleutels of accountgegevens in de software staan.
+- Accounts, instellingen en de wachtrij staan in `%LOCALAPPDATA%\WerdensMediaMediaIngest` en niet in de programmamap.
 
 ## Opdrachtregel
 
@@ -67,11 +106,11 @@ Open [de nieuwste GitHub Release](https://github.com/Theberas04/werdens-media-me
 - Bij een fout of stroomonderbreking: behandel de ingest als onvolledig en controleer beide doelen. De eerste bestemming kan al afgerond zijn voordat de tweede klaar is.
 - Test eerst met niet-kritische bestanden. Deze pilot is nog niet gevalideerd met fysieke camera's, kaarten of kaartlezers en is niet bedoeld als bewezen productieworkflow.
 
-## Wat v0.2 wel en niet doet
+## Wat v0.3 wel en niet doet
 
-**Wel:** dashboard met kiesbare functies, volledige directorystructuur kopiëren naar twee doelen, SHA-256-hashes vergelijken, manifest schrijven, een bestaande kopie opnieuw controleren, bron ongemoeid laten en bestaande kaart/productie-mappen niet overschrijven.
+**Wel:** aanmelden met rollen en rechten, gebruikersbeheer door de beheerder, een logboek, instellingen per machine, dashboard met kiesbare functies, volledige directorystructuur kopiëren naar twee doelen, SHA-256-hashes vergelijken, manifest schrijven, een bestaande kopie opnieuw controleren, uploaden naar OneDrive via de gesynchroniseerde map (ook uitgesteld als er geen internet is), bron ongemoeid laten en bestaande kaart/productie-mappen niet overschrijven.
 
-**Nog niet:** automatische kaartdetectie, camera-profielen, proxies, cloudupload, opslagversleuteling, voortgangspercentage per bestand, hervatten na onderbreking en een indeling voor een vast aanraakscherm in een kioskbehuizing.
+**Nog niet:** automatische kaartdetectie, camera-profielen, hervatten na onderbreking, voortgangspercentage per bestand, ruimteprognose vooraf, SMART-controle van de schijven, twee kaarten tegelijk, NAS- of netwerkshare als bestemming, proxies of contactsheets, rapportage per draaidag, meldingen per sms of chat, automatisch bijwerken en een kioskmodus met aanraakbediening. De OneDrive-API van Microsoft zelf (Graph) is nog niet gebouwd; nu loopt het via de map die de OneDrive-app synchroniseert.
 
 ## Documenten
 
@@ -87,9 +126,11 @@ python -m unittest discover -v
 python werdens_media_ingest.py --help
 ```
 
-De synthetische voorbeeldpagina's kunnen opnieuw worden opgebouwd met `python tools/build_visual_demo.py`; die voert de echte CLI uit op tijdelijke testbestanden. De screenshots zijn gemaakt met Chromium op 1280×720. De 15-secondenvideo kan opnieuw worden gerenderd met `python tools/make_visual_video.py` (vereist FFmpeg en FFprobe). Het dashboard heeft `python main_gui.py --selftest rapport.json` om zonder venster te controleren dat het scherm wordt opgebouwd en dat een synthetische ingest plus controle slaagt.
+De synthetische voorbeeldpagina's kunnen opnieuw worden opgebouwd met `python tools/build_visual_demo.py`; die voert de echte CLI uit op tijdelijke testbestanden. De 15-secondenvideo kan opnieuw worden gerenderd met `python tools/make_visual_video.py` (vereist FFmpeg en FFprobe). De optieboeken worden gemaakt met `python tools/make_opties_pdf.py` en `python tools/make_250_opties_pdf.py`.
 
-De GitHub Actions-workflow test de code, bouwt en rooktest beide Windows-programma's, legt het dashboard vast en maakt de data-ISO. De nieuwste uitvoering staat bij [Actions](https://github.com/Theberas04/werdens-media-media-ingest/actions).
+Het dashboard heeft `python main_gui.py --selftest rapport.json`: dat zet een tijdelijke omgeving op, maakt een beheerder en een operator, controleert dat de beheerder de beheerderschermen ziet en de operator niet, en voert een volledige synthetische ingest, controle én upload uit. `python main_gui.py --screenshot map` legt daarna elk scherm vast als PNG.
+
+De GitHub Actions-workflow test de code, bouwt beide Windows-programma's, rooktest de gebouwde bestanden inclusief aanmelden en rollen, legt de schermen vast en maakt de data-ISO. De nieuwste uitvoering staat bij [Actions](https://github.com/Theberas04/werdens-media-media-ingest/actions).
 
 ## Licentie en herkomst
 

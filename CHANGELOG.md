@@ -1,5 +1,18 @@
 # Wijzigingen
 
+## 0.3.0 — aanmelden, rollen en OneDrive
+
+- Aanmeldscherm vóór de software opent: gebruiker kiezen, wachtwoord invullen. Bij de eerste start maakt de beheerder zichzelf aan.
+- Vier rollen met eigen rechten (beheerder, operator, controleur, kijker); de navigatie en de knoppen volgen die rechten.
+- Beheerdersschermen: gebruikers aanmaken, rol wijzigen, account aan- of uitzetten, wachtwoord opnieuw instellen, ontgrendelen en verwijderen.
+- Instellingen per machine: OneDrive-map, mapnaam in de cloud, automatisch uploaden, bevestiging bij ingest, aantal uploadpogingen en controle-interval.
+- Logboek met aanmeldingen, beheeracties en geweigerde pogingen.
+- OneDrive-uploadwachtrij: offline kost geen poging, mislukte uploads tonen de echte fout en zijn opnieuw te proberen, en de SSD-kopie wordt nooit opgeruimd.
+- Na een geslaagde ingest gaat één kopie automatisch de wachtrij in (de tweede blijft lokaal als vangnet).
+- Wachtwoorden als PBKDF2-HMAC-SHA256 met eigen salt; blokkade na vijf mislukte pogingen; de laatste beheerder is beschermd.
+- Nieuwe tests voor accounts, instellingen en de uploadwachtrij; de GUI-rooktest dekt aanmelden, rollen, ingest, controle en upload. In totaal 54 unittests.
+- Schermafbeeldingen van elk scherm worden in de bouwpijplijn gemaakt met de echte Windows-versie.
+
 ## 0.2.0 — dashboard met kiesbare functies
 
 - Desktopdashboard (Tkinter) met vier werkruimtes: overzicht, nieuwe ingest, kopie controleren en documenten.
