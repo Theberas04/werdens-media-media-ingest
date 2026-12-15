@@ -1,5 +1,11 @@
 # Wijzigingen
 
+## 0.9.7 — elke rol in beeld, en de weigering in het logboek
+
+- **De schermafdrukronde legt nu alle rollen vast**: beheerder, operator, controleur en kijker, plus het logboek met een geweigerde beheerdersactie. Zo is te zien — en te controleren — wat een account zonder beheerdersrechten wel en niet te zien krijgt.
+- **De opstarttest controleert de rollen ook zelf.** De test eist dat een controleur geen ingest, upload of beheerdersterrein ziet, dat een kijker alleen de documenten en het overzicht heeft, en dat een poging van een account zonder rechten als "geweigerd" in het logboek staat. Zonder die regels faalt de test, ook als het scherm er goed uitziet.
+- De README toont de vier rollen naast elkaar.
+
 ## 0.9.6 — kaartherkenning per merk
 
 - **`--herkenning BRON` vertelt wat voor kaart er in de lezer zit.** De software herkent de structuur aan de mappen, de extensies en de bestandsnaamgeving en geeft dan het advies dat erbij hoort: wat je vooral niet moet weglaten en wat je juist wél kunt overslaan. Elke ingest legt de uitkomst ook in het manifest vast.

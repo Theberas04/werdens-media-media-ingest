@@ -3,7 +3,7 @@
 Een compacte Werdens Media-pilot voor het gecontroleerd innemen van camerakaarten. Er zijn twee manieren om mee te werken: een **desktopdashboard** met kiesbare functies en een **opdrachtregelversie** voor scriptgebruik. Beide kopiëren een kaart naar twee onafhankelijke bestemmingen, vergelijken de inhoud met SHA-256 en bewaren per kopie een controleerbaar manifest. De bronkaart wordt niet gewist of gewijzigd.
 
 [![Build en tests](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml)
-[![Release v0.9.6](https://img.shields.io/badge/release-v0.9.6-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
+[![Release v0.9.7](https://img.shields.io/badge/release-v0.9.7-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
 [![Licentie: alle rechten voorbehouden](https://img.shields.io/badge/licentie-alle%20rechten%20voorbehouden-55657f)](#licentie)
 
 [![Aanmelden met een rol](docs/screenshots/dashboard-aanmelden.png)](docs/screenshots/dashboard-aanmelden.png)
@@ -35,6 +35,22 @@ Vóór het dashboard opent, kiest de gebruiker zijn naam en vult het wachtwoord 
 - Alle aanmeldingen en beheeracties komen in het logboek, inclusief geweigerde pogingen.
 
 ![Beheerdersscherm voor gebruikers en rechten](docs/screenshots/dashboard-gebruikers.png)
+
+## Wat een account zonder beheerdersrechten ziet
+
+Er zijn vier rollen: **beheerder** (alles), **operator** (innemen, controleren en uploaden),
+**controleur** (alleen bestaande kopieën controleren) en **kijker** (alleen de documenten lezen).
+Het menu laat per rol alleen zien wat die rol mag; de schermen erachter weigeren ook zelf, en een
+poging van een account zonder rechten komt als "geweigerd" in het logboek te staan.
+
+| Operator | Controleur | Kijker |
+|---|---|---|
+| ![Operator: innemen, controleren en uploaden](docs/screenshots/dashboard-rol-operator.png) | ![Controleur: alleen kopieën controleren](docs/screenshots/dashboard-rol-controleur.png) | ![Kijker: alleen documenten](docs/screenshots/dashboard-rol-kijker.png) |
+
+Zet een operator of controleur iets toch met de hand in beweging (een aanroep buiten het scherm om),
+dan weigert de opslaglaag het alsnog en staat de weigering in het logboek:
+
+![Logboek met een geweigerde beheerdersactie](docs/screenshots/dashboard-logboek-geweigerd.png)
 
 ## Dashboard
 
