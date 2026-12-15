@@ -1,11 +1,46 @@
+import ast
 import unittest
+from pathlib import Path
 
 import dashboard_ui
 from accounts import allowed_views
 from dashboard_ui import VIEWS, MediaIngestDashboard
 
 
+def _venstergebruik_in_lambda(bron: str, methode: str) -> list[str]:
+    """Zoek tkinter-aanroepen (iets van self ... .get()) binnen een lambda in een methode."""
+    boom = ast.parse(bron)
+    for knoop in ast.walk(boom):
+        if isinstance(knoop, (ast.FunctionDef, ast.AsyncFunctionDef)) and knoop.name == methode:
+            gevonden = []
+            for deel in ast.walk(knoop):
+                if not isinstance(deel, ast.Lambda):
+                    continue
+                for aanroep in ast.walk(deel):
+                    if (isinstance(aanroep, ast.Call) and isinstance(aanroep.func, ast.Attribute)
+                            and aanroep.func.attr == "get"
+                            and isinstance(aanroep.func.value, ast.Attribute)
+                            and isinstance(aanroep.func.value.value, ast.Name)
+                            and aanroep.func.value.value.id == "self"):
+                        gevonden.append(ast.unparse(aanroep))
+                    if (isinstance(aanroep, ast.Call) and isinstance(aanroep.func, ast.Attribute)
+                            and aanroep.func.attr == "get"
+                            and isinstance(aanroep.func.value, ast.Subscript)
+                            and isinstance(aanroep.func.value.value, ast.Attribute)
+                            and isinstance(aanroep.func.value.value.value, ast.Name)
+                            and aanroep.func.value.value.value.id == "self"):
+                        gevonden.append(ast.unparse(aanroep))
+            return gevonden
+    raise AssertionError(f"methode {methode} niet gevonden")
+
+
 class DashboardContractTests(unittest.TestCase):
+    def test_werktaken_lezen_geen_venster_in_de_werkdraad(self):
+        """Een lamdba loopt in een werkdraad; tkinter mag daar niet aangeraakt worden."""
+        bron = (Path(__file__).resolve().parents[1] / "dashboard_ui.py").read_text(encoding="utf-8")
+        for methode in ("_start_ingest", "_start_ruimteprognose", "_queue_after_ingest"):
+            self.assertEqual(_venstergebruik_in_lambda(bron, methode), [], methode)
+
     def test_ingestscherm_heeft_robuustheidsbediening(self):
         for naam in ("_start_ruimteprognose", "_toggle_pauze", "_stop_ingest", "_tempo_tekst"):
             self.assertTrue(callable(getattr(MediaIngestDashboard, naam, None)),
