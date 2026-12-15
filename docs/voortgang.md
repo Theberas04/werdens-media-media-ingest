@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **57**.
+- Af: **71**.
 - Gedeeltelijk: **0**.
-- Open: **591**.
+- Open: **577**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -57,6 +57,20 @@ software zit staat op af; twijfel telt als open.
 - **Klaarzetten voor facturatie** (250-boek 180) — klaarzetten voor facturatie: `--facturatie-csv BESTAND` schrijft de regels per klant per maand weg als CSV (puntkomma, UTF-8 met BOM) zodat de administratie ze direct kan inlezen
 - **Boekhouding** (250-boek 228) — boekhouding: `--boekhouding BESTAND` levert één regel per factuurpost met klant, periode, omschrijving, aantal, eenheid, tarief, bedrag, btw-tarief, btw-bedrag, totaal en betaaltermijn, plus een totaalregel per klant en maand
 - **Facturatie-overzicht** (250-boek 246) — facturatie-overzicht: wat er per maand aan wie is geleverd staat in het klantoverzicht en in de CSV; de bedragen komen uit het tarievenbestand, niet uit een aparte lijst
+- **Sony CineAlta en FX** (500-boek 1) — Sony: herkent XAVC S/HS (PRIVATE/M4ROOT/CLIP met de XML per clip, proxy's in SUB), XAVC/XDCAM (XDROOT/Clip met DISCMETA/MEDIAPRO/CUEUP-XML) en XDCAM EX (BPAV/CLPR) aan de mappen en de naamgeving; de XML-bestanden horen bij het beeld en mogen niet weg
+- **ARRI Alexa** (500-boek 2) — ARRI Alexa: herkent de reel-map (bijvoorbeeld A016R1K4) met de MXF- of QuickTime-bestanden plus het .ALE-bestand voor Avid en de XML-lijst; bestandsnamen worden nooit gewijzigd
+- **RED** (500-boek 3) — RED: herkent de .RDM-kaartmap met .RDC-mappen erin; meldt dat een lange opname uit R3D-segmenten van ongeveer 4 GB bestaat die alleen samen één clip vormen en dat de .RMD de look bevat
+- **Blackmagic Design** (500-boek 4) — Blackmagic: herkent .braw-clips met de naamgeving A001_datum_C001 en het .sidecar-bestand dat de Camera RAW-aanpassingen bevat; verhuist dat bestand, dan is de aanpassing weg
+- **Canon C-serie** (500-boek 5) — Canon C-serie en EOS: herkent XFVC/REEL_xxxx (.MP4), CRM/REEL_xxxx (.CRM, Cinema RAW Light) en de XML die naast een film kan staan
+- **Panasonic** (500-boek 6) — Panasonic: herkent AVCHD (PRIVATE/AVCHD/BDMV/STREAM met .MTS plus CLIPINF en PLAYLIST) en de Lumix-indeling; zonder CLIPINF en PLAYLIST is niet meer te zien welke stukken één opname zijn
+- **Nikon** (500-boek 7) — Nikon: herkent DCIM/1xxNCZ_x (en 100NIKON), .NEF voor foto's, .MOV/.MP4 en .NEV voor films, plus NC_FLLST.DAT dat bij het importeren hoort
+- **Fujifilm** (500-boek 8) — Fujifilm: herkent DCIM/100_FUJI (of een eigen naam na de drie cijfers) met .RAF en .MOV door elkaar in dezelfde map
+- **Leica** (500-boek 9) — Leica: herkent DCIM/1xxLEICA met de DNG-reeksen en de bestandsnaam die met het mapnummer begint (L100/S101/Q102); alle LEICA-mappen horen mee, niet alleen de nieuwste
+- **DJI** (500-boek 10) — DJI: herkent DCIM/100MEDIA en DJI_001 met de oude teller-naamgeving en de nieuwe datum-naamgeving; meldt dat de teller per map opnieuw begint en dat je dus in elke map moet kijken in plaats van alleen de laatste
+- **GoPro** (500-boek 11) — GoPro: herkent DCIM/100GOPRO met de hoofdstuk-nummering (GH/GX/GOPR/GP) en de .LRV- en .THM-bestanden; zegt dat hoofdstukken bij elkaar horen en dat de kleine bestanden weg mogen als de klant alleen beeld nodig heeft
+- **Insta360** (500-boek 12) — Insta360: herkent DCIM/Camera01 met .insv (X5/X4 in één bestand, X3 één per lens) en de .pb-bestanden in MISC/Camera01 met calibratie en sensorgegevens; zonder die .pb-bestanden is stabiliseren niet meer te doen
+- **Atomos-recorders** (500-boek 19) — Atomos-recorders: herkent de SCENE/SHOT/TAKE-mappen met ProRes-clips (000.mov en verder) en meldt dat de stukken in één TAKE-map bij elkaar horen en dat meerdere SCENE-mappen allemaal mee moeten
+- **Sound Devices** (500-boek 20) — Sound Devices: herkent de dagmappen (09Y10M15) met WAV-bestanden, de SOUNDDEV-map met SDINFO.TXT en de .SDA-bestanden van een nog niet afgesloten opname; die .SDA-bestanden blijven staan omdat ze te herstellen zijn
 - **Maandrapport** (500-boek 186) — maandrapport: `--rapport maand --rapport-map MAP --maand jjjj-mm` telt per maand de opleveringen, bestanden, omvang, kaarten en klanten uit de manifesteren en zet ze in een tabel; naar het scherm of naar een bestand
 - **Jaarrapport** (500-boek 187) — jaarrapport: `--rapport jaar` groepeert per jaar en telt per jaar de opleveringen en de omvang
 - **Klantrapport** (500-boek 188) — klantrapport: `--rapport klant --rapport-waarde "Naam"` laat alleen de opleveringen van die klant zien, met de totalen van die klant; de klantnaam komt sinds deze versie uit het manifest (`--opdrachtgever`), en een manifest zonder klant blijft eerlijk onder "zonder klant" staan
@@ -316,26 +330,26 @@ software zit staat op af; twijfel telt als open.
 
 | Nr | Optie | Status |
 | --- | --- | --- |
-| 1 | Sony CineAlta en FX | open |
-| 2 | ARRI Alexa | open |
-| 3 | RED | open |
-| 4 | Blackmagic Design | open |
-| 5 | Canon C-serie | open |
-| 6 | Panasonic | open |
-| 7 | Nikon | open |
-| 8 | Fujifilm | open |
-| 9 | Leica | open |
-| 10 | DJI | open |
-| 11 | GoPro | open |
-| 12 | Insta360 | open |
+| 1 | Sony CineAlta en FX | af |
+| 2 | ARRI Alexa | af |
+| 3 | RED | af |
+| 4 | Blackmagic Design | af |
+| 5 | Canon C-serie | af |
+| 6 | Panasonic | af |
+| 7 | Nikon | af |
+| 8 | Fujifilm | af |
+| 9 | Leica | af |
+| 10 | DJI | af |
+| 11 | GoPro | af |
+| 12 | Insta360 | af |
 | 13 | Z CAM | open |
 | 14 | Kinefinity | open |
 | 15 | Panavision | open |
 | 16 | Vision Research | open |
 | 17 | Ikegami | open |
 | 18 | Aaton | open |
-| 19 | Atomos-recorders | open |
-| 20 | Sound Devices | open |
+| 19 | Atomos-recorders | af |
+| 20 | Sound Devices | af |
 | 21 | ARRIRAW | open |
 | 22 | R3D | open |
 | 23 | BRAW | open |

@@ -1,5 +1,14 @@
 # Wijzigingen
 
+## 0.9.6 — kaartherkenning per merk
+
+- **`--herkenning BRON` vertelt wat voor kaart er in de lezer zit.** De software herkent de structuur aan de mappen, de extensies en de bestandsnaamgeving en geeft dan het advies dat erbij hoort: wat je vooral niet moet weglaten en wat je juist wél kunt overslaan. Elke ingest legt de uitkomst ook in het manifest vast.
+- **Zestien structuren met een bron erbij**: Sony (XAVC S/HS, XAVC/XDCAM, XDCAM EX/BPAV), ARRI ALEXA, RED, Blackmagic, Canon (XFVC/CRM), Panasonic en AVCHD, Nikon Z, Fujifilm, Leica, DJI, GoPro, Insta360, Atomos en Sound Devices. Bij elke regel staat de documentatie waar de mappen en extensies vandaan komen, zodat na te gaan is waarom de software iets adviseert.
+- **Waar het misgaat, zegt de software het.** RED: losse R3D-segmenten horen bij elkaar en de .RMD bevat de look. Insta360: zonder de .pb-bestanden is niet meer te stabiliseren. Sound Devices: een .SDA-bestand is een niet-afgesloten opname die nog te redden is. Canon, ARRI en Sony: de XML- en ALE-bestanden horen bij het beeld.
+- **Herkent de software de kaart niet, dan liegt ze niet.** Er geldt dan het veilige advies: de hele kaart meenemen en niets uitkiezen. Losse extensies als .mov en .xml gelden niet als bewijs, want die komen bij te veel merken voor.
+- **Een oversla-filter dat metadata raakt levert een waarschuwing op** in het resultaat van de ingest.
+- 30 nieuwe tests, waaronder een nagemaakte kaart per merk, een onbekende kaart en een filter dat een sidecar zou weglaten.
+
 ## 0.9.5 — klantoverzicht en klaarzetten voor de administratie
 
 - **Klantoverzicht (`--klantoverzicht --rapport-map MAP`).** Per klant per maand wat er is geleverd (opleveringen, kaarten, terabytes) en wat het kost: subtotaal, btw en totaal, met de betaaltermijn erbij. Met `--koers` komen de bedragen er ook in dollars bij.

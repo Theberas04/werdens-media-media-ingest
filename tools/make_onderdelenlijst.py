@@ -47,6 +47,11 @@ MODULES: list[tuple[str, str, str]] = [
                      "grootte en controlewaarde, de uitkomst van de controle, uitleg om zelf na te "
                      "rekenen en een akkoordblok; zonder internet, javascript of externe bestanden.",
      "klantportaal.py"),
+    ("Kaartherkenning", "Herkent per merk en formaat de kaartstructuur (Sony, ARRI, RED, "
+                        "Blackmagic, Canon, Panasonic, Nikon, Fujifilm, Leica, DJI, GoPro, "
+                        "Insta360, Atomos, Sound Devices) en zegt wat er mee moet en wat niet weg "
+                        "mag; onbekende structuren krijgen het veilige advies en elke regel heeft "
+                        "een bron.", "cameraherkenning.py"),
     ("Talen", "Elke tekst voor de klant in het Nederlands, in het Engels of in beide talen naast "
               "elkaar; één plaats voor alle teksten, met een test die ontbrekende vertalingen "
               "opspoort.", "taal.py"),
