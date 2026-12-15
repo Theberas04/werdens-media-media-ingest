@@ -293,7 +293,14 @@ def run_screenshots(out_dir: str | Path) -> int:
         canvas.yview_moveto(1.0)
         canvas.update_idletasks()
 
-    def capture(naam: str, scroll_bottom: bool = False, lees_verder: bool = False) -> str:
+    def capture(naam: str, scroll_bottom: bool = False, lees_verder: bool = False,
+                scroll_fractie: float | None = None) -> str:
+        if scroll_fractie is not None and app.dashboard is not None:
+            canvas = app.dashboard.canvas
+            canvas.update_idletasks()
+            canvas.configure(scrollregion=canvas.bbox("all"))
+            canvas.yview_moveto(scroll_fractie)
+            canvas.update_idletasks()
         if scroll_bottom:
             _scroll_naar_onder()
         if lees_verder and app.dashboard is not None:
@@ -422,11 +429,10 @@ def run_screenshots(out_dir: str | Path) -> int:
     app.dashboard.show_view("audit")
     capture("logboek-geweigerd", scroll_bottom=True)
 
-    # Het beheer van de werkruimtes zelf: toevoegen, toewijzen aan rollen en weghalen.
+    # Het beheer van de werkruimtes zelf: tabel, toewijzing per rol, toevoegen en weghalen.
     app.dashboard.show_view("users")
     root.update()
-    _scroll_naar_onder()
-    capture("werkruimtes-per-rol", scroll_bottom=True)
+    capture("werkruimtes-per-rol", scroll_fractie=0.55)
 
     # Echte afwijking: een bestand in de SSD-kopie wijzigen en er een bestand bij zetten.
     app.toon_dashboard(app.store.authenticate(admin["id"], "Beheer-Wachtwoord-1"))
