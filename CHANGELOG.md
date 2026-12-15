@@ -1,5 +1,14 @@
 # Wijzigingen
 
+## 0.5.0 — bootbare schijf
+
+- De ISO is nu een **bootbare schijf**: hij start met BIOS (legacy) én met UEFI, via El Torito met een hybride opstartrecord, zodat hij ook met `dd` naar een USB-stick te schrijven is.
+- Eigen opstartmenu in de huisstijl: donkere achtergrond, Nederlandstalige keuzes en een uitleg onderaan. Zonder keuze start na dertig seconden de interne schijf van de computer, zodat een vergeten schijf geen kwaad kan.
+- Menu: de computer normaal opstarten vanaf de interne schijf (zoekt het Windows-opstartbestand op hd0 tot hd3), opstarten vanaf de eerste schijf, de leesmij-tekst, wat het menu wel en niet doet, de inhoud van de schijf, een opdrachtregel, opnieuw opstarten en uitschakelen.
+- Op de schijf staan de software, de documentatie, de optieboeken en de schermafdrukken, met per bestand de grootte in een inhoudslijst.
+- De pijplijn bouwt de schijf nu met `grub-mkimage`, `grub-mkstandalone`, `mtools` en `xorriso`, controleert de El Torito-gegevens van de schijf en **start de schijf echt op in QEMU** met BIOS en met UEFI; de schermafdrukken daarvan zijn het bewijs.
+- Eerlijk over de grens: de innamesoftware zelf is een Windows-programma en start niet vanuit dit menu. De schijf is bedoeld om software en documentatie bij de hand te hebben, en om een computer die niet meer opstart tóch op te starten.
+
 ## 0.4.0 — robuuste ingest
 
 - Onderbrekingspunt: na een crash, stroomuitval of een bewuste stop gaat de ingest verder bij het laatste volledig gekopieerde en gecontroleerde bestand in plaats van opnieuw te beginnen.

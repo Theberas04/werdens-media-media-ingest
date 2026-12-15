@@ -1,4 +1,4 @@
-name: Windows build + ISO
+name: Bouw, bootbare schijf en release
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
       version:
         description: Release version (without v), e.g. 0.2.0
         required: true
-        default: 0.4.0
+        default: 0.5.0
         type: string
 
 permissions:
@@ -73,25 +73,47 @@ jobs:
     needs: windows-build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           name: windows-release-files
-          path: windows-release-files
-      - name: Create non-bootable data ISO
+          path: dist
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: dashboard-screenshots
+          path: docs/screenshots
+      - name: Gereedschap installeren
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y xorriso
-          mkdir -p iso-root
-          unzip -q windows-release-files/WerdensMediaMediaIngest.zip -d iso-root
-          xorriso -as mkisofs -r -J -iso-level 3 -V WERDENSMEDIA -o WerdensMediaMediaIngest.iso iso-root
-          xorriso -indev WerdensMediaMediaIngest.iso -ls / > iso-listing.txt
-          cat iso-listing.txt
-          xorriso -indev WerdensMediaMediaIngest.iso -ls /docs
-          if ! grep -q WerdensMediaIngestDashboard.exe iso-listing.txt; then
-            echo "Dashboard-exe ontbreekt in de ISO" >&2
-            exit 1
-          fi
+          sudo apt-get install -y --no-install-recommends \
+            xorriso grub-pc-bin grub-efi-amd64-bin grub-common mtools \
+            syslinux-common qemu-system-x86 ovmf
+      - name: Bootbare schijf samenstellen
+        env:
+          VERSION: ${{ inputs.version || 'push' }}
+        run: |
+          python3 tools/build_iso_tree.py --uit build/isomap --versie "$VERSION"
+          bash tools/make_bootable_iso.sh build/WerdensMediaMediaIngest.iso build/isomap "$VERSION"
+          xorriso -indev build/WerdensMediaMediaIngest.iso -report_el_torito plain | tee el-torito.txt
+          grep -q "El Torito boot img :   1  BIOS" el-torito.txt
+          grep -q "El Torito boot img :   2  UEFI" el-torito.txt
+          xorriso -indev build/WerdensMediaMediaIngest.iso -ls /software
+          xorriso -indev build/WerdensMediaMediaIngest.iso -ls /optieboeken
+          cp build/WerdensMediaMediaIngest.iso WerdensMediaMediaIngest.iso
           test -s WerdensMediaMediaIngest.iso
+      - name: De schijf echt opstarten (BIOS en UEFI)
+        env:
+          ISO_BOOT_WACHT: '90'
+        run: python3 tools/iso_boot_test.py WerdensMediaMediaIngest.iso boottest
+      - uses: actions/upload-artifact@v7
+        if: always()
+        continue-on-error: true
+        with:
+          name: iso-boot-screenshots
+          path: boottest/opstart-*.png
+          if-no-files-found: warn
+          retention-days: 7
       - uses: actions/upload-artifact@v7
         with:
           name: iso-release-file
@@ -122,7 +144,7 @@ jobs:
         run: |
           tag="v${VERSION}"
           if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Werdens Media Media Ingest $tag" --notes "Standalone Windows .exe, ZIP met software/documentatie en niet-bootbare data-ISO."
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Werdens Media Media Ingest $tag" --notes "Standalone Windows .exe, ZIP met software/documentatie en een bootbare schijf (BIOS en UEFI) met eigen opstartmenu."
           fi
           gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber release-files/WerdensMediaMediaIngest.exe release-files/WerdensMediaIngestDashboard.exe release-files/WerdensMediaMediaIngest.zip release-files/WerdensMediaMediaIngest.iso
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json name,tagName,assets --jq '{name,tagName,assets:[.assets[].name]}'

@@ -3,7 +3,7 @@
 Een compacte Werdens Media-pilot voor het gecontroleerd innemen van camerakaarten. Er zijn twee manieren om mee te werken: een **desktopdashboard** met kiesbare functies en een **opdrachtregelversie** voor scriptgebruik. Beide kopiëren een kaart naar twee onafhankelijke bestemmingen, vergelijken de inhoud met SHA-256 en bewaren per kopie een controleerbaar manifest. De bronkaart wordt niet gewist of gewijzigd.
 
 [![Build en tests](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml)
-[![Release v0.4.0](https://img.shields.io/badge/release-v0.4.0-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
+[![Release v0.5.0](https://img.shields.io/badge/release-v0.5.0-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
 [![Licentie: alle rechten voorbehouden](https://img.shields.io/badge/licentie-alle%20rechten%20voorbehouden-55657f)](#licentie)
 
 [![Aanmelden met een rol](docs/screenshots/dashboard-aanmelden.png)](docs/screenshots/dashboard-aanmelden.png)
@@ -127,7 +127,26 @@ Open [de nieuwste GitHub Release](https://github.com/Theberas04/werdens-media-me
 - `WerdensMediaIngestDashboard.exe` — Windows-desktopdashboard met de vier werkruimtes hierboven.
 - `WerdensMediaMediaIngest.exe` — opdrachtregelversie voor ingest en controle.
 - `WerdensMediaMediaIngest.zip` — beide programma's plus PDF-handleiding en bouwplan.
-- `WerdensMediaMediaIngest.iso` — **niet-bootbare data-ISO** met dezelfde inhoud; geen Windows-installatie-image.
+- `WerdensMediaMediaIngest.iso` — **bootbare schijf** met een eigen opstartmenu; start op met BIOS én UEFI en is ook met `dd` naar een USB-stick te schrijven. Bevat de software, de documentatie, de optieboeken en de schermafdrukken.
+
+## Bootbare schijf
+
+De ISO is geen dataschijf meer maar een echte opstartschijf. Het menu komt in de huisstijl op het scherm, met Nederlandstalige keuzes:
+
+- **Deze computer normaal opstarten (interne schijf)** — zoekt het Windows-opstartbestand op de eerste vier schijven en start de computer gewoon door.
+- **Deze computer opstarten (eerste schijf)** — voor machines zonder Windows-opstartbestand.
+- **Lees mij eerst**, **wat dit opstartmenu wel en niet doet** en **de inhoud van deze schijf** — de uitleg staat op de schijf zelf, dus ook op een machine die niet meer opstart.
+- **Opdrachtregel van de opstartlader**, **opnieuw opstarten** en **uitschakelen**.
+
+Zonder keuze start na dertig seconden de interne schijf, zodat een vergeten schijf in het station geen kwaad kan.
+
+Wat het menu **niet** doet: de innamesoftware zelf starten. Dat is een Windows-programma; de schijf is bedoeld om software en documentatie altijd bij de hand te hebben en om een machine die niet meer opstart tóch op te starten.
+
+De pijplijn bewijst het opstarten elke bouw: de schijf wordt in QEMU opgestart met BIOS en met UEFI en de schermafdrukken daarvan worden bewaard.
+
+[![Opstartmenu van de schijf in BIOS-modus](docs/screenshots/opstart-bios.png)](docs/screenshots/opstart-bios.png)
+
+[![Opstartmenu van de schijf in UEFI-modus](docs/screenshots/opstart-uefi.png)](docs/screenshots/opstart-uefi.png)
 
 ## Veilig gebruik
 
