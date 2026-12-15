@@ -12,8 +12,12 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+from taal import t
+
 MANIFEST = "WERDENS_MEDIA_SHA256.json"
 ZONDER_KLANT = "zonder klant"
+ZONDER_PRODUCTIE = "zonder productienaam"
+ZONDER_KAART = "zonder kaartnummer"
 
 
 def _moment(iso: object) -> datetime | None:
@@ -103,14 +107,14 @@ def per_klant(opleveringen: list[dict]) -> dict[str, list[dict]]:
 def per_productie(opleveringen: list[dict]) -> dict[str, list[dict]]:
     groepen: dict[str, list[dict]] = {}
     for oplevering in opleveringen:
-        groepen.setdefault(oplevering["productie"] or "zonder productienaam", []).append(oplevering)
+        groepen.setdefault(oplevering["productie"] or ZONDER_PRODUCTIE, []).append(oplevering)
     return dict(sorted(groepen.items()))
 
 
 def per_kaart(opleveringen: list[dict]) -> dict[str, list[dict]]:
     groepen: dict[str, list[dict]] = {}
     for oplevering in opleveringen:
-        groepen.setdefault(oplevering["kaart"] or "zonder kaartnummer", []).append(oplevering)
+        groepen.setdefault(oplevering["kaart"] or ZONDER_KAART, []).append(oplevering)
     return dict(sorted(groepen.items()))
 
 
@@ -139,46 +143,62 @@ def totalen(opleveringen: list[dict]) -> dict:
     }
 
 
-def _regel(oplevering: dict) -> str:
-    moment = oplevering["moment"].astimezone().strftime("%d-%m-%Y") if oplevering["moment"] else "onbekend"
-    return (f"| {moment} | {oplevering['klant']} | {oplevering['productie'] or '—'} | "
-            f"{oplevering['kaart'] or '—'} | {oplevering['bestanden']} | {omvang(oplevering['bytes'])} | "
-            f"{oplevering['map']} |")
+def _label(waarde: str, soort: str, taal: str) -> str:
+    """Een groeperingssleutel netjes in de gekozen taal weergeven."""
+    if waarde == ZONDER_KLANT:
+        return t("zonder_klant", taal)
+    if waarde == ZONDER_PRODUCTIE:
+        return t("zonder_productie", taal)
+    if waarde == ZONDER_KAART:
+        return t("zonder_kaart", taal)
+    if waarde == "onbekend" or not waarde:
+        return t("onbekend", taal)
+    return waarde
+
+
+def _regel(oplevering: dict, taal: str = "nl") -> str:
+    moment = oplevering["moment"].astimezone().strftime("%d-%m-%Y") if oplevering["moment"] else t("onbekend", taal)
+    return (f"| {moment} | {_label(oplevering['klant'], 'klant', taal)} | "
+            f"{_label(oplevering['productie'], 'productie', taal)} | "
+            f"{_label(oplevering['kaart'], 'kaart', taal)} | {oplevering['bestanden']} | "
+            f"{omvang(oplevering['bytes'])} | {oplevering['map']} |")
 
 
 def rapport_markdown(titel: str, opleveringen: list[dict], *,
-                     bron: str = "", opmerking: str = "") -> str:
+                     bron: str = "", opmerking: str = "", taal: str = "nl") -> str:
     """Een rapport als markdown: kop, totalen, en per groep de opleveringen."""
     cijfers = totalen(opleveringen)
-    regels = [
-        f"# {titel}",
-        "",
-        f"Gemaakt op {datetime.now().astimezone().strftime('%d-%m-%Y %H:%M')}"
-        + (f" · bron: {bron}" if bron else ""),
-        "",
-    ]
+    gemaakt = f"{t('gemaakt_op', taal, moment=datetime.now().astimezone().strftime('%d-%m-%Y %H:%M'))}"
+    if bron:
+        gemaakt += f" · {t('bron', taal, bron=bron)}"
+    regels = [f"# {titel}", "", gemaakt, ""]
     if opmerking:
         regels += [f"> {opmerking}", ""]
     if not opleveringen:
-        regels += ["Geen opleveringen gevonden.", ""]
+        regels += [t("geen_opleveringen", taal), ""]
         return "\n".join(regels)
+    klanten_regel = f"- {t('klanten', taal)}: **{cijfers['klanten']}**"
+    if cijfers["zonder_klant"]:
+        klanten_regel += f" ({t('plus_zonder_klant', taal, aantal=cijfers['zonder_klant'])})"
     regels += [
-        f"- Opleveringen: **{cijfers['opleveringen']}**",
-        f"- Bestanden: **{cijfers['bestanden']}**",
-        f"- Samen: **{omvang(cijfers['bytes'])}**",
-        f"- Kaarten: **{cijfers['kaarten']}**",
-        f"- Klanten: **{cijfers['klanten']}**"
-        + (f" (plus {cijfers['zonder_klant']} zonder klantnaam in het manifest)" if cijfers["zonder_klant"] else ""),
-        f"- Periode: **{cijfers['eerste']} – {cijfers['laatste']}**",
+        f"- {t('opleveringen', taal)}: **{cijfers['opleveringen']}**",
+        f"- {t('bestanden', taal)}: **{cijfers['bestanden']}**",
+        f"- {t('samen', taal)}: **{omvang(cijfers['bytes'])}**",
+        f"- {t('kaarten', taal)}: **{cijfers['kaarten']}**",
+        klanten_regel,
+        f"- {t('periode', taal)}: **{cijfers['eerste']} – {cijfers['laatste']}**",
     ]
     if cijfers["overgeslagen"] or cijfers["mislukt"]:
-        regels.append(f"- Let op: {cijfers['overgeslagen']} overgeslagen en {cijfers['mislukt']} mislukt bestand(en)")
+        regels.append("- " + t("let_op_bestanden", taal, overgeslagen=cijfers["overgeslagen"],
+                               mislukt=cijfers["mislukt"]))
     regels += [
         "",
-        "| Datum | Klant | Productie | Kaart | Bestanden | Omvang | Waar |",
+        "| " + " | ".join(t(sleutel, taal) for sleutel in
+                          ("kop_datum", "kop_klant", "kop_productie", "kop_kaart", "kop_bestanden",
+                           "kop_omvang", "kop_waar")) + " |",
         "|---|---|---|---|---|---|---|",
     ]
-    regels += [_regel(o) for o in opleveringen]
+    regels += [_regel(o, taal) for o in opleveringen]
     regels.append("")
     return "\n".join(regels)
 
@@ -194,26 +214,24 @@ def groepen(opleveringen: list[dict], soort: str) -> dict[str, list[dict]]:
 
 
 def maak_rapport(opleveringen: list[dict], soort: str, *, waarde: str = "", bron: str = "",
-                 titel: str = "") -> str:
+                 titel: str = "", taal: str = "nl") -> str:
     """Bouw het rapport van de gevraagde soort, eventueel beperkt tot één waarde."""
     if soort == "alles":
-        gevraagd = opleveringen
-        naam = titel or "Overzicht van alle opleveringen"
+        naam = titel or t("titel_alles", taal)
+        return rapport_markdown(naam, opleveringen, bron=bron, taal=taal)
+    verdeeld = groepen(opleveringen, soort)
+    if waarde:
+        if waarde not in verdeeld:
+            raise ValueError(f"Geen opleveringen voor {soort} {waarde}.")
+        groepen_lijst = {waarde: verdeeld[waarde]}
     else:
-        verdeeld = groepen(opleveringen, soort)
-        if waarde:
-            if waarde not in verdeeld:
-                raise ValueError(f"Geen opleveringen voor {soort} {waarde}.")
-            groepen_lijst = {waarde: verdeeld[waarde]}
-        else:
-            groepen_lijst = verdeeld
-        stukken = []
-        for sleutel, lijst in groepen_lijst.items():
-            kop = {"maand": "Maand", "jaar": "Jaar", "klant": "Klant",
-                   "productie": "Productie", "kaart": "Kaart"}[soort]
-            stukken.append(rapport_markdown(f"{kop}: {sleutel}", lijst, bron=bron))
-        return "\n".join(stukken)
-    return rapport_markdown(naam, gevraagd, bron=bron)
+        groepen_lijst = verdeeld
+    stukken = []
+    for sleutel, lijst in groepen_lijst.items():
+        kop = t(f"soort_{soort}", taal)
+        netjes = _label(sleutel, soort, taal) if sleutel in (ZONDER_KLANT, ZONDER_PRODUCTIE, ZONDER_KAART) else sleutel
+        stukken.append(rapport_markdown(f"{kop}: {netjes}", lijst, bron=bron, taal=taal))
+    return "\n".join(stukken)
 
 
 def schrijf_rapport(pad: str | Path, inhoud: str) -> Path:
@@ -245,46 +263,59 @@ def _tijd(iso: object) -> str:
     return moment.astimezone().strftime("%d-%m-%Y %H:%M") if moment else ""
 
 
-def _doel_van(taak: dict, onedrive_map: str | Path | None, sjabloon: str) -> tuple[str, str]:
+def _doel_van(taak: dict, onedrive_map: str | Path | None, sjabloon: str,
+              taal: str = "nl") -> tuple[str, str]:
     """Het doelpad van een uploadtaak plus hoe zeker we daarvan zijn."""
     vastgelegd = str(taak.get("target") or "").strip()
     if vastgelegd:
-        return vastgelegd, "vastgelegd bij de upload"
+        return vastgelegd, t("doel_vastgelegd", taal)
     if not onedrive_map:
-        return "", "onbekend (deze taak is van vóór het vastleggen van het doelpad; geef --onedrive-map mee)"
+        return "", t("doel_onbekend", taal)
     try:
         from onedrive import UploadQueue
 
         wachtrij = UploadQueue("niet-gebruikt.json", onedrive_root=onedrive_map,
                                remote_template=sjabloon)
-        return str(wachtrij.remote_target(taak)), "opnieuw berekend uit het padsjabloon"
+        return str(wachtrij.remote_target(taak)), t("doel_herberekend", taal)
     except Exception as fout:  # pragma: no cover - alleen bij een kapot sjabloon
         return "", f"kon niet berekend worden ({fout})"
 
 
-def controleer_doel(doel: str | Path) -> dict:
-    """Kijk of de kopie op het doel er nog is en nog bij het manifest hoort."""
+def controleer_doel(doel: str | Path, *, taal: str = "nl") -> dict:
+    """Kijk of de kopie op het doel er nog is en nog bij het manifest hoort.
+
+    ``status`` is een sleutel (``in orde``, ``ontbreekt``, …) zodat de aanroeper
+    er zelf een taal bij kan kiezen; ``melding`` staat al in de gevraagde taal.
+    """
     from werdens_media_ingest import verify_manifest
 
     map_ = Path(doel)
     if not str(doel).strip():
-        return {"status": "onbekend", "melding": "Geen doelpad bekend."}
+        return {"status": "onbekend", "melding": t("melding_geen_doel", taal)}
     if not map_.is_dir():
-        return {"status": "ontbreekt", "melding": f"De map staat niet (meer) op deze computer: {map_}"}
+        return {"status": "ontbreekt", "melding": t("melding_ontbreekt", taal, pad=str(map_))}
     manifest = map_ / MANIFEST
     if not manifest.is_file():
         return {"status": "zonder manifest",
-                "melding": f"Wel de map, maar geen {MANIFEST}; niet te controleren."}
+                "melding": t("melding_zonder_manifest", taal, manifest=MANIFEST)}
     uitslag = verify_manifest(manifest)
     if uitslag.get("status") == "verified":
-        return {"status": "in orde", "melding": "Alle bestanden komen overeen met het manifest."}
+        return {"status": "in orde", "melding": t("melding_in_orde", taal)}
     return {"status": "afwijking",
-            "melding": str(uitslag.get("reason") or "Er is een verschil met het manifest.")}
+            "melding": str(uitslag.get("reason") or t("melding_afwijking", taal))}
+
+
+def _kopie_label(status: str, taal: str) -> str:
+    sleutel = {"in orde": "status_in_orde", "ontbreekt": "status_ontbreekt",
+               "zonder manifest": "status_zonder_manifest", "afwijking": "status_afwijking",
+               "onbekend": "status_onbekend", "niet nagekeken": "status_niet_nagekeken",
+               "—": "geen_waarde"}.get(status)
+    return t(sleutel, taal) if sleutel else status
 
 
 def uploadbewijs(pad: str | Path, *, job_id: str = "", onedrive_map: str | Path | None = None,
                  sjabloon: str = "{productie}/{kaart}", controleer: bool = True,
-                 klant: str = "") -> str:
+                 klant: str = "", taal: str = "nl") -> str:
     """Bewijs dat de cloudkopie er is: per voltooide upload wat er staat en of het klopt."""
     wachtrij = lees_wachtrij(pad)
     taken = [taak for taak in wachtrij["jobs"] if isinstance(taak, dict)]
@@ -294,50 +325,49 @@ def uploadbewijs(pad: str | Path, *, job_id: str = "", onedrive_map: str | Path 
             raise ValueError(f"Geen uploadtaak met id {job_id} in de wachtrij.")
     voltooid = [taak for taak in taken if taak.get("status") == "voltooid"]
     regels = [
-        "# Uploadbewijs",
+        f"# {t('titel_uploadbewijs', taal)}",
         "",
-        f"Gemaakt op {datetime.now().astimezone().strftime('%d-%m-%Y %H:%M')}",
+        t("gemaakt_op", taal, moment=datetime.now().astimezone().strftime("%d-%m-%Y %H:%M")),
         "",
     ]
     if not voltooid:
-        regels += ["Nog geen upload afgerond; er valt niets te bevestigen.", ""]
+        regels += [t("nog_geen_upload", taal), ""]
         return "\n".join(regels)
-    regels += [
-        f"Hieronder staat per afgeronde upload waar de kopie in de cloud staat en of die kopie nog "
-        f"klopt. {len(voltooid)} van {len(taken)} taak(en) is voltooid.",
-        "",
-    ]
+    regels += [t("uploadbewijs_inleiding", taal, klaar=len(voltooid), totaal=len(taken)), ""]
     onvolledig: list[str] = []
     for taak in voltooid:
-        doel, herkomst = _doel_van(taak, onedrive_map, sjabloon)
-        uitslag = controleer_doel(doel) if controleer else {"status": "niet nagekeken", "melding": ""}
+        doel, herkomst = _doel_van(taak, onedrive_map, sjabloon, taal)
+        uitslag = (controleer_doel(doel, taal=taal) if controleer
+                   else {"status": "niet nagekeken", "melding": ""})
         media = taak.get("media_files")
-        aantal = (f"{media} mediabestand(en) en het manifest" if isinstance(media, int)
-                  else f"{taak.get('files') or 0} bestand(en)")
+        aantal = (t("media_en_manifest", taal, media=media) if isinstance(media, int)
+                  else t("aantal_bestanden", taal, aantal=taak.get("files") or 0))
         regels += [
-            f"## {taak.get('card_id') or 'onbekend'} — {taak.get('shoot') or 'zonder productie'}",
+            f"## {taak.get('card_id') or t('onbekend', taal)} — "
+            f"{taak.get('shoot') or t('zonder_productie', taal)}",
             "",
-            f"- Klant: {taak.get('klant') or klant or 'niet ingevuld'}",
-            f"- Doel in de cloud: `{doel or 'onbekend'}` ({herkomst})",
-            f"- Geüpload: {aantal}, samen {omvang(taak.get('bytes') or 0)}",
-            f"- Afgerond op: {_tijd(taak.get('completed_utc')) or 'onbekend'}",
-            f"- Kopie nu: **{uitslag['status']}**"
+            f"- {t('kop_klant', taal)}: {taak.get('klant') or klant or t('onbekend', taal)}",
+            f"- {t('doel_in_cloud', taal)}: `{doel or t('onbekend', taal)}` ({herkomst})",
+            f"- {t('geupload', taal)}: {aantal}, "
+            f"{'samen / total' if taal == 'beide' else ('total' if taal == 'en' else 'samen')} "
+            f"{omvang(taak.get('bytes') or 0)}",
+            f"- {t('afgerond_op', taal)}: {_tijd(taak.get('completed_utc')) or t('onbekend', taal)}",
+            f"- {t('kopie_nu', taal)}: **{_kopie_label(str(uitslag['status']), taal)}**"
             + (f" — {uitslag['melding']}" if uitslag.get("melding") else ""),
             "",
         ]
         if uitslag["status"] != "in orde":
-            onvolledig.append(f"{taak.get('card_id') or 'onbekend'}: {uitslag['status']}")
+            onvolledig.append(f"{taak.get('card_id') or t('onbekend', taal)}: "
+                              f"{_kopie_label(str(uitslag['status']), taal)}")
     if onvolledig:
-        regels += ["> Let op: niet elke kopie is nu als in orde bevestigd — " + "; ".join(onvolledig)
-                   + ". Controleer dit voordat je de SSD-kopie als reserve laat vervallen.", ""]
-    regels += ["Met de controlewaarde in het manifest kun je dit zelf narekenen: open een "
-               "opdrachtvenster in de map op de cloud en gebruik "
-               "`certutil -hashfile \"bestandsnaam\" SHA256`.", ""]
+        regels += ["> " + t("let_op_kopieen", taal, lijst="; ".join(onvolledig)), ""]
+    regels += [t("certutil_uitleg", taal), ""]
     return "\n".join(regels)
 
 
 def verzendrapport(pad: str | Path, *, onedrive_map: str | Path | None = None,
-                   sjabloon: str = "{productie}/{kaart}", controleer: bool = True) -> str:
+                   sjabloon: str = "{productie}/{kaart}", controleer: bool = True,
+                   taal: str = "nl") -> str:
     """Wat is waarheen gegaan: elke uploadtaak met doel, omvang, status en controlesom."""
     wachtrij = lees_wachtrij(pad)
     taken = [taak for taak in wachtrij["jobs"] if isinstance(taak, dict)]
@@ -349,41 +379,52 @@ def verzendrapport(pad: str | Path, *, onedrive_map: str | Path | None = None,
                         else (taak.get("bytes") or 0))
                     for taak in taken if taak.get("status") == "voltooid")
     regels = [
-        "# Verzendrapport",
+        f"# {t('titel_verzendrapport', taal)}",
         "",
-        f"Gemaakt op {datetime.now().astimezone().strftime('%d-%m-%Y %H:%M')}",
+        t("gemaakt_op", taal, moment=datetime.now().astimezone().strftime("%d-%m-%Y %H:%M")),
         "",
-        f"- Taken in de wachtrij: **{len(taken)}**",
+        f"- {t('taken_in_wachtrij', taal)}: **{len(taken)}**",
     ]
+    status_sleutels = {"voltooid": "wachtrij_voltooid", "wachtend": "wachtrij_wachtend",
+                       "mislukt": "wachtrij_mislukt"}
     for status, aantal in sorted(per_status.items()):
-        regels.append(f"- {status}: **{aantal}**")
+        naam = t(status_sleutels[status], taal) if status in status_sleutels else status
+        regels.append(f"- {naam}: **{aantal}**")
     regels += [
-        f"- Verzonden: **{omvang(verzonden)}** in {per_status.get('voltooid', 0)} upload(s)",
+        f"- {t('verzonden', taal)}: **{omvang(verzonden)}** "
+        f"{t('in_uploads', taal, aantal=per_status.get('voltooid', 0))}",
         "",
-        "| Kaart | Klant | Productie | Status | Doel | Bestanden | Omvang | Afgerond | Kopie |",
+        "| " + " | ".join(t(sleutel, taal) for sleutel in
+                          ("kop_kaart", "kop_klant", "kop_productie", "kop_status", "kop_doel",
+                           "kop_bestanden", "kop_omvang", "kop_afgerond", "kop_kopie")) + " |",
         "|---|---|---|---|---|---|---|---|---|",
     ]
     for taak in taken:
-        doel, _herkomst = _doel_van(taak, onedrive_map, sjabloon)
+        doel, _herkomst = _doel_van(taak, onedrive_map, sjabloon, taal)
         if taak.get("status") == "voltooid" and controleer:
-            kopie = controleer_doel(doel)["status"]
+            kopie = _kopie_label(str(controleer_doel(doel, taal=taal)["status"]), taal)
         elif taak.get("status") == "voltooid":
-            kopie = "niet nagekeken"
+            kopie = t("status_niet_nagekeken", taal)
         else:
-            kopie = "—"
+            kopie = t("geen_waarde", taal)
+        status = t(status_sleutels[taak["status"]], taal) if taak.get("status") in status_sleutels \
+            else str(taak.get("status") or t("geen_waarde", taal))
         regels.append(
-            f"| {taak.get('card_id') or '—'} | {taak.get('klant') or '—'} | "
-            f"{taak.get('shoot') or '—'} | {taak.get('status') or '—'} | `{doel or '—'}` | "
-            f"{taak.get('media_files') if taak.get('media_files') is not None else '—'} | "
-            f"{omvang(taak.get('media_bytes') if taak.get('media_bytes') is not None else (taak.get('bytes') or 0)) if taak.get('bytes') is not None else '—'} | "
-            f"{_tijd(taak.get('completed_utc')) or '—'} | {kopie} |")
+            f"| {taak.get('card_id') or t('geen_waarde', taal)} | "
+            f"{taak.get('klant') or t('geen_waarde', taal)} | "
+            f"{taak.get('shoot') or t('geen_waarde', taal)} | {status} | "
+            f"`{doel or t('geen_waarde', taal)}` | "
+            f"{taak.get('media_files') if taak.get('media_files') is not None else t('geen_waarde', taal)} | "
+            f"{omvang(taak.get('media_bytes') if taak.get('media_bytes') is not None else (taak.get('bytes') or 0)) if taak.get('bytes') is not None else t('geen_waarde', taal)} | "
+            f"{_tijd(taak.get('completed_utc')) or t('geen_waarde', taal)} | {kopie} |")
     regels.append("")
     mislukt = [taak for taak in taken if str(taak.get("status")) == "mislukt"]
     if mislukt:
-        regels += ["## Niet gelukt", ""]
+        regels += [f"## {t('niet_gelukt', taal)}", ""]
         for taak in mislukt:
-            regels.append(f"- {taak.get('card_id') or 'onbekend'}: {taak.get('last_error') or 'onbekende fout'} "
-                          f"(pogingen: {taak.get('attempts') or 0})")
+            regels.append(f"- {taak.get('card_id') or t('onbekend', taal)}: "
+                          f"{taak.get('last_error') or t('onbekende_fout', taal)} "
+                          f"({t('pogingen', taal, aantal=taak.get('attempts') or 0)})")
         regels.append("")
     return "\n".join(regels)
 

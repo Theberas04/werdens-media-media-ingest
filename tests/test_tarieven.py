@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tarieven import (PAKKETTEN, TARIEVEN, bereken_kosten, kosten_csv, laad_tarieven,
+from tarieven import (OMSCHRIJVINGEN, PAKKETTEN, TARIEVEN, bereken_kosten, kosten_csv, laad_tarieven,
                       prijslijst_regels)
 
 WORTEL = Path(__file__).resolve().parent.parent
@@ -107,7 +107,7 @@ class UitvoerTests(unittest.TestCase):
 
     def test_prijslijst_noemt_alle_diensten_en_pakketten(self):
         regels = prijslijst_regels()
-        self.assertEqual(len(regels), len(TARIEVEN) - 1 + len(PAKKETTEN) + 1)
+        self.assertEqual(len(regels), len(OMSCHRIJVINGEN) + 1 + len(PAKKETTEN) + 1)
         self.assertTrue(any("Innemen van kaarten" in regel for regel in regels))
         self.assertTrue(any("Pakket grote productie" in regel for regel in regels))
 

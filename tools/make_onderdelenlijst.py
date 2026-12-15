@@ -47,6 +47,9 @@ MODULES: list[tuple[str, str, str]] = [
                      "grootte en controlewaarde, de uitkomst van de controle, uitleg om zelf na te "
                      "rekenen en een akkoordblok; zonder internet, javascript of externe bestanden.",
      "klantportaal.py"),
+    ("Talen", "Elke tekst voor de klant in het Nederlands, in het Engels of in beide talen naast "
+              "elkaar; één plaats voor alle teksten, met een test die ontbrekende vertalingen "
+              "opspoort.", "taal.py"),
     ("Rapporten", "Maand-, jaar-, klant-, productie- en kaartrapporten uit de manifesteren, met "
                   "totalen, periode en het pad naar elke gecontroleerde kopie; plus het uploadbewijs "
                   "en het verzendrapport uit de uploadwachtrij, met de uitkomst van de controle op de "
