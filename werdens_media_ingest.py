@@ -157,13 +157,17 @@ def _wacht_op_toestemming(pause_event, cancel_event) -> None:
 
 def _vertraagd_lezen(src_file: Path, out_file: Path, *, max_bytes_per_second: float | None,
                      delay_seconds: float, vorige_einde: float,
-                     buffer_bytes: int | None = None) -> tuple[str, float, float]:
+                     buffer_bytes: int | None = None,
+                     direct_schrijven: bool = False) -> tuple[str, float, float]:
     """Kopieer één bestand met hash, optionele vertraging en optioneel tempo-plafond.
 
     Geeft de sha256, het tijdstip waarop het bestand klaar was en de gemeten
     doorvoer in MB/s terug. De doorvoer wordt alleen gemeten als het bestand
     groot genoeg is om iets over de kaart te zeggen. Met ``buffer_bytes`` wordt de
-    lees- en schrijfbuffer aangepast aan de kaartlezer en de schijf.
+    lees- en schrijfbuffer aangepast aan de kaartlezer en de schijf. Met
+    ``direct_schrijven`` wordt de schrijfsysteemcache overgeslagen: elke
+    schrijfactie wacht dan op de schijf zelf, wat langzamer is maar waarbij de
+    tussenstand ook bij stroomuitval op de schijf staat.
     """
     chunk_grootte = buffer_bytes or CHUNK
     if delay_seconds > 0:
@@ -173,7 +177,12 @@ def _vertraagd_lezen(src_file: Path, out_file: Path, *, max_bytes_per_second: fl
     start = time.monotonic()
     digest = hashlib.sha256()
     geschreven = 0
-    with src_file.open("rb") as inp, out_file.open("xb") as out:
+    if direct_schrijven:
+        vlaggen = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_SYNC", 0)
+        uitvoer = os.fdopen(os.open(out_file, vlaggen, 0o644), "wb")
+    else:
+        uitvoer = out_file.open("xb")
+    with src_file.open("rb") as inp, uitvoer as out:
         while chunk := inp.read(chunk_grootte):
             digest.update(chunk)
             out.write(chunk)
@@ -277,6 +286,7 @@ def ingest_card(
     progress: Callable[[dict], None] | None = None,
     pause_event=None,
     cancel_event=None,
+    direct_write: bool = False,
 ) -> dict:
     """Kopieer alle bruikbare bestanden en controleer elke bestemming.
 
@@ -352,6 +362,9 @@ def ingest_card(
     gekopieerd = 0
     t0 = time.monotonic()
     slot = threading.Lock()
+    # Doorvoer per bestemming: bytes, gemeten tijd en aantal bestanden.
+    bestemming_stats: list[dict] = [{"bytes": 0, "seconden": 0.0, "bestanden": 0}
+                                    for _ in dests]
 
     lezer = health_reader
     if health_check and lezer is None:
@@ -424,8 +437,14 @@ def ingest_card(
                     digest, einde, mbps = _vertraagd_lezen(
                         bron_bestand, doel, max_bytes_per_second=plafond,
                         delay_seconds=file_delay_seconds if index == 0 else 0.0,
-                        vorige_einde=vorige_einde, buffer_bytes=buffer_bytes)
+                        vorige_einde=vorige_einde, buffer_bytes=buffer_bytes,
+                        direct_schrijven=direct_write)
                     laatste_mbps = mbps
+                    if mbps > 0:
+                        with slot:
+                            bestemming_stats[index]["bytes"] += grootte
+                            bestemming_stats[index]["seconden"] += grootte / 1024 / 1024 / mbps
+                            bestemming_stats[index]["bestanden"] += 1
                     with slot:
                         klaar_om = max(klaar_om, einde)
                     if 0 <= mbps < SLOW_CARD_MBPS:
@@ -557,6 +576,14 @@ def ingest_card(
             "resumed_files": len(hergebruikt),
             "copied_files": gekopieerd,
             "throughput_mbps": doorvoer,
+            "throughput_per_destination": [
+                {"destination": _noem_doel(final),
+                 "mbps": (round(stat["bytes"] / 1024 / 1024 / stat["seconden"], 1)
+                          if stat["seconden"] > 0 else None),
+                 "bytes": stat["bytes"],
+                 "files": stat["bestanden"]}
+                for (stage, final, _boekhouding), stat in zip(staged, bestemming_stats)],
+            "direct_write": bool(direct_write),
             "slow_card": traag,
             "streams": streams,
             "buffer_bytes": buffer_bytes,
@@ -794,6 +821,9 @@ def main() -> None:
                         help="Niet verdergaan met een eerdere, afgebroken poging")
     parser.add_argument("--stromen", type=int, default=1,
                         help="Aantal bestanden tegelijk kopiëren (1 tot 8; standaard 1)")
+    parser.add_argument("--direct-schrijven", action="store_true",
+                        help="De schrijfsysteemcache overslaan: elke schrijfactie wacht op de schijf "
+                             "(langzamer, maar de tussenstand staat ook bij stroomuitval op de schijf)")
     parser.add_argument("--buffer", type=int, default=0, metavar="BYTES",
                         help="Grootte van de lees- en schrijfbuffer in bytes (0 = automatisch)")
     parser.add_argument("--volgorde", choices=FILE_ORDER, default="klein-eerst",
@@ -930,7 +960,7 @@ def main() -> None:
             skip_system_files=not args.alles_meenemen, skip_patterns=args.filter,
             file_delay_seconds=args.vertraging, max_megabytes_per_second=args.plafond,
             streams=args.stromen, buffer_bytes=args.buffer or None, order=args.volgorde,
-            health_check=not args.geen_schijfcontrole,
+            health_check=not args.geen_schijfcontrole, direct_write=args.direct_schrijven,
             resume=not args.geen_vervolg)
         if args.bewijs:
             from delivery_report import bewijs_bij_ingest

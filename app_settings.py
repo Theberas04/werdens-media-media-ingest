@@ -15,6 +15,7 @@ SETTINGS_NAME = "settings.json"
 DEFAULTS: dict = {
     "onedrive_root": "",
     "remote_folder": "Werdens Media Ingest",
+    "remote_template": "{productie}/{kaart}",
     "auto_upload": True,
     "require_ingest_confirmation": True,
     "upload_only_when_online": True,
@@ -45,6 +46,7 @@ LIMITS = {
     "max_attempts": (1, 10),
     "check_interval_seconds": (15, 3600),
     "remote_folder": (1, 64),
+    "remote_template": (3, 120),
     "onedrive_root": (0, 260),
     "file_delay_seconds": (0, 60),
     "max_megabytes_per_second": (0, 20000),
