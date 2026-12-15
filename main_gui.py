@@ -10,6 +10,7 @@ import json
 import shutil
 import sys
 import tempfile
+import threading
 import time
 import traceback
 from pathlib import Path
@@ -21,7 +22,7 @@ from app_settings import SETTINGS_NAME, SettingsStore
 from dashboard_ui import APP_VERSION, asset_path, MediaIngestDashboard
 from login_ui import LoginWindow
 from onedrive import UploadQueue
-from werdens_media_ingest import ingest_card, verify_manifest
+from werdens_media_ingest import IngestCancelled, ingest_card, ruimte_prognose_opdracht, verify_manifest
 
 DEMO_FILES = {
     "PRIVATE/CLIPS/A001_C001_0601AB.mov": b"synthetic demo clip one" * 64,
@@ -248,6 +249,11 @@ def run_screenshots(out_dir: str | Path) -> int:
     dashboard.show_view("ingest")
     capture("ingest")
 
+    dashboard.run_job_sync(
+        lambda: ruimte_prognose_opdracht(demo["card"], [demo["ssd_a"], demo["ssd_b"]]),
+        job_type="ruimte")
+    capture("ruimteprognose")
+
     dashboard._start_ingest()
     deadline = time.time() + 90
     while (dashboard.busy or dashboard.jobs.qsize()) and time.time() < deadline:
@@ -308,6 +314,28 @@ def run_screenshots(out_dir: str | Path) -> int:
     app.dashboard.run_job_sync(
         lambda: verify_manifest(kopie_a / "WERDENS_MEDIA_SHA256.json"), job_type="verify")
     capture("afwijking")
+
+    # Herstel: een ingest halverwege stoppen en daarna verdergaan waar hij gebleven was.
+    derde = build_demo(demo_root, naam="CARD-C")
+    stop = threading.Event()
+    try:
+        ingest_card(derde["card"], [derde["ssd_a"], derde["ssd_b"]], "CAM-A-003", "Draaidag herstel",
+                    progress=lambda stand: stop.set() if stand["files_done"] >= 1 else None,
+                    cancel_event=stop)
+    except IngestCancelled:
+        pass
+    app.dashboard.upload_after_var.set(False)
+    app.dashboard.ingest_vars["source"].set(str(derde["card"]))
+    app.dashboard.ingest_vars["ssd_a"].set(str(derde["ssd_a"]))
+    app.dashboard.ingest_vars["ssd_b"].set(str(derde["ssd_b"]))
+    app.dashboard.ingest_vars["card_id"].set("CAM-A-003")
+    app.dashboard.ingest_vars["production"].set("Draaidag herstel")
+    app.dashboard.show_view("ingest")
+    app.dashboard.run_job_sync(
+        lambda: ingest_card(derde["card"], [derde["ssd_a"], derde["ssd_b"]], "CAM-A-003",
+                            "Draaidag herstel"),
+        job_type="ingest")
+    capture("herstel", scroll_bottom=True)
 
     root.attributes("-topmost", False)
     app.queue.save()

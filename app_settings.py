@@ -20,6 +20,10 @@ DEFAULTS: dict = {
     "upload_only_when_online": True,
     "max_attempts": 3,
     "check_interval_seconds": 60,
+    "skip_system_files": True,
+    "file_delay_seconds": 0,
+    "max_megabytes_per_second": 0,
+    "resume_incomplete": True,
 }
 
 LIMITS = {
@@ -27,6 +31,8 @@ LIMITS = {
     "check_interval_seconds": (15, 3600),
     "remote_folder": (1, 64),
     "onedrive_root": (0, 260),
+    "file_delay_seconds": (0, 60),
+    "max_megabytes_per_second": (0, 20000),
 }
 
 

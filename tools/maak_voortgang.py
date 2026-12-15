@@ -32,9 +32,25 @@ KEUZE250 = [1, 2, 3, 4, 5, 7, 10, 11, 12, 13, 16, 18, 20, 21, 22, 23, 24, 25, 26
 GROEPEN250 = ("F", "M")
 
 STATUS: dict[tuple[str, int], tuple[str, str]] = {
+    ("50", 2): ("af", "leesfoutenrapport per bestand; de rest wordt wel overgezet en gecontroleerd"),
+    ("50", 4): ("af", "systeembestanden, thumbnails en tijdelijke bestanden worden overgeslagen, met eigen patronen"),
+    ("50", 9): ("af", "onderbrekingspunt met journaal per bestemming; opnieuw starten gaat verder"),
+    ("50", 10): ("af", "rust tussen bestanden en een doorvoerplafond in MB/s"),
+    ("50", 17): ("af", "ruimteprognose per bestemming, ook los te bekijken zonder te kopiëren"),
     ("50", 21): ("gedeeltelijk", "de wachtrij toont de status per taak; sorteren op leeftijd ontbreekt nog"),
     ("50", 23): ("gedeeltelijk", "de cloudmap is per machine instelbaar, nog niet automatisch per klant, productie en datum"),
     ("50", 35): ("gedeeltelijk", "het logboek is er en is volledig; filteren op gebruiker, kaart, productie en datum ontbreekt"),
+    ("250", 15): ("af", "uitsluitlijsten en eigen filters, inclusief de reden per overgeslagen bestand"),
+    ("250", 23): ("gedeeltelijk", "doorvoer wordt over de hele ingest gemeten, nog niet per schijf apart"),
+    ("250", 25): ("af", "pauzeren, doorgaan en stoppen; de tussenstand blijft bewaard"),
+    ("250", 28): ("af", "vooraf inventariseren: bestandslijst, totale omvang en ruimteprognose voor het kopiëren"),
+    ("250", 29): ("af", "tussenstand bewaren in een journaal per bestemming"),
+    ("250", 32): ("gedeeltelijk", "elke schrijfactie wordt geforceerd naar de schijf, maar er is nog geen schakelaar voor de systeemcache"),
+    ("250", 33): ("af", "waarschuwing als de overdracht onder de twintig MB/s blijft"),
+    ("250", 34): ("af", "doorvoerplafond in MB/s"),
+    ("250", 35): ("gedeeltelijk", "tellers in het resultaat en in de voortgang, nog geen aparte tellerweergave"),
+    ("250", 36): ("af", "herstel zonder dataverlies: niets wordt overschreven en de tussenstand blijft staan"),
+    ("250", 51): ("af", "ruimte begroten per draaidag: nodig, vrij en welk deel van de schijf"),
     ("250", 92): ("gedeeltelijk", "PBKDF2-HMAC-SHA256 met eigen salt en blokkade na vijf pogingen; verloop- en hergebruikregels ontbreken"),
     ("250", 93): ("gedeeltelijk", "aanmeldingen staan in het logboek; een melding naar buiten toe is er nog niet"),
     ("250", 99): ("gedeeltelijk", "geweigerde handelingen staan als 'geweigerd' in het logboek; nog geen bericht daarover"),
@@ -44,12 +60,12 @@ STATUS: dict[tuple[str, int], tuple[str, str]] = {
 }
 
 VOLGENDE_BLOK = [
-    "Onderbrekingspunt: na een crash of stroomuitval verdergaan bij het laatste volledig geverifieerde bestand (50-boek 9, 250-boek 29).",
-    "Leesfoutenrapport: een beschadigd bestand stopt niet de hele ingest (50-boek 2, 250-boek 7).",
-    "Ruimteprognose: vooraf melden of de draaidag nog op beide SSD's past (50-boek 17, 250-boek 51).",
-    "Bestandsfilters en uitsluitlijsten: systeembestanden en thumbnails overslaan (50-boek 4, 250-boek 15).",
-    "Rustiger kopiëren: instelbare vertraging per bestand voor oudere of warme kaartlezers (50-boek 10, 250-boek 34).",
-    "Pauzeren en doorgaan: een ingest stilzetten zonder verlies (250-boek 25).",
+    "Parallelle stromen en buffergrootte: naar beide bestemmingen tegelijk schrijven (250-boek 20, 21).",
+    "Voorrang voor kleine bestanden en volgorde op grootte, zodat een preview snel compleet is (50-boek 8, 250-boek 27).",
+    "SMART-controle vooraf en temperatuurbewaking van beide schijven (50-boek 11, 250-boek 24, 41).",
+    "Afleverbewijs als PDF en de hashlijst als spreadsheet per draaidag (50-boek 32, 33, 34).",
+    "Doorzoekbaar logboek met filters op gebruiker, kaart, productie en datum (50-boek 35).",
+    "Melding bij een mislukte controle en de wekelijkse samenvatting (50-boek 36, 37).",
 ]
 
 
@@ -100,7 +116,18 @@ def bouw() -> str:
         f"- Open: **{len(open_)}**.",
         "",
         "> Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met",
-        "> rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0 in de release.",
+        "> rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, en het",
+        "> robuustheidsblok als versie 0.4.0 in de release.",
+        "",
+        "## Af",
+        "",
+    ]
+    for sleutel in af:
+        naam, _uitleg = titels[sleutel]
+        _status, reden = STATUS[sleutel]
+        regels.append(f"- **{naam}** ({sleutel[0]}-boek {sleutel[1]}) — {reden}")
+
+    regels += [
         "",
         "## Gedeeltelijk af",
         "",

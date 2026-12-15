@@ -18,7 +18,7 @@ except ImportError:  # Keep the ingest core and contract tests importable withou
 from accounts import allowed_views, can, role_label
 from app_settings import SettingsStore
 from onedrive import STATUS_MISLUKT, STATUS_VOLTOOID, STATUS_WACHTEND, UploadError, UploadQueue
-from werdens_media_ingest import ingest_card, verify_manifest
+from werdens_media_ingest import ingest_card, ruimte_prognose_opdracht, verify_manifest
 
 VIEWS = (
     ("overview", "Overzicht"),
@@ -30,7 +30,7 @@ VIEWS = (
     ("users", "Gebruikers"),
     ("audit", "Logboek"),
 )
-APP_VERSION = "0.3.0"
+APP_VERSION = "0.4.0"
 COLORS = {
     "background": "#f4f7fb",
     "surface": "#ffffff",
@@ -53,6 +53,17 @@ def asset_path(relative: str) -> Path:
     """Resolve files both from source and from a PyInstaller one-file bundle."""
     base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
     return base / relative
+
+
+def _grootte(aantal: int | None) -> str:
+    if aantal is None:
+        return "onbekend"
+    waarde = float(aantal)
+    for eenheid in ("B", "kB", "MB", "GB", "TB"):
+        if waarde < 1024 or eenheid == "TB":
+            return f"{waarde:.1f} {eenheid}" if eenheid != "B" else f"{int(waarde)} B"
+        waarde /= 1024
+    return f"{waarde:.1f} TB"
 
 
 class MediaIngestDashboard:
@@ -86,6 +97,11 @@ class MediaIngestDashboard:
                                          value=not bool(self.settings.get("require_ingest_confirmation")))
         self.upload_after_var = tk.BooleanVar(master=self.root,
                                               value=bool(self.settings.get("auto_upload")))
+        self.skip_system_var = tk.BooleanVar(master=self.root,
+                                            value=bool(self.settings.get("skip_system_files")))
+        self.pause_event = threading.Event()
+        self.cancel_event = threading.Event()
+        self.ruimte_var = tk.StringVar(master=self.root, value="")
         self.manifest_var = tk.StringVar(master=self.root)
         self.status_var = tk.StringVar(master=self.root, value="Gereed voor een nieuwe taak")
         self.ingest_result_text = "Nog geen ingest gestart."
@@ -387,10 +403,24 @@ class MediaIngestDashboard:
                            activebackground=COLORS["background"], fg=COLORS["text"],
                            font=("Segoe UI", 9), selectcolor=COLORS["surface"], anchor="w").pack(
                 fill="x", padx=38, pady=(0, 12))
+        tk.Checkbutton(self.page, text="Systeembestanden en camera-thumbnails overslaan",
+                       variable=self.skip_system_var, bg=COLORS["background"],
+                       activebackground=COLORS["background"], fg=COLORS["text"],
+                       font=("Segoe UI", 9), selectcolor=COLORS["surface"], anchor="w").pack(
+            fill="x", padx=38, pady=(0, 4))
+        tk.Label(self.page, text=self._tempo_tekst(), bg=COLORS["background"], fg=COLORS["muted"],
+                 font=("Segoe UI", 9), wraplength=700, justify="left").pack(anchor="w", padx=38, pady=(0, 10))
         actions = tk.Frame(self.page, bg=COLORS["background"])
         actions.pack(fill="x", padx=38, pady=(0, 12))
         self.ingest_button = self._primary_button(actions, "Start veilige ingest", self._start_ingest)
         self.ingest_button.pack(side="left")
+        self.ruimte_button = self._secondary_button(actions, "Ruimte vooraf bekijken",
+                                                    self._start_ruimteprognose)
+        self.ruimte_button.pack(side="left", padx=(10, 0))
+        self.pauze_button = self._secondary_button(actions, "Pauzeren", self._toggle_pauze)
+        self.pauze_button.pack(side="left", padx=(10, 0))
+        self.stop_button = self._secondary_button(actions, "Stoppen", self._stop_ingest)
+        self.stop_button.pack(side="left", padx=(10, 0))
         self.ingest_progress = ttk.Progressbar(actions, mode="indeterminate", length=160,
                                                style="Ingest.Horizontal.TProgressbar")
         self.ingest_progress.pack(side="left", padx=(14, 8))
@@ -482,6 +512,15 @@ class MediaIngestDashboard:
         if path:
             self.manifest_var.set(path)
 
+    def _tempo_tekst(self) -> str:
+        rust = int(self.settings.get("file_delay_seconds"))
+        plafond = int(self.settings.get("max_megabytes_per_second"))
+        vervolg = "aan" if self.settings.get("resume_incomplete") else "uit"
+        delen = [f"Rust tussen bestanden: {rust} s" if rust else "Geen rust tussen bestanden",
+                 f"doorvoerplafond: {plafond} MB/s" if plafond else "geen doorvoerplafond",
+                 f"verdergaan na een onderbreking: {vervolg}"]
+        return "Tempo en herstel · " + " · ".join(delen) + " (aan te passen bij Instellingen)."
+
     def _start_ingest(self):
         values = {key: value.get().strip() for key, value in self.ingest_vars.items()}
         if not all(values.values()):
@@ -493,11 +532,51 @@ class MediaIngestDashboard:
         if Path(values["ssd_a"]).resolve() == Path(values["ssd_b"]).resolve():
             self._show_warning("Kies twee verschillende bestemmingsmappen op onafhankelijke SSD's.")
             return
+        self.pause_event.clear()
+        self.cancel_event.clear()
+        self.pauze_button.configure(text="Pauzeren")
+        rust = float(self.settings.get("file_delay_seconds"))
+        plafond = float(self.settings.get("max_megabytes_per_second")) or None
         self._launch_job(
             lambda: ingest_card(values["source"], [values["ssd_a"], values["ssd_b"]],
-                                values["card_id"], values["production"]),
+                                values["card_id"], values["production"],
+                                skip_system_files=self.skip_system_var.get(),
+                                file_delay_seconds=rust,
+                                max_megabytes_per_second=plafond,
+                                resume=bool(self.settings.get("resume_incomplete")),
+                                pause_event=self.pause_event,
+                                cancel_event=self.cancel_event),
             job_type="ingest",
         )
+
+    def _start_ruimteprognose(self):
+        values = {key: value.get().strip() for key, value in self.ingest_vars.items()}
+        if not values["source"] or not values["ssd_a"] or not values["ssd_b"]:
+            self._show_warning("Vul de bronkaart en beide SSD-bestemmingen in.")
+            return
+        self._launch_job(
+            lambda: ruimte_prognose_opdracht(values["source"], [values["ssd_a"], values["ssd_b"]],
+                                             skip_system_files=self.skip_system_var.get()),
+            job_type="ruimte",
+        )
+
+    def _toggle_pauze(self):
+        if self.pause_event.is_set():
+            self.pause_event.clear()
+            self.pauze_button.configure(text="Pauzeren")
+            self.status_var.set("Ingest hervat")
+        else:
+            self.pause_event.set()
+            self.pauze_button.configure(text="Doorgaan")
+            self.status_var.set("Ingest gepauzeerd — de tussenstand blijft bewaard")
+
+    def _stop_ingest(self):
+        if not self.busy:
+            return
+        self.cancel_event.set()
+        self.pause_event.clear()
+        self.pauze_button.configure(text="Pauzeren")
+        self.status_var.set("Stoppen… de tussenstand blijft bewaard om verder te gaan")
 
     def _start_verify(self):
         manifest = self.manifest_var.get().strip()
@@ -534,6 +613,10 @@ class MediaIngestDashboard:
     def _apply_busy_state(self):
         if self.current_view == "ingest" and hasattr(self, "ingest_button"):
             self.ingest_button.configure(state="disabled" if self.busy else "normal")
+            self.ruimte_button.configure(state="disabled" if self.busy else "normal")
+            bezig_met_ingest = self.busy and getattr(self, "job_type", "") == "ingest"
+            self.pauze_button.configure(state="normal" if bezig_met_ingest else "disabled")
+            self.stop_button.configure(state="normal" if bezig_met_ingest else "disabled")
             if self.busy and self.job_type == "ingest":
                 self.ingest_progress.pack(side="left", padx=(14, 8))
                 self.ingest_progress.start(12)
@@ -583,16 +666,47 @@ class MediaIngestDashboard:
         elif job_type == "ingest":
             manifest = payload["manifest"]
             paths = "\n".join(f"• {path}/WERDENS_MEDIA_SHA256.json" for path in payload["destinations"])
+            extra = []
+            if payload.get("skipped_files"):
+                extra.append(f"Overgeslagen: {len(payload['skipped_files'])} systeembestand(en) of thumbnails")
+            if payload.get("failed_files"):
+                extra.append("Niet leesbaar:\n" + "\n".join(
+                    f"• {item['path']} — {item['reason']}" for item in payload["failed_files"]))
+            if payload.get("resumed_files"):
+                extra.append(f"Verdergegaan met {payload['resumed_files']} bestand(en) uit een eerdere poging")
+            if payload.get("throughput_mbps"):
+                extra.append(f"Doorvoer: {payload['throughput_mbps']} MB/s")
+            extra.extend(f"Let op: {melding}" for melding in payload.get("warnings", []))
+            staart = ("\n\n" + "\n".join(extra)) if extra else ""
             self.ingest_result_text = (
                 f"INGEST GECONTROLEERD · {payload['status'].upper()}\n"
                 f"Kaart: {payload['card_id']}  |  Productie: {payload['shoot']}\n"
                 f"Bestanden: {payload['file_count']}  |  Bestemmingen: {manifest['verified_destinations']}\n"
-                f"Manifesten:\n{paths}\n\nDe bronkaart is niet gewijzigd. Bewaar haar tot een extra kopie is gecontroleerd."
+                f"Manifesten:\n{paths}{staart}\n\nDe bronkaart is niet gewijzigd. Bewaar haar tot een extra kopie is gecontroleerd."
             )
             self.status_var.set(f"Ingest gecontroleerd · {payload['file_count']} bestanden")
             self.status_label.configure(bg=COLORS["success_pale"], fg=COLORS["success"])
             self.last_ingest = payload
             self._queue_after_ingest(payload)
+        elif job_type == "ruimte":
+            regels = "\n".join(
+                f"• {item['destination']} — vrij {_grootte(item['free_bytes'])}"
+                + (f", {item['used_percent']}% van de schijf nodig" if item.get("used_percent") is not None else "")
+                + (f" (fout: {item['error']})" if item.get("error") else "")
+                for item in payload.get("space_prognosis", []))
+            self.ingest_result_text = (
+                f"RUIMTEPROGNOSE · {'PAST' if payload['status'] == 'past' else 'NIET VOLDOENDE RUIMTE'}\n"
+                f"Bestanden: {payload['files']}  |  Nodig: {_grootte(payload['needed_bytes'])}\n"
+                f"{regels}\n"
+                f"{'Eerst vol: ' + payload['first_to_fill'] if payload.get('first_to_fill') else ''}\n\n"
+                "Deze controle kijkt alleen; er is niets gekopieerd."
+            )
+            if payload["status"] == "past":
+                self.status_var.set("De kaart past op beide bestemmingen")
+                self.status_label.configure(bg=COLORS["success_pale"], fg=COLORS["success"])
+            else:
+                self.status_var.set("Onvoldoende ruimte op een bestemming")
+                self.status_label.configure(bg=COLORS["warning_pale"], fg=COLORS["warning"])
         elif job_type == "upload":
             rapport = payload.get("report", payload)
             melding = self._upload_melding(rapport)
@@ -856,6 +970,10 @@ class MediaIngestDashboard:
             "max_attempts": tk.IntVar(master=self.root, value=int(self.settings.get("max_attempts"))),
             "check_interval_seconds": tk.IntVar(master=self.root,
                                                 value=int(self.settings.get("check_interval_seconds"))),
+            "file_delay_seconds": tk.IntVar(master=self.root,
+                                            value=int(self.settings.get("file_delay_seconds"))),
+            "max_megabytes_per_second": tk.IntVar(
+                master=self.root, value=int(self.settings.get("max_megabytes_per_second"))),
         }
         tk.Entry(rij, textvariable=self.instelling_vars["onedrive_root"], relief="solid", bd=1,
                  bg=COLORS["surface"], fg=COLORS["text"], font=("Segoe UI", 9)).pack(
@@ -870,10 +988,16 @@ class MediaIngestDashboard:
                 master=self.root, value=bool(self.settings.get("require_ingest_confirmation"))),
             "upload_only_when_online": tk.BooleanVar(
                 master=self.root, value=bool(self.settings.get("upload_only_when_online"))),
+            "skip_system_files": tk.BooleanVar(
+                master=self.root, value=bool(self.settings.get("skip_system_files"))),
+            "resume_incomplete": tk.BooleanVar(
+                master=self.root, value=bool(self.settings.get("resume_incomplete"))),
         }
         for sleutel, tekst in (("auto_upload", "Na een geslaagde ingest automatisch uploaden naar OneDrive"),
                                ("require_ingest_confirmation", "Bij elke ingest een bevestiging vragen"),
-                               ("upload_only_when_online", "Alleen uploaden als er internet is")):
+                               ("upload_only_when_online", "Alleen uploaden als er internet is"),
+                               ("skip_system_files", "Systeembestanden, thumbnails en tijdelijke bestanden overslaan"),
+                               ("resume_incomplete", "Na een onderbreking verdergaan waar de ingest gebleven was")):
             tk.Checkbutton(kaart, text=tekst, variable=self.instelling_checks[sleutel],
                            bg=COLORS["surface"], activebackground=COLORS["surface"], fg=COLORS["text"],
                            selectcolor=COLORS["surface"], font=("Segoe UI", 9), anchor="w").pack(
@@ -888,6 +1012,18 @@ class MediaIngestDashboard:
         tk.Label(nummers, text="Controle-interval (seconden)", bg=COLORS["surface"], fg=COLORS["text"],
                  font=("Segoe UI", 9, "bold")).pack(side="left")
         tk.Spinbox(nummers, from_=15, to=3600, width=6, textvariable=self.instelling_vars["check_interval_seconds"],
+                   relief="solid", bd=1, font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
+
+        tempo = tk.Frame(kaart, bg=COLORS["surface"])
+        tempo.pack(fill="x", pady=(14, 0))
+        tk.Label(tempo, text="Rust tussen bestanden (seconden)", bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Spinbox(tempo, from_=0, to=60, width=4, textvariable=self.instelling_vars["file_delay_seconds"],
+                   relief="solid", bd=1, font=("Segoe UI", 9)).pack(side="left", padx=(8, 20))
+        tk.Label(tempo, text="Doorvoerplafond (MB/s, 0 = onbeperkt)", bg=COLORS["surface"],
+                 fg=COLORS["text"], font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Spinbox(tempo, from_=0, to=20000, width=6,
+                   textvariable=self.instelling_vars["max_megabytes_per_second"],
                    relief="solid", bd=1, font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
 
         self._primary_button(kaart, "Instellingen bewaren", self._bewaar_instellingen).pack(anchor="w", pady=(18, 0))
@@ -917,12 +1053,15 @@ class MediaIngestDashboard:
                 remote_folder=self.instelling_vars["remote_folder"].get().strip(),
                 max_attempts=int(self.instelling_vars["max_attempts"].get()),
                 check_interval_seconds=int(self.instelling_vars["check_interval_seconds"].get()),
+                file_delay_seconds=int(self.instelling_vars["file_delay_seconds"].get()),
+                max_megabytes_per_second=int(self.instelling_vars["max_megabytes_per_second"].get()),
                 **{sleutel: var.get() for sleutel, var in self.instelling_checks.items()},
             )
         except (ValueError, KeyError) as fout:
             self.settings_melding.configure(text=str(fout), fg=COLORS["danger"])
             return
         self.upload_after_var.set(bool(self.settings.get("auto_upload")))
+        self.skip_system_var.set(bool(self.settings.get("skip_system_files")))
         self.confirm_var.set(not bool(self.settings.get("require_ingest_confirmation")))
         self._sync_queue()
         self.settings_melding.configure(text="Instellingen bewaard.", fg=COLORS["success"])

@@ -3,7 +3,7 @@
 Een compacte Werdens Media-pilot voor het gecontroleerd innemen van camerakaarten. Er zijn twee manieren om mee te werken: een **desktopdashboard** met kiesbare functies en een **opdrachtregelversie** voor scriptgebruik. Beide kopiëren een kaart naar twee onafhankelijke bestemmingen, vergelijken de inhoud met SHA-256 en bewaren per kopie een controleerbaar manifest. De bronkaart wordt niet gewist of gewijzigd.
 
 [![Build en tests](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml)
-[![Release v0.3.0](https://img.shields.io/badge/release-v0.3.0-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
+[![Release v0.4.0](https://img.shields.io/badge/release-v0.4.0-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
 [![Licentie: alle rechten voorbehouden](https://img.shields.io/badge/licentie-alle%20rechten%20voorbehouden-55657f)](#licentie)
 
 [![Aanmelden met een rol](docs/screenshots/dashboard-aanmelden.png)](docs/screenshots/dashboard-aanmelden.png)
@@ -89,6 +89,33 @@ De bestemmingsmappen moeten al bestaan. De kopieën komen in `<doel>/<productie>
 
 In de console-afbeeldingen zijn alleen tijdelijke paden van de bouwmachine vervangen door korte SSD-labels; de getoonde status, bestandsnamen en checksums komen uit een echte uitvoering van de ingestcode.
 
+Extra schakelaars sinds 0.4.0:
+
+```powershell
+# Alleen kijken of de kaart nog past, zonder iets te kopiëren
+.\WerdensMediaMediaIngest.exe --ruimte --bron "E:\" --doel "F:\IRIS" "G:\IRIS"
+
+# Rustig kopiëren voor een oude of warme kaartlezer, met een plafond van 20 MB/s
+.\WerdensMediaMediaIngest.exe --bron "E:\" --doel "F:\IRIS" "G:\IRIS" --kaart CAM-A-001 --productie "Draaidag 1" --vertraging 0,5 --plafond 20
+
+# Eigen uitsluitpatronen, of juist alles meenemen
+.\WerdensMediaMediaIngest.exe --bron "E:\" --doel "F:\IRIS" "G:\IRIS" --kaart CAM-A-001 --productie "Draaidag 1" --filter "*.LRV" --filter "*.THM"
+.\WerdensMediaMediaIngest.exe --bron "E:\" --doel "F:\IRIS" "G:\IRIS" --kaart CAM-A-001 --productie "Draaidag 1" --alles-meenemen
+```
+
+## Hervatten na een onderbreking
+
+Een ingest die stopt door stroomuitval, een losgeraakte kabel, een crash of de knop **Stoppen** laat zijn tussenstand staan: in elke bestemmingsmap blijft een verborgen map `.KAART.incomplete-…` met een journaal van de bestanden die al volledig gekopieerd en gecontroleerd zijn. Hetzelfde commando opnieuw starten of **Start veilige ingest** opnieuw indrukken gaat verder waar het gebleven was; het resultaat meldt hoeveel bestanden zijn hergebruikt. De bronkaart wordt ook dan alleen gelezen.
+
+Wat er verder in het resultaat staat:
+
+- **Overgeslagen** — systeembestanden, thumbnails en tijdelijke bestanden, per bestand met de reden.
+- **Niet leesbaar** — bestanden die de kaart niet wilde afgeven. De ingest gaat door, de uitkomst heet `partial` en het manifest laat die bestanden weg. Bewaar in dat geval de kaart en probeer het bestand opnieuw met een andere lezer.
+- **Doorvoer** — de gemeten snelheid over de hele ingest, plus een waarschuwing als die onder de 20 MB/s blijft.
+- **Ruimteprognose** — per bestemming hoeveel er vrij is, of de kaart past en welk deel van de schijf nodig is.
+
+De tussenstand opruimen kan bewust met `discard_incomplete(destination, card_id, shoot)`; er verdwijnt dan niets uit de bestemming zelf, alleen het onafgemaakte werk.
+
 ## Download
 
 Open [de nieuwste GitHub Release](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest) voor:
@@ -103,14 +130,14 @@ Open [de nieuwste GitHub Release](https://github.com/Theberas04/werdens-media-me
 - Gebruik twee **fysiek onafhankelijke** SSD's; twee mappen op dezelfde schijf zijn geen twee back-ups.
 - Bewaar de originele kaart totdat beide kopieën gecontroleerd zijn én er een extra onafhankelijke kopie is.
 - De software kiest geen stations automatisch. Controleer bron en doelen vóór elke run.
-- Bij een fout of stroomonderbreking: behandel de ingest als onvolledig en controleer beide doelen. De eerste bestemming kan al afgerond zijn voordat de tweede klaar is.
+- Bij een fout of stroomonderbreking: start dezelfde opdracht opnieuw. De ingest gaat verder bij het laatste gecontroleerde bestand; behandel de uitkomst pas als definitief bij `verified`. De eerste bestemming kan al afgerond zijn voordat de tweede klaar is.
 - Test eerst met niet-kritische bestanden. Deze pilot is nog niet gevalideerd met fysieke camera's, kaarten of kaartlezers en is niet bedoeld als bewezen productieworkflow.
 
-## Wat v0.3 wel en niet doet
+## Wat v0.4 wel en niet doet
 
-**Wel:** aanmelden met rollen en rechten, gebruikersbeheer door de beheerder, een logboek, instellingen per machine, dashboard met kiesbare functies, volledige directorystructuur kopiëren naar twee doelen, SHA-256-hashes vergelijken, manifest schrijven, een bestaande kopie opnieuw controleren, uploaden naar OneDrive via de gesynchroniseerde map (ook uitgesteld als er geen internet is), bron ongemoeid laten en bestaande kaart/productie-mappen niet overschrijven.
+**Wel:** aanmelden met rollen en rechten, gebruikersbeheer door de beheerder, een logboek, instellingen per machine, dashboard met kiesbare functies, volledige directorystructuur kopiëren naar twee doelen, SHA-256-hashes vergelijken, manifest schrijven, een bestaande kopie opnieuw controleren, uploaden naar OneDrive via de gesynchroniseerde map (ook uitgesteld als er geen internet is), bron ongemoeid laten, bestaande kaart/productie-mappen niet overschrijven, **hervatten na een onderbreking, pauzeren en stoppen, een leesfoutenrapport per bestand, bestandsfilters, ruimteprognose vooraf, rust en doorvoerplafond, en een melding bij een trage kaart**.
 
-**Nog niet:** automatische kaartdetectie, camera-profielen, hervatten na onderbreking, voortgangspercentage per bestand, ruimteprognose vooraf, SMART-controle van de schijven, twee kaarten tegelijk, NAS- of netwerkshare als bestemming, proxies of contactsheets, rapportage per draaidag, meldingen per sms of chat, automatisch bijwerken en een kioskmodus met aanraakbediening. De OneDrive-API van Microsoft zelf (Graph) is nog niet gebouwd; nu loopt het via de map die de OneDrive-app synchroniseert.
+**Nog niet:** automatische kaartdetectie, camera-profielen, voortgangspercentage per bestand in beeld, SMART-controle van de schijven, twee kaarten tegelijk, NAS- of netwerkshare als bestemming, parallelle stromen, proxies of contactsheets, rapportage per draaidag, meldingen per sms of chat, automatisch bijwerken en een kioskmodus met aanraakbediening. De OneDrive-API van Microsoft zelf (Graph) is nog niet gebouwd; nu loopt het via de map die de OneDrive-app synchroniseert.
 
 ## Documenten
 
