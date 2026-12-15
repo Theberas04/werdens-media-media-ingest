@@ -34,7 +34,7 @@ VIEWS = (
     ("users", "Gebruikers"),
     ("audit", "Logboek"),
 )
-APP_VERSION = "0.5.0"
+APP_VERSION = "0.7.0"
 COLORS = {
     "background": "#f4f7fb",
     "surface": "#ffffff",
@@ -637,7 +637,8 @@ class MediaIngestDashboard:
                                  ontvanger=str(self.settings.get("delivery_to") or ""))
 
     def _toon_bewijspaden(self, uitkomst: dict) -> None:
-        widget = getattr(self.ingest_result, "text_widget", None)
+        houder = getattr(self, "ingest_result", None)
+        widget = getattr(houder, "text_widget", None)
         regel = (f"\n\nAfleverbewijs: {uitkomst['pdf']}\nHashlijst: {uitkomst['csv']}")
         self.ingest_result_text += regel
         if widget is not None:

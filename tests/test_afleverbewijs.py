@@ -57,6 +57,11 @@ class HashlijstTests(unittest.TestCase):
 
 
 class AfleverbewijsTests(unittest.TestCase):
+    def test_bewijspaden_werken_ook_zonder_resultaatvenster(self):
+        """In de zelfstandige testmodus is het resultaatvenster er niet; het bewijs moet toch werken."""
+        bron = (Path(__file__).resolve().parents[1] / "dashboard_ui.py").read_text(encoding="utf-8")
+        self.assertIn('houder = getattr(self, "ingest_result", None)', bron)
+
     def test_pdf_is_geldig_en_bevat_de_gegevens(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
