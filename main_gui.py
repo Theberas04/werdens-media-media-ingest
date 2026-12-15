@@ -17,7 +17,7 @@ from pathlib import Path
 
 import tkinter as tk
 
-from accounts import AccountsStore, app_data_dir
+from accounts import AccountsStore, app_data_dir, werkruimte_tabel
 from app_settings import SETTINGS_NAME, SettingsStore
 from dashboard_ui import APP_VERSION, asset_path, MediaIngestDashboard
 from login_ui import LoginWindow
@@ -161,6 +161,28 @@ def run_selftest(report_path: str | Path) -> int:
         dashboard = app.dashboard
         dashboard.upload_after_var.set(True)
         demo = build_demo(data / "demo")
+
+        # Een eigen werkruimte: de beheerder maakt hem, de operator gebruikt hem, en
+        # een rol zonder het recht kan hem niet krijgen.
+        ruimte = app.store.werkruimte_toevoegen(
+            "Bruiloften", "ingest", bron=str(demo["card"]), bestemming=str(demo["ssd_a"]),
+            rollen=["operator"], actor=admin)
+        report["eigen_werkruimte"] = ruimte["naam"]
+        report["werkruimtes_operator"] = [r["naam"] for r in app.store.werkruimtes_voor("operator")]
+        report["werkruimte_voor_kijker"] = [r["naam"] for r in app.store.werkruimtes_voor("kijker")]
+        try:
+            app.store.werkruimte_toevoegen("Stiekem innemen", "ingest", rollen=["kijker"], actor=admin)
+        except ValueError:
+            report["eigen_ruimte_voor_kijker_geweigerd"] = True
+        else:
+            report["eigen_ruimte_voor_kijker_geweigerd"] = False
+        report["pad_binnen_werkruimte"] = app.store.mag_pad(
+            "operator", str(Path(demo["ssd_a"]) / "PRODUCTIE"))
+        report["pad_buiten_werkruimte"] = not app.store.mag_pad("operator", "D:\\elders\\kaart")
+        app.toon_dashboard(app.store.authenticate(operator["id"], "Operator-Wachtwoord-1"))
+        report["operator_navigatie"] = [label for _soort, label in app.dashboard.views]
+        app.toon_dashboard(app.store.authenticate(admin["id"], "Beheer-Wachtwoord-1"))
+        dashboard = app.dashboard
         uitkomst = dashboard.run_job_sync(
             lambda: ingest_card(demo["card"], [demo["ssd_a"], demo["ssd_b"]],
                                "CAM-A-001", "Selftest draaidag"),
@@ -202,6 +224,14 @@ def run_selftest(report_path: str | Path) -> int:
                 raise AssertionError(f"Kijker ziet {scherm} terwijl dat niet mag")
         if not report.get("geweigerd_gelogd"):
             raise AssertionError("Een geweigerde beheerdersactie hoort in het logboek te staan")
+        if report.get("eigen_werkruimte") not in report.get("operator_navigatie", []):
+            raise AssertionError("De eigen werkruimte hoort in de navigatie van de operator te staan")
+        if not report.get("eigen_ruimte_voor_kijker_geweigerd"):
+            raise AssertionError("Een rol zonder recht mag geen eigen innameruimte krijgen")
+        if not report.get("pad_binnen_werkruimte"):
+            raise AssertionError("Een pad binnen de werkruimte hoort toegestaan te zijn")
+        if not report.get("pad_buiten_werkruimte"):
+            raise AssertionError("Een pad buiten de werkruimtes hoort geweigerd te worden")
         report["status"] = "passed"
         code = 0
     except Exception as exc:
@@ -242,6 +272,11 @@ def run_screenshots(out_dir: str | Path) -> int:
     app.store.create_user("Sanne Camera", "operator", "Operator-Wachtwoord-1", actor=admin)
     app.store.create_user("Ruben Controle", "controleur", "Controle-Wachtwoord-1", actor=admin)
     app.store.create_user("Kim Kijker", "kijker", "Kijker-Wachtwoord-1", actor=admin)
+    app.store.werkruimte_toevoegen(
+        "Bruiloften", "ingest", bron=str(demo["card"]), bestemming=str(demo["ssd_a"]),
+        rollen=["operator"], actor=admin)
+    app.store.werkruimte_toevoegen(
+        "Bruiloften nakijken", "verify", rollen=["operator", "controleur"], actor=admin)
     app.settings.update(onedrive_root=str(onedrive), remote_folder="Werdens Media Ingest",
                         auto_upload=True, max_attempts=3)
     root.deiconify()
@@ -344,6 +379,11 @@ def run_screenshots(out_dir: str | Path) -> int:
     app.dashboard.show_view("overview")
     capture("rol-operator")
 
+    # Een eigen werkruimte van de operator: het scherm opent met de mappen erin.
+    app.dashboard._open_werkruimte(next(ruimte for ruimte in app.store.werkruimtes()
+                                        if ruimte["naam"] == "Bruiloften"))
+    capture("werkruimte-eigen-ingest")
+
     # Een account zonder beheerdersrechten mag geen gebruikers aanmaken; die poging
     # hoort in het logboek te staan en is hier zichtbaar te maken.
     operator_actor = app.store.authenticate(
@@ -371,6 +411,10 @@ def run_screenshots(out_dir: str | Path) -> int:
     app.toon_dashboard(app.store.authenticate(admin["id"], "Beheer-Wachtwoord-1"))
     app.dashboard.show_view("audit")
     capture("logboek-geweigerd", scroll_bottom=True)
+
+    # Het beheer van de werkruimtes zelf: toevoegen, toewijzen aan rollen en weghalen.
+    app.dashboard.show_view("users")
+    capture("werkruimtes-per-rol", scroll_bottom=True)
 
     # Echte afwijking: een bestand in de SSD-kopie wijzigen en er een bestand bij zetten.
     app.toon_dashboard(app.store.authenticate(admin["id"], "Beheer-Wachtwoord-1"))
@@ -412,11 +456,23 @@ def run_screenshots(out_dir: str | Path) -> int:
     return 0
 
 
+def toon_werkruimtes(accounts_path: str | Path | None = None) -> int:
+    """Laat zien welke werkruimtes er zijn en welke rollen ze mogen gebruiken."""
+    pad = Path(accounts_path) if accounts_path else app_data_dir() / ACCOUNTS_NAME
+    store = AccountsStore.load(pad)
+    for regel in werkruimte_tabel(store):
+        print(regel)
+    print(f"\nin {pad}")
+    return 0
+
+
 def main() -> int:
     if len(sys.argv) == 3 and sys.argv[1] == "--selftest":
         return run_selftest(sys.argv[2])
     if len(sys.argv) == 3 and sys.argv[1] == "--screenshot":
         return run_screenshots(sys.argv[2])
+    if len(sys.argv) >= 2 and sys.argv[1] == "--werkruimtes":
+        return toon_werkruimtes(sys.argv[2] if len(sys.argv) > 2 else None)
     root = tk.Tk()
     root.title("Werdens Media Media Ingest")
     App(root).start()

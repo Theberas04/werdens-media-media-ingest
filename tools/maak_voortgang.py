@@ -41,6 +41,8 @@ GROEPEN500 = ("A", "B", "C", "D", "E", "F", "G", "H", "J", "K", "L", "M", "O", "
               "T", "U", "W")
 
 STATUS: dict[tuple[str, int], tuple[str, str]] = {
+    ("50", 25): ("gedeeltelijk", "eigen werkruimtes per rol: een beheerder maakt in het scherm Gebruikers een werkruimte (naam, soort scherm, en bij innemen een bron- en bestemmingsmap), vinkt aan welke rollen hem mogen gebruiken en ziet het resultaat meteen in de navigatie; de vaste rechtensets van de vier rollen zelf zijn nog niet los samen te stellen"),
+    ("50", 31): ("gedeeltelijk", "mappen per werkruimte worden afgedwongen: hoort er een bron- of bestemmingsmap bij een werkruimte van de rol, dan weigert het dashboard een ingest buiten die mappen (`Store.mag_pad`); de uploadbevoegdheid zelf is nog rolbreed en niet per productie te beperken"),
     ("500", 186): ("af", "maandrapport: `--rapport maand --rapport-map MAP --maand jjjj-mm` telt per maand de opleveringen, bestanden, omvang, kaarten en klanten uit de manifesteren en zet ze in een tabel; naar het scherm of naar een bestand"),
     ("500", 187): ("af", "jaarrapport: `--rapport jaar` groepeert per jaar en telt per jaar de opleveringen en de omvang"),
     ("500", 188): ("af", "klantrapport: `--rapport klant --rapport-waarde \"Naam\"` laat alleen de opleveringen van die klant zien, met de totalen van die klant; de klantnaam komt sinds deze versie uit het manifest (`--opdrachtgever`), en een manifest zonder klant blijft eerlijk onder \"zonder klant\" staan"),

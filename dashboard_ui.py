@@ -35,7 +35,7 @@ VIEWS = (
     ("users", "Gebruikers"),
     ("audit", "Logboek"),
 )
-APP_VERSION = "0.9.7"
+APP_VERSION = "0.9.8"
 COLORS = {
     "background": "#f4f7fb",
     "surface": "#ffffff",
@@ -86,8 +86,9 @@ class MediaIngestDashboard:
         self.settings = settings or SettingsStore.load()
         self.queue = upload_queue
         self.on_logout = on_logout
-        self.views = tuple((view, label) for view, label in VIEWS
-                           if view in allowed_views(self.session["role"]))
+        self.views = tuple((ruimte["soort"], ruimte["naam"])
+                           for ruimte in self._beschikbare_werkruimtes())
+        self.actieve_werkruimte: dict | None = None
         self.test_mode = test_mode
         self.current_view = "overview"
         self.busy = False
@@ -125,6 +126,41 @@ class MediaIngestDashboard:
         self.show_view("overview")
         if not self.test_mode:
             self.root.after(120, self._drain_jobs)
+
+    def _beschikbare_werkruimtes(self) -> list[dict]:
+        """De werkruimtes van de aangemelde rol, in de volgorde van de opslag.
+
+        Zonder opslaglaag (proefmodus) valt het dashboard terug op de schermen die
+        de rol volgens zijn bevoegdheden mag; zo blijft het gedrag hetzelfde.
+        """
+        rol = self.session["role"]
+        if self.store is None:
+            return [{"id": f"std-{view}", "naam": label, "soort": view, "bron": "",
+                     "bestemming": "", "rollen": [rol]}
+                    for view, label in VIEWS if view in allowed_views(rol)]
+        return self.store.werkruimtes_voor(rol)
+
+    def _open_werkruimte(self, ruimte: dict) -> None:
+        """Een werkruimte openen; een eigen innameruimte vult bron en bestemming in."""
+        self.actieve_werkruimte = dict(ruimte)
+        self.show_view(ruimte["soort"])
+        if ruimte["soort"] != "ingest":
+            return
+        if not ruimte.get("bron") and not ruimte.get("bestemming"):
+            return
+        if ruimte.get("bron"):
+            self.ingest_vars["source"].set(ruimte["bron"])
+        if ruimte.get("bestemming"):
+            self.ingest_vars["ssd_a"].set(ruimte["bestemming"])
+        melding = getattr(self, "ingest_melding", None)
+        if melding is not None:
+            try:
+                melding.configure(
+                    text=f"Werkruimte {ruimte['naam']}: bron en eerste bestemming ingevuld. "
+                         "Kies de tweede bestemming op een andere schijf.",
+                    fg=COLORS["accent_dark"])
+            except tk.TclError:
+                pass
 
     def _configure_window(self):
         self.root.title("Werdens Media Media Ingest")
@@ -202,12 +238,12 @@ class MediaIngestDashboard:
         self.sidebar.pack_propagate(False)
         tk.Label(self.sidebar, text="WERKRUIMTE", bg=COLORS["surface"], fg=COLORS["muted"],
                  font=("Segoe UI", 8, "bold")).pack(anchor="w", padx=20, pady=(23, 12))
-        for view_id, label in self.views:
-            button = tk.Button(self.sidebar, text=label, anchor="w", relief="flat", bd=0,
+        for ruimte in self._beschikbare_werkruimtes():
+            button = tk.Button(self.sidebar, text=ruimte["naam"], anchor="w", relief="flat", bd=0,
                                padx=16, pady=12, font=("Segoe UI", 10), cursor="hand2",
-                               command=lambda key=view_id: self.show_view(key))
+                               command=lambda r=ruimte: self._open_werkruimte(r))
             button.pack(fill="x", padx=10, pady=2)
-            self.nav_buttons[view_id] = button
+            self.nav_buttons[ruimte["id"]] = (ruimte["soort"], button)
         tk.Label(self.sidebar, text="Bronkaart blijft ongewijzigd.", bg=COLORS["surface"],
                  fg=COLORS["muted"], font=("Segoe UI", 8), wraplength=175,
                  justify="left").pack(side="bottom", anchor="w", padx=20, pady=20)
@@ -235,8 +271,8 @@ class MediaIngestDashboard:
         if view_id not in dict(self.views):
             raise PermissionError("Je rol heeft geen toegang tot dit scherm.")
         self.current_view = view_id
-        for key, button in self.nav_buttons.items():
-            active = key == view_id
+        for _sleutel, (soort, button) in self.nav_buttons.items():
+            active = soort == view_id
             button.configure(
                 bg=COLORS["accent_pale"] if active else COLORS["surface"],
                 fg=COLORS["accent_dark"] if active else COLORS["text"],
@@ -559,6 +595,15 @@ class MediaIngestDashboard:
         if Path(values["ssd_a"]).resolve() == Path(values["ssd_b"]).resolve():
             self._show_warning("Kies twee verschillende bestemmingsmappen op onafhankelijke SSD's.")
             return
+        if self.store is not None:
+            rol = self.session["role"]
+            buiten = [pad for pad in (values["source"], values["ssd_a"], values["ssd_b"])
+                      if not self.store.mag_pad(rol, pad)]
+            if buiten:
+                self._show_warning(
+                    "Deze rol mag niet in " + ", ".join(buiten) + " werken. Kies een werkruimte van "
+                    "je rol of vraag een beheerder om die map toe te voegen.")
+                return
         self.pause_event.clear()
         self.cancel_event.clear()
         self.pauze_button.configure(text="Pauzeren")
@@ -1552,6 +1597,75 @@ class MediaIngestDashboard:
         self.users_melding = tk.Label(nieuw, text="", bg=COLORS["surface"], fg=COLORS["muted"],
                                       font=("Segoe UI", 9), wraplength=620, justify="left")
         self.users_melding.pack(anchor="w", pady=(10, 0))
+
+        ruimtes = self._card(self.page, padx=22, pady=18)
+        ruimtes.pack(fill="x", padx=38, pady=(0, 12))
+        tk.Label(ruimtes, text="WERKRUIMTES PER ROL", bg=COLORS["surface"], fg=COLORS["accent_dark"],
+                 font=("Segoe UI", 8, "bold")).pack(anchor="w")
+        tk.Label(ruimtes,
+                 text="Een werkruimte is een scherm met een eigen naam; bij innemen horen er ook een bron- en "
+                      "een bestemmingsmap bij. Vink aan welke rollen de werkruimte mogen gebruiken. Rechten "
+                      "blijven leidend: een werkruimte kan een scherm weghalen of hernoemen, maar nooit meer "
+                      "geven dan de rol sowieso mag.",
+                 bg=COLORS["surface"], fg=COLORS["muted"], font=("Segoe UI", 9),
+                 wraplength=620, justify="left").pack(anchor="w", pady=(6, 10))
+        self.ruimte_box = tk.Text(ruimtes, height=8, bg=COLORS["surface"], fg=COLORS["text"],
+                                  relief="solid", bd=1, padx=12, pady=10,
+                                  font=("DejaVu Sans Mono", 8), wrap="none")
+        self.ruimte_box.pack(fill="x", pady=(0, 10))
+
+        keuze = tk.Frame(ruimtes, bg=COLORS["surface"])
+        keuze.pack(fill="x")
+        tk.Label(keuze, text="Geselecteerde werkruimte", bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9, "bold")).pack(side="left")
+        self.ruimte_pick = ttk.Combobox(keuze, state="readonly", width=40, font=("Segoe UI", 9))
+        self.ruimte_pick.pack(side="left", padx=(10, 0))
+        self.ruimte_pick.bind("<<ComboboxSelected>>", lambda _e: self._show_selected_ruimte())
+
+        self.ruimte_rollen_vars = {rol: tk.BooleanVar(master=self.root)
+                                   for rol, _gegevens in self._role_options()}
+        rolrij = tk.Frame(ruimtes, bg=COLORS["surface"])
+        rolrij.pack(fill="x", pady=(12, 0))
+        tk.Label(rolrij, text="Mag gebruiken", width=19, anchor="w", bg=COLORS["surface"],
+                 fg=COLORS["text"], font=("Segoe UI", 9, "bold")).pack(side="left")
+        for rol, gegevens in self._role_options():
+            tk.Checkbutton(rolrij, text=gegevens["label"], variable=self.ruimte_rollen_vars[rol],
+                           bg=COLORS["surface"], activebackground=COLORS["surface"], fg=COLORS["text"],
+                           selectcolor=COLORS["surface"], font=("Segoe UI", 9)).pack(side="left", padx=(12, 0))
+        ruimte_knoppen = tk.Frame(ruimtes, bg=COLORS["surface"])
+        ruimte_knoppen.pack(fill="x", pady=(12, 0))
+        self._primary_button(ruimte_knoppen, "Toewijzing bewaren",
+                             self._bewaar_ruimte_rollen).pack(side="left")
+        self._secondary_button(ruimte_knoppen, "Werkruimte verwijderen",
+                               self._verwijder_ruimte).pack(side="left", padx=(8, 0))
+
+        eigen = tk.Frame(ruimtes, bg=COLORS["surface"])
+        eigen.pack(fill="x", pady=(18, 0))
+        tk.Label(eigen, text="NIEUWE WERKRUIMTE", bg=COLORS["surface"], fg=COLORS["accent_dark"],
+                 font=("Segoe UI", 8, "bold")).pack(anchor="w", pady=(0, 6))
+        self.nieuwe_ruimte_vars = {
+            "naam": tk.StringVar(master=self.root),
+            "soort": tk.StringVar(master=self.root, value=self._soort_labels()[0]),
+            "bron": tk.StringVar(master=self.root),
+            "bestemming": tk.StringVar(master=self.root),
+        }
+        self._text_row(eigen, "Naam", self.nieuwe_ruimte_vars["naam"])
+        soortrij = tk.Frame(eigen, bg=COLORS["surface"])
+        soortrij.pack(fill="x", pady=7)
+        tk.Label(soortrij, text="Soort", width=19, anchor="w", bg=COLORS["surface"],
+                 fg=COLORS["text"], font=("Segoe UI", 9, "bold")).pack(side="left")
+        ttk.Combobox(soortrij, state="readonly", width=38, textvariable=self.nieuwe_ruimte_vars["soort"],
+                     values=self._soort_labels(), font=("Segoe UI", 9)).pack(side="left")
+        self._map_row(eigen, "Bronmap", self.nieuwe_ruimte_vars["bron"])
+        self._map_row(eigen, "Bestemmingsmap", self.nieuwe_ruimte_vars["bestemming"])
+        tk.Label(eigen, text="De mapvelden zijn alleen nodig bij een innameruimte; laat ze leeg voor "
+                             "een scherm zonder vaste mappen.",
+                 bg=COLORS["surface"], fg=COLORS["muted"], font=("Segoe UI", 8),
+                 wraplength=620, justify="left").pack(anchor="w", pady=(4, 0))
+        self._primary_button(eigen, "Werkruimte toevoegen", self._maak_ruimte).pack(anchor="w", pady=(14, 0))
+        self.ruimte_melding = tk.Label(eigen, text="", bg=COLORS["surface"], fg=COLORS["muted"],
+                                       font=("Segoe UI", 9), wraplength=620, justify="left")
+        self.ruimte_melding.pack(anchor="w", pady=(10, 0))
         self._refresh_users()
 
     @staticmethod
@@ -1559,6 +1673,151 @@ class MediaIngestDashboard:
         from accounts import ROLES
 
         return list(ROLES.items())
+
+    @staticmethod
+    def _soort_labels() -> list[str]:
+        from accounts import WERKRUIMTE_LABELS
+
+        return [f"{label} ({soort})" for soort, label in WERKRUIMTE_LABELS.items()]
+
+    @staticmethod
+    def _soort_uit_label(label: str) -> str:
+        return label.rsplit("(", 1)[-1].rstrip(")").strip()
+
+    def _map_row(self, parent, label: str, var):
+        """Een mapveld met een keuzeknop, voor een werkruimte met vaste mappen."""
+        row = tk.Frame(parent, bg=COLORS["surface"])
+        row.pack(fill="x", pady=7)
+        tk.Label(row, text=label, width=19, anchor="w", bg=COLORS["surface"],
+                 fg=COLORS["text"], font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Entry(row, textvariable=var, bg=COLORS["surface"], fg=COLORS["text"],
+                 insertbackground=COLORS["text"], relief="solid", bd=1,
+                 font=("Segoe UI", 9)).pack(side="left", fill="x", expand=True, ipady=7, padx=(0, 8))
+        self._secondary_button(row, "Bladeren…",
+                               lambda: self._kies_map_voor(var, label)).pack(side="right")
+
+    def _kies_map_voor(self, var, titel: str):
+        pad = filedialog.askdirectory(title=f"Kies de map voor {titel}", mustexist=True)
+        if pad:
+            var.set(pad)
+
+    # ---------- werkruimtes beheren ----------
+
+    def _ruimte_labels(self) -> list[str]:
+        return [f"{ruimte['naam']} — {ruimte['soort']}"
+                + (" — standaard" if ruimte.get("standaard") else "")
+                for ruimte in self.store.werkruimtes()]
+
+    def _refresh_ruimtes(self):
+        if not hasattr(self, "ruimte_box"):
+            return
+        regels = [f"{'NAAM':<26}{'SOORT':<20}{'ROLLEN':<38}MAPPEN"]
+        for ruimte in self.store.werkruimtes():
+            mappen = ""
+            if ruimte.get("bron") or ruimte.get("bestemming"):
+                mappen = f"{ruimte.get('bron') or '—'} → {ruimte.get('bestemming') or '—'}"
+            regels.append(f"{ruimte['naam'][:25]:<26}{ruimte['soort'][:19]:<20}"
+                          f"{', '.join(ruimte.get('rollen', []))[:37]:<38}{mappen}")
+        self._set_box_text(self.ruimte_box, "\n".join(regels))
+        self.ruimte_pick.configure(values=self._ruimte_labels())
+        if self._ruimte_labels() and not self.ruimte_pick.get():
+            self.ruimte_pick.set(self._ruimte_labels()[0])
+        self._show_selected_ruimte()
+
+    def _geselecteerde_ruimte(self) -> dict | None:
+        keuze = self.ruimte_pick.get()
+        for ruimte, label in zip(self.store.werkruimtes(), self._ruimte_labels()):
+            if label == keuze:
+                return ruimte
+        return None
+
+    def _show_selected_ruimte(self):
+        ruimte = self._geselecteerde_ruimte()
+        if ruimte is None or not hasattr(self, "ruimte_rollen_vars"):
+            return
+        for rol, var in self.ruimte_rollen_vars.items():
+            var.set(rol in ruimte.get("rollen", []))
+
+    def _bewaar_ruimte_rollen(self):
+        ruimte = self._geselecteerde_ruimte()
+        if ruimte is None:
+            self.ruimte_melding.configure(text="Kies eerst een werkruimte.", fg=COLORS["danger"])
+            return
+        gekozen = [rol for rol, var in self.ruimte_rollen_vars.items() if var.get()]
+        try:
+            self._with_admin(self.store.werkruimte_rollen, ruimte["id"], gekozen)
+        except (ValueError, PermissionError) as fout:
+            self.ruimte_melding.configure(text=str(fout), fg=COLORS["danger"])
+            return
+        self.ruimte_melding.configure(
+            text=f"{ruimte['naam']} is nu van: {', '.join(gekozen) or 'geen enkele rol'}. "
+                 "Iemand die nu aanmeldt ziet de nieuwe indeling.",
+            fg=COLORS["success"])
+        self._refresh_ruimtes()
+        self._ververs_navigatie()
+
+    def _verwijder_ruimte(self):
+        ruimte = self._geselecteerde_ruimte()
+        if ruimte is None:
+            self.ruimte_melding.configure(text="Kies eerst een werkruimte.", fg=COLORS["danger"])
+            return
+        if not messagebox.askyesno("Werkruimte verwijderen",
+                                  f"{ruimte['naam']} weghalen? Rollen die hem gebruiken raken dit scherm kwijt."):
+            return
+        try:
+            self._with_admin(self.store.werkruimte_verwijderen, ruimte["id"])
+        except (ValueError, KeyError, PermissionError) as fout:
+            self.ruimte_melding.configure(text=str(fout), fg=COLORS["danger"])
+            return
+        self.ruimte_melding.configure(text=f"{ruimte['naam']} is verwijderd.", fg=COLORS["success"])
+        self.ruimte_pick.set("")
+        self._refresh_ruimtes()
+        self._ververs_navigatie()
+
+    def _maak_ruimte(self):
+        waarden = {sleutel: var.get().strip() for sleutel, var in self.nieuwe_ruimte_vars.items()}
+        gekozen = [rol for rol, var in self.ruimte_rollen_vars.items() if var.get()]
+        try:
+            ruimte = self._with_admin(
+                self.store.werkruimte_toevoegen, waarden["naam"],
+                self._soort_uit_label(waarden["soort"]),
+                bron=waarden["bron"], bestemming=waarden["bestemming"], rollen=gekozen)
+        except (ValueError, PermissionError) as fout:
+            self.ruimte_melding.configure(text=str(fout), fg=COLORS["danger"])
+            return
+        for var in self.nieuwe_ruimte_vars.values():
+            var.set("")
+        self.nieuwe_ruimte_vars["soort"].set(self._soort_labels()[0])
+        self.ruimte_melding.configure(
+            text=f"Werkruimte {ruimte['naam']} toegevoegd voor {', '.join(ruimte['rollen']) or 'geen rol'}. "
+                 "Wie aanmeldt ziet hem in de navigatie.",
+            fg=COLORS["success"])
+        self._refresh_ruimtes()
+        self._ververs_navigatie()
+
+    def _ververs_navigatie(self):
+        """De navigatie opnieuw opbouwen na een wijziging in de werkruimtes."""
+        try:
+            for kind in self.sidebar.winfo_children():
+                kind.destroy()
+            self.nav_buttons.clear()
+            self.views = tuple((ruimte["soort"], ruimte["naam"])
+                               for ruimte in self._beschikbare_werkruimtes())
+            tk.Label(self.sidebar, text="WERKRUIMTE", bg=COLORS["surface"], fg=COLORS["muted"],
+                     font=("Segoe UI", 8, "bold")).pack(anchor="w", padx=20, pady=(23, 12))
+            for ruimte in self._beschikbare_werkruimtes():
+                knop = tk.Button(self.sidebar, text=ruimte["naam"], anchor="w", relief="flat", bd=0,
+                                 padx=16, pady=12, font=("Segoe UI", 10), cursor="hand2",
+                                 command=lambda r=ruimte: self._open_werkruimte(r))
+                knop.pack(fill="x", padx=10, pady=2)
+                self.nav_buttons[ruimte["id"]] = (ruimte["soort"], knop)
+            tk.Label(self.sidebar, text="Bronkaart blijft ongewijzigd.", bg=COLORS["surface"],
+                     fg=COLORS["muted"], font=("Segoe UI", 8), wraplength=175,
+                     justify="left").pack(side="bottom", anchor="w", padx=20, pady=20)
+            self.show_view(self.current_view if self.current_view in dict(self.views) else "overview")
+        except tk.TclError:
+            # Een scherm dat al is opgeruimd mag de handeling niet laten mislukken.
+            pass
 
     def _user_labels(self) -> list[str]:
         labels = []

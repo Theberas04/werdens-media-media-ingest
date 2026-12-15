@@ -77,6 +77,57 @@ VIEW_CAPABILITIES: dict[str, str | None] = {
     "audit": AUDIT_VIEW,
 }
 
+# De naam van elk scherm zoals het in de navigatie staat. Een werkruimte die
+# dezelfde soort heeft als een scherm opent dat scherm, maar met een eigen naam.
+WERKRUIMTE_LABELS: dict[str, str] = {
+    "overview": "Overzicht",
+    "ingest": "Nieuwe ingest",
+    "verify": "Kopie controleren",
+    "onedrive": "OneDrive",
+    "documents": "Documenten",
+    "settings": "Instellingen",
+    "users": "Gebruikers",
+    "audit": "Logboek",
+}
+
+
+def werkruimte_capability(soort: str) -> str | None:
+    """De bevoegdheid die bij deze soort werkruimte hoort (None = iedereen)."""
+    return VIEW_CAPABILITIES.get(soort, USERS_MANAGE)
+
+
+def werkruimte_tabel(store) -> list[str]:
+    """De werkruimtes als leesbare regels: naam, soort, rollen en mappen.
+
+    Staat los van het venster, zodat dezelfde uitvoer ook op de opdrachtregel en
+    in een proefrun te zien is zonder tkinter.
+    """
+    regels = [f"{'NAAM':<26}{'SOORT':<20}{'ROLLEN':<34}MAPPEN"]
+    ruimtes = store.werkruimtes()
+    for ruimte in ruimtes:
+        mappen = ""
+        if ruimte.get("bron") or ruimte.get("bestemming"):
+            mappen = f"{ruimte.get('bron') or '—'} → {ruimte.get('bestemming') or '—'}"
+        regels.append(f"{ruimte['naam'][:25]:<26}{ruimte['soort'][:19]:<20}"
+                      f"{', '.join(ruimte.get('rollen', []))[:33]:<34}{mappen}")
+    regels.append("")
+    regels.append(f"{len(ruimtes)} werkruimte(s)")
+    for rol in sorted({rol for ruimte in ruimtes for rol in ruimte.get("rollen", [])}):
+        namen = [ruimte["naam"] for ruimte in store.werkruimtes_voor(rol)]
+        regels.append(f"{rol}: {len(namen)} werkruimte(s) — {', '.join(namen) if namen else 'geen'}")
+    return regels
+
+
+def standaard_werkruimtes() -> list[dict]:
+    """De werkruimtes die elke installatie heeft: één per scherm, bij de rollen die het mogen."""
+    uit = []
+    for scherm, label in WERKRUIMTE_LABELS.items():
+        bevoegdheid = werkruimte_capability(scherm)
+        rollen = [rol for rol in ROLES if bevoegdheid is None or can(rol, bevoegdheid)]
+        uit.append({"id": f"std-{scherm}", "naam": label, "soort": scherm, "bron": "",
+                    "bestemming": "", "rollen": rollen, "standaard": True})
+    return uit
+
 
 class AuthError(Exception):
     """Mislukte aanmelding of geblokkeerde gebruiker."""
@@ -178,6 +229,7 @@ class AccountsStore:
             store.data = json.loads(store.path.read_text(encoding="utf-8"))
             store.data.setdefault("users", [])
             store.data.setdefault("audit", [])
+            store.data.setdefault("werkruimtes", standaard_werkruimtes())
         return store
 
     def save(self) -> None:
@@ -305,6 +357,131 @@ class AccountsStore:
         if actor.get("role") != "beheerder":
             self._log(actor.get("display_name", "?"), action, result="geweigerd")
             raise PermissionError("Alleen een beheerder mag dit doen.")
+
+    # ---------- werkruimtes ----------
+
+    def werkruimtes(self) -> list[dict]:
+        """Alle werkruimtes; een installatie zonder opgeslagen lijst krijgt de standaardlijst."""
+        if not self.data.get("werkruimtes"):
+            self.data["werkruimtes"] = standaard_werkruimtes()
+        return self.data["werkruimtes"]
+
+    def werkruimte(self, werkruimte_id: str) -> dict:
+        for ruimte in self.werkruimtes():
+            if ruimte["id"] == werkruimte_id:
+                return ruimte
+        raise KeyError(f"Onbekende werkruimte: {werkruimte_id}")
+
+    def werkruimtes_voor(self, rol: str) -> list[dict]:
+        """De werkruimtes van deze rol: toegewezen én binnen zijn bevoegdheden.
+
+        Een werkruimte kan een scherm dus weghalen of hernoemen, maar nooit meer
+        geven dan de rol sowieso mag: de bevoegdheid van het scherm blijft leidend.
+        """
+        uit = []
+        for ruimte in self.werkruimtes():
+            if rol not in ruimte.get("rollen", []):
+                continue
+            bevoegdheid = werkruimte_capability(ruimte.get("soort", ""))
+            if bevoegdheid is not None and not can(rol, bevoegdheid):
+                continue
+            uit.append(dict(ruimte))
+        return uit
+
+    def werkruimte_toevoegen(self, naam: str, soort: str, *, bron: str = "", bestemming: str = "",
+                             rollen: list[str] | tuple[str, ...] = (), actor: dict | None = None) -> dict:
+        """Een eigen werkruimte toevoegen, met de rollen die hem mogen gebruiken."""
+        self._require_admin(actor, "werkruimte toevoegen")
+        naam = str(naam).strip()
+        if not naam:
+            raise ValueError("Geef de werkruimte een naam.")
+        if soort not in WERKRUIMTE_LABELS:
+            raise ValueError(f"Onbekende soort werkruimte: {soort}")
+        if any(ruimte["naam"].casefold() == naam.casefold() for ruimte in self.werkruimtes()):
+            raise ValueError("Er bestaat al een werkruimte met deze naam.")
+        bevoegdheid = werkruimte_capability(soort)
+        gekozen: list[str] = []
+        for rol in dict.fromkeys(str(rol) for rol in rollen):
+            if rol not in ROLES:
+                raise ValueError(f"Onbekende rol: {rol}")
+            if bevoegdheid is not None and not can(rol, bevoegdheid):
+                raise ValueError(
+                    f"De rol {role_label(rol)} mag geen werkruimte van de soort "
+                    f"{WERKRUIMTE_LABELS[soort]} hebben: die rol mist het recht dat daarbij hoort.")
+            gekozen.append(rol)
+        ruimte = {
+            "id": f"eigen-{secrets.token_hex(4)}",
+            "naam": naam,
+            "soort": soort,
+            "bron": str(bron).strip(),
+            "bestemming": str(bestemming).strip(),
+            "rollen": gekozen,
+            "standaard": False,
+        }
+        self.werkruimtes().append(ruimte)
+        self._log(actor["display_name"] if actor else "?", "werkruimte toevoegen",
+                  f"{naam} ({WERKRUIMTE_LABELS[soort]}) voor {', '.join(gekozen) or 'geen rol'}")
+        self.save()
+        return dict(ruimte)
+
+    def werkruimte_rollen(self, werkruimte_id: str, rollen: list[str] | tuple[str, ...], *,
+                          actor: dict) -> dict:
+        """Vastleggen welke rollen deze werkruimte mogen gebruiken."""
+        self._require_admin(actor, "werkruimte-rollen wijzigen")
+        ruimte = self.werkruimte(werkruimte_id)
+        bevoegdheid = werkruimte_capability(ruimte.get("soort", ""))
+        nieuwe: list[str] = []
+        for rol in dict.fromkeys(str(rol) for rol in rollen):
+            if rol not in ROLES:
+                raise ValueError(f"Onbekende rol: {rol}")
+            if bevoegdheid is not None and not can(rol, bevoegdheid):
+                raise ValueError(
+                    f"De rol {role_label(rol)} mag geen werkruimte van de soort "
+                    f"{ruimte.get('soort')} hebben: die rol mist het recht dat daarbij hoort.")
+            nieuwe.append(rol)
+        ruimte["rollen"] = nieuwe
+        self._log(actor["display_name"], "werkruimte-rollen wijzigen",
+                  f"{ruimte['naam']} → {', '.join(nieuwe) or 'geen rol'}")
+        self.save()
+        return dict(ruimte)
+
+    def werkruimte_verwijderen(self, werkruimte_id: str, *, actor: dict) -> dict:
+        self._require_admin(actor, "werkruimte verwijderen")
+        ruimte = self.werkruimte(werkruimte_id)
+        self.data["werkruimtes"] = [r for r in self.werkruimtes() if r["id"] != werkruimte_id]
+        self._log(actor["display_name"], "werkruimte verwijderen", ruimte["naam"])
+        self.save()
+        return dict(ruimte)
+
+    def paden_toegestaan(self, rol: str) -> list[tuple[str, str]]:
+        """De bron- en bestemmingsmappen die deze rol via zijn werkruimtes meekrijgt."""
+        return [(ruimte.get("bron", ""), ruimte.get("bestemming", ""))
+                for ruimte in self.werkruimtes_voor(rol)
+                if ruimte.get("bron") or ruimte.get("bestemming")]
+
+    def mag_pad(self, rol: str, pad: str) -> bool:
+        """Mag deze rol in deze map werken?
+
+        Zonder werkruimtes met mappen is er geen beperking (een installatie die de
+        standaardlijst gebruikt merkt hier niets van). Zodra één werkruimte van de
+        rol een bron- of bestemmingsmap heeft, moet het pad binnen die mappen vallen.
+        """
+        toegestaan = self.paden_toegestaan(rol)
+        if not toegestaan:
+            return True
+
+        def schoon(waarde: str) -> str:
+            return str(waarde).replace("/", "\\").rstrip("\\").casefold()
+
+        doel = schoon(pad)
+        if not doel:
+            return False
+        for bron, bestemming in toegestaan:
+            for waarde in (bron, bestemming):
+                waarde = schoon(waarde)
+                if waarde and (doel == waarde or doel.startswith(waarde + "\\")):
+                    return True
+        return False
 
     # ---------- gebruikers beheren ----------
 
