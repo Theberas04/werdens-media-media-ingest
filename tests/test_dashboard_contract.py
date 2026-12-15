@@ -1,10 +1,17 @@
 import unittest
 
+import dashboard_ui
 from accounts import allowed_views
-from dashboard_ui import VIEWS
+from dashboard_ui import VIEWS, MediaIngestDashboard
 
 
 class DashboardContractTests(unittest.TestCase):
+    def test_ingestscherm_heeft_robuustheidsbediening(self):
+        for naam in ("_start_ruimteprognose", "_toggle_pauze", "_stop_ingest", "_tempo_tekst"):
+            self.assertTrue(callable(getattr(MediaIngestDashboard, naam, None)),
+                            f"het dashboard mist {naam}")
+        self.assertTrue(callable(getattr(dashboard_ui, "_grootte", None)))
+
     def test_dashboard_exposes_alle_schermen(self):
         names = dict(VIEWS)
         self.assertEqual(set(names), {"overview", "ingest", "verify", "onedrive",

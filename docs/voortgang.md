@@ -6,15 +6,34 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **218** opties (35 uit het 50-boek, 150 nummers uit het 250-boek, de groepen F en M uit het 250-boek).
-- Af: **0**.
-- Gedeeltelijk: **9**.
-- Open: **209**.
+- Af: **12**.
+- Gedeeltelijk: **12**.
+- Open: **194**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
-> rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0 in de release.
+> rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, en het
+> robuustheidsblok als versie 0.4.0 in de release.
+
+## Af
+
+- **Pauzeren en doorgaan** (250-boek 25) — pauzeren, doorgaan en stoppen; de tussenstand blijft bewaard
+- **Vooraf inventariseren** (250-boek 28) — vooraf inventariseren: bestandslijst, totale omvang en ruimteprognose voor het kopiëren
+- **Tussenstand bewaren** (250-boek 29) — tussenstand bewaren in een journaal per bestemming
+- **Trage kaart melden** (250-boek 33) — waarschuwing als de overdracht onder de twintig MB/s blijft
+- **Doorvoerplafond** (250-boek 34) — doorvoerplafond in MB/s
+- **Herstel zonder dataverlies** (250-boek 36) — herstel zonder dataverlies: niets wordt overschreven en de tussenstand blijft staan
+- **Ruimte begroten per draaidag** (250-boek 51) — ruimte begroten per draaidag: nodig, vrij en welk deel van de schijf
+- **Leesfoutenrapport** (50-boek 2) — leesfoutenrapport per bestand; de rest wordt wel overgezet en gecontroleerd
+- **Bestandsfilters en uitsluitlijsten** (50-boek 4) — systeembestanden, thumbnails en tijdelijke bestanden worden overgeslagen, met eigen patronen
+- **Onderbrekingspunt** (50-boek 9) — onderbrekingspunt met journaal per bestemming; opnieuw starten gaat verder
+- **Rustiger kopiëren** (50-boek 10) — rust tussen bestanden en een doorvoerplafond in MB/s
+- **Ruimteprognose** (50-boek 17) — ruimteprognose per bestemming, ook los te bekijken zonder te kopiëren
 
 ## Gedeeltelijk af
 
+- **Snelheidsmeting per schijf** (250-boek 23) — doorvoer wordt over de hele ingest gemeten, nog niet per schijf apart
+- **Schrijfcache uitzetten** (250-boek 32) — elke schrijfactie wordt geforceerd naar de schijf, maar er is nog geen schakelaar voor de systeemcache
+- **Bestandsteller** (250-boek 35) — tellers in het resultaat en in de voortgang, nog geen aparte tellerweergave
 - **Wachtwoordbeleid** (250-boek 92) — PBKDF2-HMAC-SHA256 met eigen salt en blokkade na vijf pogingen; verloop- en hergebruikregels ontbreken
 - **Aanmeldmelding** (250-boek 93) — aanmeldingen staan in het logboek; een melding naar buiten toe is er nog niet
 - **Geweigerde handeling melden** (250-boek 99) — geweigerde handelingen staan als 'geweigerd' in het logboek; nog geen bericht daarover
@@ -27,28 +46,28 @@ software zit staat op af; twijfel telt als open.
 
 ## Als eerste aan de beurt
 
-1. Onderbrekingspunt: na een crash of stroomuitval verdergaan bij het laatste volledig geverifieerde bestand (50-boek 9, 250-boek 29).
-2. Leesfoutenrapport: een beschadigd bestand stopt niet de hele ingest (50-boek 2, 250-boek 7).
-3. Ruimteprognose: vooraf melden of de draaidag nog op beide SSD's past (50-boek 17, 250-boek 51).
-4. Bestandsfilters en uitsluitlijsten: systeembestanden en thumbnails overslaan (50-boek 4, 250-boek 15).
-5. Rustiger kopiëren: instelbare vertraging per bestand voor oudere of warme kaartlezers (50-boek 10, 250-boek 34).
-6. Pauzeren en doorgaan: een ingest stilzetten zonder verlies (250-boek 25).
+1. Parallelle stromen en buffergrootte: naar beide bestemmingen tegelijk schrijven (250-boek 20, 21).
+2. Voorrang voor kleine bestanden en volgorde op grootte, zodat een preview snel compleet is (50-boek 8, 250-boek 27).
+3. SMART-controle vooraf en temperatuurbewaking van beide schijven (50-boek 11, 250-boek 24, 41).
+4. Afleverbewijs als PDF en de hashlijst als spreadsheet per draaidag (50-boek 32, 33, 34).
+5. Doorzoekbaar logboek met filters op gebruiker, kaart, productie en datum (50-boek 35).
+6. Melding bij een mislukte controle en de wekelijkse samenvatting (50-boek 36, 37).
 
 ## 50-boek
 
 | Nr | Optie | Status |
 | --- | --- | --- |
-| 2 | Leesfoutenrapport | open |
-| 4 | Bestandsfilters en uitsluitlijsten | open |
+| 2 | Leesfoutenrapport | af |
+| 4 | Bestandsfilters en uitsluitlijsten | af |
 | 8 | Voorrang voor kleine bestanden | open |
-| 9 | Onderbrekingspunt | open |
-| 10 | Rustiger kopiëren | open |
+| 9 | Onderbrekingspunt | af |
+| 10 | Rustiger kopiëren | af |
 | 11 | SMART-controle vooraf | open |
 | 12 | NAS- of serverbestemming | open |
 | 13 | Vooraf mappen aanmaken | open |
 | 14 | Veilig ontkoppelen | open |
 | 15 | Twee kaarten tegelijk | open |
-| 17 | Ruimteprognose | open |
+| 17 | Ruimteprognose | af |
 | 18 | Extra clouddoelen | open |
 | 21 | Duidelijke wachtrijstatus | gedeeltelijk |
 | 22 | Uploadbewijs per bestand | open |
@@ -93,19 +112,19 @@ software zit staat op af; twijfel telt als open.
 | 20 | Parallelle stromen | open |
 | 21 | Buffergrootte instellen | open |
 | 22 | Netwerkopslag als eerste kopie | open |
-| 23 | Snelheidsmeting per schijf | open |
+| 23 | Snelheidsmeting per schijf | gedeeltelijk |
 | 24 | Temperatuurbewaking | open |
-| 25 | Pauzeren en doorgaan | open |
+| 25 | Pauzeren en doorgaan | af |
 | 26 | Procesprioriteit | open |
 | 27 | Bestandsvolgorde per grootte | open |
-| 28 | Vooraf inventariseren | open |
-| 29 | Tussenstand bewaren | open |
+| 28 | Vooraf inventariseren | af |
+| 29 | Tussenstand bewaren | af |
 | 31 | Leespatroon optimaliseren | open |
-| 32 | Schrijfcache uitzetten | open |
-| 33 | Trage kaart melden | open |
-| 34 | Doorvoerplafond | open |
-| 35 | Bestandsteller | open |
-| 36 | Herstel zonder dataverlies | open |
+| 32 | Schrijfcache uitzetten | gedeeltelijk |
+| 33 | Trage kaart melden | af |
+| 34 | Doorvoerplafond | af |
+| 35 | Bestandsteller | gedeeltelijk |
+| 36 | Herstel zonder dataverlies | af |
 | 40 | Bewaarbeleid per productie | open |
 | 41 | Schijfvervanging voorspellen | open |
 | 42 | Opslaglabel genereren | open |
@@ -116,7 +135,7 @@ software zit staat op af; twijfel telt als open.
 | 47 | Behuizingen monitoren | open |
 | 48 | Controle na een jaar | open |
 | 50 | Quarantainemap | open |
-| 51 | Ruimte begroten per draaidag | open |
+| 51 | Ruimte begroten per draaidag | af |
 | 52 | Meerdere archieflagen | open |
 | 53 | Vaste stationsletters | open |
 | 54 | Netwerkcontrole vooraf | open |

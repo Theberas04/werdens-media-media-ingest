@@ -1,5 +1,18 @@
 # Wijzigingen
 
+## 0.4.0 — robuuste ingest
+
+- Onderbrekingspunt: na een crash, stroomuitval of een bewuste stop gaat de ingest verder bij het laatste volledig gekopieerde en gecontroleerde bestand in plaats van opnieuw te beginnen.
+- Tussenstand per bestemming: een afgebroken poging laat een journaal achter in de bestemmingsmap. Hetzelfde commando opnieuw starten hergebruikt wat klaar was; het resultaat meldt hoeveel bestanden zijn hergebruikt.
+- Leesfoutenrapport: een onleesbaar bestand stopt de ingest niet. Het resultaat en het manifest noemen per bestand wat er misging, de rest wordt wel overgezet en gecontroleerd, en de uitkomst heet dan `partial` in plaats van `verified`.
+- Bestandsfilters: systeembestanden (`.DS_Store`, `Thumbs.db`, `desktop.ini`, `System Volume Information`, `lost+found`), tijdelijke bestanden en camera-thumbnails worden overgeslagen, met per bestand de reden. Eigen uitsluitpatronen kunnen erbij, bijvoorbeeld `*.LRV`. Alles meenemen kan ook.
+- Ruimteprognose: vóór het kopiëren wordt per bestemming gemeld hoeveel ruimte er is, of de kaart past en welk deel van de schijf nodig is. Te weinig ruimte stopt de ingest met de cijfers erbij. Los te bekijken zonder te kopiëren, ook vanaf de opdrachtregel.
+- Rustiger kopiëren: een instelbare rust tussen bestanden voor oudere of warme kaartlezers, plus een doorvoerplafond in MB/s.
+- Trage kaart wordt gemeld: blijft de overdracht onder de twintig MB/s, dan staat dat als waarschuwing in het resultaat.
+- Pauzeren, doorgaan en stoppen in het dashboard; de tussenstand blijft bij een stop bewaard. Met `discard_incomplete()` is die tussenstand bewust op te ruimen.
+- Nieuwe instellingen per machine: filters aan of uit, rust tussen bestanden, doorvoerplafond en verdergaan na een onderbreking.
+- Opdrachtregel: `--ruimte`, `--vertraging`, `--plafond`, `--filter`, `--alles-meenemen` en `--geen-vervolg`.
+
 ## 0.3.0 — aanmelden, rollen en OneDrive
 
 - Aanmeldscherm vóór de software opent: gebruiker kiezen, wachtwoord invullen. Bij de eerste start maakt de beheerder zichzelf aan.

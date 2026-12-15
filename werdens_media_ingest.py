@@ -1,20 +1,52 @@
-"""Werdens Media Media Ingest: conservative, verified local media ingest."""
+"""Werdens Media Media Ingest: voorzichtige, gecontroleerde media-inname.
+
+Kernregels van deze module:
+- De bronkaart wordt nooit aangepast, verplaatst of geformatteerd.
+- Elke bestemming wordt teruggelezen en met SHA-256 vergeleken voordat er iets
+  definitief wordt gemaakt.
+- Een mislukte of afgebroken ingest laat zijn tussenstand staan, zodat dezelfde
+  opdracht opnieuw gestart kan worden en verdergaat waar hij gebleven was.
+"""
 from __future__ import annotations
 
 import hashlib
 import json
 import os
-import re
 import shutil
 import tempfile
+import time
 from datetime import datetime, timezone
+from fnmatch import fnmatch
 from pathlib import Path, PurePosixPath
-from typing import Iterable
+from typing import Callable, Iterable
 
 CHUNK = 4 * 1024 * 1024
+MARGIN = 64 * 1024 * 1024
+JOURNAL_NAME = ".werdens_incomplete.json"
+JOURNAL_VERSION = 1
+SLOW_CARD_MBPS = 20.0
+SYSTEM_NAMES = {
+    ".ds_store", "thumbs.db", "ehthumbs.db", "desktop.ini", ".spotlight-v100", ".trashes",
+    ".fseventsd", ".apdisk", "system volume information", "$recycle.bin", "lost+found",
+    ".localized", "icon\r",
+}
+SYSTEM_PREFIXES = ("found.", "._")
+SYSTEM_SUFFIXES = (".tmp", ".part", ".crdownload", ".filepart", ".thm", ".partial")
+SKIP_REASONS = {
+    "systeem": "systeembestand van het besturingssysteem",
+    "tijdelijk": "tijdelijk bestand of onvolledige download",
+    "thumbnail": "camerathumbnail in plaats van beeldmateriaal",
+    "eigen": "uitgesloten door een eigen filterregel",
+}
+
+
+class IngestCancelled(Exception):
+    """De ingest is door de gebruiker gestopt; de tussenstand blijft staan."""
 
 
 def clean_name(value: str) -> str:
+    import re
+
     value = re.sub(r"[^A-Za-z0-9._-]+", "_", value.strip()).strip("._-")
     if not value:
         raise ValueError("Naam mag niet leeg zijn.")
@@ -29,16 +61,73 @@ def _inside(child: Path, parent: Path) -> bool:
         return False
 
 
-def _files(source: Path) -> list[Path]:
-    files = []
+def skip_reason(relative: PurePosixPath, patterns: Iterable[str] = ()) -> str | None:
+    """Reden waarom dit bestand overgeslagen wordt, of None als het meegaat."""
+    naam = relative.name
+    laag = naam.casefold()
+    for deel in relative.parts[:-1]:
+        if deel.casefold() in SYSTEM_NAMES:
+            return SKIP_REASONS["systeem"]
+    if laag in SYSTEM_NAMES or laag.startswith(SYSTEM_PREFIXES):
+        return SKIP_REASONS["systeem"]
+    if laag == "desktop.ini" or laag == "thumbs.db":
+        return SKIP_REASONS["systeem"]
+    for stuk in SYSTEM_SUFFIXES:
+        if laag.endswith(stuk):
+            return SKIP_REASONS["thumbnail"] if stuk == ".thm" else SKIP_REASONS["tijdelijk"]
+    for patroon in patterns:
+        patroon = patroon.strip()
+        if patroon and (fnmatch(naam, patroon) or fnmatch(relative.as_posix(), patroon)):
+            return SKIP_REASONS["eigen"]
+    return None
+
+
+def selectie(source: Path, *, skip_system_files: bool = True,
+             skip_patterns: Iterable[str] = ()) -> tuple[list[Path], list[dict]]:
+    """Alle mee te nemen bestanden plus wat er overgeslagen is en waarom."""
+    patronen = list(skip_patterns)
+    files: list[Path] = []
+    overgeslagen: list[dict] = []
     for path in source.rglob("*"):
         if path.is_symlink():
             raise ValueError(f"Symbolische link geweigerd: {path}")
-        if path.is_file():
-            files.append(path)
+        if not path.is_file():
+            continue
+        rel = PurePosixPath(path.relative_to(source).as_posix())
+        reden = skip_reason(rel, patronen)
+        if reden and not skip_system_files and reden != SKIP_REASONS["eigen"]:
+            reden = None
+        if reden:
+            overgeslagen.append({"path": rel.as_posix(), "reason": reden})
+            continue
+        files.append(path)
     if not files:
-        raise ValueError("Bronkaart bevat geen bestanden.")
-    return sorted(files, key=lambda p: p.as_posix().casefold())
+        raise ValueError("Bronkaart bevat geen bruikbare bestanden.")
+    files.sort(key=lambda p: p.as_posix().casefold())
+    overgeslagen.sort(key=lambda item: item["path"])
+    return files, overgeslagen
+
+
+def ruimteprognose(destinations: Iterable[Path], needed_bytes: int,
+                   reserve_bytes: int = MARGIN) -> list[dict]:
+    """Per bestemming hoeveel ruimte er is, of het past en welk deel vol raakt."""
+    uit: list[dict] = []
+    for dest in destinations:
+        dest = Path(dest)
+        try:
+            vrij = shutil.disk_usage(dest).free
+        except OSError as exc:
+            uit.append({"destination": str(dest), "free_bytes": None, "needed_bytes": needed_bytes,
+                        "reserve_bytes": reserve_bytes, "fits": False, "used_percent": None,
+                        "error": str(exc)})
+            continue
+        ruim_voor_media = max(0, vrij - reserve_bytes)
+        gebruikt = round(needed_bytes / vrij * 100, 1) if vrij else None
+        uit.append({"destination": str(dest), "free_bytes": vrij, "needed_bytes": needed_bytes,
+                    "reserve_bytes": reserve_bytes, "fits": needed_bytes <= ruim_voor_media,
+                    "used_percent": gebruikt, "error": ""})
+    uit.sort(key=lambda item: (item["free_bytes"] if item["free_bytes"] is not None else -1))
+    return uit
 
 
 def _hash_file(path: Path) -> str:
@@ -47,6 +136,349 @@ def _hash_file(path: Path) -> str:
         while chunk := stream.read(CHUNK):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _wacht_op_toestemming(pause_event, cancel_event) -> None:
+    if cancel_event is not None and cancel_event.is_set():
+        raise IngestCancelled("De ingest is gestopt; de tussenstand is bewaard.")
+    if pause_event is not None and pause_event.is_set():
+        while pause_event.is_set():
+            if cancel_event is not None and cancel_event.is_set():
+                raise IngestCancelled("De ingest is gestopt; de tussenstand is bewaard.")
+            time.sleep(0.2)
+
+
+def _vertraagd_lezen(src_file: Path, out_file: Path, *, max_bytes_per_second: float | None,
+                     delay_seconds: float, vorige_einde: float) -> tuple[str, float, float]:
+    """Kopieer één bestand met hash, optionele vertraging en optioneel tempo-plafond.
+
+    Geeft de sha256, het tijdstip waarop het bestand klaar was en de gemeten
+    doorvoer in MB/s terug. De doorvoer wordt alleen gemeten als het bestand
+    groot genoeg is om iets over de kaart te zeggen.
+    """
+    if delay_seconds > 0:
+        wachttijd = delay_seconds - (time.monotonic() - vorige_einde)
+        if wachttijd > 0:
+            time.sleep(wachttijd)
+    start = time.monotonic()
+    digest = hashlib.sha256()
+    geschreven = 0
+    with src_file.open("rb") as inp, out_file.open("xb") as out:
+        while chunk := inp.read(CHUNK):
+            digest.update(chunk)
+            out.write(chunk)
+            geschreven += len(chunk)
+            if max_bytes_per_second:
+                verwacht = geschreven / max_bytes_per_second
+                geweest = time.monotonic() - start
+                if verwacht > geweest:
+                    time.sleep(min(verwacht - geweest, 1.0))
+        out.flush()
+        os.fsync(out.fileno())
+    einde = time.monotonic()
+    seconde = max(einde - start, 1e-6)
+    mbps = geschreven / 1024 / 1024 / seconde
+    if geschreven < 1024 * 1024:
+        mbps = -1.0
+    return digest.hexdigest(), einde, mbps
+
+
+def _lees_journal(stage: Path) -> dict | None:
+    bestand = stage / JOURNAL_NAME
+    if not bestand.is_file():
+        return None
+    try:
+        data = json.loads(bestand.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(data, dict) or data.get("version") != JOURNAL_VERSION:
+        return None
+    if not isinstance(data.get("files"), dict):
+        return None
+    return data
+
+
+def _schrijf_journal(stage: Path, *, card: str, shoot: str, source: Path, files: dict) -> None:
+    inhoud = {
+        "version": JOURNAL_VERSION,
+        "card_id": card,
+        "shoot": shoot,
+        "source": str(source),
+        "updated_utc": datetime.now(timezone.utc).isoformat(),
+        "files": files,
+    }
+    tijdelijk = stage / (JOURNAL_NAME + ".tmp")
+    tijdelijk.write_text(json.dumps(inhoud, ensure_ascii=False, indent=2), encoding="utf-8")
+    tijdelijk.replace(stage / JOURNAL_NAME)
+
+
+def _vind_tussenstand(final: Path, card: str) -> tuple[Path | None, dict | None]:
+    """Zoek een eerdere, niet afgeronde poging voor deze kaart in de bestemming."""
+    if not final.parent.is_dir():
+        return None, None
+    for kandidaat in sorted(final.parent.glob(f".{card}.incomplete-*")):
+        if not kandidaat.is_dir():
+            continue
+        journal = _lees_journal(kandidaat)
+        if journal and journal.get("card_id") == card:
+            return kandidaat, journal
+    return None, None
+
+
+def _noem_doel(pad: Path) -> str:
+    return str(pad)
+
+
+def ingest_card(
+    source: str | Path,
+    destinations: Iterable[str | Path],
+    card_id: str,
+    shoot: str,
+    *,
+    skip_system_files: bool = True,
+    skip_patterns: Iterable[str] = (),
+    file_delay_seconds: float = 0.0,
+    max_megabytes_per_second: float | None = None,
+    resume: bool = True,
+    progress: Callable[[dict], None] | None = None,
+    pause_event=None,
+    cancel_event=None,
+) -> dict:
+    """Kopieer alle bruikbare bestanden en controleer elke bestemming.
+
+    De bron wordt alleen gelezen. Bestemmingen worden in een tussenmap
+    opgebouwd, teruggelezen en pas daarna in één keer definitief gemaakt.
+    Eerder werk wordt hergebruikt: een afgebroken ingest gaat verder waar hij
+    gebleven was.
+    """
+    src = Path(source).expanduser().resolve(strict=True)
+    if not src.is_dir():
+        raise ValueError("Bron moet een map van de gemounte kaart zijn.")
+    card = clean_name(card_id)
+    shoot_name = clean_name(shoot)
+    dests = [Path(p).expanduser().resolve(strict=True) for p in destinations]
+    if len(dests) < 2:
+        raise ValueError("Kies minimaal twee bestaande, onafhankelijke bestemmingsmappen.")
+    if len({str(p) for p in dests}) != len(dests):
+        raise ValueError("Bestemmingen moeten verschillend zijn.")
+    for d in dests:
+        if not d.is_dir():
+            raise ValueError(f"Bestemming is geen bestaande map: {d}")
+        if _inside(src, d) or _inside(d, src):
+            raise ValueError("Bron en bestemming mogen elkaar niet bevatten.")
+    for i, a in enumerate(dests):
+        for b in dests[i + 1:]:
+            if _inside(a, b) or _inside(b, a):
+                raise ValueError("Bestemmingsmappen mogen elkaar niet bevatten.")
+
+    files, overgeslagen = selectie(src, skip_system_files=skip_system_files,
+                                   skip_patterns=skip_patterns)
+    total_bytes = sum(p.stat().st_size for p in files)
+    rels = [p.relative_to(src) for p in files]
+    job_paths = [d / shoot_name / card for d in dests]
+    if any(p.exists() for p in job_paths):
+        raise FileExistsError("Deze kaart/productie bestaat al in een bestemming; niets overschreven.")
+
+    prognose = ruimteprognose(dests, total_bytes)
+    krap = [item for item in prognose if not item["fits"]]
+    if krap:
+        eerste = krap[0]
+        raise OSError(
+            "Onvoldoende vrije ruimte op bestemming: "
+            f"{eerste['destination']} (nodig {total_bytes} bytes, vrij {eerste['free_bytes']}, "
+            f"reserve {eerste['reserve_bytes']})"
+        )
+
+    staged: list[tuple[Path, Path, dict]] = []
+    hergebruikt: list[str] = []
+    gelezen: dict[str, str] = {}
+    leesfouten: list[dict] = []
+    waarschuwingen: list[str] = []
+    traag = False
+    plafond = max_megabytes_per_second * 1024 * 1024 if max_megabytes_per_second else None
+    klaar_om = 0.0
+    gekopieerd = 0
+    t0 = time.monotonic()
+
+    try:
+        for d, final in zip(dests, job_paths):
+            final.parent.mkdir(parents=True, exist_ok=True)
+            stage, journal = (None, None)
+            if resume:
+                stage, journal = _vind_tussenstand(final, card)
+                if stage is not None and journal and journal.get("source") not in (None, str(src)):
+                    stage, journal = None, None
+            if stage is None:
+                stage = Path(tempfile.mkdtemp(prefix=f".{card}.incomplete-", dir=final.parent))
+                journal = {"files": {}}
+            staged.append((stage, final, journal["files"]))
+
+        for rel in rels:
+            _wacht_op_toestemming(pause_event, cancel_event)
+            bron_bestand = src / rel
+            sleutel = rel.as_posix()
+            grootte = bron_bestand.stat().st_size
+
+            hergebruikbaar = True
+            for stage, _final, boekhouding in staged:
+                eerdere = boekhouding.get(sleutel) if isinstance(boekhouding, dict) else None
+                doel = stage / rel
+                if not (isinstance(eerdere, dict) and isinstance(eerdere.get("sha256"), str)
+                        and eerdere.get("size") == grootte and doel.is_file()
+                        and doel.stat().st_size == grootte):
+                    hergebruikbaar = False
+                    break
+            if hergebruikbaar:
+                gelezen[sleutel] = staged[0][2][sleutel]["sha256"]
+                hergebruikt.append(sleutel)
+                continue
+
+            try:
+                hashes = []
+                for index, (stage, _final, boekhouding) in enumerate(staged):
+                    doel = stage / rel
+                    doel.parent.mkdir(parents=True, exist_ok=True)
+                    if doel.exists():
+                        doel.unlink()
+                    digest, klaar_om, mbps = _vertraagd_lezen(
+                        bron_bestand, doel, max_bytes_per_second=plafond,
+                        delay_seconds=file_delay_seconds if index == 0 else 0.0,
+                        vorige_einde=klaar_om)
+                    if 0 <= mbps < SLOW_CARD_MBPS:
+                        traag = True
+                        if not any("Trage kaart" in w for w in waarschuwingen):
+                            waarschuwingen.append(
+                                f"Trage kaart gemeten: {mbps:.1f} MB/s, onder de "
+                                f"{SLOW_CARD_MBPS:.0f} MB/s. Controleer de kaartlezer of de kabel.")
+                    hashes.append(digest)
+                    if isinstance(boekhouding, dict):
+                        boekhouding[sleutel] = {"sha256": digest, "size": doel.stat().st_size}
+                        _schrijf_journal(stage, card=card, shoot=shoot_name, source=src,
+                                         files=boekhouding)
+                gelezen[sleutel] = hashes[0]
+                gekopieerd += 1
+            except IngestCancelled:
+                raise
+            except OSError as fout:
+                leesfouten.append({"path": sleutel, "reason": str(fout)})
+                for stage, _final, boekhouding in staged:
+                    if isinstance(boekhouding, dict):
+                        boekhouding.pop(sleutel, None)
+                        _schrijf_journal(stage, card=card, shoot=shoot_name, source=src,
+                                         files=boekhouding)
+                    rest = stage / rel
+                    if rest.exists():
+                        rest.unlink()
+                continue
+            if progress is not None:
+                gedaan = gekopieerd + len(leesfouten)
+                progress({"files_done": gedaan, "files_total": len(rels), "current": sleutel,
+                          "percent": round(gedaan / len(rels) * 100, 1), "errors": len(leesfouten)})
+
+        _wacht_op_toestemming(pause_event, cancel_event)
+        for stage, _final, _boekhouding in staged:
+            for sleutel, digest in gelezen.items():
+                kandidaat = stage / Path(sleutel)
+                if not kandidaat.is_file() or _hash_file(kandidaat) != digest:
+                    raise OSError(f"Checksumcontrole mislukt: {sleutel}")
+
+        klaar: list[str] = sorted(gelezen)
+        manifest = {
+            "organization": "Werdens Media",
+            "product": "Werdens Media Media Ingest",
+            "card_id": card,
+            "shoot": shoot_name,
+            "created_utc": datetime.now(timezone.utc).isoformat(),
+            "algorithm": "SHA-256",
+            "files": [{"path": rel, "size": (src / Path(rel)).stat().st_size,
+                       "sha256": gelezen[rel]} for rel in klaar],
+            "verified_destinations": len(staged),
+            "skipped_files": overgeslagen,
+            "failed_files": leesfouten,
+            "resumed_files": len(hergebruikt),
+            "warning": "Bewaar de originele kaart tot een extra onafhankelijke kopie gecontroleerd is.",
+        }
+        encoded = json.dumps(manifest, ensure_ascii=False, indent=2).encode("utf-8")
+        for stage, _final, _boekhouding in staged:
+            with (stage / "WERDENS_MEDIA_SHA256.json").open("xb") as f:
+                f.write(encoded)
+                f.flush()
+                os.fsync(f.fileno())
+            (stage / JOURNAL_NAME).unlink(missing_ok=True)
+        for stage, final, _boekhouding in staged:
+            stage.rename(final)
+
+        duur = max(time.monotonic() - t0, 1e-6)
+        doorvoer = round(total_bytes / 1024 / 1024 / duur, 1)
+        if leesfouten:
+            waarschuwingen.append(
+                f"{len(leesfouten)} bestand(en) konden niet gelezen worden; de rest is wel "
+                "overgezet en gecontroleerd.")
+        if overgeslagen:
+            waarschuwingen.append(f"{len(overgeslagen)} systeembestand(en) of thumbnails overgeslagen.")
+        if hergebruikt:
+            waarschuwingen.append(f"{len(hergebruikt)} bestand(en) hergebruikt uit een eerdere poging.")
+        return {
+            "status": "partial" if leesfouten else "verified",
+            "card_id": card,
+            "shoot": shoot_name,
+            "file_count": len(klaar),
+            "bytes": total_bytes,
+            "destinations": [_noem_doel(p) for p in job_paths],
+            "manifest": manifest,
+            "skipped_files": overgeslagen,
+            "failed_files": leesfouten,
+            "read_errors": leesfouten,
+            "resumed_files": len(hergebruikt),
+            "copied_files": gekopieerd,
+            "throughput_mbps": doorvoer,
+            "slow_card": traag,
+            "warnings": waarschuwingen,
+            "space_prognosis": prognose,
+        }
+    except IngestCancelled:
+        raise
+    except Exception as fout:
+        if hasattr(fout, "add_note"):
+            fout.add_note(
+                "De tussenstand blijft staan; start dezelfde opdracht opnieuw om verder te gaan "
+                "waar hij gebleven was.")
+        raise
+
+
+def ruimte_prognose_opdracht(source: str | Path, destinations: Iterable[str | Path], *,
+                             skip_system_files: bool = True,
+                             skip_patterns: Iterable[str] = ()) -> dict:
+    """Alleen vooruitkijken: past deze kaart nog, en welke schijf raakt het eerst vol."""
+    src = Path(source).expanduser().resolve(strict=True)
+    files, overgeslagen = selectie(src, skip_system_files=skip_system_files,
+                                   skip_patterns=skip_patterns)
+    nodig = sum(p.stat().st_size for p in files)
+    dests = [Path(p).expanduser().resolve(strict=True) for p in destinations]
+    prognose = ruimteprognose(dests, nodig)
+    krap = [item for item in prognose if not item["fits"]]
+    return {
+        "status": "onvoldoende_ruimte" if krap else "past",
+        "files": len(files),
+        "needed_bytes": nodig,
+        "skipped_files": overgeslagen,
+        "space_prognosis": prognose,
+        "first_to_fill": krap[0]["destination"] if krap else (prognose[0]["destination"] if prognose else ""),
+        "warnings": [f"Onvoldoende ruimte op {item['destination']}" for item in krap],
+    }
+
+
+def discard_incomplete(destination: str | Path, card_id: str, shoot: str) -> dict:
+    """Gooi de tussenstand van een gestopte ingest weg (bewust, één opdracht)."""
+    dest = Path(destination).expanduser().resolve(strict=True)
+    card = clean_name(card_id)
+    shoot_name = clean_name(shoot)
+    verwijderd: list[str] = []
+    for kandidaat in sorted((dest / shoot_name).glob(f".{card}.incomplete-*")) if (dest / shoot_name).is_dir() else []:
+        if kandidaat.is_dir():
+            shutil.rmtree(kandidaat, ignore_errors=True)
+            verwijderd.append(str(kandidaat))
+    return {"removed": verwijderd, "count": len(verwijderd)}
 
 
 def verify_manifest(manifest_path: str | Path) -> dict:
@@ -84,7 +516,7 @@ def verify_manifest(manifest_path: str | Path) -> dict:
             raise ValueError(f"Dubbel bestandspad in manifest: {normalized}")
         if not isinstance(size, int) or isinstance(size, bool) or size < 0:
             raise ValueError(f"Ongeldige bestandsgrootte in manifest: {normalized}")
-        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        if not isinstance(digest, str) or not _is_sha256(digest):
             raise ValueError(f"Ongeldige SHA-256-waarde in manifest: {normalized}")
         expected.add(normalized)
 
@@ -122,103 +554,34 @@ def verify_manifest(manifest_path: str | Path) -> dict:
     }
 
 
-def ingest_card(source: str | Path, destinations: Iterable[str | Path], card_id: str, shoot: str) -> dict:
-    """Copy all regular files, hash source and readback each destination.
-
-    Source is never modified. Destination jobs are staged and atomically renamed
-    only after verification; existing jobs are never overwritten.
-    """
-    src = Path(source).expanduser().resolve(strict=True)
-    if not src.is_dir():
-        raise ValueError("Bron moet een map van de gemounte kaart zijn.")
-    card = clean_name(card_id)
-    shoot_name = clean_name(shoot)
-    dests = [Path(p).expanduser().resolve(strict=True) for p in destinations]
-    if len(dests) < 2:
-        raise ValueError("Kies minimaal twee bestaande, onafhankelijke bestemmingsmappen.")
-    if len({str(p) for p in dests}) != len(dests):
-        raise ValueError("Bestemmingen moeten verschillend zijn.")
-    for d in dests:
-        if not d.is_dir():
-            raise ValueError(f"Bestemming is geen bestaande map: {d}")
-        if _inside(src, d) or _inside(d, src):
-            raise ValueError("Bron en bestemming mogen elkaar niet bevatten.")
-    for i, a in enumerate(dests):
-        for b in dests[i + 1:]:
-            if _inside(a, b) or _inside(b, a):
-                raise ValueError("Bestemmingsmappen mogen elkaar niet bevatten.")
-
-    files = _files(src)
-    total_bytes = sum(p.stat().st_size for p in files)
-    rels = [p.relative_to(src) for p in files]
-    job_paths = [d / shoot_name / card for d in dests]
-    if any(p.exists() for p in job_paths):
-        raise FileExistsError("Deze kaart/productie bestaat al in een bestemming; niets overschreven.")
-    for d in dests:
-        d.mkdir(parents=True, exist_ok=True)
-        if shutil.disk_usage(d).free < total_bytes + 64 * 1024 * 1024:
-            raise OSError(f"Onvoldoende vrije ruimte op bestemming: {d}")
-
-    staged: list[tuple[Path, Path]] = []
-    try:
-        source_hashes: dict[str, str] = {}
-        for d, final in zip(dests, job_paths):
-            final.parent.mkdir(parents=True, exist_ok=True)
-            stage = Path(tempfile.mkdtemp(prefix=f".{card}.incomplete-", dir=final.parent))
-            staged.append((stage, final))
-            for rel in rels:
-                src_file, out_file = src / rel, stage / rel
-                out_file.parent.mkdir(parents=True, exist_ok=True)
-                digest = hashlib.sha256()
-                with src_file.open("rb") as inp, out_file.open("xb") as out:
-                    while chunk := inp.read(CHUNK):
-                        digest.update(chunk)
-                        out.write(chunk)
-                    out.flush()
-                    os.fsync(out.fileno())
-                source_hashes[rel.as_posix()] = digest.hexdigest()
-
-        for stage, _ in staged:
-            for rel in rels:
-                if _hash_file(stage / rel) != source_hashes[rel.as_posix()]:
-                    raise OSError(f"Checksumcontrole mislukt: {rel}")
-        manifest = {
-            "organization": "Werdens Media",
-            "product": "Werdens Media Media Ingest",
-            "card_id": card,
-            "shoot": shoot_name,
-            "created_utc": datetime.now(timezone.utc).isoformat(),
-            "algorithm": "SHA-256",
-            "files": [{"path": rel.as_posix(), "size": (src / rel).stat().st_size,
-                       "sha256": source_hashes[rel.as_posix()]} for rel in rels],
-            "verified_destinations": len(staged),
-            "warning": "Bewaar de originele kaart tot een extra onafhankelijke kopie gecontroleerd is.",
-        }
-        encoded = json.dumps(manifest, ensure_ascii=False, indent=2).encode("utf-8")
-        for stage, _ in staged:
-            with (stage / "WERDENS_MEDIA_SHA256.json").open("xb") as f:
-                f.write(encoded); f.flush(); os.fsync(f.fileno())
-        for stage, final in staged:
-            stage.rename(final)
-        return {"status": "verified", "card_id": card, "shoot": shoot_name,
-                "file_count": len(files), "bytes": total_bytes,
-                "destinations": [str(p) for p in job_paths], "manifest": manifest}
-    except Exception:
-        for stage, _ in staged:
-            if stage.exists():
-                shutil.rmtree(stage, ignore_errors=True)
-        raise
+def _is_sha256(value: str) -> bool:
+    if len(value) != 64:
+        return False
+    return all(teken in "0123456789abcdef" for teken in value)
 
 
 def main() -> None:
     import argparse
+
     parser = argparse.ArgumentParser(description="Werdens Media Media Ingest — gecontroleerde media-inname")
     parser.add_argument("--controleer", metavar="MANIFEST",
                         help="Controleer een bestaande kopie aan de hand van WERDENS_MEDIA_SHA256.json")
+    parser.add_argument("--ruimte", action="store_true",
+                        help="Alleen vooruitkijken of de kaart nog past, zonder te kopiëren")
     parser.add_argument("--bron", help="Gemounte kaartmap (alleen lezen)")
     parser.add_argument("--doel", nargs=2, metavar=("SSD1", "SSD2"), help="Twee bestaande, onafhankelijke doelmappen")
     parser.add_argument("--kaart", help="Unieke kaart-ID, bijvoorbeeld CAM-A-001")
     parser.add_argument("--productie", help="Naam van productie/draaidag")
+    parser.add_argument("--vertraging", type=float, default=0.0,
+                        help="Seconden rust tussen twee bestanden (oudere of warme kaartlezers)")
+    parser.add_argument("--plafond", type=float, default=None,
+                        help="Maximale doorvoer in MB/s, bijvoorbeeld 20")
+    parser.add_argument("--alles-meenemen", action="store_true",
+                        help="Ook systeembestanden en thumbnails kopiëren")
+    parser.add_argument("--filter", action="append", default=[],
+                        help="Eigen uitsluitpatroon, bijvoorbeeld '*.LRV' (meerdere keren te gebruiken)")
+    parser.add_argument("--geen-vervolg", action="store_true",
+                        help="Niet verdergaan met een eerdere, afgebroken poging")
     args = parser.parse_args()
     if args.controleer:
         if any((args.bron, args.doel, args.kaart, args.productie)):
@@ -228,12 +591,26 @@ def main() -> None:
         except Exception as exc:
             parser.exit(2, f"FOUT: {exc}\n")
         return
+    if not args.bron:
+        parser.error("--bron is vereist.")
+    if args.ruimte:
+        try:
+            print(json.dumps(ruimte_prognose_opdracht(
+                args.bron, args.doel or [], skip_system_files=not args.alles_meenemen,
+                skip_patterns=args.filter), ensure_ascii=False, indent=2))
+        except Exception as exc:
+            parser.exit(2, f"FOUT: {exc}\n")
+        return
     missing = [name for name, value in (("--bron", args.bron), ("--doel", args.doel),
                                         ("--kaart", args.kaart), ("--productie", args.productie)) if not value]
     if missing:
         parser.error("de volgende argumenten zijn vereist: " + ", ".join(missing))
     try:
-        print(json.dumps(ingest_card(args.bron, args.doel, args.kaart, args.productie), ensure_ascii=False, indent=2))
+        print(json.dumps(ingest_card(
+            args.bron, args.doel, args.kaart, args.productie,
+            skip_system_files=not args.alles_meenemen, skip_patterns=args.filter,
+            file_delay_seconds=args.vertraging, max_megabytes_per_second=args.plafond,
+            resume=not args.geen_vervolg), ensure_ascii=False, indent=2))
     except Exception as exc:
         parser.exit(2, f"FOUT: {exc}\n")
 

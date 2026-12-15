@@ -79,5 +79,39 @@ class SettingsTests(unittest.TestCase):
             store.set("bestaat_niet", 1)
 
 
+class RobuustheidInstellingenTests(unittest.TestCase):
+    """Het robuustheidsblok heeft eigen instellingen met eigen grenzen."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.pad = Path(self.tmp.name) / "settings.json"
+        self.store = SettingsStore.load(self.pad)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_standaard_veilig(self):
+        self.assertTrue(self.store.get("skip_system_files"))
+        self.assertTrue(self.store.get("resume_incomplete"))
+        self.assertEqual(self.store.get("file_delay_seconds"), 0)
+        self.assertEqual(self.store.get("max_megabytes_per_second"), 0)
+
+    def test_grenzen_worden_bewaakt(self):
+        for sleutel, waarde in (("file_delay_seconds", -1), ("file_delay_seconds", 61),
+                                ("file_delay_seconds", True), ("max_megabytes_per_second", -1),
+                                ("max_megabytes_per_second", 20001)):
+            with self.assertRaises(ValueError):
+                self.store.set(sleutel, waarde)
+
+    def test_bewaren_en_teruglezen(self):
+        self.store.update(file_delay_seconds=2, max_megabytes_per_second=180, skip_system_files=False,
+                          resume_incomplete=False)
+        heropend = SettingsStore.load(self.pad)
+        self.assertEqual(heropend.get("file_delay_seconds"), 2)
+        self.assertEqual(heropend.get("max_megabytes_per_second"), 180)
+        self.assertFalse(heropend.get("skip_system_files"))
+        self.assertFalse(heropend.get("resume_incomplete"))
+
+
 if __name__ == "__main__":
     unittest.main()
