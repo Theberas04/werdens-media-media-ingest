@@ -67,9 +67,12 @@ def is_online(hosts: tuple[tuple[str, int], ...] = CONNECTION_HOSTS, timeout: fl
 
 def folder_report(source_dir: str | Path) -> dict:
     files = [path for path in Path(source_dir).rglob("*") if path.is_file()]
+    media = [path for path in files if path.name != MANIFEST_NAME]
     return {
         "files": len(files),
         "bytes": sum(path.stat().st_size for path in files),
+        "media_files": len(media),
+        "media_bytes": sum(path.stat().st_size for path in media),
     }
 
 
@@ -266,8 +269,11 @@ class UploadQueue:
                 job["status"] = STATUS_VOLTOOID
                 job["completed_utc"] = utc_now()
                 job["last_error"] = ""
+                job["target"] = str(self.remote_target(job))
                 job["files"] = result["files"]
                 job["bytes"] = result["bytes"]
+                job["media_files"] = result.get("media_files")
+                job["media_bytes"] = result.get("media_bytes")
                 report["uploaded"] += 1
             self.save()
         report["waiting"] = len(self.pending())

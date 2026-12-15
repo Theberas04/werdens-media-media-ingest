@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **45**.
+- Af: **47**.
 - Gedeeltelijk: **0**.
-- Open: **603**.
+- Open: **601**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -57,6 +57,8 @@ software zit staat op af; twijfel telt als open.
 - **Klantrapport** (500-boek 188) — klantrapport: `--rapport klant --rapport-waarde "Naam"` laat alleen de opleveringen van die klant zien, met de totalen van die klant; de klantnaam komt sinds deze versie uit het manifest (`--opdrachtgever`), en een manifest zonder klant blijft eerlijk onder "zonder klant" staan
 - **Productierapport** (500-boek 189) — productierapport: `--rapport productie` zet alles van één productie bij elkaar met de kaarten en de omvang
 - **Kaartrapport** (500-boek 190) — kaartrapport: `--rapport kaart` laat per kaartnummer zien wat erop stond, wanneer het is ingenomen en waar het nu staat (het pad naar de gecontroleerde kopie)
+- **Uploadbewijs** (500-boek 191) — uploadbewijs: `--uploadbewijs WACHTRIJ` bevestigt per afgeronde upload waar de kopie in de cloud staat, hoeveel mediabestanden er zijn en of die kopie nu nog gelijk is aan het manifest; een ontbrekende of gewijzigde kopie wordt met zoveel woorden gemeld in plaats van stil goedgekeurd
+- **Verzendrapport** (500-boek 192) — verzendrapport: `--verzendrapport WACHTRIJ` zet elke upload op een rij met klant, productie, kaart, doelpad, omvang, tijdstip en de uitkomst van de controle, plus de mislukte taken met hun fout en het aantal pogingen
 - **Prijslijst per dienst** (500-boek 361) — prijslijst per dienst: innemen, archiveren en uploaden per terabyte, uren op locatie, voorrijkosten en de btw, met een eigen tarievenbestand naast de app
 - **Kostenberekening per draaidag** (500-boek 362) — kostenberekening per draaidag: --kosten --tb 2 --uren 4 --voorrijkosten geeft een indicatie met losse posten, korting, btw en totaal, en kan als CSV naar de boekhouding
 - **Pakketten** (500-boek 363) — pakketten: een vaste combinatie voor een kleine (tot 2 TB en 4 uur) of grote productie (tot 8 TB en 10 uur), met de inhoud op de regel en een weigering als de draaidag buiten het pakket valt
@@ -486,8 +488,8 @@ software zit staat op af; twijfel telt als open.
 | 188 | Klantrapport | af |
 | 189 | Productierapport | af |
 | 190 | Kaartrapport | af |
-| 191 | Uploadbewijs | open |
-| 192 | Verzendrapport | open |
+| 191 | Uploadbewijs | af |
+| 192 | Verzendrapport | af |
 | 193 | Uitzonderingenrapport | open |
 | 194 | Fotorapport | open |
 | 195 | Schijflabel | open |
