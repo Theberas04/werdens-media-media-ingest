@@ -1666,6 +1666,7 @@ class MediaIngestDashboard:
         self.ruimte_melding = tk.Label(eigen, text="", bg=COLORS["surface"], fg=COLORS["muted"],
                                        font=("Segoe UI", 9), wraplength=620, justify="left")
         self.ruimte_melding.pack(anchor="w", pady=(10, 0))
+        self._refresh_ruimtes()
         self._refresh_users()
 
     @staticmethod
