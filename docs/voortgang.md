@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **50**.
+- Af: **57**.
 - Gedeeltelijk: **0**.
-- Open: **598**.
+- Open: **591**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -53,6 +53,10 @@ software zit staat op af; twijfel telt als open.
 - **Onveranderlijk logboek** (250-boek 104) — elke logregel krijgt een eigen zegel in een ketting (SHA-256 over de regel plus het zegel ervoor, met plaatsnummer); het dashboard toont of de ketting klopt en bij welke regel het misgaat
 - **Periodieke hercontrole** (250-boek 120) — verify_manifest rekent een kopie na en de software zoekt zelf uit welke kopieën aan hercontrole toe zijn (--verificatieplanning MAP --dagen N, oudste eerst)
 - **Meertalig rapport** (250-boek 124) — meertalig rapport: het rapport van de klant, de maand, het jaar, de productie en de kaart kan in het Nederlands, in het Engels of in beide talen naast elkaar; ook de opsomming, de tabelkoppen en de waarschuwingen zijn dan tweetalig
+- **Klantoverzicht** (250-boek 129) — klantoverzicht: `--klantoverzicht --rapport-map MAP` laat per klant per maand zien wat er is geleverd (opleveringen, kaarten, terabytes) en wat het kost, met subtotaal, btw en totaal; met `--koers` er ook in dollars
+- **Klaarzetten voor facturatie** (250-boek 180) — klaarzetten voor facturatie: `--facturatie-csv BESTAND` schrijft de regels per klant per maand weg als CSV (puntkomma, UTF-8 met BOM) zodat de administratie ze direct kan inlezen
+- **Boekhouding** (250-boek 228) — boekhouding: `--boekhouding BESTAND` levert één regel per factuurpost met klant, periode, omschrijving, aantal, eenheid, tarief, bedrag, btw-tarief, btw-bedrag, totaal en betaaltermijn, plus een totaalregel per klant en maand
+- **Facturatie-overzicht** (250-boek 246) — facturatie-overzicht: wat er per maand aan wie is geleverd staat in het klantoverzicht en in de CSV; de bedragen komen uit het tarievenbestand, niet uit een aparte lijst
 - **Maandrapport** (500-boek 186) — maandrapport: `--rapport maand --rapport-map MAP --maand jjjj-mm` telt per maand de opleveringen, bestanden, omvang, kaarten en klanten uit de manifesteren en zet ze in een tabel; naar het scherm of naar een bestand
 - **Jaarrapport** (500-boek 187) — jaarrapport: `--rapport jaar` groepeert per jaar en telt per jaar de opleveringen en de omvang
 - **Klantrapport** (500-boek 188) — klantrapport: `--rapport klant --rapport-waarde "Naam"` laat alleen de opleveringen van die klant zien, met de totalen van die klant; de klantnaam komt sinds deze versie uit het manifest (`--opdrachtgever`), en een manifest zonder klant blijft eerlijk onder "zonder klant" staan
@@ -64,6 +68,9 @@ software zit staat op af; twijfel telt als open.
 - **Prijslijst per dienst** (500-boek 361) — prijslijst per dienst: innemen, archiveren en uploaden per terabyte, uren op locatie, voorrijkosten en de btw, met een eigen tarievenbestand naast de app
 - **Kostenberekening per draaidag** (500-boek 362) — kostenberekening per draaidag: --kosten --tb 2 --uren 4 --voorrijkosten geeft een indicatie met losse posten, korting, btw en totaal, en kan als CSV naar de boekhouding
 - **Pakketten** (500-boek 363) — pakketten: een vaste combinatie voor een kleine (tot 2 TB en 4 uur) of grote productie (tot 8 TB en 10 uur), met de inhoud op de regel en een weigering als de draaidag buiten het pakket valt
+- **Facturatie-overzicht** (500-boek 371) — facturatie-overzicht per maand: het klantoverzicht groepeert per klant en per maand, met de terabytes en de bedragen die daarbij horen
+- **Betalingsvoorwaarden** (500-boek 377) — betalingsvoorwaarden: de betaaltermijn staat in tarieven.json ("betaaltermijn_dagen", standaard 14) en is met `--betaaltermijn DAGEN` te overschrijven; hij staat in het overzicht en als kolom in beide CSV's
+- **Koppeling met facturatie** (500-boek 494) — koppeling met facturatie: het boekhoudbestand is één regel per post met vaste kolommen, dus te importeren zonder op te schonen; wat niet in het manifest staat (uren op locatie, voorrijkosten) wordt met zoveel woorden als handwerk gemeld
 - **Webportaal** (500-boek 497) — webportaal: één zelfstandige pagina per oplevering die de klant zonder software opent — bestanden, groottes, controlewaarden, opnieuw nagekeken of niet, een uitleg om zelf te controleren en een akkoordblok om af te drukken; zonder internet, javascript of externe bestanden en met alle namen veilig overgenomen
 - **Buitenlandse uitbreiding** (500-boek 500) — buitenlandse uitbreiding: meerdere talen (nl/en/beide) en bedragen in euro én dollar — `--koers` of "usd_koers" in tarieven.json rekent de prijslijst, de kostenberekening en de CSV om; is er geen koers, dan zegt de software dat er geen koers is in plaats van er een te verzinnen
 
@@ -226,7 +233,7 @@ software zit staat op af; twijfel telt als open.
 | 125 | Leveringsnota | open |
 | 126 | Schijflabel-generator | open |
 | 128 | Maandoverzicht | open |
-| 129 | Klantoverzicht | open |
+| 129 | Klantoverzicht | af |
 | 130 | Bewijs van upload | open |
 | 131 | Verzendrapport | open |
 | 132 | Fotorapport | open |
@@ -259,7 +266,7 @@ software zit staat op af; twijfel telt als open.
 | 177 | Klantgeschiedenis | open |
 | 178 | Contactpersonen | open |
 | 179 | Kosten zichtbaar maken | open |
-| 180 | Klaarzetten voor facturatie | open |
+| 180 | Klaarzetten voor facturatie | af |
 | 188 | Kioskmodus zonder uitgang | open |
 | 189 | Grote aanraakknoppen | open |
 | 190 | Statuslampje op de behuizing | open |
@@ -291,7 +298,7 @@ software zit staat op af; twijfel telt als open.
 | 218 | Reservekaartlezer | open |
 | 219 | Testset voor de machine | open |
 | 223 | Tijdcode-overzicht | open |
-| 228 | Boekhouding | open |
+| 228 | Boekhouding | af |
 | 229 | Weekrapport per e-mail | open |
 | 230 | Statuskaart op een dashboard | open |
 | 232 | Agenda | open |
@@ -301,7 +308,7 @@ software zit staat op af; twijfel telt als open.
 | 238 | Pakketten | open |
 | 239 | Abonnement | open |
 | 240 | Licentiemodel | open |
-| 246 | Facturatie-overzicht | open |
+| 246 | Facturatie-overzicht | af |
 | 249 | Opleiding en instructie | open |
 | 250 | Demonstratiemodus | open |
 
@@ -644,13 +651,13 @@ software zit staat op af; twijfel telt als open.
 | 368 | Servicecontract | open |
 | 369 | Serviceafspraken | open |
 | 370 | Meerwerk | open |
-| 371 | Facturatie-overzicht | open |
+| 371 | Facturatie-overzicht | af |
 | 372 | Kosten per terabyte | open |
 | 373 | Tarief per upload | open |
 | 374 | Prijs per draaidag | open |
 | 375 | Korting bij volume | open |
 | 376 | Offerte-sjabloon | open |
-| 377 | Betalingsvoorwaarden | open |
+| 377 | Betalingsvoorwaarden | af |
 | 378 | Winstberekening | open |
 | 379 | Groeiplanning | open |
 | 380 | Investeringsplan | open |
@@ -733,7 +740,7 @@ software zit staat op af; twijfel telt als open.
 | 489 | Automatische transcriptie | open |
 | 490 | Beeldherkenning | open |
 | 491 | Scènedetectie | open |
-| 494 | Koppeling met facturatie | open |
+| 494 | Koppeling met facturatie | af |
 | 496 | Eigen koppelvlak | open |
 | 497 | Webportaal | af |
 | 498 | Mobiele app | open |

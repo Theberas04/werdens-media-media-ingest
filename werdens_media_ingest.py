@@ -888,6 +888,14 @@ def main() -> None:
     parser.add_argument("--maand", help="Maand voor het maandrapport (jjjj-mm)")
     parser.add_argument("--jaar", help="Jaar voor het jaarrapport (jjjj)")
     parser.add_argument("--rapport-uit", metavar="BESTAND", help="Schrijf het rapport naar dit bestand")
+    parser.add_argument("--klantoverzicht", action="store_true",
+                        help="Per klant wat er is geleverd, wat het kost en wat er nog bij moet")
+    parser.add_argument("--facturatie-csv", metavar="BESTAND",
+                        help="Zet de facturatieregels klaar als CSV voor de administratie")
+    parser.add_argument("--boekhouding", metavar="BESTAND",
+                        help="Schrijf één regel per factuurpost, klaar om in te lezen in de boekhouding")
+    parser.add_argument("--betaaltermijn", type=int, default=None, metavar="DAGEN",
+                        help="Betaaltermijn in dagen voor het klantoverzicht (anders uit tarieven.json)")
     parser.add_argument("--uploadbewijs", metavar="WACHTRIJ",
                         help="Bevestig per afgeronde upload waar de cloudkopie staat en of die nog klopt")
     parser.add_argument("--verzendrapport", metavar="WACHTRIJ",
@@ -909,6 +917,38 @@ def main() -> None:
             print(json.dumps(verify_manifest(args.controleer), ensure_ascii=False, indent=2))
         except Exception as exc:
             parser.exit(2, f"FOUT: {exc}\n")
+        return
+    if args.klantoverzicht or args.facturatie_csv or args.boekhouding:
+        from rapportage import boekhouding_csv, facturatie_csv, klantoverzicht, verzamel
+        from tarieven import laad_tarieven
+
+        if not args.rapport_map:
+            parser.error("--klantoverzicht heeft minstens één --rapport-map nodig")
+        try:
+            opleveringen = verzamel(args.rapport_map)
+            tarieven = laad_tarieven(args.tarieven)
+            if args.betaaltermijn is not None:
+                tarieven["betaaltermijn_dagen"] = max(0, args.betaaltermijn)
+            uitkomsten: dict[str, str] = {}
+            if args.facturatie_csv:
+                uitkomsten["facturatie_csv"] = str(facturatie_csv(
+                    args.facturatie_csv, opleveringen, tarieven=tarieven, taal=args.taal))
+            if args.boekhouding:
+                uitkomsten["boekhouding"] = str(boekhouding_csv(
+                    args.boekhouding, opleveringen, tarieven=tarieven, taal=args.taal))
+            tekst = klantoverzicht(opleveringen, tarieven=tarieven, taal=args.taal,
+                                   koers=args.koers)
+        except Exception as exc:
+            parser.exit(2, f"FOUT: {exc}\n")
+        if args.rapport_uit:
+            from rapportage import schrijf_rapport
+
+            uitkomsten["klantoverzicht"] = str(schrijf_rapport(args.rapport_uit, tekst))
+            print(json.dumps(uitkomsten, ensure_ascii=False, indent=2))
+        else:
+            print(tekst)
+            if uitkomsten:
+                print(json.dumps(uitkomsten, ensure_ascii=False, indent=2))
         return
     if args.uploadbewijs or args.verzendrapport:
         from rapportage import schrijf_rapport, uploadbewijs, verzendrapport

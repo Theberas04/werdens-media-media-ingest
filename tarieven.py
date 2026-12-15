@@ -24,6 +24,8 @@ TARIEVEN: dict[str, float] = {
     "uur_op_locatie": 55.0,
     "voorrijkosten": 35.0,
     "btw_percentage": 21.0,
+    # Betaaltermijn in dagen voor het facturatie-overzicht.
+    "betaaltermijn_dagen": 14.0,
     # Dollarkoers voor het omrekenen van bedragen. 0 betekent: geen koers bekend;
     # de software verzint er dan geen, maar zegt dat er geen koers is.
     "usd_koers": 0.0,
@@ -66,7 +68,6 @@ def laad_tarieven(pad: str | Path | None = None) -> dict:
     op de standaard, zodat een half ingevuld bestand geen verkeerde prijs geeft.
     """
     tarieven = dict(TARIEVEN)
-    tarieven.setdefault("usd_koers", 0.0)
     if pad is None:
         return tarieven
     bestand = Path(pad)
@@ -76,7 +77,7 @@ def laad_tarieven(pad: str | Path | None = None) -> dict:
     if not isinstance(inhoud, dict):
         raise ValueError("Het tarievenbestand moet een object met tarieven zijn.")
     for sleutel, waarde in inhoud.items():
-        if sleutel not in TARIEVEN and sleutel != "usd_koers":
+        if sleutel not in TARIEVEN:
             continue
         try:
             getal = float(waarde)

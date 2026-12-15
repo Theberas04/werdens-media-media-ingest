@@ -113,6 +113,7 @@ TEKSTEN: dict[str, dict[str, str]] = {
     # Prijzen
     "prijs_titel": {"nl": "Prijsindicatie", "en": "Price indication"},
     "prijs_dienst": {"nl": "Dienst", "en": "Service"},
+    "prijs_tarief": {"nl": "Tarief", "en": "Rate"},
     "prijs_aantal": {"nl": "Aantal", "en": "Quantity"},
     "prijs_bedrag": {"nl": "Bedrag", "en": "Amount"},
     "prijs_subtotaal": {"nl": "Subtotaal", "en": "Subtotal"},
@@ -124,6 +125,18 @@ TEKSTEN: dict[str, dict[str, str]] = {
                          "en": "converted to dollar at rate {koers}"},
     "prijs_geen_koers": {"nl": "geen dollarkoers bekend; geef --koers of zet \"usd_koers\" in tarieven.json",
                          "en": "no dollar rate known; pass --koers or set \"usd_koers\" in tarieven.json"},
+    # Klantoverzicht en facturatie
+    "titel_klantoverzicht": {"nl": "Klantoverzicht", "en": "Client overview"},
+    "kop_maand": {"nl": "Maand", "en": "Month"},
+    "kop_tb": {"nl": "TB", "en": "TB"},
+    "dienst_innemen": {"nl": "Innemen van kaarten", "en": "Card ingest"},
+    "dienst_archiveren": {"nl": "Archiveren en bewaren", "en": "Archiving and storage"},
+    "dienst_uploaden": {"nl": "Uploaden naar de cloud", "en": "Upload to the cloud"},
+    "betaaltermijn": {"nl": "Te betalen binnen {dagen} dagen", "en": "Payable within {dagen} days"},
+    "betaaltermijn_kort": {"nl": "Betaaltermijn (dagen)", "en": "Payment term (days)"},
+    "facturatie_grens": {
+        "nl": "Deze bedragen gaan over innemen, archiveren en uploaden per terabyte. Uren op locatie en voorrijkosten staan niet in het manifest en moeten er met de hand bij; een draaidag is geen kaart.",
+        "en": "These amounts cover ingest, archiving and upload per terabyte. Hours on location and call-out charges are not in the manifest and must be added by hand; a shoot day is not a card."},
 }
 
 

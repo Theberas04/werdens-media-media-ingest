@@ -50,6 +50,9 @@ MODULES: list[tuple[str, str, str]] = [
     ("Talen", "Elke tekst voor de klant in het Nederlands, in het Engels of in beide talen naast "
               "elkaar; één plaats voor alle teksten, met een test die ontbrekende vertalingen "
               "opspoort.", "taal.py"),
+    ("Facturatie", "Klantoverzicht per maand, een CSV om klaar te zetten voor de administratie en "
+                   "een boekhoudbestand met één regel per post, inclusief btw en betaaltermijn.",
+     "rapportage.py"),
     ("Rapporten", "Maand-, jaar-, klant-, productie- en kaartrapporten uit de manifesteren, met "
                   "totalen, periode en het pad naar elke gecontroleerde kopie; plus het uploadbewijs "
                   "en het verzendrapport uit de uploadwachtrij, met de uitkomst van de controle op de "

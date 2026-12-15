@@ -1,5 +1,14 @@
 # Wijzigingen
 
+## 0.9.5 — klantoverzicht en klaarzetten voor de administratie
+
+- **Klantoverzicht (`--klantoverzicht --rapport-map MAP`).** Per klant per maand wat er is geleverd (opleveringen, kaarten, terabytes) en wat het kost: subtotaal, btw en totaal, met de betaaltermijn erbij. Met `--koers` komen de bedragen er ook in dollars bij.
+- **Klaarzetten voor facturatie (`--facturatie-csv BESTAND`).** Eén regel per dienst per klant per maand, puntkomma en UTF-8 met BOM, dus direct in te lezen in Excel of een boekhoudpakket.
+- **Koppeling met de boekhouding (`--boekhouding BESTAND`).** Eén regel per factuurpost met klant, periode, omschrijving, aantal, eenheid, tarief, bedrag, btw-tarief, btw-bedrag, totaal en betaaltermijn, plus een totaalregel per klant en maand.
+- **Betalingsvoorwaarden.** De betaaltermijn staat in tarieven.json (`betaaltermijn_dagen`, standaard 14) en is met `--betaaltermijn DAGEN` te overschrijven.
+- **De grens staat er eerlijk in.** De bedragen gaan over innemen, archiveren en uploaden per terabyte; uren op locatie en voorrijkosten staan niet in een manifest (een draaidag is geen kaart) en moeten er met de hand bij. Dat staat als opmerking onder het overzicht in plaats van stil op nul te blijven.
+- 15 nieuwe tests, waaronder de bedragen zelf (tarief × terabytes, btw en totaal) en een controle dat er geen onbedoelde functietekst in het overzicht belandt.
+
 ## 0.9.4 — meertalig en in euro en dollar
 
 - **Rapporten in het Nederlands, in het Engels of in beide talen naast elkaar** (`--taal nl|en|beide`), voor het maand-, jaar-, klant-, productie- en kaartrapport, het uploadbewijs en het verzendrapport. Bij `beide` staan de twee talen naast elkaar ("Datum / Date", "Samen / Total"), zodat één stuk naar een Nederlandse en een buitenlandse klant kan.
