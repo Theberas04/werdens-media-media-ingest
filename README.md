@@ -3,7 +3,7 @@
 Een compacte Werdens Media-pilot voor het gecontroleerd innemen van camerakaarten. Er zijn twee manieren om mee te werken: een **desktopdashboard** met kiesbare functies en een **opdrachtregelversie** voor scriptgebruik. Beide kopiëren een kaart naar twee onafhankelijke bestemmingen, vergelijken de inhoud met SHA-256 en bewaren per kopie een controleerbaar manifest. De bronkaart wordt niet gewist of gewijzigd.
 
 [![Build en tests](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml)
-[![Release v0.5.1](https://img.shields.io/badge/release-v0.5.1-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
+[![Release v0.6.0](https://img.shields.io/badge/release-v0.6.0-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
 [![Licentie: alle rechten voorbehouden](https://img.shields.io/badge/licentie-alle%20rechten%20voorbehouden-55657f)](#licentie)
 
 [![Aanmelden met een rol](docs/screenshots/dashboard-aanmelden.png)](docs/screenshots/dashboard-aanmelden.png)
@@ -176,7 +176,7 @@ python -m unittest discover -v
 python werdens_media_ingest.py --help
 ```
 
-De synthetische voorbeeldpagina's kunnen opnieuw worden opgebouwd met `python tools/build_visual_demo.py`; die voert de echte CLI uit op tijdelijke testbestanden. De 15-secondenvideo kan opnieuw worden gerenderd met `python tools/make_visual_video.py` (vereist FFmpeg en FFprobe). De optieboeken worden gemaakt met `python tools/make_opties_pdf.py` en `python tools/make_250_opties_pdf.py`.
+De synthetische voorbeeldpagina's kunnen opnieuw worden opgebouwd met `python tools/build_visual_demo.py`; die voert de echte CLI uit op tijdelijke testbestanden. De 15-secondenvideo kan opnieuw worden gerenderd met `python tools/make_visual_video.py` (vereist FFmpeg en FFprobe). De optieboeken worden gemaakt met `python tools/make_opties_pdf.py` (50 opties), `python tools/make_250_opties_pdf.py` (250), `python tools/make_500_opties_pdf.py` (500, genummerd 1–500) en `python tools/make_1000_opties_pdf.py` (500 nieuwe opties, genummerd 501–1000). De voortgangslijst komt uit `python tools/maak_voortgang.py`.
 
 Het dashboard heeft `python main_gui.py --selftest rapport.json`: dat zet een tijdelijke omgeving op, maakt een beheerder en een operator, controleert dat de beheerder de beheerderschermen ziet en de operator niet, en voert een volledige synthetische ingest, controle én upload uit. `python main_gui.py --screenshot map` legt daarna elk scherm vast als PNG.
 
