@@ -34,7 +34,7 @@ VIEWS = (
     ("users", "Gebruikers"),
     ("audit", "Logboek"),
 )
-APP_VERSION = "0.7.3"
+APP_VERSION = "0.7.4"
 COLORS = {
     "background": "#f4f7fb",
     "surface": "#ffffff",
@@ -1206,16 +1206,10 @@ class MediaIngestDashboard:
         self._section("Instellingen", "Deze instellingen gelden voor deze machine en worden naast de accounts bewaard.")
         kaart = self._card(self.page, padx=22, pady=20)
         kaart.pack(fill="x", padx=38, pady=(0, 12))
-        kolommen = tk.Frame(kaart, bg=COLORS["surface"])
-        kolommen.pack(fill="x")
-        links = tk.Frame(kolommen, bg=COLORS["surface"])
-        links.pack(side="left", fill="both", expand=True, padx=(0, 20))
-        rechts = tk.Frame(kolommen, bg=COLORS["surface"])
-        rechts.pack(side="left", fill="both", expand=True)
 
-        tk.Label(links, text="OneDrive-map", bg=COLORS["surface"], fg=COLORS["text"],
+        tk.Label(kaart, text="OneDrive-map", bg=COLORS["surface"], fg=COLORS["text"],
                  font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=(0, 6))
-        rij = tk.Frame(links, bg=COLORS["surface"])
+        rij = tk.Frame(kaart, bg=COLORS["surface"])
         rij.pack(fill="x")
         self.instelling_vars = {
             "onedrive_root": tk.StringVar(master=self.root, value=str(self.settings.get("onedrive_root"))),
@@ -1251,8 +1245,7 @@ class MediaIngestDashboard:
             side="left", fill="x", expand=True, ipady=7, padx=(0, 8))
         self._secondary_button(rij, "Bladeren…", self._kies_onedrive_map).pack(side="left")
         self._secondary_button(rij, "Automatisch zoeken", self._zoek_onedrive_map).pack(side="left", padx=(8, 0))
-        self._text_row(links, "Mapnaam in de cloud", self.instelling_vars["remote_folder"],
-                       label_breedte=16)
+        self._text_row(kaart, "Mapnaam in de cloud", self.instelling_vars["remote_folder"])
 
         self.instelling_checks = {
             "auto_upload": tk.BooleanVar(master=self.root, value=bool(self.settings.get("auto_upload"))),
@@ -1273,22 +1266,21 @@ class MediaIngestDashboard:
             "notify_on_failure": tk.BooleanVar(
                 master=self.root, value=bool(self.settings.get("notify_on_failure"))),
         }
-        for ouder, lijst in ((links, (("auto_upload", "Na een geslaagde ingest automatisch uploaden"),
-                                      ("require_ingest_confirmation", "Bij elke ingest een bevestiging vragen"),
-                                      ("upload_only_when_online", "Alleen uploaden als er internet is"),
-                                      ("skip_system_files", "Systeembestanden en thumbnails overslaan"),
-                                      ("resume_incomplete", "Na een onderbreking verdergaan"))),
-                             (rechts, (("check_drive_health", "Schijven controleren en temperatuur volgen"),
-                                       ("write_delivery_report", "Automatisch een afleverbewijs (PDF) en hashlijst (CSV) maken"),
-                                       ("delivery_screenshot", "De schermafdruk in het afleverbewijs zetten"),
-                                       ("notify_on_failure", "Melden wanneer een controle of ingest mislukt")))):
-            for sleutel, tekst in lijst:
-                tk.Checkbutton(ouder, text=tekst, variable=self.instelling_checks[sleutel],
-                               bg=COLORS["surface"], activebackground=COLORS["surface"], fg=COLORS["text"],
-                               selectcolor=COLORS["surface"], font=("Segoe UI", 9), anchor="w",
-                               wraplength=360, justify="left").pack(fill="x", pady=(10, 0))
+        for sleutel, tekst in (("auto_upload", "Na een geslaagde ingest automatisch uploaden naar OneDrive"),
+                               ("require_ingest_confirmation", "Bij elke ingest een bevestiging vragen"),
+                               ("upload_only_when_online", "Alleen uploaden als er internet is"),
+                               ("skip_system_files", "Systeembestanden, thumbnails en tijdelijke bestanden overslaan"),
+                               ("check_drive_health", "Bestemmingsschijven controleren en tijdens de ingest op temperatuur volgen"),
+                               ("write_delivery_report", "Na elke ingest automatisch een afleverbewijs (PDF) en hashlijst (CSV) maken"),
+                               ("delivery_screenshot", "De schermafdruk van het resultaat in het afleverbewijs zetten"),
+                               ("notify_on_failure", "Melden wanneer een controle of ingest mislukt"),
+                               ("resume_incomplete", "Na een onderbreking verdergaan waar de ingest gebleven was")):
+            tk.Checkbutton(kaart, text=tekst, variable=self.instelling_checks[sleutel],
+                           bg=COLORS["surface"], activebackground=COLORS["surface"], fg=COLORS["text"],
+                           selectcolor=COLORS["surface"], font=("Segoe UI", 9), anchor="w").pack(
+                fill="x", pady=(10, 0))
 
-        nummers = tk.Frame(links, bg=COLORS["surface"])
+        nummers = tk.Frame(kaart, bg=COLORS["surface"])
         nummers.pack(fill="x", pady=(14, 0))
         tk.Label(nummers, text="Pogingen per upload", bg=COLORS["surface"], fg=COLORS["text"],
                  font=("Segoe UI", 9, "bold")).pack(side="left")
@@ -1299,7 +1291,7 @@ class MediaIngestDashboard:
         tk.Spinbox(nummers, from_=15, to=3600, width=6, textvariable=self.instelling_vars["check_interval_seconds"],
                    relief="solid", bd=1, font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
 
-        tempo = tk.Frame(rechts, bg=COLORS["surface"])
+        tempo = tk.Frame(kaart, bg=COLORS["surface"])
         tempo.pack(fill="x", pady=(14, 0))
         tk.Label(tempo, text="Rust tussen bestanden (s)", bg=COLORS["surface"], fg=COLORS["text"],
                  font=("Segoe UI", 9, "bold")).pack(side="left")
@@ -1311,7 +1303,7 @@ class MediaIngestDashboard:
                    textvariable=self.instelling_vars["max_megabytes_per_second"],
                    relief="solid", bd=1, font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
 
-        stromen = tk.Frame(rechts, bg=COLORS["surface"])
+        stromen = tk.Frame(kaart, bg=COLORS["surface"])
         stromen.pack(fill="x", pady=(14, 0))
         tk.Label(stromen, text="Bestanden tegelijk", bg=COLORS["surface"], fg=COLORS["text"],
                  font=("Segoe UI", 9, "bold")).pack(side="left")
@@ -1326,19 +1318,19 @@ class MediaIngestDashboard:
         tk.OptionMenu(stromen, self.instelling_vars["file_order"],
                       "klein-eerst", "groot-eerst", "map").pack(side="left", padx=(8, 0))
 
-        warm = tk.Frame(rechts, bg=COLORS["surface"])
+        warm = tk.Frame(kaart, bg=COLORS["surface"])
         warm.pack(fill="x", pady=(14, 0))
         tk.Label(warm, text="Waarschuwen vanaf schijftemperatuur (°C)", bg=COLORS["surface"],
                  fg=COLORS["text"], font=("Segoe UI", 9, "bold")).pack(side="left")
         tk.Spinbox(warm, from_=30, to=80, width=4, textvariable=self.instelling_vars["temperature_limit"],
                    relief="solid", bd=1, font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
 
-        self._text_row(rechts, "Map voor bewijs", self.instelling_vars["delivery_folder"],
-                       label_breedte=16)
-        self._text_row(rechts, "Ontvanger op het bewijs", self.instelling_vars["delivery_to"],
-                       label_breedte=16)
+        self._text_row(kaart, "Map voor afleverbewijs en hashlijst", self.instelling_vars["delivery_folder"],
+                       )
+        self._text_row(kaart, "Naam ontvanger op het bewijs", self.instelling_vars["delivery_to"],
+                       )
 
-        meldingen = tk.Frame(rechts, bg=COLORS["surface"])
+        meldingen = tk.Frame(kaart, bg=COLORS["surface"])
         meldingen.pack(fill="x", pady=(14, 0))
         tk.Label(meldingen, text="Melden bij een mislukte controle", bg=COLORS["surface"],
                  fg=COLORS["text"], font=("Segoe UI", 9, "bold")).pack(side="left")
@@ -1346,10 +1338,10 @@ class MediaIngestDashboard:
                       "uit", "webhook", "sms").pack(side="left", padx=(8, 12))
         tk.Label(meldingen, text="Webhook-adres", bg=COLORS["surface"], fg=COLORS["text"],
                  font=("Segoe UI", 9, "bold")).pack(side="left")
-        tk.Entry(meldingen, textvariable=self.instelling_vars["notify_webhook_url"], width=26,
+        tk.Entry(meldingen, textvariable=self.instelling_vars["notify_webhook_url"], width=40,
                  relief="solid", bd=1, bg=COLORS["surface"], fg=COLORS["text"],
                  font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
-        sms = tk.Frame(rechts, bg=COLORS["surface"])
+        sms = tk.Frame(kaart, bg=COLORS["surface"])
         sms.pack(fill="x", pady=(10, 0))
         tk.Label(sms, text="CheapConnect-sleutel", bg=COLORS["surface"], fg=COLORS["text"],
                  font=("Segoe UI", 9, "bold")).pack(side="left")
@@ -1367,12 +1359,12 @@ class MediaIngestDashboard:
                  relief="solid", bd=1, bg=COLORS["surface"], fg=COLORS["text"],
                  font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
 
-        tk.Label(rechts, text="Meer bestanden tegelijk gaat sneller; klein-eerst zet de kleine bestanden "
+        tk.Label(kaart, text="Meer bestanden tegelijk gaat sneller; klein-eerst zet de kleine bestanden "
                              "eerst klaar, zodat een preview snel compleet is. Bij sms loopt de melding "
                              "via CheapConnect; die sleutel staat alleen in de gegevensmap van deze "
                              "machine.",
                  bg=COLORS["surface"], fg=COLORS["muted"], font=("Segoe UI", 8),
-                 wraplength=360, justify="left").pack(anchor="w", pady=(10, 0))
+                 wraplength=620, justify="left").pack(anchor="w", pady=(10, 0))
         self._primary_button(kaart, "Instellingen bewaren", self._bewaar_instellingen).pack(anchor="w", pady=(18, 0))
         self.settings_melding = tk.Label(kaart, text="", bg=COLORS["surface"], fg=COLORS["muted"],
                                          font=("Segoe UI", 9), wraplength=620, justify="left")
