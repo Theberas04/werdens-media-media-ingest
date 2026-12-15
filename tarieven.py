@@ -12,6 +12,8 @@ import csv
 import json
 from pathlib import Path
 
+from taal import t
+
 BESTANDSNAAM = "tarieven.json"
 
 # Standaardtarieven in euro's, exclusief btw. Aanpasbaar via het tarievenbestand.
@@ -22,6 +24,9 @@ TARIEVEN: dict[str, float] = {
     "uur_op_locatie": 55.0,
     "voorrijkosten": 35.0,
     "btw_percentage": 21.0,
+    # Dollarkoers voor het omrekenen van bedragen. 0 betekent: geen koers bekend;
+    # de software verzint er dan geen, maar zegt dat er geen koers is.
+    "usd_koers": 0.0,
 }
 
 OMSCHRIJVINGEN = {
@@ -61,6 +66,7 @@ def laad_tarieven(pad: str | Path | None = None) -> dict:
     op de standaard, zodat een half ingevuld bestand geen verkeerde prijs geeft.
     """
     tarieven = dict(TARIEVEN)
+    tarieven.setdefault("usd_koers", 0.0)
     if pad is None:
         return tarieven
     bestand = Path(pad)
@@ -70,7 +76,7 @@ def laad_tarieven(pad: str | Path | None = None) -> dict:
     if not isinstance(inhoud, dict):
         raise ValueError("Het tarievenbestand moet een object met tarieven zijn.")
     for sleutel, waarde in inhoud.items():
-        if sleutel not in TARIEVEN:
+        if sleutel not in TARIEVEN and sleutel != "usd_koers":
             continue
         try:
             getal = float(waarde)
@@ -89,8 +95,14 @@ def _post(omschrijving: str, aantal: float, eenheid: str, tarief: float) -> dict
 
 def bereken_kosten(*, terabytes: float = 0.0, uren: float = 0.0, voorrijkosten: bool = False,
                    pakket: str | None = None, tarieven: dict | None = None,
-                   korting_percentage: float = 0.0) -> dict:
-    """Reken de kosten van een draaidag uit, losse posten of als pakket."""
+                   korting_percentage: float = 0.0, koers: float | None = None) -> dict:
+    """Reken de kosten van een draaidag uit, losse posten of als pakket.
+
+    De bedragen staan in euro. Is er een dollarkoers bekend (``koers`` of
+    ``usd_koers`` in het tarievenbestand), dan komen dezelfde bedragen ook in
+    dollar in ``dollar`` te staan; is die koers er niet, dan blijft dat veld leeg
+    en zegt ``koers_bron`` waarom — een verzonnen koers is erger dan geen koers.
+    """
     prijzen = dict(tarieven or TARIEVEN)
     for naam in ("terabytes", "uren"):
         waarde = locals()[naam]
@@ -127,6 +139,25 @@ def bereken_kosten(*, terabytes: float = 0.0, uren: float = 0.0, voorrijkosten: 
     korting = round(subtotaal * korting_percentage / 100, 2)
     na_korting = round(subtotaal - korting, 2)
     btw = round(na_korting * prijzen["btw_percentage"] / 100, 2)
+    if koers is None:
+        koers = float(prijzen.get("usd_koers") or 0.0)
+        koers_bron = "tarieven.json" if koers else "onbekend"
+    else:
+        koers = float(koers)
+        koers_bron = "opgegeven met --koers"
+    if koers < 0:
+        raise ValueError("De dollarkoers mag niet negatief zijn.")
+    dollar = None
+    if koers:
+        dollar = {
+            "koers": koers,
+            "posten": [{"omschrijving": post["omschrijving"],
+                        "bedrag": round(post["bedrag"] * koers, 2)} for post in posten],
+            "subtotaal": round(subtotaal * koers, 2),
+            "korting": round(korting * koers, 2),
+            "btw": round(btw * koers, 2),
+            "totaal": round((na_korting + btw) * koers, 2),
+        }
     return {
         "posten": posten,
         "toelichting": toelichting,
@@ -139,38 +170,78 @@ def bereken_kosten(*, terabytes: float = 0.0, uren: float = 0.0, voorrijkosten: 
         "terabytes": terabytes,
         "uren": uren,
         "pakket": pakket or "",
+        "valuta": "EUR",
+        "koers": koers,
+        "koers_bron": koers_bron,
+        "dollar": dollar,
     }
 
 
 def kosten_csv(bron: dict, pad: str | Path) -> Path:
-    """Schrijf de berekening als CSV met puntkomma's en UTF-8 met BOM, voor Excel."""
+    """Schrijf de berekening als CSV met puntkomma's en UTF-8 met BOM, voor Excel.
+
+    Is er een dollarkoers bekend, dan komen de bedragen ook in een eigen kolom te
+    staan, zodat de boekhouding zelf kan kiezen waarmee ze rekent.
+    """
     bestemming = Path(pad)
     bestemming.parent.mkdir(parents=True, exist_ok=True)
+    dollar = bron.get("dollar")
     with bestemming.open("w", encoding="utf-8-sig", newline="") as bestand:
         schrijver = csv.writer(bestand, delimiter=";")
-        schrijver.writerow(["Omschrijving", "Aantal", "Eenheid", "Tarief", "Bedrag"])
-        for post in bron["posten"]:
-            schrijver.writerow([post["omschrijving"], f"{post['aantal']:g}", post["eenheid"],
-                                f"{post['tarief']:.2f}", f"{post['bedrag']:.2f}"])
+        kop = ["Omschrijving", "Aantal", "Eenheid", "Tarief", "Bedrag"]
+        if dollar:
+            kop += ["Tarief (USD)", "Bedrag (USD)"]
+        schrijver.writerow(kop)
+        for index, post in enumerate(bron["posten"]):
+            regel = [post["omschrijving"], f"{post['aantal']:g}", post["eenheid"],
+                     f"{post['tarief']:.2f}", f"{post['bedrag']:.2f}"]
+            if dollar:
+                bedrag = dollar["posten"][index]["bedrag"] if index < len(dollar["posten"]) else 0.0
+                regel += [f"{post['tarief'] * dollar['koers']:.2f}", f"{bedrag:.2f}"]
+            schrijver.writerow(regel)
         for regel in bron["toelichting"]:
             schrijver.writerow([regel, "", "", "", ""])
         schrijver.writerow([])
-        schrijver.writerow(["Subtotaal", "", "", "", f"{bron['subtotaal']:.2f}"])
+        rijen = [("Subtotaal", bron["subtotaal"])]
         if bron["korting"]:
-            schrijver.writerow([f"Korting {bron['korting_percentage']:g}%", "", "", "",
-                                f"-{bron['korting']:.2f}"])
-        schrijver.writerow([f"Btw {bron['btw_percentage']:g}%", "", "", "", f"{bron['btw']:.2f}"])
-        schrijver.writerow(["Totaal", "", "", "", f"{bron['totaal']:.2f}"])
+            rijen.append((f"Korting {bron['korting_percentage']:g}%", -bron["korting"]))
+        rijen.append((f"Btw {bron['btw_percentage']:g}%", bron["btw"]))
+        rijen.append(("Totaal", bron["totaal"]))
+        for omschrijving, bedrag in rijen:
+            regel = [omschrijving, "", "", "", f"{bedrag:.2f}"]
+            if dollar:
+                sleutel = omschrijving.lower()
+                omgerekend = (dollar["subtotaal"] if sleutel.startswith("subtotaal")
+                              else dollar["korting"] * -1 if sleutel.startswith("korting")
+                              else dollar["btw"] if sleutel.startswith("btw")
+                              else dollar["totaal"])
+                regel += ["", f"{omgerekend:.2f}"]
+            schrijver.writerow(regel)
     return bestemming
 
 
-def prijslijst_regels(tarieven: dict | None = None) -> list[str]:
-    """De prijslijst als leesbare regels, voor in de app of op papier."""
+def prijslijst_regels(tarieven: dict | None = None, *, koers: float | None = None,
+                      taal: str = "nl") -> list[str]:
+    """De prijslijst als leesbare regels, voor in de app of op papier.
+
+    Met een dollarkoers erbij komt elk bedrag ook in dollar te staan. Is er geen
+    koers bekend, dan staat er één regel die dat zegt in plaats van een getal dat
+    nergens op slaat.
+    """
     prijzen = dict(tarieven or TARIEVEN)
+    if koers is None:
+        koers = float(prijzen.get("usd_koers") or 0.0)
+    if koers:
+        bedrag = lambda waarde: f"€ {waarde:.2f} (US$ {waarde * koers:.2f})"  # noqa: E731
+        slot = [t("prijs_omgerekend", taal, koers=f"{koers:.4f}")]
+    else:
+        bedrag = lambda waarde: f"€ {waarde:.2f}"  # noqa: E731
+        slot = [t("prijs_geen_koers", taal)]
     regels = []
     for sleutel, (omschrijving, eenheid) in OMSCHRIJVINGEN.items():
-        regels.append(f"{omschrijving} — € {prijzen[sleutel]:.2f} per {eenheid}")
-    regels.append(f"Btw — {prijzen['btw_percentage']:g}%")
+        regels.append(f"{omschrijving} — {bedrag(prijzen[sleutel])} per {eenheid}")
+    regels.append(f"{t('prijs_btw', taal)} — {prijzen['btw_percentage']:g}%")
     for keuze in PAKKETTEN.values():
-        regels.append(f"{keuze['naam']} — € {keuze['prijs']:.2f} ({', '.join(keuze['inhoud'])})")
+        regels.append(f"{keuze['naam']} — {bedrag(keuze['prijs'])} ({', '.join(keuze['inhoud'])})")
+    regels += slot
     return regels

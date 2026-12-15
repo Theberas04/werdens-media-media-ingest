@@ -897,6 +897,10 @@ def main() -> None:
                         help="De OneDrive-map, om het doelpad van oudere taken opnieuw te berekenen")
     parser.add_argument("--padsjabloon", default="{productie}/{kaart}",
                         help="Padsjabloon voor de cloudmap (standaard {productie}/{kaart})")
+    parser.add_argument("--taal", choices=("nl", "en", "beide"), default="nl",
+                        help="Taal van rapporten en documenten: nl, en of beide naast elkaar")
+    parser.add_argument("--koers", type=float, default=None, metavar="DOLLAR",
+                        help="Dollarkoers voor het omrekenen van bedragen (anders uit tarieven.json)")
     args = parser.parse_args()
     if args.controleer:
         if any((args.bron, args.doel, args.kaart, args.productie)):
@@ -913,10 +917,10 @@ def main() -> None:
             if args.uploadbewijs:
                 inhoud = uploadbewijs(args.uploadbewijs, job_id=args.job,
                                       onedrive_map=args.onedrive_map, sjabloon=args.padsjabloon,
-                                      klant=args.klant)
+                                      klant=args.klant, taal=args.taal)
             else:
                 inhoud = verzendrapport(args.verzendrapport, onedrive_map=args.onedrive_map,
-                                        sjabloon=args.padsjabloon)
+                                        sjabloon=args.padsjabloon, taal=args.taal)
         except Exception as exc:
             parser.exit(2, f"FOUT: {exc}\n")
         if args.rapport_uit:
@@ -934,7 +938,7 @@ def main() -> None:
             waarde = args.rapport_waarde or {"maand": args.maand, "jaar": args.jaar,
                                              "klant": args.klant, "productie": args.productie,
                                              "kaart": args.kaart}.get(args.rapport, "") or ""
-            inhoud = maak_rapport(opleveringen, args.rapport, waarde=waarde,
+            inhoud = maak_rapport(opleveringen, args.rapport, waarde=waarde, taal=args.taal,
                                   bron=", ".join(str(m) for m in args.rapport_map))
         except Exception as exc:
             parser.exit(2, f"FOUT: {exc}\n")
@@ -964,7 +968,7 @@ def main() -> None:
     if args.prijslijst:
         from tarieven import laad_tarieven, prijslijst_regels
 
-        for regel in prijslijst_regels(laad_tarieven(args.tarieven)):
+        for regel in prijslijst_regels(laad_tarieven(args.tarieven), koers=args.koers, taal=args.taal):
             print(regel)
         return
     if args.kosten:
@@ -973,7 +977,7 @@ def main() -> None:
         try:
             uitslag = bereken_kosten(terabytes=args.tb, uren=args.uren, voorrijkosten=args.voorrijkosten,
                                      pakket=args.pakket, tarieven=laad_tarieven(args.tarieven),
-                                     korting_percentage=args.korting)
+                                     korting_percentage=args.korting, koers=args.koers)
             if args.kosten_csv:
                 kosten_csv(uitslag, args.kosten_csv)
                 uitslag["csv"] = str(args.kosten_csv)

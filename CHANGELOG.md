@@ -1,5 +1,12 @@
 # Wijzigingen
 
+## 0.9.4 — meertalig en in euro en dollar
+
+- **Rapporten in het Nederlands, in het Engels of in beide talen naast elkaar** (`--taal nl|en|beide`), voor het maand-, jaar-, klant-, productie- en kaartrapport, het uploadbewijs en het verzendrapport. Bij `beide` staan de twee talen naast elkaar ("Datum / Date", "Samen / Total"), zodat één stuk naar een Nederlandse en een buitenlandse klant kan.
+- **Alle teksten staan in `taal.py`**, met per tekst een Nederlandse en een Engelse versie; twee tests bewaken dat er geen tekst is die maar in één taal bestaat en dat de plaatshouders in beide talen gelijk zijn.
+- **Bedragen in euro én dollar.** Met `--koers 1.08` (of `"usd_koers"` in tarieven.json) komen de prijslijst, de kostenberekening en de CSV met een dollarkolom erbij. Zonder koers staat er één regel die zegt dat er geen koers bekend is — de software verzint er geen, want een verkeerde koers in een prijsopgave is erger dan geen koers.
+- 23 nieuwe tests.
+
 ## 0.9.3 — uploadbewijs en verzendrapport
 
 - **Uploadbewijs (`--uploadbewijs WACHTRIJ`).** Per afgeronde upload staat er waar de kopie in de cloud staat, hoeveel mediabestanden er zijn, wanneer het klaar was, en of die kopie nú nog gelijk is aan het manifest. Staat de map er niet meer of is er iets gewijzigd, dan zegt het bewijs dat met zoveel woorden en waarschuwt het voordat je de SSD-kopie laat vervallen.
