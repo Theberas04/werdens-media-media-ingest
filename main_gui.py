@@ -1,4 +1,8 @@
-"""Entry point for the Werdens Media Media Ingest desktop dashboard."""
+"""Start de Werdens Media Media Ingest-applicatie.
+
+Volgorde: eerste installatie of aanmelden, dan het dashboard met alleen de
+schermen die bij de rol van de gebruiker horen.
+"""
 from __future__ import annotations
 
 import hashlib
@@ -12,7 +16,11 @@ from pathlib import Path
 
 import tkinter as tk
 
-from dashboard_ui import APP_VERSION, VIEWS, MediaIngestDashboard
+from accounts import AccountsStore, app_data_dir
+from app_settings import SETTINGS_NAME, SettingsStore
+from dashboard_ui import APP_VERSION, asset_path, MediaIngestDashboard
+from login_ui import LoginWindow
+from onedrive import UploadQueue
 from werdens_media_ingest import ingest_card, verify_manifest
 
 DEMO_FILES = {
@@ -21,15 +29,16 @@ DEMO_FILES = {
     "PRIVATE/SOUND/A001_0001.wav": b"synthetic demo audio" * 24,
     "sidecar.xml": b"<clip><checksum>synthetic</checksum></clip>",
 }
+QUEUE_NAME = "uploadqueue.json"
+ACCOUNTS_NAME = "accounts.json"
 
 
-def _build_demo(base: Path) -> dict:
-    """Create disposable synthetic card media; no camera or customer data."""
-    card, ssd_a, ssd_b = base / "CARD-A", base / "SSD-A", base / "SSD-B"
-    if base.exists():
-        shutil.rmtree(base)
+def build_demo(base: Path, naam: str = "CARD-A") -> dict:
+    """Maak wegwerpbare synthetische kaartmedia; geen camera- of klantgegevens."""
+    card = base / naam
+    ssd_a, ssd_b = base / "SSD-A", base / "SSD-B"
     for folder in (card, ssd_a, ssd_b):
-        folder.mkdir(parents=True)
+        folder.mkdir(parents=True, exist_ok=True)
     for relative, payload in DEMO_FILES.items():
         target = card / relative
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -41,34 +50,119 @@ def _demo_paths() -> Path:
     return Path(tempfile.gettempdir()) / "wm-dashboard-demo"
 
 
+def laad_logo(root: tk.Misc, breedte: int = 48):
+    pad = asset_path("werdens-media-logo.png")
+    if not pad.is_file():
+        return None
+    try:
+        image = tk.PhotoImage(file=str(pad))
+        deler = max(1, (image.width() + breedte - 1) // breedte)
+        return image.subsample(deler, deler)
+    except tk.TclError:
+        return None
+
+
+class App:
+    """Regelt aanmelden, het dashboard en afmelden binnen één venster."""
+
+    def __init__(self, root: tk.Misc, *, accounts_path=None, settings_path=None, queue_path=None,
+                 test_mode: bool = False):
+        self.root = root
+        self.test_mode = test_mode
+        data = app_data_dir()
+        self.accounts_path = Path(accounts_path) if accounts_path else data / ACCOUNTS_NAME
+        self.settings_path = Path(settings_path) if settings_path else data / SETTINGS_NAME
+        self.queue_path = Path(queue_path) if queue_path else data / QUEUE_NAME
+        self.store = AccountsStore.load(self.accounts_path)
+        self.settings = SettingsStore.load(self.settings_path)
+        self.queue = UploadQueue.load(self.queue_path)
+        self.logo = laad_logo(root)
+        self.dashboard = None
+
+    def start(self):
+        """Toont het aanmeldscherm, of de eerste installatie als er nog geen beheerder is."""
+        self._clear()
+        LoginWindow(self.root, self.store, self.toon_dashboard, logo=self.logo)
+
+    def _clear(self):
+        self.dashboard = None
+        for kind in self.root.winfo_children():
+            kind.destroy()
+
+    def toon_dashboard(self, gebruiker: dict):
+        self._clear()
+        self.dashboard = MediaIngestDashboard(
+            self.root, session=gebruiker, store=self.store, settings=self.settings,
+            upload_queue=self.queue, test_mode=self.test_mode, on_logout=self.afmelden,
+        )
+
+    def afmelden(self):
+        self.queue.save()
+        self.store.save()
+        self.start()
+
+
 def run_selftest(report_path: str | Path) -> int:
     report_file = Path(report_path)
-    report = {"version": APP_VERSION, "dashboard_loaded": False}
+    report = {"version": APP_VERSION, "app_loaded": False}
+    data = Path(tempfile.mkdtemp(prefix="wm-selftest-data-"))
     root = None
     try:
         root = tk.Tk()
         root.withdraw()
-        app = MediaIngestDashboard(root, test_mode=True)
-        root.update_idletasks()
-        report["dashboard_loaded"] = True
-        report["views"] = [key for key, _label in VIEWS]
-        report["navigation_buttons"] = len(app.nav_buttons)
-        paths = _build_demo(_demo_paths())
-        copied = app.run_job_sync(
-            lambda: ingest_card(paths["card"], [paths["ssd_a"], paths["ssd_b"]],
-                                "CAM-A-001", "Pilot draaidag 1"),
-            job_type="ingest",
-        )[1]
-        manifest = Path(copied["destinations"][1]) / "WERDENS_MEDIA_SHA256.json"
-        checked = app.run_job_sync(lambda: verify_manifest(manifest), job_type="verify")[1]
-        report["ingest_status"] = copied["status"]
-        report["verify_status"] = checked["status"]
-        report["checked_files"] = checked["checked_files"]
+        app = App(root, accounts_path=data / ACCOUNTS_NAME, settings_path=data / SETTINGS_NAME,
+                  queue_path=data / QUEUE_NAME, test_mode=True)
+        admin = app.store.setup_admin("Test Beheerder", "Beheer-Wachtwoord-1")
+        operator = app.store.create_user("Test Operator", "operator", "Operator-Wachtwoord-1", actor=admin)
+        app.store.create_user("Test Kijker", "kijker", "Kijker-Wachtwoord-1", actor=admin)
+        onedrive = data / "onedrive"
+        onedrive.mkdir()
+        app.settings.set("onedrive_root", str(onedrive))
+        report["app_loaded"] = True
+
+        app.start()
+        report["login_screen"] = True
+
+        app.toon_dashboard(app.store.authenticate(admin["id"], "Beheer-Wachtwoord-1"))
+        dashboard = app.dashboard
+        report["admin_views"] = [view for view, _ in dashboard.views]
+        report["admin_navigation_buttons"] = len(dashboard.nav_buttons)
+
+        app.toon_dashboard(app.store.authenticate(operator["id"], "Operator-Wachtwoord-1"))
+        report["operator_views"] = [view for view, _ in app.dashboard.views]
+
+        app.toon_dashboard(app.store.authenticate(admin["id"], "Beheer-Wachtwoord-1"))
+        dashboard = app.dashboard
+        demo = build_demo(data / "demo")
+        uitkomst = dashboard.run_job_sync(
+            lambda: ingest_card(demo["card"], [demo["ssd_a"], demo["ssd_b"]],
+                               "CAM-A-001", "Selftest draaidag"),
+            job_type="ingest")[1]
+        report["ingest_status"] = uitkomst["status"]
+        manifest = Path(uitkomst["destinations"][0]) / "WERDENS_MEDIA_SHA256.json"
+        report["verify_status"] = dashboard.run_job_sync(
+            lambda: verify_manifest(manifest), job_type="verify")[1]["status"]
+
+        queue = dashboard._sync_queue()
+        queue.add(manifest.parent, card_id="CAM-A-001", shoot="Selftest draaidag")
+        rapport = queue.run_pending(online=True)
+        report["upload_uploaded"] = rapport["uploaded"]
+        report["upload_verified"] = verify_manifest(
+            onedrive / "Werdens Media Ingest" / "Selftest_draaidag" / "CAM-A-001"
+            / "WERDENS_MEDIA_SHA256.json")["status"]
+        report["audit_entries"] = len(app.store.audit_log())
         report["synthetic_sha256"] = hashlib.sha256(next(iter(DEMO_FILES.values()))).hexdigest()
-        if report["navigation_buttons"] != len(VIEWS):
-            raise AssertionError("Dashboard navigation mismatch")
+
         if report["ingest_status"] != "verified" or report["verify_status"] != "verified":
-            raise AssertionError("Synthetic ingest/verification smoke test failed")
+            raise AssertionError("Synthetische ingest of controle is niet geslaagd")
+        if report["upload_uploaded"] != 1 or report["upload_verified"] != "verified":
+            raise AssertionError("Synthetische upload is niet geslaagd")
+        for scherm in ("users", "settings", "onedrive", "audit"):
+            if scherm not in report["admin_views"]:
+                raise AssertionError(f"Beheerder mist het scherm {scherm}")
+        for scherm in ("users", "settings", "audit"):
+            if scherm in report["operator_views"]:
+                raise AssertionError(f"Operator ziet {scherm} terwijl dat niet mag")
         report["status"] = "passed"
         code = 0
     except Exception as exc:
@@ -82,78 +176,132 @@ def run_selftest(report_path: str | Path) -> int:
                 root.destroy()
             except tk.TclError:
                 pass
+        shutil.rmtree(data, ignore_errors=True)
         report_file.parent.mkdir(parents=True, exist_ok=True)
         report_file.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return code
 
 
 def run_screenshots(out_dir: str | Path) -> int:
-    """Render the real dashboard window per view and save PNG files."""
+    """Leg de echte vensters vast: per scherm, per rol en met echte uitkomsten."""
     from PIL import ImageGrab
 
-    target_dir = Path(out_dir)
-    target_dir.mkdir(parents=True, exist_ok=True)
-    paths = _build_demo(_demo_paths())
+    doel = Path(out_dir)
+    doel.mkdir(parents=True, exist_ok=True)
+    data = Path(tempfile.mkdtemp(prefix="wm-shots-data-"))
+    demo_root = _demo_paths()
+    if demo_root.exists():
+        shutil.rmtree(demo_root)
+    demo = build_demo(demo_root)
+    onedrive = demo_root / "OneDrive"
+    onedrive.mkdir(parents=True, exist_ok=True)
+
     root = tk.Tk()
-    app = MediaIngestDashboard(root, test_mode=True)
+    app = App(root, accounts_path=data / ACCOUNTS_NAME, settings_path=data / SETTINGS_NAME,
+              queue_path=data / QUEUE_NAME, test_mode=True)
+    admin = app.store.setup_admin("Tom Werdens", "Beheer-Wachtwoord-1")
+    app.store.create_user("Sanne Camera", "operator", "Operator-Wachtwoord-1", actor=admin)
+    app.store.create_user("Ruben Controle", "controleur", "Controle-Wachtwoord-1", actor=admin)
+    app.store.create_user("Kim Kijker", "kijker", "Kijker-Wachtwoord-1", actor=admin)
+    app.settings.update(onedrive_root=str(onedrive), remote_folder="Werdens Media Ingest",
+                        auto_upload=True, max_attempts=3)
     root.deiconify()
     root.lift()
     root.attributes("-topmost", True)
-    app.ingest_vars["source"].set(str(paths["card"]))
-    app.ingest_vars["ssd_a"].set(str(paths["ssd_a"]))
-    app.ingest_vars["ssd_b"].set(str(paths["ssd_b"]))
-    app.ingest_vars["card_id"].set("CAM-A-001")
-    app.ingest_vars["production"].set("Pilot draaidag 1")
-    app.confirm_var.set(True)
 
-    def capture(name: str, scroll_bottom: bool = False) -> str:
-        if scroll_bottom:
-            app.canvas.yview_moveto(1.0)
+    def capture(naam: str, scroll_bottom: bool = False) -> str:
+        if scroll_bottom and app.dashboard is not None:
+            app.dashboard.canvas.yview_moveto(1.0)
         for _ in range(6):
             root.update()
             root.update_idletasks()
         time.sleep(0.4)
         root.update()
-        left, top = root.winfo_rootx(), root.winfo_rooty()
-        width, height = root.winfo_width(), root.winfo_height()
-        image = ImageGrab.grab(bbox=(left, top, left + width, top + height))
-        destination = target_dir / f"dashboard-{name}.png"
-        image.save(destination)
-        print(f"SCREENSHOT {destination} {width}x{height} {destination.stat().st_size} bytes", flush=True)
-        return str(destination)
+        links, boven = root.winfo_rootx(), root.winfo_rooty()
+        breedte, hoogte = root.winfo_width(), root.winfo_height()
+        beeld = ImageGrab.grab(bbox=(links, boven, links + breedte, boven + hoogte))
+        pad = doel / f"dashboard-{naam}.png"
+        beeld.save(pad)
+        print(f"SCREENSHOT {pad} {breedte}x{hoogte} {pad.stat().st_size} bytes", flush=True)
+        return str(pad)
 
-    app.show_view("ingest")
-    app._start_ingest()
-    deadline = time.time() + 60
-    while app.busy and time.time() < deadline:
+    app.start()
+    root.update()
+    capture("aanmelden")
+
+    app.toon_dashboard(app.store.authenticate(admin["id"], "Beheer-Wachtwoord-1"))
+    dashboard = app.dashboard
+    dashboard.ingest_vars["source"].set(str(demo["card"]))
+    dashboard.ingest_vars["ssd_a"].set(str(demo["ssd_a"]))
+    dashboard.ingest_vars["ssd_b"].set(str(demo["ssd_b"]))
+    dashboard.ingest_vars["card_id"].set("CAM-A-001")
+    dashboard.ingest_vars["production"].set("Pilot draaidag 1")
+    dashboard.confirm_var.set(True)
+    dashboard.upload_after_var.set(True)
+    dashboard.show_view("overview")
+    capture("overzicht")
+    dashboard.show_view("ingest")
+    capture("ingest")
+
+    dashboard._start_ingest()
+    deadline = time.time() + 90
+    while (dashboard.busy or dashboard.jobs.qsize()) and time.time() < deadline:
         root.update()
-        app.pump_jobs()
+        dashboard.pump_jobs()
         time.sleep(0.1)
     root.update()
-    if app.last_ingest is None:
+    if dashboard.last_ingest is None:
         raise SystemExit("Screenshotmodus: de ingest leverde geen resultaat op")
-
-    app.show_view("overview")
-    capture("overzicht")
-    app.show_view("ingest")
-    capture("ingest")
     capture("resultaat", scroll_bottom=True)
 
-    manifest_b = Path(app.last_ingest["destinations"][1]) / "WERDENS_MEDIA_SHA256.json"
-    app.manifest_var.set(str(manifest_b))
-    app.show_view("verify")
-    app.run_job_sync(lambda: verify_manifest(manifest_b), job_type="verify")
+    manifest = Path(dashboard.last_ingest["destinations"][1]) / "WERDENS_MEDIA_SHA256.json"
+    dashboard.manifest_var.set(str(manifest))
+    dashboard.show_view("verify")
+    dashboard.run_job_sync(lambda: verify_manifest(manifest), job_type="verify")
     capture("controle")
 
-    copy_a = paths["ssd_a"] / "Pilot_draaidag_1" / "CAM-A-001"
-    (copy_a / "sidecar.xml").write_bytes(b"<clip><checksum>gewijzigd</checksum></clip>")
-    (copy_a / "ongeregistreerd.log").write_text("niet in het manifest", encoding="utf-8")
-    app.manifest_var.set(str(copy_a / "WERDENS_MEDIA_SHA256.json"))
-    app.run_job_sync(lambda: verify_manifest(copy_a / "WERDENS_MEDIA_SHA256.json"), job_type="verify")
+    # Een echte mislukte upload: tweede kaart, waarvan het manifest verdwijnt.
+    tweede = build_demo(demo_root, naam="CARD-B")
+    dashboard.run_job_sync(
+        lambda: ingest_card(tweede["card"], [tweede["ssd_a"], tweede["ssd_b"]],
+                            "CAM-A-002", "Pilot draaidag 1"),
+        job_type="ingest")
+    kopie_b = tweede["ssd_a"] / "Pilot_draaidag_1" / "CAM-A-002"
+    queue = dashboard._sync_queue()
+    queue.add(kopie_b, card_id="CAM-A-002", shoot="Pilot draaidag 1")
+    (kopie_b / "WERDENS_MEDIA_SHA256.json").unlink()
+    queue.run_pending(online=True)
+    dashboard.show_view("onedrive")
+    capture("onedrive")
+
+    dashboard.show_view("users")
+    capture("gebruikers")
+    dashboard.show_view("settings")
+    capture("instellingen")
+    dashboard.show_view("audit")
+    capture("logboek")
+
+    app.toon_dashboard(app.store.authenticate(
+        next(u["id"] for u in app.store.selectable() if u["display_name"] == "Sanne Camera"),
+        "Operator-Wachtwoord-1"))
+    app.dashboard.show_view("overview")
+    capture("rol-operator")
+
+    # Echte afwijking: een bestand in de SSD-kopie wijzigen en er een bestand bij zetten.
+    app.toon_dashboard(app.store.authenticate(admin["id"], "Beheer-Wachtwoord-1"))
+    kopie_a = demo["ssd_a"] / "Pilot_draaidag_1" / "CAM-A-001"
+    (kopie_a / "sidecar.xml").write_bytes(b"<clip><checksum>gewijzigd</checksum></clip>")
+    (kopie_a / "ongeregistreerd.log").write_text("niet in het manifest", encoding="utf-8")
+    app.dashboard.manifest_var.set(str(kopie_a / "WERDENS_MEDIA_SHA256.json"))
+    app.dashboard.show_view("verify")
+    app.dashboard.run_job_sync(
+        lambda: verify_manifest(kopie_a / "WERDENS_MEDIA_SHA256.json"), job_type="verify")
     capture("afwijking")
 
     root.attributes("-topmost", False)
+    app.queue.save()
     root.destroy()
+    shutil.rmtree(data, ignore_errors=True)
     return 0
 
 
@@ -162,7 +310,10 @@ def main() -> int:
         return run_selftest(sys.argv[2])
     if len(sys.argv) == 3 and sys.argv[1] == "--screenshot":
         return run_screenshots(sys.argv[2])
-    MediaIngestDashboard().run()
+    root = tk.Tk()
+    root.title("Werdens Media Media Ingest")
+    App(root).start()
+    root.mainloop()
     return 0
 
 

@@ -15,15 +15,22 @@ except ImportError:  # Keep the ingest core and contract tests importable withou
     tk = None
     filedialog = messagebox = ttk = None
 
+from accounts import allowed_views, can, role_label
+from app_settings import SettingsStore
+from onedrive import STATUS_MISLUKT, STATUS_VOLTOOID, STATUS_WACHTEND, UploadError, UploadQueue
 from werdens_media_ingest import ingest_card, verify_manifest
 
 VIEWS = (
     ("overview", "Overzicht"),
     ("ingest", "Nieuwe ingest"),
     ("verify", "Kopie controleren"),
+    ("onedrive", "OneDrive"),
     ("documents", "Documenten"),
+    ("settings", "Instellingen"),
+    ("users", "Gebruikers"),
+    ("audit", "Logboek"),
 )
-APP_VERSION = "0.2.0"
+APP_VERSION = "0.3.0"
 COLORS = {
     "background": "#f4f7fb",
     "surface": "#ffffff",
@@ -51,10 +58,20 @@ def asset_path(relative: str) -> Path:
 class MediaIngestDashboard:
     """Small, local Windows desktop dashboard for the ingest workflows."""
 
-    def __init__(self, root=None, *, test_mode: bool = False):
+    def __init__(self, root=None, *, session: dict, store=None, settings=None, upload_queue=None,
+                 test_mode: bool = False, on_logout=None):
         if tk is None:
             raise RuntimeError("Tkinter ontbreekt; gebruik de Windows-dashboardbuild.")
+        if not session or "role" not in session:
+            raise ValueError("Er is een aangemelde gebruiker nodig voor het dashboard.")
         self.root = root or tk.Tk()
+        self.session = dict(session)
+        self.store = store
+        self.settings = settings or SettingsStore.load()
+        self.queue = upload_queue
+        self.on_logout = on_logout
+        self.views = tuple((view, label) for view, label in VIEWS
+                           if view in allowed_views(self.session["role"]))
         self.test_mode = test_mode
         self.current_view = "overview"
         self.busy = False
@@ -64,12 +81,17 @@ class MediaIngestDashboard:
             key: tk.StringVar(master=self.root)
             for key in ("source", "ssd_a", "ssd_b", "card_id", "production")
         }
-        self.confirm_var = tk.BooleanVar(master=self.root, value=False)
+        self.confirm_var = tk.BooleanVar(master=self.root,
+                                         value=not bool(self.settings.get("require_ingest_confirmation")))
+        self.upload_after_var = tk.BooleanVar(master=self.root,
+                                              value=bool(self.settings.get("auto_upload")))
         self.manifest_var = tk.StringVar(master=self.root)
         self.status_var = tk.StringVar(master=self.root, value="Gereed voor een nieuwe taak")
         self.ingest_result_text = "Nog geen ingest gestart."
         self.verify_result_text = "Selecteer een manifest om een kopie te controleren."
+        self.upload_result_text = "Nog geen upload uitgevoerd."
         self.last_ingest = None
+        self.last_report = None
         self._active_progress = None
         self._logo = None
 
@@ -130,12 +152,23 @@ class MediaIngestDashboard:
 
         right = tk.Frame(self.header, bg=COLORS["surface"])
         right.pack(side="right", padx=24)
+        tk.Label(right, text=f"PILOT · v{APP_VERSION}", bg=COLORS["surface"],
+                 fg=COLORS["muted"], font=("Segoe UI", 9, "bold")).pack(side="right", padx=(12, 0))
+        chip = tk.Frame(right, bg=COLORS["accent_pale"])
+        chip.pack(side="right")
+        tk.Label(chip, text=self.session.get("display_name", "Onbekend"), bg=COLORS["accent_pale"],
+                 fg=COLORS["accent_dark"], font=("Segoe UI", 9, "bold")).pack(side="left", padx=(10, 4), pady=6)
+        tk.Label(chip, text=role_label(self.session["role"]), bg=COLORS["accent_pale"],
+                 fg=COLORS["muted"], font=("Segoe UI", 8)).pack(side="left", padx=(0, 10), pady=6)
+        if self.on_logout is not None:
+            tk.Button(right, text="Afmelden", command=self._request_logout, relief="flat", bd=0,
+                      bg=COLORS["surface"], fg=COLORS["accent_dark"], activebackground=COLORS["accent_pale"],
+                      activeforeground=COLORS["accent_dark"], font=("Segoe UI", 9, "bold"),
+                      cursor="hand2").pack(side="right", padx=(12, 0))
         self.status_label = tk.Label(right, textvariable=self.status_var, bg=COLORS["success_pale"],
                                      fg=COLORS["success"], font=("Segoe UI", 9, "bold"),
                                      padx=12, pady=7)
-        self.status_label.pack(side="left", padx=(0, 12))
-        tk.Label(right, text=f"PILOT · v{APP_VERSION}", bg=COLORS["surface"],
-                 fg=COLORS["muted"], font=("Segoe UI", 9, "bold")).pack(side="left")
+        self.status_label.pack(side="right", padx=(0, 12))
 
         body = tk.Frame(self.root, bg=COLORS["background"])
         body.pack(fill="both", expand=True)
@@ -145,7 +178,7 @@ class MediaIngestDashboard:
         self.sidebar.pack_propagate(False)
         tk.Label(self.sidebar, text="WERKRUIMTE", bg=COLORS["surface"], fg=COLORS["muted"],
                  font=("Segoe UI", 8, "bold")).pack(anchor="w", padx=20, pady=(23, 12))
-        for view_id, label in VIEWS:
+        for view_id, label in self.views:
             button = tk.Button(self.sidebar, text=label, anchor="w", relief="flat", bd=0,
                                padx=16, pady=12, font=("Segoe UI", 10), cursor="hand2",
                                command=lambda key=view_id: self.show_view(key))
@@ -175,6 +208,8 @@ class MediaIngestDashboard:
     def show_view(self, view_id: str):
         if view_id not in dict(VIEWS):
             raise ValueError(f"Onbekend dashboardscherm: {view_id}")
+        if view_id not in dict(self.views):
+            raise PermissionError("Je rol heeft geen toegang tot dit scherm.")
         self.current_view = view_id
         for key, button in self.nav_buttons.items():
             active = key == view_id
@@ -192,7 +227,11 @@ class MediaIngestDashboard:
             "overview": self._render_overview,
             "ingest": self._render_ingest,
             "verify": self._render_verify,
+            "onedrive": self._render_onedrive,
             "documents": self._render_documents,
+            "settings": self._render_settings,
+            "users": self._render_users,
+            "audit": self._render_audit,
         }[view_id]()
 
     def _heading(self, title: str, subtitle: str):
@@ -253,24 +292,40 @@ class MediaIngestDashboard:
         grid.pack(fill="x", padx=30, pady=(4, 18))
         grid.grid_columnconfigure(0, weight=1, uniform="features")
         grid.grid_columnconfigure(1, weight=1, uniform="features")
-        self._feature_card(grid, 0, 0, "01", "Nieuwe ingest",
-                           "Kies de kaartmap en twee bestaande bestemmingsmappen. De tool kopieert en verifieert beide.",
-                           "Nieuwe ingest starten", "ingest")
-        self._feature_card(grid, 0, 1, "02", "Kopie controleren",
-                           "Lees een bestaand manifest terug en controleer bestanden, groottes en SHA-256-hashes.",
-                           "Manifest controleren", "verify")
-        self._feature_card(grid, 1, 0, "03", "Documenten",
-                           "Open de gebruikershandleiding of het hardware- en bouwplan vanuit de app.",
-                           "Documenten openen", "documents")
+        kaarten = [
+            ("ingest", "Nieuwe ingest",
+             "Kies de kaartmap en twee bestaande bestemmingsmappen. De tool kopieert en verifieert beide.",
+             "Nieuwe ingest starten"),
+            ("verify", "Kopie controleren",
+             "Lees een bestaand manifest terug en controleer bestanden, groottes en SHA-256-hashes.",
+             "Manifest controleren"),
+            ("onedrive", "OneDrive",
+             "Zie de uploadwachtrij, de status van de verbinding en zet gecontroleerde kopieën klaar voor de cloud.",
+             "Uploadwachtrij openen"),
+            ("documents", "Documenten",
+             "Open de gebruikershandleiding of het hardware- en bouwplan vanuit de app.",
+             "Documenten openen"),
+        ]
+        rij, kolom = 0, 0
+        for nummer, (view_id, titel, uitleg, actie) in enumerate(
+                (kaart for kaart in kaarten if kaart[0] in dict(self.views)), start=1):
+            self._feature_card(grid, rij, kolom, f"{nummer:02d}", titel, uitleg, actie, view_id)
+            kolom += 1
+            if kolom == 2:
+                rij, kolom = rij + 1, 0
         info = self._card(grid, padx=20, pady=18)
-        info.grid(row=1, column=1, sticky="nsew", padx=8, pady=8)
+        info.grid(row=rij, column=0, columnspan=2, sticky="nsew", padx=8, pady=8)
         tk.Label(info, text="BELANGRIJK", bg=COLORS["warning_pale"], fg=COLORS["warning"],
                  font=("Segoe UI", 9, "bold"), padx=9, pady=5).pack(anchor="w")
         tk.Label(info, text="Pilotversie", bg=COLORS["surface"], fg=COLORS["text"],
                  font=("Segoe UI", 14, "bold")).pack(anchor="w", pady=(12, 4))
         tk.Label(info, text="Nog niet gevalideerd met fysieke camera's, kaarten of kaartlezers. Test eerst met niet-kritische bestanden.",
                  bg=COLORS["surface"], fg=COLORS["muted"], font=("Segoe UI", 9),
-                 wraplength=258, justify="left").pack(anchor="w")
+                 wraplength=560, justify="left").pack(anchor="w")
+        tk.Label(info, text=f"Je bent aangemeld als {self.session.get('display_name', '?')} "
+                            f"({role_label(self.session['role'])}). Wat je ziet en mag, hangt af van die rol.",
+                 bg=COLORS["surface"], fg=COLORS["muted"], font=("Segoe UI", 9),
+                 wraplength=560, justify="left").pack(anchor="w", pady=(6, 0))
 
     def _section(self, title: str, subtitle: str):
         self._heading(title, subtitle)
@@ -324,7 +379,13 @@ class MediaIngestDashboard:
                                activebackground=COLORS["background"], fg=COLORS["text"],
                                font=("Segoe UI", 9), selectcolor=COLORS["surface"],
                                anchor="w")
-        check.pack(fill="x", padx=38, pady=(0, 12))
+        check.pack(fill="x", padx=38, pady=(0, 6))
+        if self.queue is not None and can(self.session["role"], "onedrive.upload"):
+            tk.Checkbutton(self.page, text="Na deze ingest automatisch naar OneDrive uploaden",
+                           variable=self.upload_after_var, bg=COLORS["background"],
+                           activebackground=COLORS["background"], fg=COLORS["text"],
+                           font=("Segoe UI", 9), selectcolor=COLORS["surface"], anchor="w").pack(
+                fill="x", padx=38, pady=(0, 12))
         actions = tk.Frame(self.page, bg=COLORS["background"])
         actions.pack(fill="x", padx=38, pady=(0, 12))
         self.ingest_button = self._primary_button(actions, "Start veilige ingest", self._start_ingest)
@@ -528,6 +589,17 @@ class MediaIngestDashboard:
             self.status_var.set(f"Ingest gecontroleerd · {payload['file_count']} bestanden")
             self.status_label.configure(bg=COLORS["success_pale"], fg=COLORS["success"])
             self.last_ingest = payload
+            self._queue_after_ingest(payload)
+        elif self.job_type == "upload":
+            rapport = payload.get("report", payload)
+            melding = self._upload_melding(rapport)
+            self.last_report = rapport
+            self.upload_result_text = melding
+            if payload.get("queued"):
+                self.ingest_result_text += "\n\nUpload: " + melding
+            self.status_var.set("Upload bijgewerkt")
+            self.status_label.configure(bg=COLORS["success_pale"], fg=COLORS["success"])
+            self._refresh_onedrive_view()
         elif payload["status"] == "verified":
             self.verify_result_text = (
                 f"CONTROLE GESLAAGD · {payload['checked_files']} bestanden\n"
@@ -554,6 +626,39 @@ class MediaIngestDashboard:
             self._set_box_text(self.ingest_result, self.ingest_result_text)
         if self.current_view == "verify" and hasattr(self, "verify_result"):
             self._set_box_text(self.verify_result, self.verify_result_text)
+
+    def _upload_melding(self, rapport: dict) -> str:
+        if not rapport.get("configured"):
+            return ("Geen OneDrive-map ingesteld. De taken blijven in de wachtrij staan; "
+                    "stel de map in bij Instellingen.")
+        if not rapport.get("online"):
+            return (f"Geen internet. {rapport['waiting']} taak/taken wachten; er is geen poging verbruikt.")
+        melding = (f"Geüpload: {rapport['uploaded']} · mislukt: {rapport['failed']} · "
+                   f"nog in wachtrij: {rapport['waiting']}")
+        if rapport.get("errors"):
+            melding += "\n" + "\n".join(f"• {fout}" for fout in rapport["errors"][:5])
+        return melding
+
+    def _queue_after_ingest(self, payload: dict):
+        """Zet een geslaagde ingest in de uploadwachtrij als dat zo is ingesteld."""
+        if self.queue is None or not can(self.session["role"], "onedrive.upload"):
+            return
+        if not self.upload_after_var.get():
+            self.ingest_result_text += "\n\nUpload: overgeslagen (automatisch uploaden staat uit)."
+            return
+        queue = self._sync_queue()
+
+        def werk():
+            toegevoegd = []
+            for pad in payload["destinations"]:
+                try:
+                    queue.add(pad, card_id=payload["card_id"], shoot=payload["shoot"])
+                    toegevoegd.append(pad)
+                except UploadError as fout:
+                    toegevoegd.append(f"{pad} — {fout}")
+            return {"queued": toegevoegd, "report": queue.run_pending()}
+
+        self._launch_job(werk, job_type="upload")
 
     def run_job_sync(self, operation, *, job_type: str):
         """Run one job in the calling thread and show the outcome (screenshot mode)."""
@@ -583,6 +688,468 @@ class MediaIngestDashboard:
             self.status_label.configure(bg=COLORS["success_pale"], fg=COLORS["success"])
         except OSError as exc:
             self._show_warning(f"Kon het PDF-document niet openen: {exc}")
+
+    # ---------- OneDrive ----------
+
+    def _onedrive_root(self):
+        return self.settings.resolved_onedrive_root() if self.settings else None
+
+    def _sync_queue(self):
+        """Koppel de wachtrij aan de huidige instellingen."""
+        if self.queue is None or self.settings is None:
+            return self.queue
+        root = self._onedrive_root()
+        self.queue.onedrive_root = root
+        self.queue.remote_folder = self.settings.get("remote_folder")
+        self.queue.max_attempts = int(self.settings.get("max_attempts"))
+        return self.queue
+
+    def _render_onedrive(self):
+        self._section("OneDrive", "Uploads gaan naar de map die de OneDrive-app op deze pc synchroniseert. "
+                                  "Zonder internet blijft de taak staan en verbruikt hij geen poging.")
+        status = self._card(self.page, padx=22, pady=18)
+        status.pack(fill="x", padx=38, pady=(0, 12))
+        root = self._onedrive_root()
+        self.onedrive_status = tk.Label(status, text="", bg=COLORS["surface"], fg=COLORS["text"],
+                                        font=("Segoe UI", 10, "bold"), anchor="w", justify="left")
+        self.onedrive_status.pack(anchor="w")
+        tk.Label(status, text=(f"Map: {root}" if root else
+                               "Geen OneDrive-map gevonden. Installeer en meld de OneDrive-app aan, "
+                               "of stel de map in bij Instellingen."),
+                 bg=COLORS["surface"], fg=COLORS["muted"], font=("Segoe UI", 9),
+                 wraplength=620, justify="left").pack(anchor="w", pady=(6, 0))
+        acties = tk.Frame(status, bg=COLORS["surface"])
+        acties.pack(anchor="w", pady=(14, 0))
+        self._primary_button(acties, "Nu uploaden", self._upload_now).pack(side="left")
+        self._secondary_button(acties, "Opnieuw proberen", self._retry_upload).pack(side="left", padx=(8, 0))
+        self._secondary_button(acties, "Map in wachtrij zetten…", self._add_to_queue).pack(side="left", padx=(8, 0))
+        self._secondary_button(acties, "Map openen", self._open_onedrive_folder).pack(side="left", padx=(8, 0))
+
+        lijst = self._card(self.page, padx=22, pady=18)
+        lijst.pack(fill="x", padx=38, pady=(0, 12))
+        tk.Label(lijst, text="WACHTRIJ", bg=COLORS["surface"], fg=COLORS["accent_dark"],
+                 font=("Segoe UI", 8, "bold")).pack(anchor="w")
+        self.queue_box = tk.Text(lijst, height=9, bg=COLORS["surface"], fg=COLORS["text"],
+                                 relief="solid", bd=1, padx=12, pady=10,
+                                 font=("DejaVu Sans Mono", 9), wrap="none")
+        self.queue_box.pack(fill="x", pady=(8, 0))
+        self._refresh_onedrive_view()
+
+    def _refresh_onedrive_view(self):
+        if not hasattr(self, "queue_box"):
+            return
+        queue = self._sync_queue()
+        if queue is None:
+            tekst = "Geen wachtrij beschikbaar."
+        else:
+            jobs = queue.jobs()
+            regels = [f"{'KAART':<14}{'PRODUCTIE':<20}{'STATUS':<12}{'POGINGEN':<9}LAATSTE MELDING"]
+            for job in jobs:
+                pogingen = f"{job['attempts']}/{queue.max_attempts}"
+                regels.append(f"{job['card_id'][:13]:<14}{job['shoot'][:19]:<20}"
+                              f"{job['status']:<12}{pogingen:<9}{job['last_error'][:58]}")
+            if not jobs:
+                regels.append("(nog geen uploads in de wachtrij)")
+            tekst = "\n".join(regels)
+        self._set_box_text(self.queue_box, tekst)
+        if hasattr(self, "onedrive_status"):
+            self.onedrive_status.configure(text=self._onedrive_summary())
+
+    def _onedrive_summary(self) -> str:
+        root = self._onedrive_root()
+        if root is None:
+            return "OneDrive is niet ingesteld"
+        try:
+            queue = self._sync_queue()
+            wachtend = len(queue.pending()) if queue else 0
+        except Exception:
+            wachtend = 0
+        return (f"OneDrive-map gevonden · {wachtend} taak/taken in de wachtrij · "
+                f"upload na een ingest: {'aan' if self.settings.get('auto_upload') else 'uit'}")
+
+    def _upload_now(self):
+        if not can(self.session["role"], "onedrive.upload"):
+            self._show_warning("Je rol mag niet uploaden.")
+            return
+        queue = self._sync_queue()
+        if queue is None:
+            self._show_warning("Er is nog geen uploadwachtrij.")
+            return
+        if self._onedrive_root() is None:
+            self._show_warning("Geen OneDrive-map gevonden. Stel die eerst in bij Instellingen.")
+            return
+        self._launch_job(lambda: queue.run_pending(), job_type="upload")
+
+    def _retry_upload(self):
+        queue = self._sync_queue()
+        if queue is None:
+            return
+        mislukt = [job for job in queue.jobs() if job["status"] == STATUS_MISLUKT]
+        if not mislukt:
+            self._show_warning("Er zijn geen mislukte uploads om opnieuw te proberen.")
+            return
+        for job in mislukt:
+            queue.reset(job["id"])
+        self._refresh_onedrive_view()
+        self._launch_job(lambda: queue.run_pending(), job_type="upload")
+
+    def _add_to_queue(self):
+        queue = self._sync_queue()
+        if queue is None:
+            self._show_warning("Er is nog geen uploadwachtrij.")
+            return
+        map_pad = filedialog.askdirectory(title="Kies de gecontroleerde kopie (met WERDENS_MEDIA_SHA256.json)")
+        if not map_pad:
+            return
+        from tkinter import simpledialog
+
+        kaart = simpledialog.askstring("Kaart-ID", "Kaart-ID voor deze map:", parent=self.root)
+        if not kaart:
+            return
+        productie = simpledialog.askstring("Productie", "Productie of draaidag:", parent=self.root)
+        if not productie:
+            return
+        try:
+            queue.add(map_pad, card_id=kaart.strip(), shoot=productie.strip())
+        except UploadError as fout:
+            self._show_warning(str(fout))
+            return
+        self.status_var.set("Map in de uploadwachtrij gezet")
+        self.status_label.configure(bg=COLORS["success_pale"], fg=COLORS["success"])
+        self._refresh_onedrive_view()
+
+    def _open_onedrive_folder(self):
+        root = self._onedrive_root()
+        if root is None:
+            self._show_warning("Geen OneDrive-map gevonden.")
+            return
+        pad = root / str(self.settings.get("remote_folder"))
+        pad.mkdir(parents=True, exist_ok=True)
+        try:
+            if os.name == "nt":
+                os.startfile(str(pad))
+            else:
+                subprocess.Popen(["xdg-open", str(pad)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError as fout:
+            self._show_warning(f"Kon de map niet openen: {fout}")
+
+    # ---------- instellingen ----------
+
+    def _render_settings(self):
+        self._section("Instellingen", "Deze instellingen gelden voor deze machine en worden naast de accounts bewaard.")
+        kaart = self._card(self.page, padx=22, pady=20)
+        kaart.pack(fill="x", padx=38, pady=(0, 12))
+
+        tk.Label(kaart, text="OneDrive-map", bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=(0, 6))
+        rij = tk.Frame(kaart, bg=COLORS["surface"])
+        rij.pack(fill="x")
+        self.instelling_vars = {
+            "onedrive_root": tk.StringVar(master=self.root, value=str(self.settings.get("onedrive_root"))),
+            "remote_folder": tk.StringVar(master=self.root, value=str(self.settings.get("remote_folder"))),
+            "max_attempts": tk.IntVar(master=self.root, value=int(self.settings.get("max_attempts"))),
+            "check_interval_seconds": tk.IntVar(master=self.root,
+                                                value=int(self.settings.get("check_interval_seconds"))),
+        }
+        tk.Entry(rij, textvariable=self.instelling_vars["onedrive_root"], relief="solid", bd=1,
+                 bg=COLORS["surface"], fg=COLORS["text"], font=("Segoe UI", 9)).pack(
+            side="left", fill="x", expand=True, ipady=7, padx=(0, 8))
+        self._secondary_button(rij, "Bladeren…", self._kies_onedrive_map).pack(side="left")
+        self._secondary_button(rij, "Automatisch zoeken", self._zoek_onedrive_map).pack(side="left", padx=(8, 0))
+        self._text_row(kaart, "Mapnaam in de cloud", self.instelling_vars["remote_folder"])
+
+        self.instelling_checks = {
+            "auto_upload": tk.BooleanVar(master=self.root, value=bool(self.settings.get("auto_upload"))),
+            "require_ingest_confirmation": tk.BooleanVar(
+                master=self.root, value=bool(self.settings.get("require_ingest_confirmation"))),
+            "upload_only_when_online": tk.BooleanVar(
+                master=self.root, value=bool(self.settings.get("upload_only_when_online"))),
+        }
+        for sleutel, tekst in (("auto_upload", "Na een geslaagde ingest automatisch uploaden naar OneDrive"),
+                               ("require_ingest_confirmation", "Bij elke ingest een bevestiging vragen"),
+                               ("upload_only_when_online", "Alleen uploaden als er internet is")):
+            tk.Checkbutton(kaart, text=tekst, variable=self.instelling_checks[sleutel],
+                           bg=COLORS["surface"], activebackground=COLORS["surface"], fg=COLORS["text"],
+                           selectcolor=COLORS["surface"], font=("Segoe UI", 9), anchor="w").pack(
+                fill="x", pady=(10, 0))
+
+        nummers = tk.Frame(kaart, bg=COLORS["surface"])
+        nummers.pack(fill="x", pady=(14, 0))
+        tk.Label(nummers, text="Pogingen per upload", bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Spinbox(nummers, from_=1, to=10, width=4, textvariable=self.instelling_vars["max_attempts"],
+                   relief="solid", bd=1, font=("Segoe UI", 9)).pack(side="left", padx=(8, 20))
+        tk.Label(nummers, text="Controle-interval (seconden)", bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Spinbox(nummers, from_=15, to=3600, width=6, textvariable=self.instelling_vars["check_interval_seconds"],
+                   relief="solid", bd=1, font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
+
+        self._primary_button(kaart, "Instellingen bewaren", self._bewaar_instellingen).pack(anchor="w", pady=(18, 0))
+        self.settings_melding = tk.Label(kaart, text="", bg=COLORS["surface"], fg=COLORS["muted"],
+                                         font=("Segoe UI", 9), wraplength=620, justify="left")
+        self.settings_melding.pack(anchor="w", pady=(10, 0))
+
+    def _kies_onedrive_map(self):
+        pad = filedialog.askdirectory(title="Kies de OneDrive-map")
+        if pad:
+            self.instelling_vars["onedrive_root"].set(pad)
+
+    def _zoek_onedrive_map(self):
+        from onedrive import detect_onedrive_root
+
+        gevonden = detect_onedrive_root()
+        if gevonden is None:
+            self.settings_melding.configure(text="Geen OneDrive-map gevonden op deze pc.", fg=COLORS["danger"])
+            return
+        self.instelling_vars["onedrive_root"].set(str(gevonden))
+        self.settings_melding.configure(text=f"Gevonden: {gevonden}", fg=COLORS["success"])
+
+    def _bewaar_instellingen(self):
+        try:
+            self.settings.update(
+                onedrive_root=self.instelling_vars["onedrive_root"].get().strip(),
+                remote_folder=self.instelling_vars["remote_folder"].get().strip(),
+                max_attempts=int(self.instelling_vars["max_attempts"].get()),
+                check_interval_seconds=int(self.instelling_vars["check_interval_seconds"].get()),
+                **{sleutel: var.get() for sleutel, var in self.instelling_checks.items()},
+            )
+        except (ValueError, KeyError) as fout:
+            self.settings_melding.configure(text=str(fout), fg=COLORS["danger"])
+            return
+        self.upload_after_var.set(bool(self.settings.get("auto_upload")))
+        self.confirm_var.set(not bool(self.settings.get("require_ingest_confirmation")))
+        self._sync_queue()
+        self.settings_melding.configure(text="Instellingen bewaard.", fg=COLORS["success"])
+        self.status_var.set("Instellingen bewaard")
+        self.status_label.configure(bg=COLORS["success_pale"], fg=COLORS["success"])
+
+    # ---------- gebruikers ----------
+
+    def _render_users(self):
+        self._section("Gebruikers en rechten",
+                      "Bepaal wie mag innemen, controleren, uploaden of instellen. De laatste beheerder kan zichzelf niet degraderen.")
+        if self.store is None:
+            tk.Label(self.page, text="Gebruikersbeheer is niet beschikbaar in deze modus.",
+                     bg=COLORS["background"], fg=COLORS["muted"], font=("Segoe UI", 9)).pack(anchor="w", padx=38)
+            return
+        overzicht = self._card(self.page, padx=22, pady=18)
+        overzicht.pack(fill="x", padx=38, pady=(0, 12))
+        tk.Label(overzicht, text="BESTAANDE GEBRUIKERS", bg=COLORS["surface"], fg=COLORS["accent_dark"],
+                 font=("Segoe UI", 8, "bold")).pack(anchor="w")
+        self.users_box = tk.Text(overzicht, height=7, bg=COLORS["surface"], fg=COLORS["text"],
+                                 relief="solid", bd=1, padx=12, pady=10,
+                                 font=("DejaVu Sans Mono", 9), wrap="none")
+        self.users_box.pack(fill="x", pady=(8, 10))
+        keuze = tk.Frame(overzicht, bg=COLORS["surface"])
+        keuze.pack(fill="x")
+        tk.Label(keuze, text="Geselecteerde gebruiker", bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9, "bold")).pack(side="left")
+        self.user_pick = ttk.Combobox(keuze, state="readonly", width=42, font=("Segoe UI", 9))
+        self.user_pick.pack(side="left", padx=(10, 0))
+        self.user_pick.bind("<<ComboboxSelected>>", lambda _e: self._show_selected_user())
+
+        acties = tk.Frame(overzicht, bg=COLORS["surface"])
+        acties.pack(fill="x", pady=(12, 0))
+        self._secondary_button(acties, "Rol wijzigen", self._change_role).pack(side="left")
+        self._secondary_button(acties, "Account aan/uit", self._toggle_active).pack(side="left", padx=(8, 0))
+        self._secondary_button(acties, "Wachtwoord opnieuw instellen", self._reset_password).pack(side="left", padx=(8, 0))
+        self._secondary_button(acties, "Ontgrendelen", self._unlock_user).pack(side="left", padx=(8, 0))
+        self._secondary_button(acties, "Verwijderen", self._delete_user).pack(side="left", padx=(8, 0))
+
+        nieuw = self._card(self.page, padx=22, pady=18)
+        nieuw.pack(fill="x", padx=38, pady=(0, 12))
+        tk.Label(nieuw, text="NIEUWE GEBRUIKER", bg=COLORS["surface"], fg=COLORS["accent_dark"],
+                 font=("Segoe UI", 8, "bold")).pack(anchor="w", pady=(0, 6))
+        self.new_user_vars = {
+            "display_name": tk.StringVar(master=self.root),
+            "password": tk.StringVar(master=self.root),
+            "role": tk.StringVar(master=self.root, value="operator"),
+        }
+        self.new_user_must_change = tk.BooleanVar(master=self.root, value=True)
+        self._text_row(nieuw, "Naam", self.new_user_vars["display_name"])
+        rij = tk.Frame(nieuw, bg=COLORS["surface"])
+        rij.pack(fill="x", pady=7)
+        tk.Label(rij, text="Rol", width=19, anchor="w", bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9, "bold")).pack(side="left")
+        ttk.Combobox(rij, state="readonly", width=30, textvariable=self.new_user_vars["role"],
+                     values=[f"{rol} — {gegevens['label']}" for rol, gegevens in self._role_options()],
+                     font=("Segoe UI", 9)).pack(side="left")
+        tk.Label(rij, text="(kies uit de lijst)", bg=COLORS["surface"], fg=COLORS["muted"],
+                 font=("Segoe UI", 8)).pack(side="left", padx=(10, 0))
+        self._text_row(nieuw, "Wachtwoord", self.new_user_vars["password"])
+        tk.Checkbutton(nieuw, text="Gebruiker moet het wachtwoord bij de eerste aanmelding wijzigen",
+                       variable=self.new_user_must_change, bg=COLORS["surface"],
+                       activebackground=COLORS["surface"], fg=COLORS["text"],
+                       selectcolor=COLORS["surface"], font=("Segoe UI", 9), anchor="w").pack(fill="x", pady=(10, 0))
+        self._primary_button(nieuw, "Gebruiker toevoegen", self._create_user).pack(anchor="w", pady=(16, 0))
+        self.users_melding = tk.Label(nieuw, text="", bg=COLORS["surface"], fg=COLORS["muted"],
+                                      font=("Segoe UI", 9), wraplength=620, justify="left")
+        self.users_melding.pack(anchor="w", pady=(10, 0))
+        self._refresh_users()
+
+    @staticmethod
+    def _role_options():
+        from accounts import ROLES
+
+        return list(ROLES.items())
+
+    def _user_labels(self) -> list[str]:
+        labels = []
+        for user in self.store.users():
+            if not user.get("active", True):
+                toestand = "uit"
+            elif self.store.is_locked(user["id"]):
+                toestand = "GEBLOKKEERD"
+            else:
+                toestand = "actief"
+            labels.append(f"{user['display_name']} — {role_label(user['role'])} — {toestand}")
+        return labels
+
+    def _selected_user_id(self) -> str | None:
+        keuze = self.user_pick.get()
+        labels = self._user_labels()
+        if keuze not in labels:
+            return None
+        return self.store.users()[labels.index(keuze)]["id"]
+
+    def _show_selected_user(self):
+        user_id = self._selected_user_id()
+        if user_id is None:
+            return
+        user = self.store.find(user_id)
+        self.users_melding.configure(
+            text=(f"Geselecteerd: {user['display_name']} · rol {role_label(user['role'])} · "
+                  f"pogingen {user.get('failed_attempts', 0)} · aangemaakt {user.get('created_utc', '?')}"),
+            fg=COLORS["muted"])
+
+    def _refresh_users(self):
+        if not hasattr(self, "users_box"):
+            return
+        regels = [f"{'NAAM':<24}{'ROL':<13}{'STATUS':<14}POGINGEN"]
+        for user, label in zip(self.store.users(), self._user_labels()):
+            onderdelen = label.split(" — ")
+            regels.append(f"{user['display_name'][:23]:<24}{role_label(user['role'])[:12]:<13}"
+                          f"{onderdelen[-1][:13]:<14}{user.get('failed_attempts', 0)}")
+        self._set_box_text(self.users_box, "\n".join(regels))
+        self.user_pick.configure(values=self._user_labels())
+        if self._user_labels() and not self.user_pick.get():
+            self.user_pick.set(self._user_labels()[0])
+
+    def _with_admin(self, functie, *argumenten, **sleutels):
+        try:
+            resultaat = functie(*argumenten, actor=self.session, **sleutels)
+        except (PermissionError, ValueError, KeyError) as fout:
+            self.users_melding.configure(text=str(fout), fg=COLORS["danger"])
+            return None
+        self._refresh_users()
+        return resultaat
+
+    def _create_user(self):
+        rol = self.new_user_vars["role"].get().split(" ")[0]
+        resultaat = self._with_admin(self.store.create_user, self.new_user_vars["display_name"].get(), rol,
+                                     self.new_user_vars["password"].get(),
+                                     must_change_password=self.new_user_must_change.get())
+        if resultaat is None:
+            return
+        self.users_melding.configure(text=f"{resultaat['display_name']} toegevoegd als {resultaat['role_label']}.",
+                                     fg=COLORS["success"])
+        self.new_user_vars["display_name"].set("")
+        self.new_user_vars["password"].set("")
+
+    def _change_role(self):
+        user_id = self._selected_user_id()
+        if user_id is None:
+            self.users_melding.configure(text="Kies eerst een gebruiker.", fg=COLORS["danger"])
+            return
+        from tkinter import simpledialog
+
+        rol = simpledialog.askstring("Rol wijzigen",
+                                     "Nieuwe rol (beheerder, operator, controleur of kijker):",
+                                     parent=self.root, initialvalue=self.store.find(user_id)["role"])
+        if not rol:
+            return
+        if self._with_admin(self.store.set_role, user_id, rol.strip().lower()) is not None:
+            self.users_melding.configure(text="Rol gewijzigd.", fg=COLORS["success"])
+
+    def _toggle_active(self):
+        user_id = self._selected_user_id()
+        if user_id is None:
+            self.users_melding.configure(text="Kies eerst een gebruiker.", fg=COLORS["danger"])
+            return
+        nieuw = not self.store.find(user_id).get("active", True)
+        if self._with_admin(self.store.set_active, user_id, nieuw) is not None:
+            self.users_melding.configure(text=f"Account {'aan' if nieuw else 'uit'}gezet.", fg=COLORS["success"])
+
+    def _reset_password(self):
+        user_id = self._selected_user_id()
+        if user_id is None:
+            self.users_melding.configure(text="Kies eerst een gebruiker.", fg=COLORS["danger"])
+            return
+        from tkinter import simpledialog
+
+        wachtwoord = simpledialog.askstring("Wachtwoord opnieuw instellen",
+                                            "Nieuw wachtwoord (minimaal 8 tekens):",
+                                            parent=self.root, show="•")
+        if not wachtwoord:
+            return
+        if self._with_admin(self.store.reset_password, user_id, wachtwoord) is not None:
+            self.users_melding.configure(text="Wachtwoord opnieuw ingesteld; wijzigen bij eerste aanmelding.",
+                                         fg=COLORS["success"])
+
+    def _unlock_user(self):
+        user_id = self._selected_user_id()
+        if user_id is None:
+            self.users_melding.configure(text="Kies eerst een gebruiker.", fg=COLORS["danger"])
+            return
+        if self._with_admin(self.store.unlock, user_id) is not None:
+            self.users_melding.configure(text="Account ontgrendeld.", fg=COLORS["success"])
+
+    def _delete_user(self):
+        user_id = self._selected_user_id()
+        if user_id is None:
+            self.users_melding.configure(text="Kies eerst een gebruiker.", fg=COLORS["danger"])
+            return
+        if not self.test_mode and not messagebox.askyesno(
+                "Gebruiker verwijderen",
+                f"{self.store.find(user_id)['display_name']} definitief verwijderen?", parent=self.root):
+            return
+        try:
+            self.store.delete_user(user_id, actor=self.session)
+        except (PermissionError, ValueError, KeyError) as fout:
+            self.users_melding.configure(text=str(fout), fg=COLORS["danger"])
+            return
+        self._refresh_users()
+        self.users_melding.configure(text="Gebruiker verwijderd.", fg=COLORS["success"])
+
+    # ---------- logboek ----------
+
+    def _render_audit(self):
+        self._section("Logboek", "Wie deed wat, wanneer en met welk resultaat. Alleen een beheerder ziet dit scherm.")
+        kaart = self._card(self.page, padx=22, pady=18)
+        kaart.pack(fill="x", padx=38, pady=(0, 12))
+        if self.store is None:
+            tk.Label(kaart, text="Geen logboek beschikbaar.", bg=COLORS["surface"],
+                     fg=COLORS["muted"], font=("Segoe UI", 9)).pack(anchor="w")
+            return
+        self.audit_box = tk.Text(kaart, height=18, bg=COLORS["surface"], fg=COLORS["text"],
+                                 relief="solid", bd=1, padx=12, pady=10,
+                                 font=("DejaVu Sans Mono", 9), wrap="none")
+        self.audit_box.pack(fill="x")
+        regels = [f"{'TIJD':<21}{'WIE':<18}{'ACTIE':<30}{'DOEL':<26}RESULTAAT"]
+        for regel in self.store.audit_log()[-200:]:
+            regels.append(f"{regel['utc'][:19]:<21}{regel['actor'][:17]:<18}{regel['action'][:29]:<30}"
+                          f"{regel['target'][:25]:<26}{regel['result']}")
+        self._set_box_text(self.audit_box, "\n".join(regels))
+        self._secondary_button(kaart, "Vernieuwen", self._render_audit).pack(anchor="w", pady=(12, 0))
+
+    def _request_logout(self):
+        if self.busy:
+            self._show_warning("Wacht tot de lopende taak klaar is voordat je afmeldt.")
+            return
+        if not self.test_mode and not messagebox.askyesno("Afmelden", "Wil je afmelden?", parent=self.root):
+            return
+        if self.on_logout is not None:
+            self.on_logout()
 
     def _request_close(self):
         if self.busy:
