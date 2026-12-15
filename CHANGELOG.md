@@ -11,6 +11,10 @@
 
 ## 0.9.5 — klantoverzicht en klaarzetten voor de administratie
 
+> Van deze uitgave is geen release gepubliceerd: het publiceren gaf een fout van GitHub
+> (403, rechten van de pijplijn) op het moment dat de uitgave werd aangemaakt. De inhoud zit
+> in 0.9.6 en is daar wel uitgebracht.
+
 - **Klantoverzicht (`--klantoverzicht --rapport-map MAP`).** Per klant per maand wat er is geleverd (opleveringen, kaarten, terabytes) en wat het kost: subtotaal, btw en totaal, met de betaaltermijn erbij. Met `--koers` komen de bedragen er ook in dollars bij.
 - **Klaarzetten voor facturatie (`--facturatie-csv BESTAND`).** Eén regel per dienst per klant per maand, puntkomma en UTF-8 met BOM, dus direct in te lezen in Excel of een boekhoudpakket.
 - **Koppeling met de boekhouding (`--boekhouding BESTAND`).** Eén regel per factuurpost met klant, periode, omschrijving, aantal, eenheid, tarief, bedrag, btw-tarief, btw-bedrag, totaal en betaaltermijn, plus een totaalregel per klant en maand.
