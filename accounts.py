@@ -96,20 +96,31 @@ def werkruimte_capability(soort: str) -> str | None:
     return VIEW_CAPABILITIES.get(soort, USERS_MANAGE)
 
 
-def werkruimte_tabel(store) -> list[str]:
+def _kolom(waarde: str, breedte: int) -> str:
+    """Een kolomwaarde op maat knippen; afgekapte tekst laat zien dat er meer is."""
+    waarde = str(waarde)
+    if len(waarde) <= breedte:
+        return f"{waarde:<{breedte}}"
+    return f"{waarde[:breedte - 1]}…"
+
+
+def werkruimte_tabel(store, *, met_samenvatting: bool = True) -> list[str]:
     """De werkruimtes als leesbare regels: naam, soort, rollen en mappen.
 
     Staat los van het venster, zodat dezelfde uitvoer ook op de opdrachtregel en
-    in een proefrun te zien is zonder tkinter.
+    in een proefrun te zien is zonder tkinter. Zonder samenvatting blijft de tabel
+    zelf over — dat is wat het scherm toont.
     """
-    regels = [f"{'NAAM':<26}{'SOORT':<20}{'ROLLEN':<34}MAPPEN"]
+    regels = [f"{'NAAM':<26}{'SOORT':<14}{'ROLLEN':<52}MAPPEN"]
     ruimtes = store.werkruimtes()
     for ruimte in ruimtes:
         mappen = ""
         if ruimte.get("bron") or ruimte.get("bestemming"):
             mappen = f"{ruimte.get('bron') or '—'} → {ruimte.get('bestemming') or '—'}"
-        regels.append(f"{ruimte['naam'][:25]:<26}{ruimte['soort'][:19]:<20}"
-                      f"{', '.join(ruimte.get('rollen', []))[:33]:<34}{mappen}")
+        regels.append(f"{_kolom(ruimte['naam'], 26)}{_kolom(ruimte['soort'], 14)}"
+                      f"{_kolom(', '.join(ruimte.get('rollen', [])), 52)}{mappen}")
+    if not met_samenvatting:
+        return regels
     regels.append("")
     regels.append(f"{len(ruimtes)} werkruimte(s)")
     for rol in sorted({rol for ruimte in ruimtes for rol in ruimte.get("rollen", [])}):

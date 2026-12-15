@@ -1712,14 +1712,10 @@ class MediaIngestDashboard:
     def _refresh_ruimtes(self):
         if not hasattr(self, "ruimte_box"):
             return
-        regels = [f"{'NAAM':<26}{'SOORT':<20}{'ROLLEN':<38}MAPPEN"]
-        for ruimte in self.store.werkruimtes():
-            mappen = ""
-            if ruimte.get("bron") or ruimte.get("bestemming"):
-                mappen = f"{ruimte.get('bron') or '—'} → {ruimte.get('bestemming') or '—'}"
-            regels.append(f"{ruimte['naam'][:25]:<26}{ruimte['soort'][:19]:<20}"
-                          f"{', '.join(ruimte.get('rollen', []))[:37]:<38}{mappen}")
-        self._set_box_text(self.ruimte_box, "\n".join(regels))
+        from accounts import werkruimte_tabel
+
+        self._set_box_text(self.ruimte_box,
+                           "\n".join(werkruimte_tabel(self.store, met_samenvatting=False)))
         self.ruimte_pick.configure(values=self._ruimte_labels())
         if self._ruimte_labels() and not self.ruimte_pick.get():
             self.ruimte_pick.set(self._ruimte_labels()[0])
