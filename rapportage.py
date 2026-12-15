@@ -8,6 +8,7 @@ dat er ook bij — een rapport dat verzint wie de klant was, is erger dan een ga
 """
 from __future__ import annotations
 
+import csv
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -427,4 +428,146 @@ def verzendrapport(pad: str | Path, *, onedrive_map: str | Path | None = None,
                           f"({t('pogingen', taal, aantal=taak.get('attempts') or 0)})")
         regels.append("")
     return "\n".join(regels)
+
+
+# --- facturatie: klantoverzicht, klaarzetten voor de administratie ---------
+
+def facturatie_regels(opleveringen: list[dict], *, tarieven: dict | None = None) -> list[dict]:
+    """Wat er per klant per maand te factureren valt, op basis van terabytes.
+
+    De manifesten weten hoeveel er is ingenomen, gearchiveerd en geüpload; uren op
+    locatie en voorrijkosten staan er niet in, want die horen bij een draaidag en
+    niet bij een kaart. Die posten moeten er dus met de hand bij: het overzicht
+    zegt dat er ook bij in plaats van ze stil op nul te zetten.
+    """
+    from tarieven import TARIEVEN
+
+    prijzen = dict(tarieven or TARIEVEN)
+    verdeeld: dict[tuple[str, str], list[dict]] = {}
+    for oplevering in opleveringen:
+        sleutel = (oplevering["klant"],
+                   oplevering["moment"].strftime("%Y-%m") if oplevering["moment"] else "onbekend")
+        verdeeld.setdefault(sleutel, []).append(oplevering)
+    regels = []
+    for (klant, maand), lijst in sorted(verdeeld.items()):
+        bytes_ = sum(o["bytes"] for o in lijst)
+        tb = round(bytes_ / 1024 ** 4, 3)
+        posten = [{"sleutel": sleutel, "terabytes": tb, "tarief": round(prijzen[sleutel], 2),
+                   "bedrag": round(tb * prijzen[sleutel], 2)}
+                  for sleutel in ("innemen_per_tb", "archiveren_per_tb", "uploaden_per_tb")]
+        subtotaal = round(sum(post["bedrag"] for post in posten), 2)
+        btw = round(subtotaal * prijzen["btw_percentage"] / 100, 2)
+        regels.append({
+            "klant": klant, "maand": maand, "opleveringen": len(lijst),
+            "kaarten": len({o["kaart"] for o in lijst if o["kaart"]}),
+            "bytes": bytes_, "tb": tb, "posten": posten, "subtotaal": subtotaal,
+            "btw_percentage": prijzen["btw_percentage"], "btw": btw,
+            "totaal": round(subtotaal + btw, 2),
+            "betaaltermijn_dagen": int(prijzen.get("betaaltermijn_dagen") or 0),
+        })
+    return regels
+
+
+def klantoverzicht(opleveringen: list[dict], *, tarieven: dict | None = None, taal: str = "nl",
+                   koers: float | None = None) -> str:
+    """Per klant wat er is geleverd, wat het kost en wat er nog met de hand bij moet."""
+    from tarieven import TARIEVEN
+
+    prijzen = dict(tarieven or TARIEVEN)
+    if koers is None:
+        koers = float(prijzen.get("usd_koers") or 0.0)
+    regels = facturatie_regels(opleveringen, tarieven=prijzen)
+    kop = [
+        f"# {t('titel_klantoverzicht', taal)}",
+        "",
+        t("gemaakt_op", taal, moment=datetime.now().astimezone().strftime("%d-%m-%Y %H:%M")),
+        "",
+    ]
+    if not regels:
+        return "\n".join(kop + [t("geen_opleveringen", taal), ""])
+    kop.append("| " + " | ".join(t(sleutel, taal) for sleutel in
+                                 ("kop_klant", "kop_maand", "opleveringen", "kaarten", "kop_tb",
+                                  "prijs_subtotaal", "prijs_btw", "prijs_totaal")) + " |")
+    kop.append("|---|---|---|---|---|---|---|---|")
+    for regel in regels:
+        if koers:
+            def bedrag(waarde: float) -> str:
+                return f"{waarde:.2f} ({waarde * koers:.2f} US$)"
+        else:
+            def bedrag(waarde: float) -> str:
+                return f"{waarde:.2f}"
+        kop.append(f"| {regel['klant']} | {regel['maand']} | {regel['opleveringen']} | "
+                   f"{regel['kaarten']} | {regel['tb']:.3f} | {bedrag(regel['subtotaal'])} | "
+                   f"{bedrag(regel['btw'])} | {bedrag(regel['totaal'])} |")
+    kop.append("")
+    kop.append(f"- {t('prijs_btw', taal)}: {prijzen['btw_percentage']:g}%")
+    if int(prijzen.get("betaaltermijn_dagen") or 0):
+        kop.append("- " + t("betaaltermijn", taal, dagen=int(prijzen["betaaltermijn_dagen"])))
+    kop += ["> " + t("facturatie_grens", taal), ""]
+    return "\n".join(kop)
+
+
+def facturatie_csv(pad: str | Path, opleveringen: list[dict], *, tarieven: dict | None = None,
+                   taal: str = "nl") -> Path:
+    """Zet de facturatieregels klaar als CSV voor de administratie (puntkomma, UTF-8-BOM)."""
+    from tarieven import TARIEVEN
+
+    prijzen = dict(tarieven or TARIEVEN)
+    regels = facturatie_regels(opleveringen, tarieven=prijzen)
+    bestemming = Path(pad)
+    bestemming.parent.mkdir(parents=True, exist_ok=True)
+    omschrijving = {"innemen_per_tb": t("dienst_innemen", taal),
+                    "archiveren_per_tb": t("dienst_archiveren", taal),
+                    "uploaden_per_tb": t("dienst_uploaden", taal)}
+    with bestemming.open("w", encoding="utf-8-sig", newline="") as bestand:
+        schrijver = csv.writer(bestand, delimiter=";")
+        schrijver.writerow([t("kop_klant", taal), t("kop_maand", taal), t("opleveringen", taal),
+                            t("kaarten", taal), t("kop_tb", taal), t("prijs_dienst", taal),
+                            t("prijs_tarief", taal), t("prijs_bedrag", taal), t("prijs_btw", taal),
+                            t("prijs_totaal", taal), t("betaaltermijn_kort", taal)])
+        for regel in regels:
+            for post in regel["posten"]:
+                schrijver.writerow([regel["klant"], regel["maand"], regel["opleveringen"],
+                                    regel["kaarten"], f"{post['terabytes']:.3f}",
+                                    omschrijving.get(post["sleutel"], post["sleutel"]),
+                                    f"{post['tarief']:.2f}", f"{post['bedrag']:.2f}",
+                                    f"{regel['btw']:.2f}", f"{regel['totaal']:.2f}",
+                                    f"{regel['betaaltermijn_dagen']}"])
+    return bestemming
+
+
+def boekhouding_csv(pad: str | Path, opleveringen: list[dict], *, tarieven: dict | None = None,
+                    taal: str = "nl") -> Path:
+    """Eén regel per factuurpost, met de kenmerken die een boekhouding nodig heeft.
+
+    Kolommen: klant, periode, omschrijving, aantal, eenheid, tarief, bedrag, btw-tarief,
+    btw-bedrag, totaal en de betaaltermijn; per klant en maand staat er ook een
+    totaalregel onder. Zo kan de administratie het bestand inlezen zonder op te schonen.
+    """
+    from tarieven import TARIEVEN
+
+    prijzen = dict(tarieven or TARIEVEN)
+    regels = facturatie_regels(opleveringen, tarieven=prijzen)
+    bestemming = Path(pad)
+    bestemming.parent.mkdir(parents=True, exist_ok=True)
+    omschrijving = {"innemen_per_tb": t("dienst_innemen", taal),
+                    "archiveren_per_tb": t("dienst_archiveren", taal),
+                    "uploaden_per_tb": t("dienst_uploaden", taal)}
+    with bestemming.open("w", encoding="utf-8-sig", newline="") as bestand:
+        schrijver = csv.writer(bestand, delimiter=";")
+        schrijver.writerow(["Klant", "Periode", "Omschrijving", "Aantal", "Eenheid", "Tarief",
+                            "Bedrag", "Btw%", "Btw", "Totaal", "Betaaltermijn (dagen)"])
+        for regel in regels:
+            for post in regel["posten"]:
+                schrijver.writerow([regel["klant"], regel["maand"],
+                                    omschrijving.get(post["sleutel"], post["sleutel"]),
+                                    f"{post['terabytes']:.3f}", "TB", f"{post['tarief']:.2f}",
+                                    f"{post['bedrag']:.2f}", f"{regel['btw_percentage']:g}",
+                                    f"{regel['btw']:.2f}", f"{regel['totaal']:.2f}",
+                                    regel["betaaltermijn_dagen"]])
+            schrijver.writerow([regel["klant"], regel["maand"], "Totaal " + regel["klant"],
+                                "", "", "", f"{regel['subtotaal']:.2f}",
+                                f"{regel['btw_percentage']:g}", f"{regel['btw']:.2f}",
+                                f"{regel['totaal']:.2f}", regel["betaaltermijn_dagen"]])
+    return bestemming
 
