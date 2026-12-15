@@ -215,9 +215,14 @@ def run_screenshots(out_dir: str | Path) -> int:
     root.lift()
     root.attributes("-topmost", True)
 
-    def capture(naam: str, scroll_bottom: bool = False) -> str:
+    def capture(naam: str, scroll_bottom: bool = False, lees_verder: bool = False) -> str:
         if scroll_bottom and app.dashboard is not None:
             app.dashboard.canvas.yview_moveto(1.0)
+        if lees_verder and app.dashboard is not None:
+            box = getattr(app.dashboard, "ingest_result", None)
+            tekstvak = getattr(box, "text_widget", None)
+            if tekstvak is not None:
+                tekstvak.see("end")
         for _ in range(6):
             root.update()
             root.update_idletasks()
@@ -252,7 +257,7 @@ def run_screenshots(out_dir: str | Path) -> int:
     dashboard.run_job_sync(
         lambda: ruimte_prognose_opdracht(demo["card"], [demo["ssd_a"], demo["ssd_b"]]),
         job_type="ruimte")
-    capture("ruimteprognose")
+    capture("ruimteprognose", scroll_bottom=True, lees_verder=True)
 
     dashboard._start_ingest()
     deadline = time.time() + 90
@@ -337,7 +342,7 @@ def run_screenshots(out_dir: str | Path) -> int:
         lambda: ingest_card(derde["card"], [derde["ssd_a"], derde["ssd_b"]], "CAM-A-003",
                             "Draaidag herstel"),
         job_type="ingest")
-    capture("herstel", scroll_bottom=True)
+    capture("herstel", scroll_bottom=True, lees_verder=True)
 
     root.attributes("-topmost", False)
     app.queue.save()
