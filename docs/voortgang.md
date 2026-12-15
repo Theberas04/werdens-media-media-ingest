@@ -95,9 +95,9 @@ software zit staat op af; twijfel telt als open.
 
 ## Als eerste aan de beurt
 
-1. Facturatie en administratie: geleverd werk direct doorgeven aan de boekhouding (500-boek 361, 362).
-2. Klantportaal: de klant laat meekijken zonder software op zijn machine (500-boek 481, 482).
-3. Meerdere talen en valuta voor buitenlandse opdrachten (500-boek 461, 462).
+1. Formaten herkennen: ARRIRAW, R3D, BRAW, ProRes, DNxHR, X-OCN, XAVC, AVCHD, H.264/265, MXF en beeldreeksen (500-boek 21–40), elk met de bron erbij in `cameraherkenning.py`.
+2. De groepen van het 250-boek die nog openstaan — eerst de controle- en rapportagegroepen (250-boek 41–60).
+3. De rest van het 500-boek in groepen van twintig, te beginnen bij de opslag- en schijfopties.
 4. Twee kaartlezers tegelijk: echt meten op de hardware van Tom voordat dit als af geldt (50-boek 12).
 
 ## 50-boek
