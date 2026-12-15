@@ -1,5 +1,14 @@
 # Wijzigingen
 
+## 0.9.8 — zelf werkruimtes toevoegen aan een rol
+
+- **Een beheerder stelt de werkruimtes van elke rol zelf samen.** In het scherm **Gebruikers** staat onder de gebruikerslijst een kaart **Werkruimtes per rol**: je ziet per werkruimte de naam, de soort, de rollen en de mappen, je vinkt aan wie hem mag gebruiken, en je haalt hem weg. Standaard heeft elke installatie acht werkruimtes (één per scherm) bij de rollen die het recht hebben; die blijven werken zoals altijd.
+- **Een eigen werkruimte maken.** Naam, soort scherm (overzicht, innemen, controleren, OneDrive, documenten, instellingen, gebruikers of logboek), en bij innemen ook een bron- en een bestemmingsmap. Zo krijgt een rol bijvoorbeeld een eigen tegel **Bruiloften** die het innamescherm opent met de kaartmap en de archiefmap al ingevuld.
+- **Rechten blijven leidend.** Een werkruimte kan een scherm weghalen of hernoemen, maar nooit meer geven dan de rol sowieso mag: een controleur of kijker kan geen innameruimte krijgen (het dashboard weigert dat met een uitleg), en wat een rol niet mag, blijft dicht ook al staat de werkruimte in de lijst.
+- **Mappen per werkruimte worden afgedwongen.** Heeft een werkruimte van de rol een bron- of bestemmingsmap, dan weigert het dashboard een ingest die daarbuiten valt ("Deze rol mag niet in … werken. Kies een werkruimte van je rol of vraag een beheerder om die map toe te voegen."). Rollen zonder eigen mappen merken niets van deze grens.
+- Elke wijziging komt in het logboek: *werkruimte toevoegen*, *werkruimte-rollen wijzigen* en *werkruimte verwijderen*, met naam en rollen erbij.
+- `WerdensMediaIngestDashboard.exe --werkruimtes` toont de hele indeling (naam, soort, rollen, mappen) zonder het venster te openen.
+
 ## 0.9.7 — elke rol in beeld, en de weigering in het logboek
 
 - **De schermafdrukronde legt nu alle rollen vast**: beheerder, operator, controleur en kijker, plus het logboek met een geweigerde beheerdersactie. Zo is te zien — en te controleren — wat een account zonder beheerdersrechten wel en niet te zien krijgt.

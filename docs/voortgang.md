@@ -7,8 +7,8 @@ software zit staat op af; twijfel telt als open.
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
 - Af: **71**.
-- Gedeeltelijk: **0**.
-- Open: **577**.
+- Gedeeltelijk: **2**.
+- Open: **575**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -90,6 +90,8 @@ software zit staat op af; twijfel telt als open.
 
 ## Gedeeltelijk af
 
+- **Eigen rollen samenstellen** (50-boek 25) — eigen werkruimtes per rol: een beheerder maakt in het scherm Gebruikers een werkruimte (naam, soort scherm, en bij innemen een bron- en bestemmingsmap), vinkt aan welke rollen hem mogen gebruiken en ziet het resultaat meteen in de navigatie; de vaste rechtensets van de vier rollen zelf zijn nog niet los samen te stellen
+- **Rechten per productie** (50-boek 31) — mappen per werkruimte worden afgedwongen: hoort er een bron- of bestemmingsmap bij een werkruimte van de rol, dan weigert het dashboard een ingest buiten die mappen (`Store.mag_pad`); de uploadbevoegdheid zelf is nog rolbreed en niet per productie te beperken
 
 ## Als eerste aan de beurt
 
@@ -118,9 +120,9 @@ software zit staat op af; twijfel telt als open.
 | 22 | Uploadbewijs per bestand | open |
 | 23 | Cloudmap per klant | af |
 | 24 | Netwerkshare als bestemming | open |
-| 25 | Eigen rollen samenstellen | open |
+| 25 | Eigen rollen samenstellen | gedeeltelijk |
 | 30 | Productietoewijzing per gebruiker | open |
-| 31 | Rechten per productie | open |
+| 31 | Rechten per productie | gedeeltelijk |
 | 32 | Afleverbewijs als PDF | af |
 | 33 | Hashlijst als CSV | af |
 | 34 | Schermafdruk in het rapport | af |
