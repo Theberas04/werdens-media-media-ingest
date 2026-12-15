@@ -1,0 +1,112 @@
+"""Tests voor het afleverbewijs (PDF), de hashlijst (CSV) en het schermafbeeld in het bewijs."""
+from __future__ import annotations
+
+import csv
+import tempfile
+import unittest
+from pathlib import Path
+
+import werdens_media_ingest as ingest
+from delivery_report import bewijs_bij_ingest, hashlijst_csv
+
+try:
+    import PIL  # noqa: F401
+
+    HEEFT_PILLOW = True
+except Exception:  # pragma: no cover - hangt van de omgeving af
+    HEEFT_PILLOW = False
+
+
+def maak_ingest(root: Path) -> dict:
+    bron = root / "card"
+    bron.mkdir()
+    for naam, grootte in (("clip01.mov", 400_000), ("clip02.mov", 250_000)):
+        (bron / naam).write_bytes(b"beeld" * (grootte // 5))
+    a, b = root / "a", root / "b"
+    a.mkdir()
+    b.mkdir()
+    return ingest.ingest_card(bron, [a, b], "CAM-A-001", "Bruiloft Van Dijk", health_check=False)
+
+
+class HashlijstTests(unittest.TestCase):
+    def test_csv_bevat_alle_bestanden_en_de_kolommen(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            resultaat = maak_ingest(root)
+            pad = hashlijst_csv(resultaat, root / "uit" / "hashlijst.csv")
+            ruw = pad.read_bytes()
+            self.assertTrue(ruw.startswith(b"\xef\xbb\xbf"), "Excel opent UTF-8 met BOM het beste")
+            regels = list(csv.DictReader(pad.read_text(encoding="utf-8-sig").splitlines(),
+                                         delimiter=";"))
+            self.assertEqual(len(regels), resultaat["file_count"])
+            self.assertEqual({regel["bestand"] for regel in regels}, {"clip01.mov", "clip02.mov"})
+            for regel in regels:
+                self.assertEqual(regel["kaart_id"], "CAM-A-001")
+                self.assertEqual(len(regel["sha256"]), 64)
+                self.assertEqual(regel["status"], "gecontroleerd")
+
+    def test_csv_markeert_mislukte_bestanden(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            resultaat = maak_ingest(root)
+            resultaat["failed_files"] = [{"path": "kapot.mov", "reason": "kaart viel weg"}]
+            pad = hashlijst_csv(resultaat, root / "hashlijst.csv")
+            inhoud = pad.read_text(encoding="utf-8-sig")
+            self.assertIn("kapot.mov", inhoud)
+            self.assertIn("mislukt", inhoud)
+
+
+class AfleverbewijsTests(unittest.TestCase):
+    def test_pdf_is_geldig_en_bevat_de_gegevens(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            resultaat = maak_ingest(root)
+            pad = bewijs_bij_ingest(resultaat, root / "bewijs", ontvanger="Familie Van Dijk")
+            pdf = Path(pad["pdf"]).read_bytes()
+            self.assertTrue(pdf.startswith(b"%PDF-1.4"))
+            self.assertTrue(pdf.rstrip().endswith(b"%%EOF"))
+            paginas = pdf.count(b"/Type /Page") - pdf.count(b"/Type /Pages")
+            self.assertGreaterEqual(paginas, 2)
+            for verwacht in (b"CAM-A-001", b"clip01.mov", b"Handtekening ontvanger",
+                             b"Familie Van Dijk", b"SHA-256"):
+                self.assertIn(verwacht, pdf)
+            self.assertTrue(Path(pad["csv"]).is_file())
+
+    def test_bewijs_noemt_waarschuwingen_en_onvolledige_lezingen(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            resultaat = maak_ingest(root)
+            resultaat["warnings"] = ["Trage kaart gemeten: 12.0 MB/s."]
+            resultaat["failed_files"] = [{"path": "kapot.mov", "reason": "leesfout"}]
+            pad = bewijs_bij_ingest(resultaat, root / "bewijs")
+            pdf = Path(pad["pdf"]).read_bytes()
+            self.assertIn("Trage kaart".encode("latin-1"), pdf)
+            self.assertIn(b"kapot.mov", pdf)
+
+    def test_zonder_afbeelding_blijft_het_bewijs_kloppen(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            resultaat = maak_ingest(root)
+            ontbrekend = root / "bestaat-niet.png"
+            pad = bewijs_bij_ingest(resultaat, root / "bewijs", schermafdruk=ontbrekend)
+            pdf = Path(pad["pdf"]).read_bytes()
+            self.assertIn(b"kon niet in dit bewijs worden opgenomen", pdf)
+
+    @unittest.skipUnless(HEEFT_PILLOW, "Pillow is hier niet geinstalleerd")
+    def test_schermafdruk_komt_in_het_bewijs(self):
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            resultaat = maak_ingest(root)
+            beeld = root / "resultaat.png"
+            Image.new("RGB", (640, 400), (28, 92, 92)).save(beeld)
+            pad = bewijs_bij_ingest(resultaat, root / "bewijs", schermafdruk=beeld)
+            pdf = Path(pad["pdf"]).read_bytes()
+            self.assertIn(b"/Subtype /Image", pdf)
+            self.assertIn(b"DCTDecode", pdf)
+            self.assertNotIn(b"kon niet in dit bewijs worden opgenomen", pdf)
+
+
+if __name__ == "__main__":
+    unittest.main()

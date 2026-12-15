@@ -182,6 +182,30 @@ class AccountsStore:
     def audit_log(self) -> list[dict]:
         return list(self.data["audit"])
 
+    def audit_filtered(self, *, actor: str = "", action: str = "", target: str = "",
+                       vanaf: str = "", tot: str = "", limit: int | None = None) -> list[dict]:
+        """Zoek in het logboek op gebruiker, actie, doel en datum.
+
+        De filters zijn stukjes tekst en worden zonder verschil in hoofdletters
+        vergeleken; ``vanaf`` en ``tot`` zijn datums als JJJJ-MM-DD en werken op
+        de UTC-tijd van de regel. Zonder filters komt het hele logboek terug, met
+        ``limit`` alleen de laatste regels.
+        """
+        regels = self.audit_log()
+        if actor:
+            regels = [r for r in regels if actor.lower() in str(r.get("actor", "")).lower()]
+        if action:
+            regels = [r for r in regels if action.lower() in str(r.get("action", "")).lower()]
+        if target:
+            regels = [r for r in regels if target.lower() in str(r.get("target", "")).lower()]
+        if vanaf:
+            regels = [r for r in regels if str(r.get("utc", ""))[:10] >= vanaf]
+        if tot:
+            regels = [r for r in regels if str(r.get("utc", ""))[:10] <= tot]
+        if limit is not None and limit >= 0:
+            regels = regels[-limit:]
+        return regels
+
     def _log(self, actor: str, action: str, target: str = "", result: str = "ok") -> None:
         self.data["audit"].append({
             "utc": utc_now().isoformat(timespec="seconds"),

@@ -5,6 +5,7 @@ import os
 import queue
 import subprocess
 import sys
+import tempfile
 import threading
 from pathlib import Path
 
@@ -17,6 +18,9 @@ except ImportError:  # Keep the ingest core and contract tests importable withou
 
 from accounts import allowed_views, can, role_label
 from app_settings import SettingsStore
+from delivery_report import bewijs_bij_ingest
+from history import bewaar_ingest, week_samenvatting
+from notifications import Melder
 from onedrive import STATUS_MISLUKT, STATUS_VOLTOOID, STATUS_WACHTEND, UploadError, UploadQueue
 from werdens_media_ingest import ingest_card, ruimte_prognose_opdracht, verify_manifest
 
@@ -307,6 +311,15 @@ class MediaIngestDashboard:
 
         grid = tk.Frame(self.page, bg=COLORS["background"])
         grid.pack(fill="x", padx=30, pady=(4, 18))
+        week = self._card(self.page, padx=20, pady=16)
+        week.pack(fill="x", padx=38, pady=(0, 12))
+        tk.Label(week, text="DEZE WEEK", bg=COLORS["surface"], fg=COLORS["accent_dark"],
+                 font=("Segoe UI", 8, "bold")).pack(anchor="w")
+        self.week_tekst = tk.Label(week, text=self._weekoverzicht_tekst(), bg=COLORS["surface"],
+                                   fg=COLORS["text"], font=("Segoe UI", 10),
+                                   wraplength=760, justify="left")
+        self.week_tekst.pack(anchor="w", pady=(6, 8))
+        self._secondary_button(week, "Weekoverzicht vernieuwen", self._ververs_weekoverzicht).pack(anchor="w")
         grid.grid_columnconfigure(0, weight=1, uniform="features")
         grid.grid_columnconfigure(1, weight=1, uniform="features")
         kaarten = [
@@ -421,6 +434,9 @@ class MediaIngestDashboard:
         self.pauze_button.pack(side="left", padx=(10, 0))
         self.stop_button = self._secondary_button(actions, "Stoppen", self._stop_ingest)
         self.stop_button.pack(side="left", padx=(10, 0))
+        self.bewijs_button = self._secondary_button(actions, "Afleverbewijs maken",
+                                                    self._maak_afleverbewijs)
+        self.bewijs_button.pack(side="left", padx=(10, 0))
         self.ingest_progress = ttk.Progressbar(actions, mode="indeterminate", length=160,
                                                style="Ingest.Horizontal.TProgressbar")
         self.ingest_progress.pack(side="left", padx=(14, 8))
@@ -515,9 +531,15 @@ class MediaIngestDashboard:
     def _tempo_tekst(self) -> str:
         rust = int(self.settings.get("file_delay_seconds"))
         plafond = int(self.settings.get("max_megabytes_per_second"))
+        stromen = int(self.settings.get("streams"))
+        buffer_mb = int(self.settings.get("buffer_bytes")) / 1024 / 1024
+        volgorde = str(self.settings.get("file_order"))
         vervolg = "aan" if self.settings.get("resume_incomplete") else "uit"
         delen = [f"rust tussen bestanden {rust} s" if rust else "geen rust tussen bestanden",
                  f"plafond {plafond} MB/s" if plafond else "geen doorvoerplafond",
+                 f"{stromen} bestand(en) tegelijk" if stromen > 1 else "één bestand tegelijk",
+                 f"buffer {buffer_mb:g} MB" if buffer_mb else "buffer automatisch",
+                 f"volgorde {volgorde}",
                  f"verdergaan na een onderbreking: {vervolg}"]
         return "Tempo en herstel · " + " · ".join(delen) + " · aan te passen bij Instellingen."
 
@@ -537,6 +559,11 @@ class MediaIngestDashboard:
         self.pauze_button.configure(text="Pauzeren")
         rust = float(self.settings.get("file_delay_seconds"))
         plafond = float(self.settings.get("max_megabytes_per_second")) or None
+        stromen = int(self.settings.get("streams"))
+        buffer_bytes = int(self.settings.get("buffer_bytes")) or None
+        volgorde = str(self.settings.get("file_order"))
+        gezondheid = bool(self.settings.get("check_drive_health"))
+        temperatuurgrens = float(self.settings.get("temperature_limit"))
         # Alles wat met tkinter te maken heeft wordt hier op de hoofddraad gelezen;
         # de taak zelf loopt in een werkdraad en mag geen venster aanraken.
         overslaan = bool(self.skip_system_var.get())
@@ -548,6 +575,11 @@ class MediaIngestDashboard:
                                 skip_system_files=overslaan,
                                 file_delay_seconds=rust,
                                 max_megabytes_per_second=plafond,
+                                streams=stromen,
+                                buffer_bytes=buffer_bytes,
+                                order=volgorde,
+                                health_check=gezondheid,
+                                temperature_limit=temperatuurgrens,
                                 resume=hervatten,
                                 pause_event=pause_event,
                                 cancel_event=cancel_event),
@@ -565,6 +597,151 @@ class MediaIngestDashboard:
                                              skip_system_files=overslaan),
             job_type="ruimte",
         )
+
+    def _bewijs_map(self) -> Path | None:
+        """Waar het afleverbewijs terechtkomt: de ingestelde map, anders de eerste bestemming."""
+        ingesteld = str(self.settings.get("delivery_folder") or "").strip()
+        if ingesteld:
+            pad = Path(ingesteld).expanduser()
+            if pad.is_dir():
+                return pad
+        if self.last_ingest:
+            doelen = self.last_ingest.get("destinations") or []
+            if doelen:
+                return Path(str(doelen[0]))
+        return None
+
+    def _vang_schermafdruk(self) -> Path | None:
+        """Leg het dashboard vast als JPEG. Lukt dat niet, dan komt het bewijs zonder beeld."""
+        try:
+            from PIL import ImageGrab
+        except Exception:
+            return None
+        try:
+            self.root.update_idletasks()
+            x, y = self.root.winfo_rootx(), self.root.winfo_rooty()
+            breedte, hoogte = self.root.winfo_width(), self.root.winfo_height()
+            beeld = ImageGrab.grab(bbox=(x, y, x + breedte, y + hoogte))
+            pad = Path(tempfile.gettempdir()) / "werdens-media-resultaat.jpg"
+            beeld.convert("RGB").save(pad, format="JPEG", quality=88)
+            return pad
+        except Exception:
+            return None
+
+    def _schrijf_bewijs(self, resultaat: dict) -> dict | None:
+        doel = self._bewijs_map()
+        if doel is None:
+            return None
+        schermafdruk = self._vang_schermafdruk() if self.settings.get("delivery_screenshot") else None
+        return bewijs_bij_ingest(resultaat, doel, schermafdruk=schermafdruk,
+                                 ontvanger=str(self.settings.get("delivery_to") or ""))
+
+    def _toon_bewijspaden(self, uitkomst: dict) -> None:
+        widget = getattr(self.ingest_result, "text_widget", None)
+        regel = (f"\n\nAfleverbewijs: {uitkomst['pdf']}\nHashlijst: {uitkomst['csv']}")
+        self.ingest_result_text += regel
+        if widget is not None:
+            widget.configure(state="normal")
+            widget.insert("end", regel)
+            widget.configure(state="disabled")
+            widget.see("end")
+
+    def _schrijf_bewijs_indien_gevraagd(self, resultaat: dict) -> None:
+        if not self.settings.get("write_delivery_report"):
+            return
+        try:
+            uitkomst = self._schrijf_bewijs(resultaat)
+        except Exception as fout:
+            self.status_var.set(f"Het afleverbewijs kon niet worden gemaakt: {fout}")
+            return
+        if uitkomst is not None:
+            self._toon_bewijspaden(uitkomst)
+
+    def _weekoverzicht_tekst(self) -> str:
+        """Korte tekst van het weekoverzicht voor het overzichtsscherm."""
+        overzicht = self.weekoverzicht()
+        periode = overzicht["periode"]
+        return (f"{periode['vanaf']} tot {periode['tot']} · {overzicht['cards']} kaart(en) · "
+                f"{overzicht['files']} bestand(en) · {overzicht['terabytes']:.2f} TB verwerkt · "
+                f"{overzicht['failed_ingests']} mislukte ingest(s) · "
+                f"{overzicht['failed_uploads']} mislukte upload(s)"
+                + (f" · meeste werk: {next(iter(overzicht['productions']))}"
+                   if overzicht["productions"] else ""))
+
+    def _ververs_weekoverzicht(self):
+        if getattr(self, "week_tekst", None) is not None:
+            self.week_tekst.configure(text=self._weekoverzicht_tekst())
+
+    def _melder(self) -> Melder:
+        return Melder(self.settings)
+
+    def _meld_uitkomst(self, uitkomst: dict) -> None:
+        if uitkomst.get("verstuurd"):
+            self.status_var.set("Melding verstuurd naar de dienstdoende persoon")
+        else:
+            self.status_var.set(f"Melding niet verstuurd: {uitkomst.get('fout', 'onbekende reden')}")
+
+    def _verwerk_geschiedenis(self, resultaat: dict) -> None:
+        """Leg de ingest vast in de geschiedenis en meld het als er iets misging."""
+        try:
+            bewaar_ingest(resultaat)
+        except Exception as fout:
+            self.status_var.set(f"De geschiedenis kon niet worden bijgewerkt: {fout}")
+            return
+        fouten = resultaat.get("failed_files") or []
+        if not fouten or not self.settings.get("notify_on_failure"):
+            return
+        melder = self._melder()
+        if not melder.actief():
+            return
+        uitkomst = melder.meld_ingest_met_fouten(
+            kaart=str(resultaat.get("card_id") or ""), productie=str(resultaat.get("shoot") or ""),
+            bestanden=int(resultaat.get("file_count") or 0), fouten=len(fouten),
+            details=", ".join(str(item.get("path")) for item in fouten[:5]))
+        self._meld_uitkomst(uitkomst)
+
+    def _meld_mislukte_controle(self, payload: dict) -> None:
+        if not self.settings.get("notify_on_failure"):
+            return
+        melder = self._melder()
+        if not melder.actief():
+            return
+        details = (f"Ontbreekt: {len(payload.get('missing_files') or [])}, "
+                   f"gewijzigd: {len(payload.get('modified_files') or [])}, "
+                   f"extra: {len(payload.get('extra_files') or [])}.")
+        uitkomst = melder.meld_mislukte_controle(
+            kaart=str(payload.get("card_id") or "onbekend"),
+            productie=str(payload.get("shoot") or "onbekend"), details=details)
+        self._meld_uitkomst(uitkomst)
+
+    def weekoverzicht(self, dagen: int = 7) -> dict:
+        """Het weekoverzicht uit de geschiedenis, met de mislukte uploads erbij."""
+        uploads: list[dict] = []
+        if self.queue is not None:
+            try:
+                uploads = list(self.queue.jobs())
+            except Exception:
+                uploads = []
+        return week_samenvatting(dagen=dagen, uploads=uploads)
+
+    def _maak_afleverbewijs(self):
+        if not self.last_ingest:
+            self._show_warning("Er is nog geen ingest om een afleverbewijs van te maken.")
+            return
+        if self._bewijs_map() is None:
+            self._show_warning("Vul bij Instellingen een map in waar het bewijs moet komen te staan.")
+            return
+        try:
+            uitkomst = self._schrijf_bewijs(self.last_ingest)
+        except Exception as fout:
+            self._show_warning(f"Het afleverbewijs kon niet worden gemaakt: {fout}")
+            return
+        if uitkomst is None:
+            self._show_warning("Geen map gevonden voor het afleverbewijs.")
+            return
+        self._toon_bewijspaden(uitkomst)
+        self.status_var.set("Afleverbewijs en hashlijst gemaakt")
+        self.status_label.configure(bg=COLORS["success_pale"], fg=COLORS["success"])
 
     def _toggle_pauze(self):
         if self.pause_event.is_set():
@@ -694,6 +871,8 @@ class MediaIngestDashboard:
             self.status_label.configure(bg=COLORS["success_pale"], fg=COLORS["success"])
             self.last_ingest = payload
             self._queue_after_ingest(payload)
+            self._schrijf_bewijs_indien_gevraagd(payload)
+            self._verwerk_geschiedenis(payload)
         elif job_type == "ruimte":
             regels = "\n".join(
                 f"• {item['destination']} — vrij {_grootte(item['free_bytes'])}"
@@ -744,6 +923,7 @@ class MediaIngestDashboard:
             )
             self.status_var.set("Afwijkingen gevonden — controleer de kopie")
             self.status_label.configure(bg=COLORS["warning_pale"], fg=COLORS["warning"])
+            self._meld_mislukte_controle(payload)
         self._apply_busy_state()
         if self.current_view == "ingest" and hasattr(self, "ingest_result"):
             self._set_box_text(self.ingest_result, self.ingest_result_text)
@@ -980,6 +1160,24 @@ class MediaIngestDashboard:
                                             value=int(self.settings.get("file_delay_seconds"))),
             "max_megabytes_per_second": tk.IntVar(
                 master=self.root, value=int(self.settings.get("max_megabytes_per_second"))),
+            "streams": tk.IntVar(master=self.root, value=int(self.settings.get("streams"))),
+            "buffer_mb": tk.IntVar(
+                master=self.root, value=int(int(self.settings.get("buffer_bytes")) / 1024 / 1024)),
+            "file_order": tk.StringVar(master=self.root, value=str(self.settings.get("file_order"))),
+            "temperature_limit": tk.IntVar(master=self.root,
+                                           value=int(self.settings.get("temperature_limit"))),
+            "delivery_folder": tk.StringVar(master=self.root,
+                                            value=str(self.settings.get("delivery_folder"))),
+            "delivery_to": tk.StringVar(master=self.root, value=str(self.settings.get("delivery_to"))),
+            "notify_method": tk.StringVar(master=self.root, value=str(self.settings.get("notify_method"))),
+            "notify_webhook_url": tk.StringVar(master=self.root,
+                                               value=str(self.settings.get("notify_webhook_url"))),
+            "notify_sms_apikey": tk.StringVar(master=self.root,
+                                              value=str(self.settings.get("notify_sms_apikey"))),
+            "notify_sms_sender": tk.StringVar(master=self.root,
+                                              value=str(self.settings.get("notify_sms_sender"))),
+            "notify_sms_to": tk.StringVar(master=self.root,
+                                          value=str(self.settings.get("notify_sms_to"))),
         }
         tk.Entry(rij, textvariable=self.instelling_vars["onedrive_root"], relief="solid", bd=1,
                  bg=COLORS["surface"], fg=COLORS["text"], font=("Segoe UI", 9)).pack(
@@ -998,11 +1196,23 @@ class MediaIngestDashboard:
                 master=self.root, value=bool(self.settings.get("skip_system_files"))),
             "resume_incomplete": tk.BooleanVar(
                 master=self.root, value=bool(self.settings.get("resume_incomplete"))),
+            "check_drive_health": tk.BooleanVar(
+                master=self.root, value=bool(self.settings.get("check_drive_health"))),
+            "write_delivery_report": tk.BooleanVar(
+                master=self.root, value=bool(self.settings.get("write_delivery_report"))),
+            "delivery_screenshot": tk.BooleanVar(
+                master=self.root, value=bool(self.settings.get("delivery_screenshot"))),
+            "notify_on_failure": tk.BooleanVar(
+                master=self.root, value=bool(self.settings.get("notify_on_failure"))),
         }
         for sleutel, tekst in (("auto_upload", "Na een geslaagde ingest automatisch uploaden naar OneDrive"),
                                ("require_ingest_confirmation", "Bij elke ingest een bevestiging vragen"),
                                ("upload_only_when_online", "Alleen uploaden als er internet is"),
                                ("skip_system_files", "Systeembestanden, thumbnails en tijdelijke bestanden overslaan"),
+                               ("check_drive_health", "Bestemmingsschijven controleren en tijdens de ingest op temperatuur volgen"),
+                               ("write_delivery_report", "Na elke ingest automatisch een afleverbewijs (PDF) en hashlijst (CSV) maken"),
+                               ("delivery_screenshot", "De schermafdruk van het resultaat in het afleverbewijs zetten"),
+                               ("notify_on_failure", "Melden wanneer een controle of ingest mislukt"),
                                ("resume_incomplete", "Na een onderbreking verdergaan waar de ingest gebleven was")):
             tk.Checkbutton(kaart, text=tekst, variable=self.instelling_checks[sleutel],
                            bg=COLORS["surface"], activebackground=COLORS["surface"], fg=COLORS["text"],
@@ -1031,6 +1241,72 @@ class MediaIngestDashboard:
         tk.Spinbox(tempo, from_=0, to=20000, width=6,
                    textvariable=self.instelling_vars["max_megabytes_per_second"],
                    relief="solid", bd=1, font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
+
+        stromen = tk.Frame(kaart, bg=COLORS["surface"])
+        stromen.pack(fill="x", pady=(14, 0))
+        tk.Label(stromen, text="Bestanden tegelijk", bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Spinbox(stromen, from_=1, to=8, width=4, textvariable=self.instelling_vars["streams"],
+                   relief="solid", bd=1, font=("Segoe UI", 9)).pack(side="left", padx=(8, 20))
+        tk.Label(stromen, text="Buffergrootte (MB, 0 = automatisch)", bg=COLORS["surface"],
+                 fg=COLORS["text"], font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Spinbox(stromen, from_=0, to=64, width=4, textvariable=self.instelling_vars["buffer_mb"],
+                   relief="solid", bd=1, font=("Segoe UI", 9)).pack(side="left", padx=(8, 20))
+        tk.Label(stromen, text="Bestandsvolgorde", bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.OptionMenu(stromen, self.instelling_vars["file_order"],
+                      "klein-eerst", "groot-eerst", "map").pack(side="left", padx=(8, 0))
+
+        warm = tk.Frame(kaart, bg=COLORS["surface"])
+        warm.pack(fill="x", pady=(14, 0))
+        tk.Label(warm, text="Waarschuwen vanaf schijftemperatuur (°C)", bg=COLORS["surface"],
+                 fg=COLORS["text"], font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Spinbox(warm, from_=30, to=80, width=4, textvariable=self.instelling_vars["temperature_limit"],
+                   relief="solid", bd=1, font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
+
+        self._text_row(kaart, "Map voor afleverbewijs en hashlijst",
+                       self.instelling_vars["delivery_folder"])
+        self._text_row(kaart, "Naam ontvanger op het bewijs", self.instelling_vars["delivery_to"])
+
+        meldingen = tk.Frame(kaart, bg=COLORS["surface"])
+        meldingen.pack(fill="x", pady=(14, 0))
+        tk.Label(meldingen, text="Melden bij een mislukte controle", bg=COLORS["surface"],
+                 fg=COLORS["text"], font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.OptionMenu(meldingen, self.instelling_vars["notify_method"],
+                      "uit", "webhook", "sms").pack(side="left", padx=(8, 16))
+        tk.Label(meldingen, text="Webhook-adres", bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Entry(meldingen, textvariable=self.instelling_vars["notify_webhook_url"], width=40,
+                 relief="solid", bd=1, bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
+        sms = tk.Frame(kaart, bg=COLORS["surface"])
+        sms.pack(fill="x", pady=(10, 0))
+        tk.Label(sms, text="CheapConnect-sleutel", bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Entry(sms, textvariable=self.instelling_vars["notify_sms_apikey"], width=24, show="•",
+                 relief="solid", bd=1, bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9)).pack(side="left", padx=(8, 12))
+        tk.Label(sms, text="Afzender", bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Entry(sms, textvariable=self.instelling_vars["notify_sms_sender"], width=14,
+                 relief="solid", bd=1, bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9)).pack(side="left", padx=(8, 12))
+        tk.Label(sms, text="Mobiel nummer", bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Entry(sms, textvariable=self.instelling_vars["notify_sms_to"], width=16,
+                 relief="solid", bd=1, bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
+        tk.Label(kaart, text="Bij sms gaat de melding via CheapConnect (een paar cent per bericht). "
+                             "De sleutel staat alleen in de gegevensmap van deze machine, niet in het "
+                             "programma of de repository.",
+                 bg=COLORS["surface"], fg=COLORS["muted"], font=("Segoe UI", 8),
+                 wraplength=620, justify="left").pack(anchor="w", pady=(8, 0))
+
+        tk.Label(kaart, text="Met meerdere bestanden tegelijk gaat de ingest sneller; klein-eerst zet "
+                             "eerst de kleine bestanden klaar, zodat een preview in de montage snel "
+                             "compleet is terwijl de grote bestanden nog lopen.",
+                 bg=COLORS["surface"], fg=COLORS["muted"], font=("Segoe UI", 8),
+                 wraplength=620, justify="left").pack(anchor="w", pady=(8, 0))
 
         self._primary_button(kaart, "Instellingen bewaren", self._bewaar_instellingen).pack(anchor="w", pady=(18, 0))
         self.settings_melding = tk.Label(kaart, text="", bg=COLORS["surface"], fg=COLORS["muted"],
@@ -1061,6 +1337,17 @@ class MediaIngestDashboard:
                 check_interval_seconds=int(self.instelling_vars["check_interval_seconds"].get()),
                 file_delay_seconds=int(self.instelling_vars["file_delay_seconds"].get()),
                 max_megabytes_per_second=int(self.instelling_vars["max_megabytes_per_second"].get()),
+                streams=int(self.instelling_vars["streams"].get()),
+                buffer_bytes=int(self.instelling_vars["buffer_mb"].get()) * 1024 * 1024,
+                file_order=self.instelling_vars["file_order"].get().strip(),
+                temperature_limit=int(self.instelling_vars["temperature_limit"].get()),
+                delivery_folder=self.instelling_vars["delivery_folder"].get().strip(),
+                delivery_to=self.instelling_vars["delivery_to"].get().strip(),
+                notify_method=self.instelling_vars["notify_method"].get().strip(),
+                notify_webhook_url=self.instelling_vars["notify_webhook_url"].get().strip(),
+                notify_sms_apikey=self.instelling_vars["notify_sms_apikey"].get().strip(),
+                notify_sms_sender=self.instelling_vars["notify_sms_sender"].get().strip(),
+                notify_sms_to=self.instelling_vars["notify_sms_to"].get().strip(),
                 **{sleutel: var.get() for sleutel, var in self.instelling_checks.items()},
             )
         except (ValueError, KeyError) as fout:
@@ -1276,23 +1563,71 @@ class MediaIngestDashboard:
     # ---------- logboek ----------
 
     def _render_audit(self):
-        self._section("Logboek", "Wie deed wat, wanneer en met welk resultaat. Alleen een beheerder ziet dit scherm.")
+        self._section("Logboek", "Wie deed wat, wanneer en met welk resultaat. Filter op gebruiker, "
+                                 "kaart, productie, actie en datum. Alleen een beheerder ziet dit scherm.")
         kaart = self._card(self.page, padx=22, pady=18)
         kaart.pack(fill="x", padx=38, pady=(0, 12))
         if self.store is None:
             tk.Label(kaart, text="Geen logboek beschikbaar.", bg=COLORS["surface"],
                      fg=COLORS["muted"], font=("Segoe UI", 9)).pack(anchor="w")
             return
+        if getattr(self, "audit_filters", None) is None:
+            self.audit_filters = {
+                "actor": tk.StringVar(master=self.root),
+                "target": tk.StringVar(master=self.root),
+                "action": tk.StringVar(master=self.root),
+                "vanaf": tk.StringVar(master=self.root),
+                "tot": tk.StringVar(master=self.root),
+            }
+        zoek = tk.Frame(kaart, bg=COLORS["surface"])
+        zoek.pack(fill="x", pady=(0, 8))
+        for sleutel, label, breedte in (("actor", "Gebruiker", 14),
+                                        ("target", "Kaart of productie", 20),
+                                        ("action", "Actie", 16),
+                                        ("vanaf", "Vanaf (jjjj-mm-dd)", 12),
+                                        ("tot", "Tot (jjjj-mm-dd)", 12)):
+            tk.Label(zoek, text=label, bg=COLORS["surface"], fg=COLORS["muted"],
+                     font=("Segoe UI", 8, "bold")).pack(side="left", padx=(0 if sleutel == "actor" else 10, 4))
+            tk.Entry(zoek, textvariable=self.audit_filters[sleutel], width=breedte, relief="solid", bd=1,
+                     bg=COLORS["surface"], fg=COLORS["text"], font=("Segoe UI", 9)).pack(side="left")
+        knoppen = tk.Frame(kaart, bg=COLORS["surface"])
+        knoppen.pack(fill="x", pady=(0, 10))
+        self._primary_button(knoppen, "Zoeken", self._toon_logboek).pack(side="left")
+        self._secondary_button(knoppen, "Filters wissen", self._wis_logboekfilters).pack(side="left", padx=(8, 0))
+        self._secondary_button(knoppen, "Vernieuwen", self._render_audit).pack(side="left", padx=(8, 0))
+        self.audit_teller = tk.Label(knoppen, text="", bg=COLORS["surface"], fg=COLORS["muted"],
+                                     font=("Segoe UI", 9))
+        self.audit_teller.pack(side="left", padx=(12, 0))
         self.audit_box = tk.Text(kaart, height=18, bg=COLORS["surface"], fg=COLORS["text"],
                                  relief="solid", bd=1, padx=12, pady=10,
                                  font=("DejaVu Sans Mono", 9), wrap="none")
         self.audit_box.pack(fill="x")
-        regels = [f"{'TIJD':<21}{'WIE':<18}{'ACTIE':<30}{'DOEL':<26}RESULTAAT"]
-        for regel in self.store.audit_log()[-200:]:
-            regels.append(f"{regel['utc'][:19]:<21}{regel['actor'][:17]:<18}{regel['action'][:29]:<30}"
+        self._toon_logboek()
+
+    def _toon_logboek(self):
+        """Vul het logboek met de regels die bij de filters passen."""
+        if self.store is None or getattr(self, "audit_box", None) is None:
+            return
+        filters = {sleutel: var.get().strip() for sleutel, var in self.audit_filters.items()}
+        regels = self.store.audit_filtered(actor=filters["actor"], action=filters["action"],
+                                          target=filters["target"], vanaf=filters["vanaf"],
+                                          tot=filters["tot"])
+        totaal = len(self.store.audit_log())
+        inhoud = [f"{'TIJD':<21}{'WIE':<18}{'ACTIE':<30}{'DOEL':<26}RESULTAAT"]
+        for regel in regels[-400:]:
+            inhoud.append(f"{regel['utc'][:19]:<21}{regel['actor'][:17]:<18}{regel['action'][:29]:<30}"
                           f"{regel['target'][:25]:<26}{regel['result']}")
-        self._set_box_text(self.audit_box, "\n".join(regels))
-        self._secondary_button(kaart, "Vernieuwen", self._render_audit).pack(anchor="w", pady=(12, 0))
+        if not regels:
+            inhoud.append("Geen regels die bij deze filters passen.")
+        self._set_box_text(self.audit_box, "\n".join(inhoud))
+        actief = any(filters.values())
+        self.audit_teller.configure(
+            text=(f"{len(regels)} van {totaal} regels" + (" (gefilterd)" if actief else "")))
+
+    def _wis_logboekfilters(self):
+        for var in getattr(self, "audit_filters", {}).values():
+            var.set("")
+        self._toon_logboek()
 
     def _request_logout(self):
         if self.busy:

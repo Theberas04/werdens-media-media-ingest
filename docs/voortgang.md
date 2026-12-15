@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **12**.
-- Gedeeltelijk: **12**.
-- Open: **624**.
+- Af: **25**.
+- Gedeeltelijk: **11**.
+- Open: **612**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -18,22 +18,34 @@ software zit staat op af; twijfel telt als open.
 
 - **Leesfoutenrapport** (50-boek 2) — leesfoutenrapport per bestand; de rest wordt wel overgezet en gecontroleerd
 - **Bestandsfilters en uitsluitlijsten** (50-boek 4) — systeembestanden, thumbnails en tijdelijke bestanden worden overgeslagen, met eigen patronen
+- **Voorrang voor kleine bestanden** (50-boek 8) — klein-eerst staat standaard aan, zodat een preview in de montage snel compleet is; ook groot-eerst en de volgorde van de kaart kunnen
 - **Onderbrekingspunt** (50-boek 9) — onderbrekingspunt met journaal per bestemming; opnieuw starten gaat verder
 - **Rustiger kopiëren** (50-boek 10) — rust tussen bestanden en een doorvoerplafond in MB/s
+- **SMART-controle vooraf** (50-boek 11) — schijfcontrole vóór de ingest: gezondheid, slijtage, draaiuren en temperatuur, met een waarschuwing en vervangingsadvies
 - **Ruimteprognose** (50-boek 17) — ruimteprognose per bestemming, ook los te bekijken zonder te kopiëren
+- **Afleverbewijs als PDF** (50-boek 32) — afleverbewijs als PDF met kaart, productie, bestemmingen, controlelijst en een veld voor de handtekening
+- **Hashlijst als CSV** (50-boek 33) — hashlijst als CSV per draaidag (puntkomma en UTF-8 met BOM, zodat Excel het direct goed opent)
+- **Schermafdruk in het rapport** (50-boek 34) — het resultaatscherm wordt als afbeelding in het afleverbewijs gezet; lukt dat niet, dan staat dat er met de reden
+- **Doorzoekbaar logboek** (50-boek 35) — logboek met filters op gebruiker, actie, kaart of productie en op periode, met een teller van het aantal getoonde regels
+- **Melding bij een mislukte controle** (50-boek 36) — melding bij een mislukte controle of een ingest met leesfouten: via een webhook of per sms (CheapConnect), nooit stil
+- **Wekelijkse samenvatting** (50-boek 37) — weekoverzicht uit de ingestgeschiedenis: kaarten, bestanden, verwerkte terabytes, mislukte innames en mislukte uploads
+- **Parallelle stromen** (250-boek 20) — parallelle stromen: een tot acht bestanden tegelijk, instelbaar per machine en met --stromen op de opdrachtregel
+- **Buffergrootte instellen** (250-boek 21) — buffergrootte instelbaar van 64 kB tot 64 MB (0 = automatisch), op de opdrachtregel met --buffer
+- **Temperatuurbewaking** (250-boek 24) — temperatuurbewaking tijdens de ingest met een instelbare grens en een melding per schijf
 - **Pauzeren en doorgaan** (250-boek 25) — pauzeren, doorgaan en stoppen; de tussenstand blijft bewaard
+- **Bestandsvolgorde per grootte** (250-boek 27) — bestandsvolgorde per machine instelbaar: klein-eerst, groot-eerst of de volgorde van de kaart
 - **Vooraf inventariseren** (250-boek 28) — vooraf inventariseren: bestandslijst, totale omvang en ruimteprognose voor het kopiëren
 - **Tussenstand bewaren** (250-boek 29) — tussenstand bewaren in een journaal per bestemming
 - **Trage kaart melden** (250-boek 33) — waarschuwing als de overdracht onder de twintig MB/s blijft
 - **Doorvoerplafond** (250-boek 34) — doorvoerplafond in MB/s
 - **Herstel zonder dataverlies** (250-boek 36) — herstel zonder dataverlies: niets wordt overschreven en de tussenstand blijft staan
+- **Schijfvervanging voorspellen** (250-boek 41) — vervangingsadvies op basis van slijtage, draaiuren, temperatuur en de gezondheidsmelding van het systeem
 - **Ruimte begroten per draaidag** (250-boek 51) — ruimte begroten per draaidag: nodig, vrij en welk deel van de schijf
 
 ## Gedeeltelijk af
 
 - **Duidelijke wachtrijstatus** (50-boek 21) — de wachtrij toont de status per taak; sorteren op leeftijd ontbreekt nog
 - **Cloudmap per klant** (50-boek 23) — de cloudmap is per machine instelbaar, nog niet automatisch per klant, productie en datum
-- **Doorzoekbaar logboek** (50-boek 35) — het logboek is er en is volledig; filteren op gebruiker, kaart, productie en datum ontbreekt
 - **Snelheidsmeting per schijf** (250-boek 23) — doorvoer wordt over de hele ingest gemeten, nog niet per schijf apart
 - **Schrijfcache uitzetten** (250-boek 32) — elke schrijfactie wordt geforceerd naar de schijf, maar er is nog geen schakelaar voor de systeemcache
 - **Bestandsteller** (250-boek 35) — tellers in het resultaat en in de voortgang, nog geen aparte tellerweergave
@@ -46,12 +58,11 @@ software zit staat op af; twijfel telt als open.
 
 ## Als eerste aan de beurt
 
-1. Parallelle stromen en buffergrootte: naar beide bestemmingen tegelijk schrijven (250-boek 20, 21).
-2. Voorrang voor kleine bestanden en volgorde op grootte, zodat een preview snel compleet is (50-boek 8, 250-boek 27).
-3. SMART-controle vooraf en temperatuurbewaking van beide schijven (50-boek 11, 250-boek 24, 41).
-4. Afleverbewijs als PDF en de hashlijst als spreadsheet per draaidag (50-boek 32, 33, 34).
-5. Doorzoekbaar logboek met filters op gebruiker, kaart, productie en datum (50-boek 35).
-6. Melding bij een mislukte controle en de wekelijkse samenvatting (50-boek 36, 37).
+1. Koppeling met de planning: per draaidag automatisch de juiste kaarten en mappen klaarzetten (500-boek 241, 242).
+2. Facturatie en administratie: geleverd werk direct doorgeven aan de boekhouding (500-boek 361, 362).
+3. Klantportaal: de klant laat meekijken zonder software op zijn machine (500-boek 481, 482).
+4. Meerdere talen en valuta voor buitenlandse opdrachten (500-boek 461, 462).
+5. Twee kaartlezers tegelijk: echt meten op de hardware van Tom voordat dit als af geldt (50-boek 12).
 
 ## 50-boek
 
@@ -59,10 +70,10 @@ software zit staat op af; twijfel telt als open.
 | --- | --- | --- |
 | 2 | Leesfoutenrapport | af |
 | 4 | Bestandsfilters en uitsluitlijsten | af |
-| 8 | Voorrang voor kleine bestanden | open |
+| 8 | Voorrang voor kleine bestanden | af |
 | 9 | Onderbrekingspunt | af |
 | 10 | Rustiger kopiëren | af |
-| 11 | SMART-controle vooraf | open |
+| 11 | SMART-controle vooraf | af |
 | 12 | NAS- of serverbestemming | open |
 | 13 | Vooraf mappen aanmaken | open |
 | 14 | Veilig ontkoppelen | open |
@@ -76,12 +87,12 @@ software zit staat op af; twijfel telt als open.
 | 25 | Eigen rollen samenstellen | open |
 | 30 | Productietoewijzing per gebruiker | open |
 | 31 | Rechten per productie | open |
-| 32 | Afleverbewijs als PDF | open |
-| 33 | Hashlijst als CSV | open |
-| 34 | Schermafdruk in het rapport | open |
-| 35 | Doorzoekbaar logboek | gedeeltelijk |
-| 36 | Melding bij een mislukte controle | open |
-| 37 | Wekelijkse samenvatting | open |
+| 32 | Afleverbewijs als PDF | af |
+| 33 | Hashlijst als CSV | af |
+| 34 | Schermafdruk in het rapport | af |
+| 35 | Doorzoekbaar logboek | af |
+| 36 | Melding bij een mislukte controle | af |
+| 37 | Wekelijkse samenvatting | af |
 | 38 | Proxykeuze | open |
 | 39 | Contactsheet per kaart | open |
 | 40 | Geluidscontrole | open |
@@ -109,14 +120,14 @@ software zit staat op af; twijfel telt als open.
 | 13 | Drone- en actioncam-profielen | open |
 | 16 | Cameranaam in de structuur | open |
 | 18 | Opnamelocatie | open |
-| 20 | Parallelle stromen | open |
-| 21 | Buffergrootte instellen | open |
+| 20 | Parallelle stromen | af |
+| 21 | Buffergrootte instellen | af |
 | 22 | Netwerkopslag als eerste kopie | open |
 | 23 | Snelheidsmeting per schijf | gedeeltelijk |
-| 24 | Temperatuurbewaking | open |
+| 24 | Temperatuurbewaking | af |
 | 25 | Pauzeren en doorgaan | af |
 | 26 | Procesprioriteit | open |
-| 27 | Bestandsvolgorde per grootte | open |
+| 27 | Bestandsvolgorde per grootte | af |
 | 28 | Vooraf inventariseren | af |
 | 29 | Tussenstand bewaren | af |
 | 31 | Leespatroon optimaliseren | open |
@@ -126,7 +137,7 @@ software zit staat op af; twijfel telt als open.
 | 35 | Bestandsteller | gedeeltelijk |
 | 36 | Herstel zonder dataverlies | af |
 | 40 | Bewaarbeleid per productie | open |
-| 41 | Schijfvervanging voorspellen | open |
+| 41 | Schijfvervanging voorspellen | af |
 | 42 | Opslaglabel genereren | open |
 | 43 | Mapstructuur per klant | open |
 | 44 | Archiefindex | open |

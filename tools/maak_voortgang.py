@@ -43,12 +43,24 @@ GROEPEN500 = ("A", "B", "C", "D", "E", "F", "G", "H", "J", "K", "L", "M", "O", "
 STATUS: dict[tuple[str, int], tuple[str, str]] = {
     ("50", 2): ("af", "leesfoutenrapport per bestand; de rest wordt wel overgezet en gecontroleerd"),
     ("50", 4): ("af", "systeembestanden, thumbnails en tijdelijke bestanden worden overgeslagen, met eigen patronen"),
+    ("50", 8): ("af", "klein-eerst staat standaard aan, zodat een preview in de montage snel compleet is; ook groot-eerst en de volgorde van de kaart kunnen"),
+    ("50", 11): ("af", "schijfcontrole vóór de ingest: gezondheid, slijtage, draaiuren en temperatuur, met een waarschuwing en vervangingsadvies"),
+    ("50", 32): ("af", "afleverbewijs als PDF met kaart, productie, bestemmingen, controlelijst en een veld voor de handtekening"),
+    ("50", 33): ("af", "hashlijst als CSV per draaidag (puntkomma en UTF-8 met BOM, zodat Excel het direct goed opent)"),
+    ("50", 34): ("af", "het resultaatscherm wordt als afbeelding in het afleverbewijs gezet; lukt dat niet, dan staat dat er met de reden"),
+    ("250", 24): ("af", "temperatuurbewaking tijdens de ingest met een instelbare grens en een melding per schijf"),
+    ("250", 41): ("af", "vervangingsadvies op basis van slijtage, draaiuren, temperatuur en de gezondheidsmelding van het systeem"),
+    ("50", 35): ("af", "logboek met filters op gebruiker, actie, kaart of productie en op periode, met een teller van het aantal getoonde regels"),
+    ("50", 36): ("af", "melding bij een mislukte controle of een ingest met leesfouten: via een webhook of per sms (CheapConnect), nooit stil"),
+    ("50", 37): ("af", "weekoverzicht uit de ingestgeschiedenis: kaarten, bestanden, verwerkte terabytes, mislukte innames en mislukte uploads"),
+    ("250", 20): ("af", "parallelle stromen: een tot acht bestanden tegelijk, instelbaar per machine en met --stromen op de opdrachtregel"),
+    ("250", 21): ("af", "buffergrootte instelbaar van 64 kB tot 64 MB (0 = automatisch), op de opdrachtregel met --buffer"),
+    ("250", 27): ("af", "bestandsvolgorde per machine instelbaar: klein-eerst, groot-eerst of de volgorde van de kaart"),
     ("50", 9): ("af", "onderbrekingspunt met journaal per bestemming; opnieuw starten gaat verder"),
     ("50", 10): ("af", "rust tussen bestanden en een doorvoerplafond in MB/s"),
     ("50", 17): ("af", "ruimteprognose per bestemming, ook los te bekijken zonder te kopiëren"),
     ("50", 21): ("gedeeltelijk", "de wachtrij toont de status per taak; sorteren op leeftijd ontbreekt nog"),
     ("50", 23): ("gedeeltelijk", "de cloudmap is per machine instelbaar, nog niet automatisch per klant, productie en datum"),
-    ("50", 35): ("gedeeltelijk", "het logboek is er en is volledig; filteren op gebruiker, kaart, productie en datum ontbreekt"),
     ("250", 15): ("af", "uitsluitlijsten en eigen filters, inclusief de reden per overgeslagen bestand"),
     ("250", 23): ("gedeeltelijk", "doorvoer wordt over de hele ingest gemeten, nog niet per schijf apart"),
     ("250", 25): ("af", "pauzeren, doorgaan en stoppen; de tussenstand blijft bewaard"),
@@ -69,12 +81,11 @@ STATUS: dict[tuple[str, int], tuple[str, str]] = {
 }
 
 VOLGENDE_BLOK = [
-    "Parallelle stromen en buffergrootte: naar beide bestemmingen tegelijk schrijven (250-boek 20, 21).",
-    "Voorrang voor kleine bestanden en volgorde op grootte, zodat een preview snel compleet is (50-boek 8, 250-boek 27).",
-    "SMART-controle vooraf en temperatuurbewaking van beide schijven (50-boek 11, 250-boek 24, 41).",
-    "Afleverbewijs als PDF en de hashlijst als spreadsheet per draaidag (50-boek 32, 33, 34).",
-    "Doorzoekbaar logboek met filters op gebruiker, kaart, productie en datum (50-boek 35).",
-    "Melding bij een mislukte controle en de wekelijkse samenvatting (50-boek 36, 37).",
+    "Koppeling met de planning: per draaidag automatisch de juiste kaarten en mappen klaarzetten (500-boek 241, 242).",
+    "Facturatie en administratie: geleverd werk direct doorgeven aan de boekhouding (500-boek 361, 362).",
+    "Klantportaal: de klant laat meekijken zonder software op zijn machine (500-boek 481, 482).",
+    "Meerdere talen en valuta voor buitenlandse opdrachten (500-boek 461, 462).",
+    "Twee kaartlezers tegelijk: echt meten op de hardware van Tom voordat dit als af geldt (50-boek 12).",
 ]
 
 

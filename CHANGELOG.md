@@ -1,5 +1,20 @@
 # Wijzigingen
 
+## 0.7.0 — de zes blokken van de voortgangslijst
+
+Alle zes blokken die als eerste op de voortgangslijst stonden zijn gebouwd, met tests per blok.
+
+- **Parallelle stromen en buffergrootte.** Een tot acht bestanden tegelijk kopiëren (`--stromen`), met een instelbare lees- en schrijfbuffer van 64 kB tot 64 MB (`--buffer`, 0 = automatisch). Het tempo-plafond geldt voor het geheel en wordt eerlijk over de stromen verdeeld; de rust tussen bestanden vervalt bij meerdere stromen en dat staat als waarschuwing in het resultaat.
+- **Bestandsvolgorde.** Klein-eerst (standaard, zodat een preview snel compleet is), groot-eerst of de volgorde van de kaart (`--volgorde`), per machine instelbaar.
+- **Schijfcontrole vóór de ingest.** Gezondheid, slijtage, draaiuren, lees- en schrijffouten en temperatuur van beide bestemmingsschijven, met een vervangingsadvies (`nu`, `binnenkort` of `geen`) en een harde melding bij een schijf die op zijn eind loopt. Kan het systeem de cijfers niet geven, dan zegt het resultaat dat eerlijk in plaats van te gokken. `--schijfcontrole` toont het rapport zonder te kopiëren.
+- **Temperatuurbewaking tijdens de ingest**, met een instelbare grens; de hoogste gemeten temperatuur staat in het resultaat en in het afleverbewijs.
+- **Afleverbewijs (PDF) en hashlijst (CSV)** per draaidag: kaart, productie, bestemmingen, het aantal gecontroleerde kopieën, de volledige controlelijst en een veld voor de handtekening van de ontvanger. De PDF wordt zonder extra bibliotheken geschreven en opent in de gewone PDF-lezers; de CSV gebruikt puntkomma's en UTF-8 met BOM zodat Excel het in het Nederlands direct goed opent. `--bewijs MAP` schrijft beide na de ingest.
+- **Het resultaatscherm in het bewijs.** Het dashboard legt het resultaat vast en zet dat beeld in het afleverbewijs; lukt dat niet, dan staat de reden in het bewijs.
+- **Doorzoekbaar logboek.** Filteren op gebruiker, actie, kaart of productie en op periode, met een teller van het aantal getoonde regels.
+- **Melding bij een mislukte controle.** Via een webhook of per sms via CheapConnect (het adres en de velden `apikey`, `from`, `to`, `msg` komen uit hun eigen API). De sleutel staat in de gegevensmap van de machine, niet in het programma. Een melding laten mislukken houdt de ingest nooit tegen; de reden staat in de statusbalk.
+- **Weekoverzicht.** Kaarten, bestanden, verwerkte terabytes, mislukte innames en mislukte uploads over de laatste zeven dagen, in het dashboard en op de opdrachtregel met `--samenvatting`.
+- De voortgangslijst staat nu op **25 opties af, 11 gedeeltelijk, 612 open** van de 648 aangevinkte opties.
+
 ## 0.6.0 — vierde optieboek in de release
 
 - **Optieboek 501–1000**: 500 nieuwe opties in 25 nieuwe groepen, bovenop de drie eerdere boeken en met doorlopende nummering. De groepen gaan over soorten opdrachten (bruiloft, bedrijfsfilm, sport, muziekvideo, documentaire, social, evenement, vastgoed, onderwijs), camerasystemen (Sony, Canon, Panasonic, Blackmagic, GoPro, drone, 360), snelheid en kwaliteit van de overdracht, metadata en ondertiteling, en tot in de bediening, klantprofielen, werken op afstand en aflevering. Als PDF in `docs/opties-501-1000.pdf` en op de bootbare schijf.
