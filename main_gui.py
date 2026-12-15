@@ -183,6 +183,13 @@ def run_selftest(report_path: str | Path) -> int:
         report["operator_navigatie"] = [label for _soort, label in app.dashboard.views]
         app.toon_dashboard(app.store.authenticate(admin["id"], "Beheer-Wachtwoord-1"))
         dashboard = app.dashboard
+        dashboard.show_view("users")
+        box = getattr(dashboard, "ruimte_box", None)
+        regels = box.get("1.0", "end").strip().splitlines() if box is not None else []
+        report["werkruimtetabel_regels"] = len(regels)
+        if len(regels) < 9:
+            raise AssertionError("De werkruimtetabel op het scherm hoort gevuld te zijn")
+        report["werkruimtelabel"] = dashboard.ruimte_pick.get()
         uitkomst = dashboard.run_job_sync(
             lambda: ingest_card(demo["card"], [demo["ssd_a"], demo["ssd_b"]],
                                "CAM-A-001", "Selftest draaidag"),
