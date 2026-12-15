@@ -1,5 +1,11 @@
 # Wijzigingen
 
+## 0.9.1 — klantportaal
+
+- **Webportaal per oplevering (`--klantportaal KOPIE --klant "Naam"`).** Eén zelfstandige pagina die de klant zonder software opent: welke productie en kaart het is, welke bestanden er zijn met hun grootte en SHA-256, of de kopie opnieuw is nagekeken, een uitleg waarmee de klant het zelf met `certutil` kan narekenen, en een akkoordblok om af te drukken. De pagina werkt zonder internet, zonder javascript en zonder externe bestanden; bestandsnamen en klantnamen kunnen geen html uitvoeren.
+- **De oorspronkelijke productienaam blijft bewaard.** Het manifest houdt naast de mapveilige naam ook de naam zoals hij is ingevuld, zodat de klant "Bruiloft Van Dijk" ziet staan en niet "Bruiloft_Van_Dijk".
+- 12 nieuwe tests, waaronder een pagina met een kwaadaardige bestandsnaam en het narekenen van elke hash op de pagina tegen het echte bestand.
+
 ## 0.9.0 — tellers tijdens de ingest, plus de onderdelenlijst en het ontwerp
 
 - **Aparte tellerweergave tijdens het kopiëren.** Naast de voortgangsbalk staat nu wat er echt gebeurt: `12/48 bestanden · 78,4 GB van 310 GB · 210,5 MB/s · 372s`, plus het aantal leesfouten als die er zijn. De teller wordt acht keer per seconde bijgewerkt, bijgehouden in de werkdraad en pas op de hoofddraad getekend, zodat de ingest nooit vastloopt op het scherm.
