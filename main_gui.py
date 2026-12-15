@@ -262,7 +262,9 @@ def run_screenshots(out_dir: str | Path) -> int:
         time.sleep(0.1)
     root.update()
     if dashboard.last_ingest is None:
-        raise SystemExit("Screenshotmodus: de ingest leverde geen resultaat op")
+        raise SystemExit("Screenshotmodus: de ingest leverde geen resultaat op — status: "
+                         + dashboard.status_var.get()
+                         + " — melding: " + dashboard.ingest_result_text.replace("\n", " | "))
     capture("resultaat", scroll_bottom=True)
 
     manifest = Path(dashboard.last_ingest["destinations"][1]) / "WERDENS_MEDIA_SHA256.json"
