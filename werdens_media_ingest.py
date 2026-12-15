@@ -25,6 +25,7 @@ from typing import Callable, Iterable
 CHUNK = 4 * 1024 * 1024
 MARGIN = 64 * 1024 * 1024
 JOURNAL_NAME = ".werdens_incomplete.json"
+MANIFEST_NAME = "WERDENS_MEDIA_SHA256.json"
 JOURNAL_VERSION = 1
 SLOW_CARD_MBPS = 20.0
 MAX_STREAMS = 8
@@ -630,6 +631,63 @@ def discard_incomplete(destination: str | Path, card_id: str, shoot: str) -> dic
     return {"removed": verwijderd, "count": len(verwijderd)}
 
 
+def verificatie_planning(mappen: Iterable[str | Path], *, dagen: int = 30,
+                         nu: datetime | None = None) -> dict:
+    """Welke kopieën zijn zo oud dat ze opnieuw gecontroleerd moeten worden?
+
+    Zoekt in elke opgegeven map (en één niveau dieper) naar
+    ``WERDENS_MEDIA_SHA256.json``, rekent uit hoe oud het manifest is en zet het
+    oudste bovenaan. Mappen of manifesten die niet te lezen zijn worden apart
+    gemeld in plaats van stil overgeslagen.
+    """
+    moment = nu or datetime.now(timezone.utc)
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    te_controleren: list[dict] = []
+    overgeslagen: list[str] = []
+    gevonden = 0
+    for map_ in mappen:
+        wortel = Path(map_).expanduser()
+        if not wortel.is_dir():
+            overgeslagen.append(f"{wortel}: geen bestaande map")
+            continue
+        kandidaten = sorted(wortel.glob(f"*/{MANIFEST_NAME}"))
+        eigen = wortel / MANIFEST_NAME
+        if eigen.is_file():
+            kandidaten.insert(0, eigen)
+        if not kandidaten:
+            overgeslagen.append(f"{wortel}: geen manifest gevonden")
+            continue
+        for manifest_file in kandidaten:
+            try:
+                manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as fout:
+                overgeslagen.append(f"{manifest_file}: niet te lezen ({fout})")
+                continue
+            gevonden += 1
+            geschreven = manifest.get("created_utc") or ""
+            try:
+                tijdstip = datetime.fromisoformat(str(geschreven))
+            except ValueError:
+                tijdstip = datetime.fromtimestamp(manifest_file.stat().st_mtime, tz=timezone.utc)
+            if tijdstip.tzinfo is None:
+                tijdstip = tijdstip.replace(tzinfo=timezone.utc)
+            leeftijd = (moment - tijdstip).days
+            if leeftijd >= dagen:
+                te_controleren.append({
+                    "manifest": str(manifest_file),
+                    "kopie": str(manifest_file.parent),
+                    "kaart": str(manifest.get("card_id") or ""),
+                    "productie": str(manifest.get("shoot") or ""),
+                    "gemaakt": tijdstip.isoformat(timespec="seconds"),
+                    "leeftijd_dagen": leeftijd,
+                    "bestanden": len(manifest.get("files") or []),
+                })
+    te_controleren.sort(key=lambda regel: regel["leeftijd_dagen"], reverse=True)
+    return {"dagen": dagen, "gevonden": gevonden, "aantal": len(te_controleren),
+            "te_controleren": te_controleren, "overgeslagen": overgeslagen}
+
+
 def verify_manifest(manifest_path: str | Path) -> dict:
     """Verify one destination against its sidecar without modifying any files."""
     supplied = Path(manifest_path).expanduser()
@@ -757,12 +815,25 @@ def main() -> None:
     parser.add_argument("--planning", metavar="BESTAND",
                         help="Draaiplanning (CSV of ICS) inlezen; zonder --bron laat dit de draaidag zien")
     parser.add_argument("--datum", help="Datum (jjjj-mm-dd) waarop de planning wordt bekeken")
+    parser.add_argument("--verificatieplanning", nargs="+", metavar="MAP",
+                        help="Welke bestaande kopieën zijn aan hercontrole toe (ouder dan --dagen)")
+    parser.add_argument("--dagen", type=int, default=30, metavar="N",
+                        help="Leeftijd in dagen waarna een kopie opnieuw gecontroleerd moet worden (standaard 30)")
     args = parser.parse_args()
     if args.controleer:
         if any((args.bron, args.doel, args.kaart, args.productie)):
             parser.error("--controleer gaat niet samen met ingest-opties.")
         try:
             print(json.dumps(verify_manifest(args.controleer), ensure_ascii=False, indent=2))
+        except Exception as exc:
+            parser.exit(2, f"FOUT: {exc}\n")
+        return
+    if args.verificatieplanning:
+        if args.bron or args.doel:
+            parser.error("--verificatieplanning gaat niet samen met een ingest.")
+        try:
+            print(json.dumps(verificatie_planning(args.verificatieplanning, dagen=args.dagen),
+                             ensure_ascii=False, indent=2))
         except Exception as exc:
             parser.exit(2, f"FOUT: {exc}\n")
         return
