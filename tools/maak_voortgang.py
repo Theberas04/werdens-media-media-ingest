@@ -41,6 +41,7 @@ GROEPEN500 = ("A", "B", "C", "D", "E", "F", "G", "H", "J", "K", "L", "M", "O", "
               "T", "U", "W")
 
 STATUS: dict[tuple[str, int], tuple[str, str]] = {
+    ("500", 497): ("af", "webportaal: één zelfstandige pagina per oplevering die de klant zonder software opent — bestanden, groottes, controlewaarden, opnieuw nagekeken of niet, een uitleg om zelf te controleren en een akkoordblok om af te drukken; zonder internet, javascript of externe bestanden en met alle namen veilig overgenomen"),
     ("500", 361): ("af", "prijslijst per dienst: innemen, archiveren en uploaden per terabyte, uren op locatie, voorrijkosten en de btw, met een eigen tarievenbestand naast de app"),
     ("500", 362): ("af", "kostenberekening per draaidag: --kosten --tb 2 --uren 4 --voorrijkosten geeft een indicatie met losse posten, korting, btw en totaal, en kan als CSV naar de boekhouding"),
     ("500", 363): ("af", "pakketten: een vaste combinatie voor een kleine (tot 2 TB en 4 uur) of grote productie (tot 8 TB en 10 uur), met de inhoud op de regel en een weigering als de draaidag buiten het pakket valt"),

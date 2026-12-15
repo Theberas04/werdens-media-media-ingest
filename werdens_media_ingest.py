@@ -537,6 +537,7 @@ def ingest_card(
             "product": "Werdens Media Media Ingest",
             "card_id": card,
             "shoot": shoot_name,
+            "shoot_label": str(shoot).strip(),
             "created_utc": datetime.now(timezone.utc).isoformat(),
             "algorithm": "SHA-256",
             "files": [{"path": rel, "size": (src / Path(rel)).stat().st_size,
@@ -871,6 +872,10 @@ def main() -> None:
     parser.add_argument("--voorrijkosten", action="store_true", help="Voorrijkosten meetellen")
     parser.add_argument("--tarieven", metavar="BESTAND", help="Eigen tarievenbestand in plaats van de standaardtarieven")
     parser.add_argument("--kosten-csv", metavar="BESTAND", help="Schrijf de prijsindicatie als CSV voor de boekhouding")
+    parser.add_argument("--klantportaal", metavar="KOPIE",
+                        help="Maak een zelfstandige pagina voor de klant van een gecontroleerde kopie")
+    parser.add_argument("--klant", default="", help="Naam van de klant op het klantportaal en het afleverbewijs")
+    parser.add_argument("--portaal-uit", metavar="BESTAND", help="Waar de klantpagina moet komen")
     args = parser.parse_args()
     if args.controleer:
         if any((args.bron, args.doel, args.kaart, args.productie)):
@@ -879,6 +884,22 @@ def main() -> None:
             print(json.dumps(verify_manifest(args.controleer), ensure_ascii=False, indent=2))
         except Exception as exc:
             parser.exit(2, f"FOUT: {exc}\n")
+        return
+    if args.klantportaal:
+        from klantportaal import schrijf_portaal
+
+        try:
+            controle = verify_manifest(Path(args.klantportaal).expanduser() / MANIFEST_NAME)
+        except Exception:
+            controle = None
+        bestemming = args.portaal_uit or str(Path(args.klantportaal).expanduser() / "klantportaal.html")
+        try:
+            pad = schrijf_portaal(args.klantportaal, bestemming, klant=args.klant,
+                                  productie=args.productie or "", controle=controle)
+        except Exception as exc:
+            parser.exit(2, f"FOUT: {exc}\n")
+        print(json.dumps({"klantportaal": str(pad), "controle": (controle or {}).get("status")},
+                         ensure_ascii=False, indent=2))
         return
     if args.prijslijst:
         from tarieven import laad_tarieven, prijslijst_regels
