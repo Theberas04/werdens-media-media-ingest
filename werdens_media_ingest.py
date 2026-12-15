@@ -819,6 +819,18 @@ def main() -> None:
                         help="Welke bestaande kopieën zijn aan hercontrole toe (ouder dan --dagen)")
     parser.add_argument("--dagen", type=int, default=30, metavar="N",
                         help="Leeftijd in dagen waarna een kopie opnieuw gecontroleerd moet worden (standaard 30)")
+    parser.add_argument("--kosten", action="store_true",
+                        help="Reken een prijsindicatie uit voor een draaidag")
+    parser.add_argument("--prijslijst", action="store_true", help="Toon de prijslijst en de pakketten")
+    parser.add_argument("--tb", type=float, default=0.0, metavar="TERABYTES",
+                        help="Hoeveelheid materiaal in TB voor de prijsindicatie")
+    parser.add_argument("--uren", type=float, default=0.0, help="Uren op locatie voor de prijsindicatie")
+    parser.add_argument("--pakket", choices=("klein", "groot"), help="Reken een vast pakket in plaats van losse posten")
+    parser.add_argument("--korting", type=float, default=0.0, metavar="PROCENT",
+                        help="Korting in procenten op de prijsindicatie")
+    parser.add_argument("--voorrijkosten", action="store_true", help="Voorrijkosten meetellen")
+    parser.add_argument("--tarieven", metavar="BESTAND", help="Eigen tarievenbestand in plaats van de standaardtarieven")
+    parser.add_argument("--kosten-csv", metavar="BESTAND", help="Schrijf de prijsindicatie als CSV voor de boekhouding")
     args = parser.parse_args()
     if args.controleer:
         if any((args.bron, args.doel, args.kaart, args.productie)):
@@ -827,6 +839,26 @@ def main() -> None:
             print(json.dumps(verify_manifest(args.controleer), ensure_ascii=False, indent=2))
         except Exception as exc:
             parser.exit(2, f"FOUT: {exc}\n")
+        return
+    if args.prijslijst:
+        from tarieven import laad_tarieven, prijslijst_regels
+
+        for regel in prijslijst_regels(laad_tarieven(args.tarieven)):
+            print(regel)
+        return
+    if args.kosten:
+        from tarieven import bereken_kosten, kosten_csv, laad_tarieven
+
+        try:
+            uitslag = bereken_kosten(terabytes=args.tb, uren=args.uren, voorrijkosten=args.voorrijkosten,
+                                     pakket=args.pakket, tarieven=laad_tarieven(args.tarieven),
+                                     korting_percentage=args.korting)
+            if args.kosten_csv:
+                kosten_csv(uitslag, args.kosten_csv)
+                uitslag["csv"] = str(args.kosten_csv)
+        except Exception as exc:
+            parser.exit(2, f"FOUT: {exc}\n")
+        print(json.dumps(uitslag, ensure_ascii=False, indent=2))
         return
     if args.verificatieplanning:
         if args.bron or args.doel:

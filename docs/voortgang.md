@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **29**.
+- Af: **32**.
 - Gedeeltelijk: **7**.
-- Open: **612**.
+- Open: **609**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -45,6 +45,9 @@ software zit staat op af; twijfel telt als open.
 - **Reserve-beheerder** (250-boek 101) — meerdere beheerders kunnen bestaan, de laatste beheerder is beschermd en er kan één reservebeheerder worden aangewezen die de taak kan overnemen; die is tegen verwijderen en uitzetten beschermd
 - **Onveranderlijk logboek** (250-boek 104) — elke logregel krijgt een eigen zegel in een ketting (SHA-256 over de regel plus het zegel ervoor, met plaatsnummer); het dashboard toont of de ketting klopt en bij welke regel het misgaat
 - **Periodieke hercontrole** (250-boek 120) — verify_manifest rekent een kopie na en de software zoekt zelf uit welke kopieën aan hercontrole toe zijn (--verificatieplanning MAP --dagen N, oudste eerst)
+- **Prijslijst per dienst** (500-boek 361) — prijslijst per dienst: innemen, archiveren en uploaden per terabyte, uren op locatie, voorrijkosten en de btw, met een eigen tarievenbestand naast de app
+- **Kostenberekening per draaidag** (500-boek 362) — kostenberekening per draaidag: --kosten --tb 2 --uren 4 --voorrijkosten geeft een indicatie met losse posten, korting, btw en totaal, en kan als CSV naar de boekhouding
+- **Pakketten** (500-boek 363) — pakketten: een vaste combinatie voor een kleine (tot 2 TB en 4 uur) of grote productie (tot 8 TB en 10 uur), met de inhoud op de regel en een weigering als de draaidag buiten het pakket valt
 
 ## Gedeeltelijk af
 
@@ -620,9 +623,9 @@ software zit staat op af; twijfel telt als open.
 | 358 | Bevestigingsvenster | open |
 | 359 | Schermafdruk maken | open |
 | 360 | Logboek exporteren | open |
-| 361 | Prijslijst per dienst | open |
-| 362 | Kostenberekening per draaidag | open |
-| 363 | Pakketten | open |
+| 361 | Prijslijst per dienst | af |
+| 362 | Kostenberekening per draaidag | af |
+| 363 | Pakketten | af |
 | 364 | Abonnement | open |
 | 365 | Licentie per jaar | open |
 | 366 | Eenmalige licentie | open |
