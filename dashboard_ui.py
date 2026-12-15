@@ -34,7 +34,7 @@ VIEWS = (
     ("users", "Gebruikers"),
     ("audit", "Logboek"),
 )
-APP_VERSION = "0.7.0"
+APP_VERSION = "0.7.1"
 COLORS = {
     "background": "#f4f7fb",
     "surface": "#ffffff",
@@ -1607,8 +1607,6 @@ class MediaIngestDashboard:
                      font=("Segoe UI", 8, "bold")).pack(side="left", padx=(0 if sleutel == "actor" else 8, 4))
             tk.Entry(zoek, textvariable=self.audit_filters[sleutel], width=breedte, relief="solid", bd=1,
                      bg=COLORS["surface"], fg=COLORS["text"], font=("Segoe UI", 9)).pack(side="left")
-        tk.Label(zoek, text="datums als jjjj-mm-dd", bg=COLORS["surface"], fg=COLORS["muted"],
-                 font=("Segoe UI", 8, "italic")).pack(side="left", padx=(8, 0))
         knoppen = tk.Frame(kaart, bg=COLORS["surface"])
         knoppen.pack(fill="x", pady=(0, 10))
         self._primary_button(knoppen, "Zoeken", self._toon_logboek).pack(side="left")
@@ -1617,6 +1615,8 @@ class MediaIngestDashboard:
         self.audit_teller = tk.Label(knoppen, text="", bg=COLORS["surface"], fg=COLORS["muted"],
                                      font=("Segoe UI", 9))
         self.audit_teller.pack(side="left", padx=(12, 0))
+        tk.Label(knoppen, text="datums als jjjj-mm-dd", bg=COLORS["surface"], fg=COLORS["muted"],
+                 font=("Segoe UI", 8, "italic")).pack(side="left", padx=(12, 0))
         self.audit_box = tk.Text(kaart, height=18, bg=COLORS["surface"], fg=COLORS["text"],
                                  relief="solid", bd=1, padx=12, pady=10,
                                  font=("DejaVu Sans Mono", 9), wrap="none")

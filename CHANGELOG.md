@@ -1,5 +1,10 @@
 # Wijzigingen
 
+## 0.7.1 — filterregel van het logboek binnen de kaart
+
+- De filtervelden van het logboek (gebruiker, kaart of productie, actie, vanaf, tot) passen nu binnen de kaartbreedte; de uitleg over de datumnotatie staat bij de knoppen in plaats van tussen de velden.
+- Verse schermafdrukken uit de pijplijn van alle dashboardschermen, inclusief Instellingen en Logboek.
+
 ## 0.7.0 — de zes blokken van de voortgangslijst
 
 Alle zes blokken die als eerste op de voortgangslijst stonden zijn gebouwd, met tests per blok.
