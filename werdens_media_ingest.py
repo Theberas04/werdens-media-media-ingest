@@ -14,7 +14,9 @@ import json
 import os
 import shutil
 import tempfile
+import threading
 import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import datetime, timezone
 from fnmatch import fnmatch
 from pathlib import Path, PurePosixPath
@@ -25,6 +27,10 @@ MARGIN = 64 * 1024 * 1024
 JOURNAL_NAME = ".werdens_incomplete.json"
 JOURNAL_VERSION = 1
 SLOW_CARD_MBPS = 20.0
+MAX_STREAMS = 8
+MIN_BUFFER = 64 * 1024
+MAX_BUFFER = 64 * 1024 * 1024
+FILE_ORDER = ("klein-eerst", "groot-eerst", "map")
 SYSTEM_NAMES = {
     ".ds_store", "thumbs.db", "ehthumbs.db", "desktop.ini", ".spotlight-v100", ".trashes",
     ".fseventsd", ".apdisk", "system volume information", "$recycle.bin", "lost+found",
@@ -149,13 +155,16 @@ def _wacht_op_toestemming(pause_event, cancel_event) -> None:
 
 
 def _vertraagd_lezen(src_file: Path, out_file: Path, *, max_bytes_per_second: float | None,
-                     delay_seconds: float, vorige_einde: float) -> tuple[str, float, float]:
+                     delay_seconds: float, vorige_einde: float,
+                     buffer_bytes: int | None = None) -> tuple[str, float, float]:
     """Kopieer één bestand met hash, optionele vertraging en optioneel tempo-plafond.
 
     Geeft de sha256, het tijdstip waarop het bestand klaar was en de gemeten
     doorvoer in MB/s terug. De doorvoer wordt alleen gemeten als het bestand
-    groot genoeg is om iets over de kaart te zeggen.
+    groot genoeg is om iets over de kaart te zeggen. Met ``buffer_bytes`` wordt de
+    lees- en schrijfbuffer aangepast aan de kaartlezer en de schijf.
     """
+    chunk_grootte = buffer_bytes or CHUNK
     if delay_seconds > 0:
         wachttijd = delay_seconds - (time.monotonic() - vorige_einde)
         if wachttijd > 0:
@@ -164,7 +173,7 @@ def _vertraagd_lezen(src_file: Path, out_file: Path, *, max_bytes_per_second: fl
     digest = hashlib.sha256()
     geschreven = 0
     with src_file.open("rb") as inp, out_file.open("xb") as out:
-        while chunk := inp.read(CHUNK):
+        while chunk := inp.read(chunk_grootte):
             digest.update(chunk)
             out.write(chunk)
             geschreven += len(chunk)
@@ -225,6 +234,23 @@ def _vind_tussenstand(final: Path, card: str) -> tuple[Path | None, dict | None]
     return None, None
 
 
+def sorteer_bestanden(files: Iterable[Path], order: str = "klein-eerst") -> list[Path]:
+    """Zet de bestanden in de volgorde waarin ze gekopieerd worden.
+
+    ``klein-eerst`` laat de kleine bestanden voorgaan, zodat een preview in de
+    montage snel compleet is terwijl de grote bestanden nog lopen. ``groot-eerst``
+    is het omgekeerde en ``map`` houdt de volgorde van de kaart aan. Bij gelijke
+    grootte beslist het pad, zodat de uitkomst altijd hetzelfde is.
+    """
+    if order not in FILE_ORDER:
+        raise ValueError(f"Onbekende bestandsvolgorde: {order!r}; kies uit {', '.join(FILE_ORDER)}.")
+    lijst = list(files)
+    if order == "map":
+        return lijst
+    omgekeerd = order == "groot-eerst"
+    return sorted(lijst, key=lambda p: (p.stat().st_size, p.as_posix()), reverse=omgekeerd)
+
+
 def _noem_doel(pad: Path) -> str:
     return str(pad)
 
@@ -239,6 +265,13 @@ def ingest_card(
     skip_patterns: Iterable[str] = (),
     file_delay_seconds: float = 0.0,
     max_megabytes_per_second: float | None = None,
+    streams: int = 1,
+    buffer_bytes: int | None = None,
+    order: str = "klein-eerst",
+    health_check: bool = True,
+    health_reader=None,
+    temperature_interval: float = 30.0,
+    temperature_limit: float = 60.0,
     resume: bool = True,
     progress: Callable[[dict], None] | None = None,
     pause_event=None,
@@ -250,6 +283,13 @@ def ingest_card(
     opgebouwd, teruggelezen en pas daarna in één keer definitief gemaakt.
     Eerder werk wordt hergebruikt: een afgebroken ingest gaat verder waar hij
     gebleven was.
+
+    ``streams`` kopieert meerdere bestanden tegelijk (het aantal gelijktijdige
+    lezers), ``buffer_bytes`` past de lees- en schrijfbuffer aan en ``order``
+    bepaalt de volgorde: klein-eerst, groot-eerst of de volgorde van de kaart.
+    Met ``health_check`` worden de bestemmingsschijven vóór het kopiëren
+    gecontroleerd en tijdens het kopiëren op temperatuur gevolgd; kan het systeem
+    dat niet zeggen, dan meldt het resultaat dat eerlijk als onbekend.
     """
     src = Path(source).expanduser().resolve(strict=True)
     if not src.is_dir():
@@ -273,6 +313,7 @@ def ingest_card(
 
     files, overgeslagen = selectie(src, skip_system_files=skip_system_files,
                                    skip_patterns=skip_patterns)
+    files = sorteer_bestanden(files, order)
     total_bytes = sum(p.stat().st_size for p in files)
     rels = [p.relative_to(src) for p in files]
     job_paths = [d / shoot_name / card for d in dests]
@@ -295,10 +336,40 @@ def ingest_card(
     leesfouten: list[dict] = []
     waarschuwingen: list[str] = []
     traag = False
+    streams = max(1, min(int(streams), MAX_STREAMS))
+    if buffer_bytes is not None:
+        buffer_bytes = max(MIN_BUFFER, min(int(buffer_bytes), MAX_BUFFER))
     plafond = max_megabytes_per_second * 1024 * 1024 if max_megabytes_per_second else None
+    if plafond and streams > 1:
+        # Het plafond geldt voor het geheel; elke stroom krijgt zijn eigen deel.
+        plafond = plafond / streams
+    if streams > 1 and file_delay_seconds:
+        waarschuwingen.append(
+            "De rust tussen bestanden vervalt bij parallelle stromen; het tempo-plafond blijft werken.")
+        file_delay_seconds = 0.0
     klaar_om = 0.0
     gekopieerd = 0
     t0 = time.monotonic()
+    slot = threading.Lock()
+
+    lezer = health_reader
+    if health_check and lezer is None:
+        from drive_health import lees_schijfstand as lezer  # noqa: PLC0415
+
+    schijf_rapport: dict | None = None
+    if health_check and lezer is not None:
+        from drive_health import schijfcontrole
+
+        schijf_rapport = schijfcontrole(dests, lezer=lezer)
+        waarschuwingen.extend(schijf_rapport["warnings"])
+
+    bewaking = None
+    if health_check and lezer is not None:
+        from drive_health import Temperatuurbewaking
+
+        bewaking = Temperatuurbewaking(dests, lezer=lezer, interval=temperature_interval,
+                                       grens=temperature_limit)
+        bewaking.__enter__()
 
     try:
         for d, final in zip(dests, job_paths):
@@ -313,10 +384,16 @@ def ingest_card(
                 journal = {"files": {}}
             staged.append((stage, final, journal["files"]))
 
-        for rel in rels:
-            _wacht_op_toestemming(pause_event, cancel_event)
-            bron_bestand = src / rel
+        def verwerk_bestand(rel: PurePosixPath) -> dict:
+            """Kopieer één bestand naar alle bestemmingen; geeft het resultaat terug.
+
+            Deze functie draait in een werkdraad. Ze raakt alleen de gedeelde
+            boekhouding aan onder ``slot``; het kopiëren zelf gebeurt zonder slot,
+            anders zouden de stromen op elkaar wachten.
+            """
+            nonlocal traag, klaar_om
             sleutel = rel.as_posix()
+            bron_bestand = src / rel
             grootte = bron_bestand.stat().st_size
 
             hergebruikbaar = True
@@ -329,51 +406,93 @@ def ingest_card(
                     hergebruikbaar = False
                     break
             if hergebruikbaar:
-                gelezen[sleutel] = staged[0][2][sleutel]["sha256"]
-                hergebruikt.append(sleutel)
-                continue
+                return {"sleutel": sleutel, "digest": staged[0][2][sleutel]["sha256"],
+                        "hergebruikt": True, "fout": None}
 
             try:
+                _wacht_op_toestemming(pause_event, cancel_event)
                 hashes = []
+                laatste_mbps = -1.0
                 for index, (stage, _final, boekhouding) in enumerate(staged):
                     doel = stage / rel
                     doel.parent.mkdir(parents=True, exist_ok=True)
+                    with slot:
+                        vorige_einde = klaar_om
                     if doel.exists():
                         doel.unlink()
-                    digest, klaar_om, mbps = _vertraagd_lezen(
+                    digest, einde, mbps = _vertraagd_lezen(
                         bron_bestand, doel, max_bytes_per_second=plafond,
                         delay_seconds=file_delay_seconds if index == 0 else 0.0,
-                        vorige_einde=klaar_om)
+                        vorige_einde=vorige_einde, buffer_bytes=buffer_bytes)
+                    laatste_mbps = mbps
+                    with slot:
+                        klaar_om = max(klaar_om, einde)
                     if 0 <= mbps < SLOW_CARD_MBPS:
                         traag = True
-                        if not any("Trage kaart" in w for w in waarschuwingen):
-                            waarschuwingen.append(
-                                f"Trage kaart gemeten: {mbps:.1f} MB/s, onder de "
-                                f"{SLOW_CARD_MBPS:.0f} MB/s. Controleer de kaartlezer of de kabel.")
+                        with slot:
+                            if not any("Trage kaart" in w for w in waarschuwingen):
+                                waarschuwingen.append(
+                                    f"Trage kaart gemeten: {mbps:.1f} MB/s, onder de "
+                                    f"{SLOW_CARD_MBPS:.0f} MB/s. Controleer de kaartlezer of de kabel.")
                     hashes.append(digest)
                     if isinstance(boekhouding, dict):
-                        boekhouding[sleutel] = {"sha256": digest, "size": doel.stat().st_size}
-                        _schrijf_journal(stage, card=card, shoot=shoot_name, source=src,
-                                         files=boekhouding)
-                gelezen[sleutel] = hashes[0]
-                gekopieerd += 1
+                        with slot:
+                            boekhouding[sleutel] = {"sha256": digest, "size": doel.stat().st_size}
+                            _schrijf_journal(stage, card=card, shoot=shoot_name, source=src,
+                                             files=boekhouding)
+                return {"sleutel": sleutel, "digest": hashes[0], "hergebruikt": False,
+                        "mbps": laatste_mbps, "fout": None}
             except IngestCancelled:
                 raise
             except OSError as fout:
-                leesfouten.append({"path": sleutel, "reason": str(fout)})
                 for stage, _final, boekhouding in staged:
-                    if isinstance(boekhouding, dict):
-                        boekhouding.pop(sleutel, None)
-                        _schrijf_journal(stage, card=card, shoot=shoot_name, source=src,
-                                         files=boekhouding)
-                    rest = stage / rel
-                    if rest.exists():
-                        rest.unlink()
-                continue
-            if progress is not None:
-                gedaan = gekopieerd + len(leesfouten)
-                progress({"files_done": gedaan, "files_total": len(rels), "current": sleutel,
-                          "percent": round(gedaan / len(rels) * 100, 1), "errors": len(leesfouten)})
+                    with slot:
+                        rest = stage / rel
+                        if rest.exists():
+                            rest.unlink()
+                        if isinstance(boekhouding, dict):
+                            boekhouding.pop(sleutel, None)
+                            _schrijf_journal(stage, card=card, shoot=shoot_name, source=src,
+                                             files=boekhouding)
+                return {"sleutel": sleutel, "digest": None, "hergebruikt": False,
+                        "mbps": -1.0, "fout": str(fout)}
+
+        with ThreadPoolExecutor(max_workers=streams) as pool:
+            wachtend: dict = {}
+            volgende = 0
+            try:
+                while volgende < len(rels) or wachtend:
+                    while volgende < len(rels) and len(wachtend) < streams:
+                        # Pauzeren of stoppen wordt vóór elk nieuw bestand gezien; zo
+                        # begint er na een stop geen bestand meer.
+                        _wacht_op_toestemming(pause_event, cancel_event)
+                        wachtend[pool.submit(verwerk_bestand, rels[volgende])] = rels[volgende]
+                        volgende += 1
+                    if not wachtend:
+                        break
+                    gereed, _ = wait(list(wachtend), return_when=FIRST_COMPLETED)
+                    for toekomst in gereed:
+                        wachtend.pop(toekomst, None)
+                        uitkomst = toekomst.result()
+                        sleutel = uitkomst["sleutel"]
+                        if uitkomst["fout"]:
+                            leesfouten.append({"path": sleutel, "reason": uitkomst["fout"]})
+                        elif uitkomst["hergebruikt"]:
+                            gelezen[sleutel] = uitkomst["digest"]
+                            hergebruikt.append(sleutel)
+                        else:
+                            gelezen[sleutel] = uitkomst["digest"]
+                            gekopieerd += 1
+                        if progress is not None:
+                            gedaan = gekopieerd + len(leesfouten)
+                            progress({"files_done": gedaan, "files_total": len(rels),
+                                      "current": sleutel,
+                                      "percent": round(gedaan / len(rels) * 100, 1),
+                                      "errors": len(leesfouten)})
+            except IngestCancelled:
+                for toekomst in wachtend:
+                    toekomst.cancel()
+                raise
 
         _wacht_op_toestemming(pause_event, cancel_event)
         for stage, _final, _boekhouding in staged:
@@ -418,6 +537,11 @@ def ingest_card(
             waarschuwingen.append(f"{len(overgeslagen)} systeembestand(en) of thumbnails overgeslagen.")
         if hergebruikt:
             waarschuwingen.append(f"{len(hergebruikt)} bestand(en) hergebruikt uit een eerdere poging.")
+        temperatuur = (bewaking.samenvatting() if bewaking is not None
+                       else {"metingen": 0, "hoogste_temperatuur_c": None, "meldingen": []})
+        for melding in temperatuur["meldingen"]:
+            if melding not in waarschuwingen:
+                waarschuwingen.append(melding)
         return {
             "status": "partial" if leesfouten else "verified",
             "card_id": card,
@@ -433,6 +557,11 @@ def ingest_card(
             "copied_files": gekopieerd,
             "throughput_mbps": doorvoer,
             "slow_card": traag,
+            "streams": streams,
+            "buffer_bytes": buffer_bytes,
+            "file_order": order,
+            "drive_health": schijf_rapport,
+            "temperature": temperatuur,
             "warnings": waarschuwingen,
             "space_prognosis": prognose,
         }
@@ -444,6 +573,26 @@ def ingest_card(
                 "De tussenstand blijft staan; start dezelfde opdracht opnieuw om verder te gaan "
                 "waar hij gebleven was.")
         raise
+    finally:
+        if bewaking is not None:
+            bewaking.stop()
+
+
+def schijf_controle_opdracht(destinations: Iterable[str | Path], *, lezer=None) -> dict:
+    """Controleer de schijven van de bestemmingen zonder iets te kopiëren.
+
+    Bedoeld om vóór een draaidag te zien of beide bestemmingsschijven nog te
+    vertrouwen zijn. Kan het systeem de cijfers niet geven, dan staat dat er als
+    onbekend in plaats van dat er iets verzonnen wordt.
+    """
+    dests = [Path(p).expanduser() for p in destinations]
+    if not dests:
+        raise ValueError("Geef minimaal één bestemmingsmap op om te controleren.")
+    if lezer is None:
+        from drive_health import lees_schijfstand as lezer  # noqa: PLC0415
+    from drive_health import schijfcontrole
+
+    return schijfcontrole(dests, lezer=lezer)
 
 
 def ruimte_prognose_opdracht(source: str | Path, destinations: Iterable[str | Path], *,
@@ -551,6 +700,9 @@ def verify_manifest(manifest_path: str | Path) -> dict:
         "missing_files": missing,
         "modified_files": modified,
         "extra_files": extra,
+        "card_id": str(manifest.get("card_id") or ""),
+        "shoot": str(manifest.get("shoot") or ""),
+        "manifest_path": str(manifest_file),
     }
 
 
@@ -582,6 +734,26 @@ def main() -> None:
                         help="Eigen uitsluitpatroon, bijvoorbeeld '*.LRV' (meerdere keren te gebruiken)")
     parser.add_argument("--geen-vervolg", action="store_true",
                         help="Niet verdergaan met een eerdere, afgebroken poging")
+    parser.add_argument("--stromen", type=int, default=1,
+                        help="Aantal bestanden tegelijk kopiëren (1 tot 8; standaard 1)")
+    parser.add_argument("--buffer", type=int, default=0, metavar="BYTES",
+                        help="Grootte van de lees- en schrijfbuffer in bytes (0 = automatisch)")
+    parser.add_argument("--volgorde", choices=FILE_ORDER, default="klein-eerst",
+                        help="Bestandsvolgorde: klein-eerst (preview snel compleet), "
+                             "groot-eerst of map (volgorde van de kaart)")
+    parser.add_argument("--schijfcontrole", action="store_true",
+                        help="Alleen de gezondheid en temperatuur van de bestemmingsschijven tonen")
+    parser.add_argument("--geen-schijfcontrole", action="store_true",
+                        help="De schijfcontrole en temperatuurbewaking overslaan")
+    parser.add_argument("--bewijs", metavar="MAP",
+                        help="Schrijf na de ingest een afleverbewijs (PDF) en hashlijst (CSV) in deze map")
+    parser.add_argument("--ontvanger", default="",
+                        help="Naam die op het afleverbewijs bij de ondertekening komt")
+    parser.add_argument("--samenvatting", nargs="?", type=int, const=7, metavar="DAGEN",
+                        default=None,
+                        help="Toon het weekoverzicht uit de geschiedenis (standaard zeven dagen)")
+    parser.add_argument("--geschiedenis", metavar="BESTAND",
+                        help="Ander bestand met de ingestgeschiedenis dan het standaardbestand")
     args = parser.parse_args()
     if args.controleer:
         if any((args.bron, args.doel, args.kaart, args.productie)):
@@ -591,8 +763,27 @@ def main() -> None:
         except Exception as exc:
             parser.exit(2, f"FOUT: {exc}\n")
         return
-    if not args.bron:
+    if not args.bron and not args.schijfcontrole and args.samenvatting is None:
         parser.error("--bron is vereist.")
+    if args.samenvatting is not None:
+        if args.bron or args.doel:
+            parser.error("--samenvatting gaat niet samen met een ingest.")
+        from history import week_samenvatting
+
+        try:
+            print(json.dumps(week_samenvatting(args.geschiedenis, dagen=args.samenvatting),
+                             ensure_ascii=False, indent=2))
+        except Exception as exc:
+            parser.exit(2, f"FOUT: {exc}\n")
+        return
+    if args.schijfcontrole:
+        if not args.doel:
+            parser.error("--schijfcontrole heeft --doel nodig (de bestemmingsmappen).")
+        try:
+            print(json.dumps(schijf_controle_opdracht(args.doel), ensure_ascii=False, indent=2))
+        except Exception as exc:
+            parser.exit(2, f"FOUT: {exc}\n")
+        return
     if args.ruimte:
         try:
             print(json.dumps(ruimte_prognose_opdracht(
@@ -606,11 +797,22 @@ def main() -> None:
     if missing:
         parser.error("de volgende argumenten zijn vereist: " + ", ".join(missing))
     try:
-        print(json.dumps(ingest_card(
+        resultaat = ingest_card(
             args.bron, args.doel, args.kaart, args.productie,
             skip_system_files=not args.alles_meenemen, skip_patterns=args.filter,
             file_delay_seconds=args.vertraging, max_megabytes_per_second=args.plafond,
-            resume=not args.geen_vervolg), ensure_ascii=False, indent=2))
+            streams=args.stromen, buffer_bytes=args.buffer or None, order=args.volgorde,
+            health_check=not args.geen_schijfcontrole,
+            resume=not args.geen_vervolg)
+        if args.bewijs:
+            from delivery_report import bewijs_bij_ingest
+
+            resultaat["delivery_report"] = bewijs_bij_ingest(resultaat, args.bewijs,
+                                                             ontvanger=args.ontvanger)
+        from history import bewaar_ingest
+
+        resultaat["history"] = str(bewaar_ingest(resultaat, args.geschiedenis))
+        print(json.dumps(resultaat, ensure_ascii=False, indent=2))
     except Exception as exc:
         parser.exit(2, f"FOUT: {exc}\n")
 

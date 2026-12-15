@@ -23,6 +23,21 @@ DEFAULTS: dict = {
     "skip_system_files": True,
     "file_delay_seconds": 0,
     "max_megabytes_per_second": 0,
+    "streams": 1,
+    "buffer_bytes": 0,
+    "file_order": "klein-eerst",
+    "check_drive_health": True,
+    "temperature_limit": 60,
+    "write_delivery_report": True,
+    "delivery_folder": "",
+    "delivery_screenshot": True,
+    "delivery_to": "",
+    "notify_method": "uit",
+    "notify_webhook_url": "",
+    "notify_sms_apikey": "",
+    "notify_sms_sender": "",
+    "notify_sms_to": "",
+    "notify_on_failure": True,
     "resume_incomplete": True,
 }
 
@@ -33,6 +48,17 @@ LIMITS = {
     "onedrive_root": (0, 260),
     "file_delay_seconds": (0, 60),
     "max_megabytes_per_second": (0, 20000),
+    "streams": (1, 8),
+    "buffer_bytes": (0, 64 * 1024 * 1024),
+    "file_order": (3, 16),
+    "temperature_limit": (30, 80),
+    "delivery_folder": (0, 260),
+    "delivery_to": (0, 80),
+    "notify_method": (0, 16),
+    "notify_webhook_url": (0, 300),
+    "notify_sms_apikey": (0, 200),
+    "notify_sms_sender": (0, 20),
+    "notify_sms_to": (0, 20),
 }
 
 
@@ -93,6 +119,14 @@ class SettingsStore:
                 raise ValueError("De mapnaam in de cloud mag geen tekens als \\ : * ? bevatten.")
         if tekst and key == "onedrive_root" and not Path(tekst).expanduser().is_dir():
             raise ValueError(f"De map bestaat niet: {tekst}")
+        if key == "file_order":
+            from werdens_media_ingest import FILE_ORDER
+
+            if tekst not in FILE_ORDER:
+                raise ValueError(
+                    f"Onbekende bestandsvolgorde: {tekst}; kies uit {', '.join(FILE_ORDER)}.")
+        if key == "notify_method" and tekst.lower() not in ("uit", "webhook", "sms"):
+            raise ValueError("Meldingen kunnen uit, via een webhook of via sms (CheapConnect).")
         return tekst
 
     def set(self, key: str, value) -> None:

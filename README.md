@@ -3,7 +3,7 @@
 Een compacte Werdens Media-pilot voor het gecontroleerd innemen van camerakaarten. Er zijn twee manieren om mee te werken: een **desktopdashboard** met kiesbare functies en een **opdrachtregelversie** voor scriptgebruik. Beide kopiëren een kaart naar twee onafhankelijke bestemmingen, vergelijken de inhoud met SHA-256 en bewaren per kopie een controleerbaar manifest. De bronkaart wordt niet gewist of gewijzigd.
 
 [![Build en tests](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml)
-[![Release v0.6.0](https://img.shields.io/badge/release-v0.6.0-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
+[![Release v0.7.0](https://img.shields.io/badge/release-v0.7.0-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
 [![Licentie: alle rechten voorbehouden](https://img.shields.io/badge/licentie-alle%20rechten%20voorbehouden-55657f)](#licentie)
 
 [![Aanmelden met een rol](docs/screenshots/dashboard-aanmelden.png)](docs/screenshots/dashboard-aanmelden.png)
@@ -101,6 +101,17 @@ Extra schakelaars sinds 0.4.0:
 # Eigen uitsluitpatronen, of juist alles meenemen
 .\WerdensMediaMediaIngest.exe --bron "E:\" --doel "F:\IRIS" "G:\IRIS" --kaart CAM-A-001 --productie "Draaidag 1" --filter "*.LRV" --filter "*.THM"
 .\WerdensMediaMediaIngest.exe --bron "E:\" --doel "F:\IRIS" "G:\IRIS" --kaart CAM-A-001 --productie "Draaidag 1" --alles-meenemen
+
+# Sneller overzetten: vier bestanden tegelijk, klein eerst, buffer van 8 MB,
+# en direct een afleverbewijs (PDF) plus hashlijst (CSV) in de bewijsmap
+.\WerdensMediaMediaIngest.exe --bron "E:\" --doel "F:\IRIS" "G:\IRIS" --kaart CAM-A-001 --productie "Draaidag 1" `
+    --stromen 4 --volgorde klein-eerst --buffer 8388608 --bewijs "F:\Bewijs" --ontvanger "Familie Van Dijk"
+
+# Eerst kijken of beide bestemmingsschijven nog te vertrouwen zijn, zonder te kopiëren
+.\WerdensMediaMediaIngest.exe --schijfcontrole --doel "F:\IRIS" "G:\IRIS"
+
+# Het weekoverzicht van de laatste zeven dagen uit de geschiedenis
+.\WerdensMediaMediaIngest.exe --samenvatting 7
 ```
 
 ## Hervatten na een onderbreking
