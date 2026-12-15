@@ -640,23 +640,26 @@ class MediaIngestDashboard:
         return melding
 
     def _queue_after_ingest(self, payload: dict):
-        """Zet een geslaagde ingest in de uploadwachtrij als dat zo is ingesteld."""
+        """Zet een geslaagde ingest in de uploadwachtrij als dat zo is ingesteld.
+
+        Er gaat één kopie naar de cloud: beide SSD-kopieën zijn identiek, en van
+        de tweede kopie zou alleen maar extra cloudruimte worden gebruikt.
+        """
         if self.queue is None or not can(self.session["role"], "onedrive.upload"):
             return
         if not self.upload_after_var.get():
             self.ingest_result_text += "\n\nUpload: overgeslagen (automatisch uploaden staat uit)."
             return
         queue = self._sync_queue()
+        primair = payload["destinations"][0]
 
         def werk():
-            toegevoegd = []
-            for pad in payload["destinations"]:
-                try:
-                    queue.add(pad, card_id=payload["card_id"], shoot=payload["shoot"])
-                    toegevoegd.append(pad)
-                except UploadError as fout:
-                    toegevoegd.append(f"{pad} — {fout}")
-            return {"queued": toegevoegd, "report": queue.run_pending()}
+            try:
+                queue.add(primair, card_id=payload["card_id"], shoot=payload["shoot"])
+            except UploadError as fout:
+                return {"queued": [], "report": {"configured": True, "online": True, "uploaded": 0,
+                                                 "failed": 0, "waiting": 0, "errors": [str(fout)]}}
+            return {"queued": [primair], "report": queue.run_pending()}
 
         self._launch_job(werk, job_type="upload")
 
