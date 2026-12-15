@@ -6,8 +6,8 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **38**.
-- Gedeeltelijk: **1**.
+- Af: **39**.
+- Gedeeltelijk: **0**.
 - Open: **609**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
@@ -42,6 +42,7 @@ software zit staat op af; twijfel telt als open.
 - **Schrijfcache uitzetten** (250-boek 32) — elke schrijfactie wordt geforceerd naar de schijf en met --direct-schrijven wordt de schrijfsysteemcache overgeslagen, zodat ook bij stroomuitval de tussenstand op de schijf staat
 - **Trage kaart melden** (250-boek 33) — waarschuwing als de overdracht onder de twintig MB/s blijft
 - **Doorvoerplafond** (250-boek 34) — doorvoerplafond in MB/s
+- **Bestandsteller** (250-boek 35) — tellers in het resultaat én een eigen tellerweergave tijdens de ingest: aantal bestanden, omvang gedaan van totaal, tempo in MB/s, verstreken tijd en het aantal leesfouten, elke 120 ms bijgewerkt zonder de werkdraad aan het venster te laten komen
 - **Herstel zonder dataverlies** (250-boek 36) — herstel zonder dataverlies: niets wordt overschreven en de tussenstand blijft staan
 - **Schijfvervanging voorspellen** (250-boek 41) — vervangingsadvies op basis van slijtage, draaiuren, temperatuur en de gezondheidsmelding van het systeem
 - **Ruimte begroten per draaidag** (250-boek 51) — ruimte begroten per draaidag: nodig, vrij en welk deel van de schijf
@@ -57,7 +58,6 @@ software zit staat op af; twijfel telt als open.
 
 ## Gedeeltelijk af
 
-- **Bestandsteller** (250-boek 35) — tellers in het resultaat en in de voortgang, nog geen aparte tellerweergave
 
 ## Als eerste aan de beurt
 
@@ -136,7 +136,7 @@ software zit staat op af; twijfel telt als open.
 | 32 | Schrijfcache uitzetten | af |
 | 33 | Trage kaart melden | af |
 | 34 | Doorvoerplafond | af |
-| 35 | Bestandsteller | gedeeltelijk |
+| 35 | Bestandsteller | af |
 | 36 | Herstel zonder dataverlies | af |
 | 40 | Bewaarbeleid per productie | open |
 | 41 | Schijfvervanging voorspellen | af |

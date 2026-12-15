@@ -365,6 +365,8 @@ def ingest_card(
     # Doorvoer per bestemming: bytes, gemeten tijd en aantal bestanden.
     bestemming_stats: list[dict] = [{"bytes": 0, "seconden": 0.0, "bestanden": 0}
                                     for _ in dests]
+    # Voortgang: hoeveel bytes zijn per bestand al klaar.
+    bytes_gedaan_per_bestand: dict[str, int] = {}
 
     lezer = health_reader
     if health_check and lezer is None:
@@ -421,7 +423,7 @@ def ingest_card(
                     break
             if hergebruikbaar:
                 return {"sleutel": sleutel, "digest": staged[0][2][sleutel]["sha256"],
-                        "hergebruikt": True, "fout": None}
+                        "hergebruikt": True, "fout": None, "size": grootte}
 
             try:
                 _wacht_op_toestemming(pause_event, cancel_event)
@@ -461,7 +463,7 @@ def ingest_card(
                             _schrijf_journal(stage, card=card, shoot=shoot_name, source=src,
                                              files=boekhouding)
                 return {"sleutel": sleutel, "digest": hashes[0], "hergebruikt": False,
-                        "mbps": laatste_mbps, "fout": None}
+                        "mbps": laatste_mbps, "fout": None, "size": grootte}
             except IngestCancelled:
                 raise
             except OSError as fout:
@@ -500,15 +502,23 @@ def ingest_card(
                         elif uitkomst["hergebruikt"]:
                             gelezen[sleutel] = uitkomst["digest"]
                             hergebruikt.append(sleutel)
+                            bytes_gedaan_per_bestand[sleutel] = uitkomst.get("size", 0)
                         else:
                             gelezen[sleutel] = uitkomst["digest"]
                             gekopieerd += 1
+                            bytes_gedaan_per_bestand[sleutel] = uitkomst.get("size", 0)
                         if progress is not None:
                             gedaan = gekopieerd + len(leesfouten)
+                            verstreken = max(time.monotonic() - t0, 1e-6)
+                            bytes_gedaan = sum(bytes_gedaan_per_bestand.values())
                             progress({"files_done": gedaan, "files_total": len(rels),
                                       "current": sleutel,
                                       "percent": round(gedaan / len(rels) * 100, 1),
-                                      "errors": len(leesfouten)})
+                                      "errors": len(leesfouten),
+                                      "bytes_done": bytes_gedaan,
+                                      "bytes_total": total_bytes,
+                                      "seconds": round(verstreken, 1),
+                                      "mbps": round(bytes_gedaan / 1024 / 1024 / verstreken, 1)})
             except IngestCancelled:
                 for toekomst in wachtend:
                     toekomst.cancel()

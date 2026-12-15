@@ -72,7 +72,7 @@ STATUS: dict[tuple[str, int], tuple[str, str]] = {
     ("250", 32): ("af", "elke schrijfactie wordt geforceerd naar de schijf en met --direct-schrijven wordt de schrijfsysteemcache overgeslagen, zodat ook bij stroomuitval de tussenstand op de schijf staat"),
     ("250", 33): ("af", "waarschuwing als de overdracht onder de twintig MB/s blijft"),
     ("250", 34): ("af", "doorvoerplafond in MB/s"),
-    ("250", 35): ("gedeeltelijk", "tellers in het resultaat en in de voortgang, nog geen aparte tellerweergave"),
+    ("250", 35): ("af", "tellers in het resultaat én een eigen tellerweergave tijdens de ingest: aantal bestanden, omvang gedaan van totaal, tempo in MB/s, verstreken tijd en het aantal leesfouten, elke 120 ms bijgewerkt zonder de werkdraad aan het venster te laten komen"),
     ("250", 36): ("af", "herstel zonder dataverlies: niets wordt overschreven en de tussenstand blijft staan"),
     ("250", 51): ("af", "ruimte begroten per draaidag: nodig, vrij en welk deel van de schijf"),
     ("250", 92): ("af", "PBKDF2-HMAC-SHA256 met eigen salt en blokkade na vijf pogingen, plus een wachtwoordbeleid: na 365 dagen moet het vervangen worden en de laatste vijf wachtwoorden mogen niet terugkomen"),
