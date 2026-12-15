@@ -8,6 +8,16 @@ Een compacte Werdens Media-pilot voor het gecontroleerd innemen van camerakaarte
 
 [![Aanmelden met een rol](docs/screenshots/dashboard-aanmelden.png)](docs/screenshots/dashboard-aanmelden.png)
 
+## Klantportaal en afleverbewijs
+
+Wat de klant in handen krijgt, komt altijd uit een gecontroleerde kopie — nooit uit de kaart.
+`--klantportaal KOPIE --klant "Naam"` maakt één zelfstandige pagina per oplevering: welke productie
+en kaart het is, alle bestanden met grootte en SHA-256, of de kopie opnieuw is nagekeken, een uitleg
+om het zelf met `certutil` na te rekenen, en een akkoordblok om af te drukken. De pagina werkt zonder
+internet, zonder javascript en zonder externe bestanden, dus ook vanaf een schijf of een gedeelde map.
+
+![Klantpagina met productie, bestandslijst met controlewaarden en een akkoordblok](docs/screenshots/klantportaal.png)
+
 ## Aanmelden en rollen
 
 Vóór het dashboard opent, kiest de gebruiker zijn naam en vult het wachtwoord in. Wat daarna zichtbaar en toegestaan is, hangt af van de rol. Er is geen server nodig: accounts staan lokaal op de machine.
