@@ -36,6 +36,33 @@ Vóór het dashboard opent, kiest de gebruiker zijn naam en vult het wachtwoord 
 
 ![Beheerdersscherm voor gebruikers en rechten](docs/screenshots/dashboard-gebruikers.png)
 
+## Werkruimtes: zelf indelen per rol
+
+Het dashboard noemt zijn schermen **werkruimtes**. Een beheerder deelt ze zelf in, in het scherm
+**Gebruikers**, onder de gebruikerslijst. Elke werkruimte heeft een naam, een soort (welk scherm
+eropent), de rollen die hem mogen gebruiken, en — bij een innameruimte — een bron- en een
+bestemmingsmap.
+
+![Werkruimtes per rol: toewijzen, toevoegen en weghalen](docs/screenshots/dashboard-werkruimtes-per-rol.png)
+
+Een eigen werkruimte geeft een rol zijn eigen tegel in de navigatie. Hieronder heeft de operator
+naast de gewone schermen een eigen ruimte **Bruiloften** (bron en eerste bestemming al ingevuld) en
+een ruimte **Bruiloften nakijken** om alleen die productie te controleren:
+
+![Eigen werkruimte van een operator, met de mappen al ingevuld](docs/screenshots/dashboard-werkruimte-eigen-ingest.png)
+
+Twee regels houden dit veilig:
+
+- **Rechten blijven leidend.** Een werkruimte kan een scherm weghalen of hernoemen, maar nooit meer
+  geven dan de rol sowieso mag. Een controleur of kijker krijgt geen innameruimte; dat weigert de
+  software met de uitleg erbij.
+- **Mappen worden afgedwongen.** Zodra een werkruimte van de rol een bron- of bestemmingsmap heeft,
+  weigert het dashboard een ingest die daarbuiten valt. Rollen zonder eigen mappen merken niets van
+  deze grens.
+
+Zonder venster op te starten:\
+`WerdensMediaIngestDashboard.exe --werkruimtes`
+
 ## Wat een account zonder beheerdersrechten ziet
 
 Er zijn vier rollen: **beheerder** (alles), **operator** (innemen, controleren en uploaden),
