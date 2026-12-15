@@ -134,6 +134,29 @@ def run_selftest(report_path: str | Path) -> int:
         app.toon_dashboard(app.store.authenticate(operator["id"], "Operator-Wachtwoord-1"))
         report["operator_views"] = [view for view, _ in app.dashboard.views]
 
+        # Elke rol zonder beheerdersrechten krijgt precies de schermen die erbij horen.
+        app.store.create_user("Test Controleur", "controleur", "Controle-Wachtwoord-1", actor=admin)
+        app.store.create_user("Test Kijker2", "kijker", "Kijker-Wachtwoord-2", actor=admin)
+        app.toon_dashboard(app.store.authenticate(
+            next(u["id"] for u in app.store.selectable() if u["display_name"] == "Test Controleur"),
+            "Controle-Wachtwoord-1"))
+        report["controleur_views"] = [view for view, _ in app.dashboard.views]
+        app.toon_dashboard(app.store.authenticate(
+            next(u["id"] for u in app.store.selectable() if u["display_name"] == "Test Kijker2"),
+            "Kijker-Wachtwoord-2"))
+        report["kijker_views"] = [view for view, _ in app.dashboard.views]
+        try:
+            app.store.create_user("Stiekem", "kijker", "Wachtwoord-1",
+                                  actor=app.store.authenticate(
+                                      next(u["id"] for u in app.store.selectable()
+                                           if u["display_name"] == "Test Controleur"),
+                                      "Controle-Wachtwoord-1"))
+        except PermissionError:
+            report["geweigerd_gelogd"] = any(
+                regel.get("result") == "geweigerd" for regel in app.store.audit_log())
+        else:
+            report["geweigerd_gelogd"] = False
+
         app.toon_dashboard(app.store.authenticate(admin["id"], "Beheer-Wachtwoord-1"))
         dashboard = app.dashboard
         dashboard.upload_after_var.set(True)
@@ -171,6 +194,14 @@ def run_selftest(report_path: str | Path) -> int:
         for scherm in ("users", "settings", "audit"):
             if scherm in report["operator_views"]:
                 raise AssertionError(f"Operator ziet {scherm} terwijl dat niet mag")
+        for scherm in ("ingest", "onedrive", "users", "settings", "audit"):
+            if scherm in report["controleur_views"]:
+                raise AssertionError(f"Controleur ziet {scherm} terwijl dat niet mag")
+        for scherm in ("ingest", "verify", "onedrive", "users", "settings", "audit"):
+            if scherm in report["kijker_views"]:
+                raise AssertionError(f"Kijker ziet {scherm} terwijl dat niet mag")
+        if not report.get("geweigerd_gelogd"):
+            raise AssertionError("Een geweigerde beheerdersactie hoort in het logboek te staan")
         report["status"] = "passed"
         code = 0
     except Exception as exc:
@@ -312,6 +343,34 @@ def run_screenshots(out_dir: str | Path) -> int:
         "Operator-Wachtwoord-1"))
     app.dashboard.show_view("overview")
     capture("rol-operator")
+
+    # Een account zonder beheerdersrechten mag geen gebruikers aanmaken; die poging
+    # hoort in het logboek te staan en is hier zichtbaar te maken.
+    operator_actor = app.store.authenticate(
+        next(u["id"] for u in app.store.selectable() if u["display_name"] == "Sanne Camera"),
+        "Operator-Wachtwoord-1")
+    try:
+        app.store.create_user("Stiekem", "kijker", "Wachtwoord-1", actor=operator_actor)
+    except PermissionError as fout:
+        print(f"WEIGERING {fout}", flush=True)
+
+    app.toon_dashboard(app.store.authenticate(
+        next(u["id"] for u in app.store.selectable() if u["display_name"] == "Ruben Controle"),
+        "Controle-Wachtwoord-1"))
+    app.dashboard.show_view("overview")
+    capture("rol-controleur")
+    app.dashboard.show_view("verify")
+    capture("rol-controleur-controle")
+
+    app.toon_dashboard(app.store.authenticate(
+        next(u["id"] for u in app.store.selectable() if u["display_name"] == "Kim Kijker"),
+        "Kijker-Wachtwoord-1"))
+    app.dashboard.show_view("overview")
+    capture("rol-kijker")
+
+    app.toon_dashboard(app.store.authenticate(admin["id"], "Beheer-Wachtwoord-1"))
+    app.dashboard.show_view("audit")
+    capture("logboek-geweigerd", scroll_bottom=True)
 
     # Echte afwijking: een bestand in de SSD-kopie wijzigen en er een bestand bij zetten.
     app.toon_dashboard(app.store.authenticate(admin["id"], "Beheer-Wachtwoord-1"))
