@@ -1,5 +1,12 @@
 # Wijzigingen
 
+## 0.6.0 — vierde optieboek in de release
+
+- **Optieboek 501–1000**: 500 nieuwe opties in 25 nieuwe groepen, bovenop de drie eerdere boeken en met doorlopende nummering. De groepen gaan over soorten opdrachten (bruiloft, bedrijfsfilm, sport, muziekvideo, documentaire, social, evenement, vastgoed, onderwijs), camerasystemen (Sony, Canon, Panasonic, Blackmagic, GoPro, drone, 360), snelheid en kwaliteit van de overdracht, metadata en ondertiteling, en tot in de bediening, klantprofielen, werken op afstand en aflevering. Als PDF in `docs/opties-501-1000.pdf` en op de bootbare schijf.
+- Elk van de 500 optienamen is uniek, zodat een optie met één nummer of naam eenduidig aan te wijzen is; de nummering loopt door op het derde boek (groep AA is 501–520, groep AZ is 981–1000).
+- De voortgangslijst telt nu 648 aangevinkte opties uit alle boeken: 35 uit het 50-boek, 183 uit het 250-boek en 430 uit het 500-boek (50 losse nummers plus 19 hele groepen).
+- De bootbare schijf bevat dit boek automatisch, omdat de bouw alle `docs/opties-*.pdf` meeneemt.
+
 ## 0.5.1 — opstarttest die het menu echt bewijst
 
 - De opstarttest kijkt niet meer alleen naar kleur op het scherm. GRUB schrijft het menu ook naar de seriële poort; de pijplijn eist nu dat de menuregels daar echt in staan **en** dat er geen enkele `error:`-regel tussen zit. Een foutenscherm over de eigen achtergrond kan de test dus niet meer laten slagen.
