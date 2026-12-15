@@ -643,15 +643,25 @@ class MediaIngestDashboard:
                                  ontvanger=str(self.settings.get("delivery_to") or ""))
 
     def _toon_bewijspaden(self, uitkomst: dict) -> None:
+        """Zet de paden van het bewijs in het resultaatvenster, als dat er nog is.
+
+        In de schermafdrukmodus wordt een scherm tussen twee stappen opgeruimd; het
+        tekstvak kan dan al weg zijn. De tekst zelf wordt altijd bewaard, zodat het
+        scherm bij het opnieuw opbouwen het juiste laat zien.
+        """
         houder = getattr(self, "ingest_result", None)
         widget = getattr(houder, "text_widget", None)
         regel = (f"\n\nAfleverbewijs: {uitkomst['pdf']}\nHashlijst: {uitkomst['csv']}")
         self.ingest_result_text += regel
-        if widget is not None:
+        if widget is None:
+            return
+        try:
             widget.configure(state="normal")
             widget.insert("end", regel)
             widget.configure(state="disabled")
             widget.see("end")
+        except Exception:  # Het venster kan intussen zijn opgeruimd.
+            return
 
     def _schrijf_bewijs_indien_gevraagd(self, resultaat: dict) -> None:
         if not self.settings.get("write_delivery_report"):
