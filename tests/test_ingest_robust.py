@@ -79,15 +79,18 @@ class LeesfoutTests(unittest.TestCase):
             source = root / "card"
             source.mkdir()
             (source / "goed.mov").write_bytes(b"goed" * 100)
-            kapot = source / "kapot.mov"
-            kapot.write_bytes(b"kapot" * 100)
-            os.chmod(kapot, 0o000)
+            (source / "kapot.mov").write_bytes(b"kapot" * 100)
             a, b = root / "a", root / "b"
             a.mkdir(); b.mkdir()
-            try:
+            echt = ingest._vertraagd_lezen
+
+            def leesfout(src_file, out_file, **opties):
+                if Path(src_file).name == "kapot.mov":
+                    raise OSError("[Errno 5] Invoer-/uitvoerfout tijdens het lezen")
+                return echt(src_file, out_file, **opties)
+
+            with mock.patch.object(ingest, "_vertraagd_lezen", leesfout):
                 result = ingest.ingest_card(source, [a, b], "KAART-4", "Draaidag 4")
-            finally:
-                os.chmod(kapot, 0o644)
             self.assertEqual(result["status"], "partial")
             self.assertEqual([item["path"] for item in result["failed_files"]], ["kapot.mov"])
             self.assertEqual(result["file_count"], 1)
