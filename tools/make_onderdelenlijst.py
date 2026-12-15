@@ -43,6 +43,12 @@ MODULES: list[tuple[str, str, str]] = [
                          "met een vervangingsadvies en een eerlijk 'onbekend' als het systeem het "
                          "niet kan zeggen.", "drive_health.py"),
     ("Geschiedenis", "Wat er per draaidag is ingenomen en het weekoverzicht daarvan.", "history.py"),
+    ("Klantportaal", "Eén zelfstandige pagina per oplevering voor de opdrachtgever: bestanden met "
+                     "grootte en controlewaarde, de uitkomst van de controle, uitleg om zelf na te "
+                     "rekenen en een akkoordblok; zonder internet, javascript of externe bestanden.",
+     "klantportaal.py"),
+    ("Rapporten", "Maand-, jaar-, klant-, productie- en kaartrapporten uit de manifesteren, met "
+                  "totalen, periode en het pad naar elke gecontroleerde kopie.", "rapportage.py"),
     ("Planning", "De draaiplanning inlezen (CSV of een agenda-bestand), kaarten per dag tonen en "
                  "kaart-ID en productie voorstellen.", "planning.py"),
     ("Tarieven", "Prijslijst per dienst, vaste pakketten, kostenberekening per draaidag en een CSV "

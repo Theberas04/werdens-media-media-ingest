@@ -1,5 +1,12 @@
 # Wijzigingen
 
+## 0.9.2 — rapporten
+
+- **Rapporten uit de manifesteren (`--rapport maand|jaar|klant|productie|kaart|alles`).** Geef met `--rapport-map` een of meer mappen op met gecontroleerde kopieën; de rapporten lezen de manifesteren en tellen wat er werkelijk staat: opleveringen, bestanden, omvang, kaarten, klanten en de periode. Naar het scherm of met `--rapport-uit` naar een markdownbestand, met een samenvatting als json.
+- **De klant hoort in het manifest.** `--opdrachtgever "Naam"` zet de klant in het manifest, zodat een klantrapport alleen die klant laat zien (en zo ook op het klantportaal komt te staan). Een manifest van vóór deze versie blijft eerlijk onder "zonder klant" staan in plaats van bij een verzonnen klant.
+- Een kapot of ontbrekend manifest wordt overgeslagen en geteld, niet geraden; overgeslagen en mislukte bestanden staan als waarschuwing in het rapport.
+- 19 nieuwe tests, waaronder een klantrapport met de juiste totalen, een jaarrapport per jaar en een opdrachtregelronde over een echt archief.
+
 ## 0.9.1 — klantportaal
 
 - **Webportaal per oplevering (`--klantportaal KOPIE --klant "Naam"`).** Eén zelfstandige pagina die de klant zonder software opent: welke productie en kaart het is, welke bestanden er zijn met hun grootte en SHA-256, of de kopie opnieuw is nagekeken, een uitleg waarmee de klant het zelf met `certutil` kan narekenen, en een akkoordblok om af te drukken. De pagina werkt zonder internet, zonder javascript en zonder externe bestanden; bestandsnamen en klantnamen kunnen geen html uitvoeren.

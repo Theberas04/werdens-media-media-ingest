@@ -66,6 +66,8 @@ def portaal_html(kopie: str | Path, *, klant: str = "", productie: str = "",
     bestanden = manifest["files"]
     kaart = str(manifest.get("card_id") or "")
     titel = productie or str(manifest.get("shoot_label") or manifest.get("shoot") or "")
+    if not klant:
+        klant = str(manifest.get("client") or "")
     gemaakt = _datum(manifest.get("created_utc"))
     totaal = sum(int(item.get("size") or 0) for item in bestanden if isinstance(item, dict))
     if controle is None:
