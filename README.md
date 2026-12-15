@@ -165,4 +165,4 @@ De GitHub Actions-workflow test de code, bouwt beide Windows-programma's, rookte
 
 ## Licentie en herkomst
 
-© 2026 Tom Werdens. Alle rechten voorbehouden. Zie [LICENSE.txt](LICENSE.txt). Dit is eigen Werdens Media-pilotsoftware; geen Gravity Media-product, geen affiliatie en geen overgenomen Gravity Media IRIS-code.
+© 2026 Tom Werdens. Alle rechten voorbehouden. Zie [LICENSE.txt](LICENSE.txt). Dit is eigen Werdens Media-pilotsoftware;
