@@ -1,5 +1,13 @@
 # Wijzigingen
 
+## 0.5.1 — opstarttest die het menu echt bewijst
+
+- De opstarttest kijkt niet meer alleen naar kleur op het scherm. GRUB schrijft het menu ook naar de seriële poort; de pijplijn eist nu dat de menuregels daar echt in staan **en** dat er geen enkele `error:`-regel tussen zit. Een foutenscherm over de eigen achtergrond kan de test dus niet meer laten slagen.
+- Opstartmodules uitgebreid (`fat`, `exfat`, `ntfs`, `ext2`, `gfxmenu`, `ls`, `read`, `serial`, `terminal`), zodat elke menuoptie en het thema werken zonder `file .../ntfs.mod not found`.
+- Het EFI-inspringbestand zoekt op een bestand dat alleen op de schijf staat, met een controle eromheen; de eerdere versie las zichzelf opnieuw en liep vast op `maximum recursion depth exceeded`.
+- De opstartbeelden van beide modi staan in de repo (`docs/screenshots/opstart-bios.png` en `opstart-uefi.png`).
+- Controle op de schijf zelf: `xorriso -report_el_torito` moet beide opstartbeelden (BIOS en UEFI) tonen; dat is een harde eis in de pijplijn geworden.
+
 ## 0.5.0 — bootbare schijf
 
 - De ISO is nu een **bootbare schijf**: hij start met BIOS (legacy) én met UEFI, via El Torito met een hybride opstartrecord, zodat hij ook met `dd` naar een USB-stick te schrijven is.
