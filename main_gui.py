@@ -133,6 +133,7 @@ def run_selftest(report_path: str | Path) -> int:
 
         app.toon_dashboard(app.store.authenticate(admin["id"], "Beheer-Wachtwoord-1"))
         dashboard = app.dashboard
+        dashboard.upload_after_var.set(True)
         demo = build_demo(data / "demo")
         uitkomst = dashboard.run_job_sync(
             lambda: ingest_card(demo["card"], [demo["ssd_a"], demo["ssd_b"]],
@@ -143,13 +144,17 @@ def run_selftest(report_path: str | Path) -> int:
         report["verify_status"] = dashboard.run_job_sync(
             lambda: verify_manifest(manifest), job_type="verify")[1]["status"]
 
-        queue = dashboard._sync_queue()
-        queue.add(manifest.parent, card_id="CAM-A-001", shoot="Selftest draaidag")
-        rapport = queue.run_pending(online=True)
-        report["upload_uploaded"] = rapport["uploaded"]
+        # De ingest hoort zelf de upload te starten; daar wachten we op.
+        deadline = time.time() + 60
+        while dashboard.last_report is None and time.time() < deadline:
+            dashboard.pump_jobs()
+            time.sleep(0.05)
+        rapport = dashboard.last_report or {}
+        report["upload_uploaded"] = rapport.get("uploaded", 0)
         report["upload_verified"] = verify_manifest(
             onedrive / "Werdens Media Ingest" / "Selftest_draaidag" / "CAM-A-001"
-            / "WERDENS_MEDIA_SHA256.json")["status"]
+            / "WERDENS_MEDIA_SHA256.json")["status"] if rapport.get("uploaded") else "geen upload"
+        report["queue_jobs"] = len(dashboard.queue.jobs())
         report["audit_entries"] = len(app.store.audit_log())
         report["synthetic_sha256"] = hashlib.sha256(next(iter(DEMO_FILES.values()))).hexdigest()
 
