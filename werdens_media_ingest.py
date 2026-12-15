@@ -306,6 +306,17 @@ def ingest_card(
     src = Path(source).expanduser().resolve(strict=True)
     if not src.is_dir():
         raise ValueError("Bron moet een map van de gemounte kaart zijn.")
+    # Wat voor kaart is dit? Een RED-kaart mag je niet hetzelfde behandelen als een
+    # GoPro-kaart: daar zit metadata naast het beeld die mee moet. Lukt de herkenning
+    # niet, dan gaat de ingest gewoon door met het veilige advies.
+    try:
+        from cameraherkenning import herken, waarschuw_voor_filter
+
+        camera = herken(src)
+        camera["filterwaarschuwingen"] = waarschuw_voor_filter(camera, list(skip_patterns))
+    except Exception as fout:  # pragma: no cover - herkenning mag een ingest nooit stoppen
+        camera = {"zekerheid": "onbekend", "advies": [], "treffers": [],
+                  "fout": f"{type(fout).__name__}: {fout}"}
     card = clean_name(card_id)
     shoot_name = clean_name(shoot)
     dests = [Path(p).expanduser().resolve(strict=True) for p in destinations]
@@ -540,6 +551,19 @@ def ingest_card(
             "shoot": shoot_name,
             "shoot_label": str(shoot).strip(),
             "client": str(client).strip(),
+            "camera": {
+                "naam": camera.get("naam", ""),
+                "soort": camera.get("soort", ""),
+                "zekerheid": camera.get("zekerheid", ""),
+                "bijzonderheid": camera.get("bijzonderheid", ""),
+                "advies": list(camera.get("advies") or []),
+                "nooit_overslaan": list(camera.get("nooit_overslaan") or []),
+                "bijzondere_bestanden": list(camera.get("bijzondere_bestanden") or []),
+                "filterwaarschuwingen": list(camera.get("filterwaarschuwingen") or []),
+                "bron": camera.get("bron", ""),
+                "treffers": [{"naam": t.get("naam"), "punten": t.get("punten"),
+                              "bewijs": t.get("bewijs")} for t in (camera.get("treffers") or [])[:4]],
+            },
             "created_utc": datetime.now(timezone.utc).isoformat(),
             "algorithm": "SHA-256",
             "files": [{"path": rel, "size": (src / Path(rel)).stat().st_size,
@@ -575,10 +599,19 @@ def ingest_card(
         for melding in temperatuur["meldingen"]:
             if melding not in waarschuwingen:
                 waarschuwingen.append(melding)
+        for melding in camera.get("filterwaarschuwingen") or []:
+            if melding not in waarschuwingen:
+                waarschuwingen.append(melding)
         return {
             "status": "partial" if leesfouten else "verified",
             "card_id": card,
             "shoot": shoot_name,
+            "camera": {"naam": camera.get("naam", ""), "soort": camera.get("soort", ""),
+                       "zekerheid": camera.get("zekerheid", ""),
+                       "bijzonderheid": camera.get("bijzonderheid", ""),
+                       "advies": list(camera.get("advies") or []),
+                       "filterwaarschuwingen": list(camera.get("filterwaarschuwingen") or []),
+                       "bron": camera.get("bron", "")},
             "file_count": len(klaar),
             "bytes": total_bytes,
             "destinations": [_noem_doel(p) for p in job_paths],
@@ -863,6 +896,8 @@ def main() -> None:
                         help="Welke bestaande kopieën zijn aan hercontrole toe (ouder dan --dagen)")
     parser.add_argument("--dagen", type=int, default=30, metavar="N",
                         help="Leeftijd in dagen waarna een kopie opnieuw gecontroleerd moet worden (standaard 30)")
+    parser.add_argument("--herkenning", metavar="BRON",
+                        help="Herken de kaartstructuur (merk en formaat) van een gemounte kaart")
     parser.add_argument("--kosten", action="store_true",
                         help="Reken een prijsindicatie uit voor een draaidag")
     parser.add_argument("--prijslijst", action="store_true", help="Toon de prijslijst en de pakketten")
@@ -967,6 +1002,14 @@ def main() -> None:
             print(str(schrijf_rapport(args.rapport_uit, inhoud)))
         else:
             print(inhoud)
+        return
+    if args.herkenning:
+        from cameraherkenning import herken
+
+        try:
+            print(json.dumps(herken(args.herkenning), ensure_ascii=False, indent=2))
+        except Exception as exc:
+            parser.exit(2, f"FOUT: {exc}\n")
         return
     if args.rapport:
         from rapportage import maak_rapport, schrijf_rapport, totalen, verzamel
