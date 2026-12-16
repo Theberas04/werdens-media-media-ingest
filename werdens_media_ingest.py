@@ -1019,6 +1019,31 @@ def main() -> None:
                         help="Doelbestand of doelmap voor --verificatie vergelijk")
     parser.add_argument("--verificatie-algoritme", default="sha256",
                         help="Controlesom voor --verificatie digest (sha256, sha512, crc32, ...)")
+    parser.add_argument("--vijftig", choices=("lijst", "controlesom", "minimaal", "ontkoppel"),
+                        metavar="WAT",
+                        help="50-boek: de lijst, de controlesomkeuze bij een volume, te kleine "
+                             "bestanden opsporen in een map, of een kaart veilig ontkoppelen")
+    parser.add_argument("--vijftig-bytes", type=int, default=0, metavar="BYTES",
+                        help="Volume voor --vijftig controlesom")
+    parser.add_argument("--vijftig-algoritme", metavar="ALGORITME", default="sha256",
+                        help="sha256, blake3 of xxh3 voor --vijftig controlesom")
+    parser.add_argument("--vijftig-pad", metavar="MAP", help="Map of schijf voor --vijftig minimaal/ontkoppel")
+    parser.add_argument("--doelen", choices=("lijst", "zoek", "share"), metavar="WAT",
+                        help="50-boek (netwerk en cloud): de lijst met clouddoelen en hun bron, een "
+                             "doel opzoeken, of een netwerkshare als bestemming inrichten")
+    parser.add_argument("--doelen-zoek", metavar="NAAM", default="", help="Naam voor --doelen zoek")
+    parser.add_argument("--doelen-pad", metavar="PAD", help="Share of pad voor --doelen share")
+    parser.add_argument("--rechten", choices=("lijst", "gast"), metavar="WAT",
+                        help="50-boek (accounts en rechten): de lijst, of een gastaccount voor een "
+                             "klant aanmaken dat alleen mag lezen")
+    parser.add_argument("--rechten-klant", metavar="KLANT", default="",
+                        help="Klantnaam voor --rechten gast")
+    parser.add_argument("--setwerk", choices=("lijst", "tijdcode", "instellingen"), metavar="WAT",
+                        help="50-boek (media en set): de lijst, seconden omrekenen naar tijdcode, of "
+                             "een geexporteerd instellingenbestand inlezen")
+    parser.add_argument("--setwerk-seconden", type=float, default=0.0, metavar="SECONDEN",
+                        help="Seconden voor --setwerk tijdcode")
+    parser.add_argument("--setwerk-pad", metavar="BESTAND", help="Bestand voor --setwerk instellingen")
     parser.add_argument("--samenwerking", choices=("lijst", "geschiedenis"), metavar="WAT",
                         help="250-boek groep K (klant, samenwerking en goedkeuring): de lijst, of de "
                              "klantgeschiedenis uit een bestand met leveringen")
@@ -1551,6 +1576,80 @@ def main() -> None:
         print(json.dumps({"stand": stand, "uren": urenteller(stand),
                           "temperatuur": temperatuur(stand),
                           "advies": advies, "reden": reden}, ensure_ascii=False, indent=2))
+        return 0
+    if args.vijftig:
+        from vijftig_ingest import beschrijf as vijftig_beschrijf
+        from vijftig_ingest import controlesom_keuze, minimale_bestandsgrootte, veilig_ontkoppelen
+
+        if args.vijftig == "lijst":
+            print(vijftig_beschrijf())
+            return 0
+        try:
+            if args.vijftig == "controlesom":
+                uit = controlesom_keuze(args.vijftig_bytes, algoritme=args.vijftig_algoritme)
+            elif args.vijftig == "minimaal":
+                if not args.vijftig_pad:
+                    parser.error("--vijftig minimaal heeft --vijftig-pad nodig")
+                uit = minimale_bestandsgrootte(args.vijftig_pad)
+            else:
+                if not args.vijftig_pad:
+                    parser.error("--vijftig ontkoppel heeft --vijftig-pad nodig")
+                uit = veilig_ontkoppelen(args.vijftig_pad)
+        except Exception as fout:
+            parser.exit(2, f"FOUT: {fout}\n")
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
+        return 0
+    if args.doelen:
+        from vijftig_netwerk import beschrijf as doelen_beschrijf
+        from vijftig_netwerk import clouddoel, extra_clouddoelen, netwerkshare_bestemming
+
+        if args.doelen == "lijst":
+            uit = extra_clouddoelen()
+            print(json.dumps({"aantal": len(uit),
+                              "doelen": [{"naam": d.get("naam"), "transport": d.get("transport")}
+                                         for d in uit]}, ensure_ascii=False, indent=2))
+            return 0
+        if args.doelen == "zoek":
+            if not args.doelen_zoek:
+                parser.error("--doelen zoek heeft --doelen-zoek nodig")
+            uit = clouddoel(args.doelen_zoek)
+        else:
+            if not args.doelen_pad:
+                parser.error("--doelen share heeft --doelen-pad nodig")
+            uit = netwerkshare_bestemming(args.doelen_pad)
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
+        return 0
+    if args.rechten:
+        from vijftig_rechten import beschrijf as rechten_beschrijf
+        from vijftig_rechten import maak_gastaccount
+
+        if args.rechten == "lijst":
+            print(rechten_beschrijf())
+            return 0
+        if not args.rechten_klant:
+            parser.error("--rechten gast heeft --rechten-klant nodig")
+        print(json.dumps(maak_gastaccount(args.rechten_klant), ensure_ascii=False, indent=2,
+                             default=list))
+        return 0
+    if args.setwerk:
+        from vijftig_media import beschrijf as setwerk_beschrijf
+        from vijftig_media import instellingen_inlezen, tijdcode
+
+        if args.setwerk == "lijst":
+            print(setwerk_beschrijf())
+            return 0
+        if args.setwerk == "tijdcode":
+            print(json.dumps({"seconden": args.setwerk_seconden,
+                              "tijdcode": tijdcode(args.setwerk_seconden)},
+                             ensure_ascii=False, indent=2))
+            return 0
+        if not args.setwerk_pad:
+            parser.error("--setwerk instellingen heeft --setwerk-pad nodig")
+        try:
+            uit = instellingen_inlezen(args.setwerk_pad)
+        except Exception as fout:
+            parser.exit(2, f"FOUT: {fout}\n")
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.samenwerking:
         from klant_samenwerking import beschrijf as klant_beschrijf

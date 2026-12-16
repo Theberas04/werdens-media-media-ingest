@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **604**.
-- Gedeeltelijk: **22**.
-- Open: **22**.
+- Af: **624**.
+- Gedeeltelijk: **20**.
+- Open: **4**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -22,15 +22,35 @@ software zit staat op af; twijfel telt als open.
 - **Onderbrekingspunt** (50-boek 9) — onderbrekingspunt met journaal per bestemming; opnieuw starten gaat verder
 - **Rustiger kopiëren** (50-boek 10) — rust tussen bestanden en een doorvoerplafond in MB/s
 - **SMART-controle vooraf** (50-boek 11) — schijfcontrole vóór de ingest: gezondheid, slijtage, draaiuren en temperatuur, met een waarschuwing en vervangingsadvies
+- **NAS- of serverbestemming** (50-boek 12) — NAS- of serverbestemming — `vijftig_ingest.NAS- of serverbestemming` Naast de SSD's automatisch een extra kopie naar een netwerkshare of server.
+- **Vooraf mappen aanmaken** (50-boek 13) — Vooraf mappen aanmaken — `vijftig_ingest.Vooraf mappen aanmaken` De productiemap en beide kaartmappen worden volgens de conventie aangemaakt, zodat je niet handmatig hoeft te klikken.
+- **Veilig ontkoppelen** (50-boek 14) — Veilig ontkoppelen — `vijftig_ingest.Veilig ontkoppelen` De kaart na een geslaagde ingest in één klik netjes loskoppelen in plaats van via Windows te zoeken.
+- **Twee kaarten tegelijk** (50-boek 15) — Twee kaarten tegelijk — `vijftig_ingest.Twee kaarten tegelijk` Twee kaartlezers parallel innemen naar aparte mappen, voor draaidagen met veel kaarten.
 - **Ruimteprognose** (50-boek 17) — ruimteprognose per bestemming, ook los te bekijken zonder te kopiëren
+- **Extra clouddoelen** (50-boek 18) — Extra clouddoelen — `vijftig_netwerk.Extra clouddoelen` Naast OneDrive ook SharePoint, Google Drive of S3-compatibele opslag als bestemming.
 - **Duidelijke wachtrijstatus** (50-boek 21) — de wachtrij toont per taak de status, de pogingen en hoe lang de taak al wacht; de lijst staat op leeftijd, oudste eerst (ook nieuwste-eerst en op kaartnummer)
+- **Uploadbewijs per bestand** (50-boek 22) — Uploadbewijs per bestand — `vijftig_netwerk.Uploadbewijs per bestand` Een logboek met tijd, doelpad en controlesom per bestand, te exporteren als bewijs.
 - **Cloudmap per klant** (50-boek 23) — de cloudmap is per machine én met een padsjabloon per klant, productie, kaart, datum, jaar en maand in te delen; ontbrekende waarden krijgen een nette plaatsvervanger in plaats van een lege mapnaam
+- **Netwerkshare als bestemming** (50-boek 24) — Netwerkshare als bestemming — `vijftig_netwerk.Netwerkshare als bestemming` Direct naar de redactieserver kopiëren als alternatief voor of naast de cloud.
+- **Eigen rollen samenstellen** (50-boek 25) — Eigen rollen samenstellen — `vijftig_rechten.Eigen rollen samenstellen` Zelf rollen bouwen uit losse rechten in plaats van de vier vaste rollen. Was gedeeltelijk, nu af.
+- **Productietoewijzing per gebruiker** (50-boek 30) — Productietoewijzing per gebruiker — `vijftig_rechten.Productietoewijzing per gebruiker` Iemand ziet en bedient alleen de producties waaraan hij of zij is toegewezen.
+- **Rechten per productie** (50-boek 31) — Rechten per productie — `vijftig_rechten.Rechten per productie` Upload toestaan voor de ene productie en niet voor de andere. Was gedeeltelijk, nu af.
 - **Afleverbewijs als PDF** (50-boek 32) — afleverbewijs als PDF met kaart, productie, bestemmingen, controlelijst en een veld voor de handtekening
 - **Hashlijst als CSV** (50-boek 33) — hashlijst als CSV per draaidag (puntkomma en UTF-8 met BOM, zodat Excel het direct goed opent)
 - **Schermafdruk in het rapport** (50-boek 34) — het resultaatscherm wordt als afbeelding in het afleverbewijs gezet; lukt dat niet, dan staat dat er met de reden
 - **Doorzoekbaar logboek** (50-boek 35) — logboek met filters op gebruiker, actie, kaart of productie en op periode, met een teller van het aantal getoonde regels
 - **Melding bij een mislukte controle** (50-boek 36) — melding bij een mislukte controle of een ingest met leesfouten: via een webhook of per sms (CheapConnect), nooit stil
 - **Wekelijkse samenvatting** (50-boek 37) — weekoverzicht uit de ingestgeschiedenis: kaarten, bestanden, verwerkte terabytes, mislukte innames en mislukte uploads
+- **Proxykeuze** (50-boek 38) — Proxykeuze — `vijftig_media.Proxykeuze` Proxies in DNxHR of H.264 met instelbare kwaliteit per productie.
+- **Contactsheet per kaart** (50-boek 39) — Contactsheet per kaart — `vijftig_media.Contactsheet per kaart` Eén vel met thumbnails van alle clips, zodat je in één blik ziet wat er op de kaart staat.
+- **Geluidscontrole** (50-boek 40) — Geluidscontrole — `vijftig_media.Geluidscontrole` Waarschuwing bij clips zonder geluidsspoor, zodat je dat op de set nog kunt oplossen.
+- **Metadatacontrole** (50-boek 41) — Metadatacontrole — `vijftig_media.Metadatacontrole` Tijdcode, cameranaam en clipnummer uit de bestanden lezen en naast de ingest leggen.
+- **Werkbon per kaart** (50-boek 44) — Werkbon per kaart — `vijftig_media.Werkbon per kaart` Wie bracht de kaart, welke camera, welke scène; vastgelegd bij de ingest.
+- **Draaidagplanning** (50-boek 45) — Draaidagplanning — `vijftig_media.Draaidagplanning` Geplande kaarten met een afvinklijst, zodat je ziet wat er nog moet komen.
+- **Sjablonen per klant** (50-boek 47) — Sjablonen per klant — `vijftig_media.Sjablonen per klant` Vooraf ingestelde paden, namen en uploaddoelen per klant of terugkerende productie.
+- **Automatisch bijwerken** (50-boek 48) — Automatisch bijwerken — `vijftig_media.Automatisch bijwerken` Nieuwe versies ophalen van een releasekanaal, met de mogelijkheid terug te rollen naar de vorige versie.
+- **Instellingen exporteren** (50-boek 49) — Instellingen exporteren — `vijftig_media.Instellingen exporteren` Gebruikers, rechten en instellingen in één bestand bewaren en op een andere machine terugzetten.
+- **Diagnosebundel** (50-boek 50) — Diagnosebundel — `vijftig_media.Diagnosebundel` Logboeken, schijfstatus en versie-info in één ZIP-bestand voor support.
 - **Cameraprofielen per merk** (250-boek 1) — Cameraprofielen per merk — `cameras_kaarten.cameraprofiel` geeft per merk en model de vaste instellingen en de verwachte mapstructuur; `toets_mapstructuur` legt een echte kaart ernaast.
 - **Kaarttype-herkenning** (250-boek 2) — Kaarttype-herkenning — `cameras_kaarten.kaarttype` en `kaarttype_uit_map` bepalen CFexpress, SD, CFast of SxS uit de mappen, bestanden en extensies, met het bewijs erbij en 'onbekend' als er niets sterk genoeg is.
 - **Meerdere kaarten per camera** (250-boek 3) — Meerdere kaarten per camera — `cameras_kaarten.kaartset` brengt de A- en B-kaart van één camera samen en toetst of er niets dubbel of zoek is.
@@ -623,8 +643,6 @@ software zit staat op af; twijfel telt als open.
 
 ## Gedeeltelijk af
 
-- **Eigen rollen samenstellen** (50-boek 25) — eigen werkruimtes per rol: een beheerder maakt in het scherm Gebruikers een werkruimte (naam, soort scherm, en bij innemen een bron- en bestemmingsmap), vinkt aan welke rollen hem mogen gebruiken en ziet het resultaat meteen in de navigatie; de vaste rechtensets van de vier rollen zelf zijn nog niet los samen te stellen
-- **Rechten per productie** (50-boek 31) — mappen per werkruimte worden afgedwongen: hoort er een bron- of bestemmingsmap bij een werkruimte van de rol, dan weigert het dashboard een ingest buiten die mappen (`Store.mag_pad`); de uploadbevoegdheid zelf is nog rolbreed en niet per productie te beperken
 - **Panavision** (500-boek 15) — Panavision: de software weet dat de DXL2 R3D schrijft (de RED-herkenning dekt dat materiaal) en dat de Millennium een filmcamera zonder kaart is, maar er is geen eigen kaartstructuur van Panavision om aan te herkennen; dat staat er ook zo bij
 - **Ikegami** (500-boek 17) — Ikegami: de software weet dat de Editcam-camera's op een FieldPak schrijven (een eigen verwijderbare schijf) en niet op een gewone kaart, en zegt dat de houder of de camera zelf nodig is; er is geen standaard kaartstructuur om automatisch te herkennen
 - **X-OCN** (500-boek 28) — X-OCN: alleen te herkennen als MXF OP1a met de Sony-kaartstructuur; het codeclabel in de kop van het .mxf-bestand wordt nog niet gelezen
@@ -663,35 +681,35 @@ software zit staat op af; twijfel telt als open.
 | 9 | Onderbrekingspunt | af |
 | 10 | Rustiger kopiëren | af |
 | 11 | SMART-controle vooraf | af |
-| 12 | NAS- of serverbestemming | open |
-| 13 | Vooraf mappen aanmaken | open |
-| 14 | Veilig ontkoppelen | open |
-| 15 | Twee kaarten tegelijk | open |
+| 12 | NAS- of serverbestemming | af |
+| 13 | Vooraf mappen aanmaken | af |
+| 14 | Veilig ontkoppelen | af |
+| 15 | Twee kaarten tegelijk | af |
 | 17 | Ruimteprognose | af |
-| 18 | Extra clouddoelen | open |
+| 18 | Extra clouddoelen | af |
 | 21 | Duidelijke wachtrijstatus | af |
-| 22 | Uploadbewijs per bestand | open |
+| 22 | Uploadbewijs per bestand | af |
 | 23 | Cloudmap per klant | af |
-| 24 | Netwerkshare als bestemming | open |
-| 25 | Eigen rollen samenstellen | gedeeltelijk |
-| 30 | Productietoewijzing per gebruiker | open |
-| 31 | Rechten per productie | gedeeltelijk |
+| 24 | Netwerkshare als bestemming | af |
+| 25 | Eigen rollen samenstellen | af |
+| 30 | Productietoewijzing per gebruiker | af |
+| 31 | Rechten per productie | af |
 | 32 | Afleverbewijs als PDF | af |
 | 33 | Hashlijst als CSV | af |
 | 34 | Schermafdruk in het rapport | af |
 | 35 | Doorzoekbaar logboek | af |
 | 36 | Melding bij een mislukte controle | af |
 | 37 | Wekelijkse samenvatting | af |
-| 38 | Proxykeuze | open |
-| 39 | Contactsheet per kaart | open |
-| 40 | Geluidscontrole | open |
-| 41 | Metadatacontrole | open |
-| 44 | Werkbon per kaart | open |
-| 45 | Draaidagplanning | open |
-| 47 | Sjablonen per klant | open |
-| 48 | Automatisch bijwerken | open |
-| 49 | Instellingen exporteren | open |
-| 50 | Diagnosebundel | open |
+| 38 | Proxykeuze | af |
+| 39 | Contactsheet per kaart | af |
+| 40 | Geluidscontrole | af |
+| 41 | Metadatacontrole | af |
+| 44 | Werkbon per kaart | af |
+| 45 | Draaidagplanning | af |
+| 47 | Sjablonen per klant | af |
+| 48 | Automatisch bijwerken | af |
+| 49 | Instellingen exporteren | af |
+| 50 | Diagnosebundel | af |
 
 ## 250-boek
 

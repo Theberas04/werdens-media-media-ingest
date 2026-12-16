@@ -57,7 +57,7 @@ BT /F1 9.5 Tf 56.00 56.50 Td (Elke tekst voor de klant in het Nederlands, in het
 endstream
 endobj
 4 0 obj
-<< /Type /Page /Parent 17 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 3 0 R >>
+<< /Type /Page /Parent 19 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 3 0 R >>
 endobj
 5 0 obj
 << /Length 5326 >>
@@ -114,7 +114,7 @@ BT /F1 9.5 Tf 56.00 60.50 Td (periodieke hercontrole; aan te roepen met `--verif
 endstream
 endobj
 6 0 obj
-<< /Type /Page /Parent 17 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 5 0 R >>
+<< /Type /Page /Parent 19 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 5 0 R >>
 endobj
 7 0 obj
 << /Length 5961 >>
@@ -174,7 +174,7 @@ BT /F1 9.5 Tf 56.00 57.50 Td (escalatiepad, contactpersonen, responstijden, onde
 endstream
 endobj
 8 0 obj
-<< /Type /Page /Parent 17 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 7 0 R >>
+<< /Type /Page /Parent 19 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 7 0 R >>
 endobj
 9 0 obj
 << /Length 6073 >>
@@ -233,7 +233,7 @@ BT /F1 9.5 Tf 56.00 64.00 Td (De dertien openstaande opties van 250-boek groep F
 endstream
 endobj
 10 0 obj
-<< /Type /Page /Parent 17 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 9 0 R >>
+<< /Type /Page /Parent 19 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 9 0 R >>
 endobj
 11 0 obj
 << /Length 6220 >>
@@ -293,10 +293,10 @@ BT /F1 9.5 Tf 56.00 61.00 Td (FCP7-XML, een asset-import met MAM-kolommen, monta
 endstream
 endobj
 12 0 obj
-<< /Type /Page /Parent 17 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 11 0 R >>
+<< /Type /Page /Parent 19 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 11 0 R >>
 endobj
 13 0 obj
-<< /Length 4967 >>
+<< /Length 5949 >>
 stream
 BT /F1 9.5 Tf 56.00 774.50 Td (frames-omrekening, een leeg project, een 3D-LUT als echt .cube-bestand, ondertiteling als SRT, een) Tj ET
 BT /F1 9.5 Tf 56.00 762.00 Td (planningstool inlezen, een weekrapport als RFC822-bestand, een statuskaart voor een dashboard, een) Tj ET
@@ -309,63 +309,83 @@ BT /F1 9.5 Tf 56.00 677.50 Td (een licentiemodel, een proefperiode, een servicec
 BT /F1 9.5 Tf 56.00 665.00 Td (verzekeringsbewijs, oplevering aan de eindklant, capaciteitsplanning met het jaar van een tweede) Tj ET
 BT /F1 9.5 Tf 56.00 652.50 Td (machine, onderscheidend vermogen, een opleidingsplan en een demonstratiemodus. Bedragen komen uit de) Tj ET
 BT /F1 9.5 Tf 56.00 640.00 Td (invoer of uit `tarieven.py` en `commercie.py`, niet uit de lucht \(`--bedrijf`\).) Tj ET
-BT /F2 13.0 Tf 56.00 612.00 Td (Gegevensstroom tijdens een ingest) Tj ET
-BT /F1 10.0 Tf 62.00 600.00 Td (1. De kaart wordt gelezen; systeembestanden en eigen uitsluitpatronen worden overgeslagen en met de reden gemeld.) Tj ET
-BT /F1 10.0 Tf 62.00 584.00 Td (2. Voor elke bestemming wordt een tussenmap gemaakt met een journaal. Er wordt nooit direct op de eindnaam geschreven.) Tj ET
-BT /F1 10.0 Tf 62.00 568.00 Td (3. Elk bestand wordt gekopieerd met een eigen hash, direct naar de schijf geschreven en daarna geforceerd naar de schijf \(fsync\).) Tj ET
-BT /F1 10.0 Tf 62.00 552.00 Td (4. Na alle bestanden wordt elke tussenmap teruggelezen en met het manifest vergeleken.) Tj ET
-BT /F1 10.0 Tf 62.00 536.00 Td (5. Pas als de controle slaagt krijgt de tussenmap zijn definitieve naam.) Tj ET
-BT /F1 10.0 Tf 62.00 520.00 Td (6. De gecontroleerde kopie gaat in de uploadwachtrij naar OneDrive, met het padsjabloon per klant, productie en datum.) Tj ET
-BT /F1 10.0 Tf 62.00 504.00 Td (7. Afleverbewijs \(PDF\) en hashlijst \(CSV\) worden in de map Bewijs naast de productiemap geschreven en de ingest komt in de geschiedenis.) Tj ET
-BT /F2 13.0 Tf 56.00 479.00 Td (Rollen en rechten) Tj ET
-BT /F2 8.5 Tf 56.00 470.50 Td (Rol) Tj ET
-BT /F2 8.5 Tf 56.22 470.50 Td (Mag) Tj ET
-0.7 0.7 0.7 RG 0.8 w 56.00 464.50 m 539.00 464.50 l S
-BT /F1 8.5 Tf 56.00 454.00 Td (…) Tj ET
-BT /F1 8.5 Tf 56.22 454.00 Td (…) Tj ET
-BT /F1 8.5 Tf 56.00 441.50 Td (…) Tj ET
-BT /F1 8.5 Tf 56.22 441.50 Td (…) Tj ET
-BT /F1 8.5 Tf 56.00 429.00 Td (…) Tj ET
-BT /F1 8.5 Tf 56.22 429.00 Td (…) Tj ET
-BT /F1 8.5 Tf 56.00 416.50 Td (…) Tj ET
-BT /F1 8.5 Tf 56.22 416.50 Td (…) Tj ET
-BT /F2 13.0 Tf 56.00 387.50 Td (Waar de gegevens staan) Tj ET
-BT /F1 10.0 Tf 56.00 375.50 Td (Instellingen, accounts, het logboek en de uploadwachtrij staan in de gegevensmap van de app) Tj ET
-BT /F1 10.0 Tf 56.00 362.50 Td (\(standaard onder de lokale toepassingsgegevens, in te stellen met een omgevingsvariabele\). Nooit) Tj ET
-BT /F1 10.0 Tf 56.00 349.50 Td (in de map van de software en nooit in het archief van de broncode. Van elke kopie staat het) Tj ET
-BT /F1 10.0 Tf 56.00 336.50 Td (manifest in de kopie zelf; daarmee is elke controle later te herhalen zonder de software van die) Tj ET
-BT /F1 10.0 Tf 56.00 323.50 Td (dag.) Tj ET
-BT /F2 13.0 Tf 56.00 295.50 Td (Beveiliging en bewijs) Tj ET
-BT /F1 10.0 Tf 62.00 283.50 Td (• Wachtwoorden als PBKDF2-HMAC-SHA256 met eigen salt; blokkade na vijf pogingen en een wachtwoordbeleid met verloop en hergebruik.) Tj ET
-BT /F1 10.0 Tf 62.00 267.50 Td (• Elke regel in het logboek heeft een eigen zegel in een ketting, zodat aanpassen, tussenvoegen of weghalen zichtbaar is; het dashboard toont of de ketting klopt.) Tj ET
-BT /F1 10.0 Tf 62.00 251.50 Td (• Eén reservebeheerder die de beheerderstaak kan overnemen, beschermd tegen verwijderen.) Tj ET
-BT /F1 10.0 Tf 62.00 235.50 Td (• Melding naar buiten bij een mislukte controle, een ingest met leesfouten, een geslaagde of mislukte aanmelding en een geweigerde handeling.) Tj ET
-BT /F2 13.0 Tf 56.00 210.50 Td (Grenzen van dit ontwerp) Tj ET
-BT /F1 10.0 Tf 62.00 198.50 Td (• Het innemen van de bronkaart formatteren of de enige kopie opruimen zit er bewust niet in: de tweede kopie is het vangnet.) Tj ET
-BT /F1 10.0 Tf 62.00 182.50 Td (• Het meten van twee kaartlezers tegelijk en de slijtagecijfers van de schijven zijn alleen op de eigen hardware te bevestigen; de software meldt wat het systeem zegt en anders onbekend.) Tj ET
-BT /F1 10.0 Tf 62.00 166.50 Td (• De software is geen montagesoftware; hij levert gecontroleerd materiaal en bewijs.) Tj ET
+BT /F2 10.0 Tf 56.00 621.00 Td (Vijftigboek  ·  vijftig_ingest.py, vijftig_netwerk.py, vijftig_rechten.py, vijftig_media.py) Tj ET
+BT /F1 9.5 Tf 56.00 605.50 Td (De vijfendertig opties uit het 50-boek die nog openstonden: droogloop, de keuze van controlesom met) Tj ET
+BT /F1 9.5 Tf 56.00 593.00 Td (een waarschuwing buiten SHA-256, te kleine of lege bestanden opsporen, twee-persoonscontrole,) Tj ET
+BT /F1 9.5 Tf 56.00 580.50 Td (kaart-ID-controle, NAS- en serverbestemming, mappen vooraf aanmaken, veilig ontkoppelen, twee kaarten) Tj ET
+BT /F1 9.5 Tf 56.00 568.00 Td (tegelijk, blokniveau-verificatie, extra clouddoelen met bron per dienst \(van OneDrive tot MinIO, en) Tj ET
+BT /F1 9.5 Tf 56.00 555.50 Td (eerlijk over wat er nog niet is\), een uploadvenster, versleutelde upload, uploadbewijs per bestand,) Tj ET
+BT /F1 9.5 Tf 56.00 543.00 Td (een netwerkshare als bestemming, eigen rollen samenstellen, een tweede factor, wachtwoordverloop,) Tj ET
+BT /F1 9.5 Tf 56.00 530.50 Td (tijdgebonden toegang, een gastaccount dat alleen mag lezen, productietoewijzing per gebruiker,) Tj ET
+BT /F1 9.5 Tf 56.00 518.00 Td (rechten per productie, proxykeuze, contactsheets, geluids- en metadatacontrole, reviewupload,) Tj ET
+BT /F1 9.5 Tf 56.00 505.50 Td (automatisch hernoemen, werkbon, draaidag-afvinklijst, terugkoppeling naar de set, sjablonen per) Tj ET
+BT /F1 9.5 Tf 56.00 493.00 Td (klant, automatisch bijwerken, instellingen exporteren en een diagnosebundel \(`--vijftig`, `--doelen`,) Tj ET
+BT /F1 9.5 Tf 56.00 480.50 Td (`--rechten`, `--setwerk`\).) Tj ET
+BT /F2 13.0 Tf 56.00 452.50 Td (Gegevensstroom tijdens een ingest) Tj ET
+BT /F1 10.0 Tf 62.00 440.50 Td (1. De kaart wordt gelezen; systeembestanden en eigen uitsluitpatronen worden overgeslagen en met de reden gemeld.) Tj ET
+BT /F1 10.0 Tf 62.00 424.50 Td (2. Voor elke bestemming wordt een tussenmap gemaakt met een journaal. Er wordt nooit direct op de eindnaam geschreven.) Tj ET
+BT /F1 10.0 Tf 62.00 408.50 Td (3. Elk bestand wordt gekopieerd met een eigen hash, direct naar de schijf geschreven en daarna geforceerd naar de schijf \(fsync\).) Tj ET
+BT /F1 10.0 Tf 62.00 392.50 Td (4. Na alle bestanden wordt elke tussenmap teruggelezen en met het manifest vergeleken.) Tj ET
+BT /F1 10.0 Tf 62.00 376.50 Td (5. Pas als de controle slaagt krijgt de tussenmap zijn definitieve naam.) Tj ET
+BT /F1 10.0 Tf 62.00 360.50 Td (6. De gecontroleerde kopie gaat in de uploadwachtrij naar OneDrive, met het padsjabloon per klant, productie en datum.) Tj ET
+BT /F1 10.0 Tf 62.00 344.50 Td (7. Afleverbewijs \(PDF\) en hashlijst \(CSV\) worden in de map Bewijs naast de productiemap geschreven en de ingest komt in de geschiedenis.) Tj ET
+BT /F2 13.0 Tf 56.00 319.50 Td (Rollen en rechten) Tj ET
+BT /F2 8.5 Tf 56.00 311.00 Td (Rol) Tj ET
+BT /F2 8.5 Tf 56.22 311.00 Td (Mag) Tj ET
+0.7 0.7 0.7 RG 0.8 w 56.00 305.00 m 539.00 305.00 l S
+BT /F1 8.5 Tf 56.00 294.50 Td (…) Tj ET
+BT /F1 8.5 Tf 56.22 294.50 Td (…) Tj ET
+BT /F1 8.5 Tf 56.00 282.00 Td (…) Tj ET
+BT /F1 8.5 Tf 56.22 282.00 Td (…) Tj ET
+BT /F1 8.5 Tf 56.00 269.50 Td (…) Tj ET
+BT /F1 8.5 Tf 56.22 269.50 Td (…) Tj ET
+BT /F1 8.5 Tf 56.00 257.00 Td (…) Tj ET
+BT /F1 8.5 Tf 56.22 257.00 Td (…) Tj ET
+BT /F2 13.0 Tf 56.00 228.00 Td (Waar de gegevens staan) Tj ET
+BT /F1 10.0 Tf 56.00 216.00 Td (Instellingen, accounts, het logboek en de uploadwachtrij staan in de gegevensmap van de app) Tj ET
+BT /F1 10.0 Tf 56.00 203.00 Td (\(standaard onder de lokale toepassingsgegevens, in te stellen met een omgevingsvariabele\). Nooit) Tj ET
+BT /F1 10.0 Tf 56.00 190.00 Td (in de map van de software en nooit in het archief van de broncode. Van elke kopie staat het) Tj ET
+BT /F1 10.0 Tf 56.00 177.00 Td (manifest in de kopie zelf; daarmee is elke controle later te herhalen zonder de software van die) Tj ET
+BT /F1 10.0 Tf 56.00 164.00 Td (dag.) Tj ET
+BT /F2 13.0 Tf 56.00 136.00 Td (Beveiliging en bewijs) Tj ET
+BT /F1 10.0 Tf 62.00 124.00 Td (• Wachtwoorden als PBKDF2-HMAC-SHA256 met eigen salt; blokkade na vijf pogingen en een wachtwoordbeleid met verloop en hergebruik.) Tj ET
+BT /F1 10.0 Tf 62.00 108.00 Td (• Elke regel in het logboek heeft een eigen zegel in een ketting, zodat aanpassen, tussenvoegen of weghalen zichtbaar is; het dashboard toont of de ketting klopt.) Tj ET
+BT /F1 10.0 Tf 62.00 92.00 Td (• Eén reservebeheerder die de beheerderstaak kan overnemen, beschermd tegen verwijderen.) Tj ET
+BT /F1 10.0 Tf 62.00 76.00 Td (• Melding naar buiten bij een mislukte controle, een ingest met leesfouten, een geslaagde of mislukte aanmelding en een geweigerde handeling.) Tj ET
 endstream
 endobj
 14 0 obj
-<< /Type /Page /Parent 17 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 13 0 R >>
+<< /Type /Page /Parent 19 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 13 0 R >>
 endobj
 15 0 obj
+<< /Length 577 >>
+stream
+BT /F2 13.0 Tf 56.00 765.00 Td (Grenzen van dit ontwerp) Tj ET
+BT /F1 10.0 Tf 62.00 753.00 Td (• Het innemen van de bronkaart formatteren of de enige kopie opruimen zit er bewust niet in: de tweede kopie is het vangnet.) Tj ET
+BT /F1 10.0 Tf 62.00 737.00 Td (• Het meten van twee kaartlezers tegelijk en de slijtagecijfers van de schijven zijn alleen op de eigen hardware te bevestigen; de software meldt wat het systeem zegt en anders onbekend.) Tj ET
+BT /F1 10.0 Tf 62.00 721.00 Td (• De software is geen montagesoftware; hij levert gecontroleerd materiaal en bewijs.) Tj ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 19 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 15 0 R >>
+endobj
+17 0 obj
 << /Length 1 >>
 stream
 
 endstream
 endobj
-16 0 obj
-<< /Type /Page /Parent 17 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 15 0 R >>
-endobj
-17 0 obj
-<< /Type /Pages /Count 7 /Kids [4 0 R 6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R] >>
-endobj
 18 0 obj
-<< /Type /Catalog /Pages 17 0 R >>
+<< /Type /Page /Parent 19 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 17 0 R >>
+endobj
+19 0 obj
+<< /Type /Pages /Count 8 /Kids [4 0 R 6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R 18 0 R] >>
+endobj
+20 0 obj
+<< /Type /Catalog /Pages 19 0 R >>
 endobj
 xref
-0 19
+0 21
 0000000000 65535 f 
 0000000015 00000 n 
 0000000112 00000 n 
@@ -380,13 +400,15 @@ xref
 0000022987 00000 n 
 0000029259 00000 n 
 0000029398 00000 n 
-0000034417 00000 n 
-0000034556 00000 n 
-0000034606 00000 n 
-0000034745 00000 n 
-0000034843 00000 n 
+0000035399 00000 n 
+0000035538 00000 n 
+0000036166 00000 n 
+0000036305 00000 n 
+0000036355 00000 n 
+0000036494 00000 n 
+0000036599 00000 n 
 trailer
-<< /Size 19 /Root 18 0 R >>
+<< /Size 21 /Root 20 0 R >>
 startxref
-34894
+36650
 %%EOF
