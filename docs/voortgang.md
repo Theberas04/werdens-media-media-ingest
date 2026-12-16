@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **149**.
-- Gedeeltelijk: **4**.
-- Open: **495**.
+- Af: **171**.
+- Gedeeltelijk: **8**.
+- Open: **469**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -69,6 +69,10 @@ software zit staat op af; twijfel telt als open.
 - **DJI** (500-boek 10) — DJI: herkent DCIM/100MEDIA en DJI_001 met de oude teller-naamgeving en de nieuwe datum-naamgeving; meldt dat de teller per map opnieuw begint en dat je dus in elke map moet kijken in plaats van alleen de laatste
 - **GoPro** (500-boek 11) — GoPro: herkent DCIM/100GOPRO met de hoofdstuk-nummering (GH/GX/GOPR/GP) en de .LRV- en .THM-bestanden; zegt dat hoofdstukken bij elkaar horen en dat de kleine bestanden weg mogen als de klant alleen beeld nodig heeft
 - **Insta360** (500-boek 12) — Insta360: herkent DCIM/Camera01 met .insv (X5/X4 in één bestand, X3 één per lens) en de .pb-bestanden in MISC/Camera01 met calibratie en sensorgegevens; zonder die .pb-bestanden is stabiliseren niet meer te doen
+- **Z CAM** (500-boek 13) — Z CAM: de kaartstructuur wordt herkend aan de merkeigen map MISC/profile (het beeld staat in DCIM/<nummer>MEDIA), met het advies de profielmap mee te nemen omdat daar de look in staat; een gewone DCIM/100MEDIA-kaart wordt juist níet als Z CAM gezien
+- **Kinefinity** (500-boek 14) — Kinefinity: KineRAW (.krw) en CinemaDNG (.dng) worden als eigen bestandsvorm herkend, met de ProRes-variant en het advies de clipmap met de LUT erin in zijn geheel mee te geven en niet om te zetten
+- **Vision Research** (500-boek 16) — Vision Research: Cine RAW (.cine) van een Phantom wordt aan de eigen bestandsvorm herkend, met het highspeed-advies (CineMag-lezer mee, niets loskoppelen voordat er gekopieerd is, twee keer kopiëren en de hashes vergelijken)
+- **Aaton** (500-boek 18) — Aaton: de Cantar wordt aan de bestandsnaam herkend (XXnnnn==SSSSSSSStNN==_TT.wav, met = of _ als scheidingsteken) en de Project/werkdag-map met de WAV-BWF-bestanden eronder, met het advies niets te hernoemen omdat de montage op die namen zoekt
 - **Atomos-recorders** (500-boek 19) — Atomos-recorders: herkent de SCENE/SHOT/TAKE-mappen met ProRes-clips (000.mov en verder) en meldt dat de stukken in één TAKE-map bij elkaar horen en dat meerdere SCENE-mappen allemaal mee moeten
 - **Sound Devices** (500-boek 20) — Sound Devices: herkent de dagmappen (09Y10M15) met WAV-bestanden, de SOUNDDEV-map met SDINFO.TXT en de .SDA-bestanden van een nog niet afgesloten opname; die .SDA-bestanden blijven staan omdat ze te herstellen zijn
 - **ARRIRAW** (500-boek 21) — ARRIRAW: .ari en .arx worden herkend met het advies de hele clipmap mee te nemen en nooit losse beeldjes te kiezen; het formaat staat in `--formaten` en in de herkenning van de kaart
@@ -89,6 +93,24 @@ software zit staat op af; twijfel telt als open.
 - **AIFF** (500-boek 38) — AIFF: FORM/AIFF en AIFF-C worden herkend
 - **DPX en EXR** (500-boek 39) — DPX en OpenEXR: SDPX/XPDS en de OpenEXR-magic worden gelezen, met het advies de reeks aaneengesloten te houden
 - **TIFF- en JPEG-reeksen** (500-boek 40) — TIFF- en JPEG-reeksen: II*, MM* en FFD8FF worden gelezen, met hetzelfde advies plus de .xmp- en .dop-zijbestanden
+- **Microsoft OneDrive** (500-boek 41) — Microsoft OneDrive: als synchronisatiemap in de naslag — de software weet hoe de map heet, waar je op moet letten en controleert met `--cloud controle` of de map echt schrijfbaar is en of er een synchronisatiespoor in staat; zonder zo'n spoor zegt hij dat de bestemming op een gewone map lijkt: De map OneDrive staat in de eigen map van de gebruiker
+- **SharePoint** (500-boek 42) — SharePoint: als synchronisatiemap in de naslag — de software weet hoe de map heet, waar je op moet letten en controleert met `--cloud controle` of de map echt schrijfbaar is en of er een synchronisatiespoor in staat; zonder zo'n spoor zegt hij dat de bestemming op een gewone map lijkt: Synchroniseer alleen de bibliotheek die je nodig hebt: een hele site synchroniseren op een innamemachine loopt vol.
+- **Microsoft Teams** (500-boek 43) — Microsoft Teams: als synchronisatiemap in de naslag — de software weet hoe de map heet, waar je op moet letten en controleert met `--cloud controle` of de map echt schrijfbaar is en of er een synchronisatiespoor in staat; zonder zo'n spoor zegt hij dat de bestemming op een gewone map lijkt: Wat in een kanaal staat, staat in SharePoint: hetzelfde bestand, twee ingangen. Beide synchroniseren verdubbelt het werk.
+- **Google Drive** (500-boek 44) — Google Drive: als synchronisatiemap in de naslag — de software weet hoe de map heet, waar je op moet letten en controleert met `--cloud controle` of de map echt schrijfbaar is en of er een synchronisatiespoor in staat; zonder zo'n spoor zegt hij dat de bestemming op een gewone map lijkt: Gedeelde mappen van iemand anders blijven synchroniseren zolang die persoon de map deelt
+- **Dropbox** (500-boek 45) — Dropbox: als synchronisatiemap in de naslag — de software weet hoe de map heet, waar je op moet letten en controleert met `--cloud controle` of de map echt schrijfbaar is en of er een synchronisatiespoor in staat; zonder zo'n spoor zegt hij dat de bestemming op een gewone map lijkt: Dropbox is streng op namen met vreemde tekens
+- **Box** (500-boek 46) — Box: als synchronisatiemap in de naslag — de software weet hoe de map heet, waar je op moet letten en controleert met `--cloud controle` of de map echt schrijfbaar is en of er een synchronisatiespoor in staat; zonder zo'n spoor zegt hij dat de bestemming op een gewone map lijkt: Box is vaak streng beveiligd (watermerk, geen download)
+- **Backblaze B2** (500-boek 47) — Backblaze B2: de software zet bestanden zelf in de opslag met een eigen S3-client die verzoeken ondertekent (AWS Signature v4, zonder extra pakketten); `--cloud s3-upload` verstuurt één bestand en `--cloud-test` schrijft een proefbestand heen en leest het terug. De ondertekening is tegen een nagebouwde server getest met de toetsingswaarde uit de AWS-documentatie. Voor archief: zet de levensregel in de bucket en gooi niets weg via de software.
+- **Wasabi** (500-boek 48) — Wasabi: de software zet bestanden zelf in de opslag met een eigen S3-client die verzoeken ondertekent (AWS Signature v4, zonder extra pakketten); `--cloud s3-upload` verstuurt één bestand en `--cloud-test` schrijft een proefbestand heen en leest het terug. De ondertekening is tegen een nagebouwde server getest met de toetsingswaarde uit de AWS-documentatie. Wasabi heeft een minimale bewaartermijn
+- **Amazon S3** (500-boek 49) — Amazon S3: de software zet bestanden zelf in de opslag met een eigen S3-client die verzoeken ondertekent (AWS Signature v4, zonder extra pakketten); `--cloud s3-upload` verstuurt één bestand en `--cloud-test` schrijft een proefbestand heen en leest het terug. De ondertekening is tegen een nagebouwde server getest met de toetsingswaarde uit de AWS-documentatie. De software ondertekent elk verzoek zelf
+- **Google Cloud Storage** (500-boek 51) — Google Cloud Storage: de software zet bestanden zelf in de opslag met een eigen S3-client die verzoeken ondertekent (AWS Signature v4, zonder extra pakketten); `--cloud s3-upload` verstuurt één bestand en `--cloud-test` schrijft een proefbestand heen en leest het terug. De ondertekening is tegen een nagebouwde server getest met de toetsingswaarde uit de AWS-documentatie. Voor het S3-koppelvlak van Google is een eigen toegangssleutel nodig (interoperabiliteit)
+- **iCloud Drive** (500-boek 52) — iCloud Drive: als synchronisatiemap in de naslag — de software weet hoe de map heet, waar je op moet letten en controleert met `--cloud controle` of de map echt schrijfbaar is en of er een synchronisatiespoor in staat; zonder zo'n spoor zegt hij dat de bestemming op een gewone map lijkt: Op Windows is iCloud Drive traag met grote bestanden
+- **Synology C2** (500-boek 53) — Synology C2: als synchronisatiemap in de naslag — de software weet hoe de map heet, waar je op moet letten en controleert met `--cloud controle` of de map echt schrijfbaar is en of er een synchronisatiespoor in staat; zonder zo'n spoor zegt hij dat de bestemming op een gewone map lijkt: Draait het beste naast een Synology-NAS
+- **pCloud** (500-boek 54) — pCloud: als synchronisatiemap in de naslag — de software weet hoe de map heet, waar je op moet letten en controleert met `--cloud controle` of de map echt schrijfbaar is en of er een synchronisatiespoor in staat; zonder zo'n spoor zegt hij dat de bestemming op een gewone map lijkt: pCloud Drive is geen gewone map maar een schijf
+- **MEGA** (500-boek 55) — MEGA: als synchronisatiemap in de naslag — de software weet hoe de map heet, waar je op moet letten en controleert met `--cloud controle` of de map echt schrijfbaar is en of er een synchronisatiespoor in staat; zonder zo'n spoor zegt hij dat de bestemming op een gewone map lijkt: Versleuteling kost rekenkracht: reken op minder doorvoer dan de specificatie van de schijf.
+- **Nextcloud** (500-boek 56) — Nextcloud: als synchronisatiemap in de naslag — de software weet hoe de map heet, waar je op moet letten en controleert met `--cloud controle` of de map echt schrijfbaar is en of er een synchronisatiespoor in staat; zonder zo'n spoor zegt hij dat de bestemming op een gewone map lijkt: De eigen server is meestal het lek: gebruik een gedeeld account, niet een persoonlijk account.
+- **ownCloud** (500-boek 57) — ownCloud: als synchronisatiemap in de naslag — de software weet hoe de map heet, waar je op moet letten en controleert met `--cloud controle` of de map echt schrijfbaar is en of er een synchronisatiespoor in staat; zonder zo'n spoor zegt hij dat de bestemming op een gewone map lijkt: Zelfde afweging als Nextcloud: de server en het account zijn de zwakke plek.
+- **NAS via SMB** (500-boek 58) — NAS via SMB: als netwerkshare in de naslag — de software weet hoe de map heet, waar je op moet letten en controleert met `--cloud controle` of de map echt schrijfbaar is en of er een synchronisatiespoor in staat; zonder zo'n spoor zegt hij dat de bestemming op een gewone map lijkt: Schrijven naar een share is zo snel als het netwerk: doe dit naast de eigen schijf, nooit in plaats van de tweede kopie.
+- **MinIO** (500-boek 60) — MinIO: de software zet bestanden zelf in de opslag met een eigen S3-client die verzoeken ondertekent (AWS Signature v4, zonder extra pakketten); `--cloud s3-upload` verstuurt één bestand en `--cloud-test` schrijft een proefbestand heen en leest het terug. De ondertekening is tegen een nagebouwde server getest met de toetsingswaarde uit de AWS-documentatie. MinIO op locatie is een tweede kopie in hetzelfde gebouw: houd er een kopie buiten het pand bij.
 - **Producent** (500-boek 81) — Producent: functietitel in de naslag met de rol die er in het dashboard bij hoort (kijker); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Kijkt het afleverbewijs na en tekent, maar raakt het materiaal niet aan.")
 - **Productieleider** (500-boek 82) — Productieleider: functietitel in de naslag met de rol die er in het dashboard bij hoort (beheerder); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Mag de planning en de kaarten in het systeem zetten; het materiaal alleen laten staan.")
 - **Productieassistent** (500-boek 83) — Productieassistent: functietitel in de naslag met de rol die er in het dashboard bij hoort (operator); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Doet de ingest; mag niets weggooien en geen instellingen veranderen.")
@@ -170,8 +192,12 @@ software zit staat op af; twijfel telt als open.
 
 - **Eigen rollen samenstellen** (50-boek 25) — eigen werkruimtes per rol: een beheerder maakt in het scherm Gebruikers een werkruimte (naam, soort scherm, en bij innemen een bron- en bestemmingsmap), vinkt aan welke rollen hem mogen gebruiken en ziet het resultaat meteen in de navigatie; de vaste rechtensets van de vier rollen zelf zijn nog niet los samen te stellen
 - **Rechten per productie** (50-boek 31) — mappen per werkruimte worden afgedwongen: hoort er een bron- of bestemmingsmap bij een werkruimte van de rol, dan weigert het dashboard een ingest buiten die mappen (`Store.mag_pad`); de uploadbevoegdheid zelf is nog rolbreed en niet per productie te beperken
+- **Panavision** (500-boek 15) — Panavision: de software weet dat de DXL2 R3D schrijft (de RED-herkenning dekt dat materiaal) en dat de Millennium een filmcamera zonder kaart is, maar er is geen eigen kaartstructuur van Panavision om aan te herkennen; dat staat er ook zo bij
+- **Ikegami** (500-boek 17) — Ikegami: de software weet dat de Editcam-camera's op een FieldPak schrijven (een eigen verwijderbare schijf) en niet op een gewone kaart, en zegt dat de houder of de camera zelf nodig is; er is geen standaard kaartstructuur om automatisch te herkennen
 - **X-OCN** (500-boek 28) — X-OCN: alleen te herkennen als MXF OP1a met de Sony-kaartstructuur; het codeclabel in de kop van het .mxf-bestand wordt nog niet gelezen
 - **XAVC** (500-boek 29) — XAVC: uit de mapstructuur (XDROOT, M4ROOT) te herkennen; de codec zelf is niet van gewone H.264 of H.265 te onderscheiden en dat zegt de software ook
+- **Azure Blob** (500-boek 50) — Azure Blob: Azure ondertekent verzoeken anders dan S3 en dat koppelvlak is er nog niet; de software zegt dat eerlijk en verwijst naar een synchronisatiemap in dezelfde omgeving
+- **Eigen FTP- of SFTP-server** (500-boek 59) — Eigen FTP- of SFTP-server: FTP is onversleuteld en voor SFTP is een eigen bibliotheek nodig; de software heeft dat koppelvlak nog niet en zegt dat, met het advies de klant een synchronisatiemap of een S3-bucket te laten gebruiken
 
 ## Als eerste aan de beurt
 
@@ -424,12 +450,12 @@ software zit staat op af; twijfel telt als open.
 | 10 | DJI | af |
 | 11 | GoPro | af |
 | 12 | Insta360 | af |
-| 13 | Z CAM | open |
-| 14 | Kinefinity | open |
-| 15 | Panavision | open |
-| 16 | Vision Research | open |
-| 17 | Ikegami | open |
-| 18 | Aaton | open |
+| 13 | Z CAM | af |
+| 14 | Kinefinity | af |
+| 15 | Panavision | gedeeltelijk |
+| 16 | Vision Research | af |
+| 17 | Ikegami | gedeeltelijk |
+| 18 | Aaton | af |
 | 19 | Atomos-recorders | af |
 | 20 | Sound Devices | af |
 | 21 | ARRIRAW | af |
@@ -452,26 +478,26 @@ software zit staat op af; twijfel telt als open.
 | 38 | AIFF | af |
 | 39 | DPX en EXR | af |
 | 40 | TIFF- en JPEG-reeksen | af |
-| 41 | Microsoft OneDrive | open |
-| 42 | SharePoint | open |
-| 43 | Microsoft Teams | open |
-| 44 | Google Drive | open |
-| 45 | Dropbox | open |
-| 46 | Box | open |
-| 47 | Backblaze B2 | open |
-| 48 | Wasabi | open |
-| 49 | Amazon S3 | open |
-| 50 | Azure Blob | open |
-| 51 | Google Cloud Storage | open |
-| 52 | iCloud Drive | open |
-| 53 | Synology C2 | open |
-| 54 | pCloud | open |
-| 55 | MEGA | open |
-| 56 | Nextcloud | open |
-| 57 | ownCloud | open |
-| 58 | NAS via SMB | open |
-| 59 | Eigen FTP- of SFTP-server | open |
-| 60 | MinIO | open |
+| 41 | Microsoft OneDrive | af |
+| 42 | SharePoint | af |
+| 43 | Microsoft Teams | af |
+| 44 | Google Drive | af |
+| 45 | Dropbox | af |
+| 46 | Box | af |
+| 47 | Backblaze B2 | af |
+| 48 | Wasabi | af |
+| 49 | Amazon S3 | af |
+| 50 | Azure Blob | gedeeltelijk |
+| 51 | Google Cloud Storage | af |
+| 52 | iCloud Drive | af |
+| 53 | Synology C2 | af |
+| 54 | pCloud | af |
+| 55 | MEGA | af |
+| 56 | Nextcloud | af |
+| 57 | ownCloud | af |
+| 58 | NAS via SMB | af |
+| 59 | Eigen FTP- of SFTP-server | gedeeltelijk |
+| 60 | MinIO | af |
 | 61 | Adobe Premiere Pro | open |
 | 62 | DaVinci Resolve | open |
 | 63 | Avid Media Composer | open |

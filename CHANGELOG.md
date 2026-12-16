@@ -1,5 +1,41 @@
 # Wijzigingen
 
+## 0.9.11 — de clouddiensten en de laatste cameramerken
+
+Twee groepen uit het 500-boek: de cameramerken (1–20, waarvan er nog zes open stonden) en de
+cloud- en opslagdiensten (41–60). Zesentwintig opties.
+
+- **Twintig cloud- en opslagdiensten in `cloud.py`**, met per dienst de verbinding, de mapnaam en
+  waar je op moet letten: `--cloud lijst`. OneDrive, SharePoint, Teams, Google Drive, Dropbox, Box,
+  iCloud, Synology C2, pCloud, MEGA, Nextcloud en ownCloud lopen via een synchronisatiemap; een NAS
+  via een netwerkshare.
+- **`--cloud controle --cloud-map MAP`** kijkt of een bestemming echt is wat hij zegt. Dat is de
+  gevaarlijkste fout in deze software: een map die als een synchronisatiemap heet maar niet meer
+  loopt, betekent dat je enige kopie stil blijft staan. De controle test het schrijven met een
+  proefbestand, zoekt naar sporen van de client en zegt het met zoveel woorden als er niets te zien
+  is ("deze map ziet eruit als een gewone map: test de synchronisatie met één bestand").
+- **Een eigen S3-client** (`--cloud s3-upload`) voor Amazon S3, Backblaze B2, Wasabi, MinIO en
+  Google Cloud Storage: de software ondertekent elk verzoek zelf met AWS Signature versie 4 en
+  heeft daarvoor geen extra pakketten nodig. `--cloud-test` schrijft een proefbestand heen en leest
+  het terug. Het geheim komt uit de omgevingsvariabele `WERDENS_MEDIA_CLOUD_SLEUTEL`, niet van de
+  opdrachtregel.
+- **Azure Blob en FTP/SFTP blijven eerlijk op gedeeltelijk.** Azure ondertekent anders dan S3 en
+  voor SFTP is een eigen bibliotheek nodig; de software zegt wat er nodig is in plaats van te doen
+  alsof het werkt.
+- **Vier cameramerken erbij.** Z CAM (herkend aan de merkeigen map `MISC/profile`), Kinefinity
+  (aan `.krw`), Vision Research (aan `.cine`) en Aaton (aan de Cantar-bestandsnaam
+  `XXnnnn==SSSSSSSStNN==_TT.wav`). Daarvoor is er een nieuwe signaalsoort: extensies die alleen dat
+  merk gebruikt (`.krw`, `.cine`) gelden als even sterk bewijs als een mapnaam — een `.mov` of
+  `.wav` niet.
+- **Panavision en Ikegami blijven op gedeeltelijk**, met de reden erbij: de DXL2 schrijft R3D (dat
+  dekt de RED-herkenning al), de Millennium is een filmcamera zonder kaart, en een Ikegami-Editcam
+  schrijft op een FieldPak in plaats van een kaart — daar valt geen structuur aan te herkennen.
+- **Kleine correctie in bestaand gedrag:** een gewone telefoonkaart in `DCIM/100MEDIA` werd als DJI
+  gezien. `100MEDIA` is geen merkeigen map, dus dat telt niet meer mee; de DJI-bestandsnaam doet dat
+  wel. Zonder die correctie zou de nieuwe Z CAM-rij er ook op afgaan.
+- 24 nieuwe tests (398 in totaal), waaronder de S3-ondertekening tegen een nagebouwde server en de
+  toetsingswaarde uit de AWS-documentatie.
+
 ## 0.9.10 — de software kent de drager, de functietitel en de branche
 
 Drie groepen uit het 500-boek in één keer: de dragers (101–120), de rollen in een productiehuis

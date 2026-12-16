@@ -3,7 +3,7 @@
 Een compacte Werdens Media-pilot voor het gecontroleerd innemen van camerakaarten. Er zijn twee manieren om mee te werken: een **desktopdashboard** met kiesbare functies en een **opdrachtregelversie** voor scriptgebruik. Beide kopiëren een kaart naar twee onafhankelijke bestemmingen, vergelijken de inhoud met SHA-256 en bewaren per kopie een controleerbaar manifest. De bronkaart wordt niet gewist of gewijzigd.
 
 [![Build en tests](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml)
-[![Release v0.9.10](https://img.shields.io/badge/release-v0.9.10-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
+[![Release v0.9.11](https://img.shields.io/badge/release-v0.9.11-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
 [![Licentie: alle rechten voorbehouden](https://img.shields.io/badge/licentie-alle%20rechten%20voorbehouden-55657f)](#licentie)
 
 [![Aanmelden met een rol](docs/screenshots/dashboard-aanmelden.png)](docs/screenshots/dashboard-aanmelden.png)
@@ -35,6 +35,58 @@ Vóór het dashboard opent, kiest de gebruiker zijn naam en vult het wachtwoord 
 - Alle aanmeldingen en beheeracties komen in het logboek, inclusief geweigerde pogingen.
 
 ![Beheerdersscherm voor gebruikers en rechten](docs/screenshots/dashboard-gebruikers.png)
+
+## Cloud- en opslagdiensten
+
+`--cloud lijst` toont de twintig diensten met hun verbinding en waar je op moet letten:
+
+```
+$ werdens_media_ingest --cloud lijst
+DIENST                  VERBINDING          MAP                 EERSTE PUNT
+Microsoft OneDrive      synchronisatiemap   OneDrive            De map OneDrive staat in de eigen map van de gebruiker
+SharePoint              synchronisatiemap   SharePoint          Synchroniseer alleen de bibliotheek die je nodig hebt: een hele 
+Microsoft Teams         synchronisatiemap   Microsoft Teams     Wat in een kanaal staat, staat in SharePoint: hetzelfde bestand,
+…
+Amazon S3               S3-compatibel       —                   De software ondertekent elk verzoek zelf
+Google Cloud Storage    S3-compatibel       —                   Voor het S3-koppelvlak van Google is een eigen toegangssleutel n
+```
+
+**`--cloud controle --cloud-map MAP`** is de belangrijkste controle van deze module: loopt de
+bestemming echt synchroon? Een map die als een synchronisatiemap heet maar niet meer synchroniseert,
+is de gevaarlijkste bestemming die er is — dan staat je enige kopie stil. De controle test het
+schrijven met een proefbestand, zoekt naar sporen van de client en zegt het als er niets te zien is.
+
+```
+$ werdens_media_ingest --cloud controle --cloud-map ~/Dropbox/Materiaal --cloud-dienst Dropbox
+{
+  "pad": "/home/tom/Dropbox/Materiaal",
+  "bestaat": true,
+  "schrijfbaar": true,
+  "sporen": [".dropbox"],
+  "dienst": "Dropbox",
+  "transport": "synchronisatiemap",
+  "koppelvlak": "map",
+  "advies": ["Dropbox is streng op namen met vreemde tekens", "…", "Bron: https://help.dropbox.com/"],
+  "waarschuwingen": []
+}
+```
+
+**S3 en alles wat daarop lijkt** (Amazon S3, Backblaze B2, Wasabi, MinIO, Google Cloud Storage)
+krijgen een eigen uploader: de software ondertekent de verzoeken zelf met AWS Signature versie 4 en
+heeft daarvoor geen extra pakketten nodig. Het geheim komt uit de omgevingsvariabele
+`WERDENS_MEDIA_CLOUD_SLEUTEL`, niet van de opdrachtregel.
+
+```
+$ WERDENS_MEDIA_CLOUD_SLEUTEL=… werdens_media_ingest --cloud s3-upload \
+    --bron A001_C001.mov --cloud-eindpunt https://s3.eu-central-003.backblazeb2.com \
+    --cloud-emmer materiaal --cloud-sleutel-id WERDENS01 --cloud-voorvoegsel "Werdens Media/2026"
+{
+  "status": 200,
+  "sleutel": "A001_C001.mov",
+  "url": "https://…/materiaal/Werdens%20Media/2026/A001_C001.mov",
+  "etag": "d41d8cd98f00b204e9800998ecf8427e"
+}
+```
 
 ## Naslag: dragers, functietitels en branches
 
