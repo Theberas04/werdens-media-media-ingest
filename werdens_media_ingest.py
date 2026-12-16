@@ -1019,6 +1019,31 @@ def main() -> None:
                         help="Doelbestand of doelmap voor --verificatie vergelijk")
     parser.add_argument("--verificatie-algoritme", default="sha256",
                         help="Controlesom voor --verificatie digest (sha256, sha512, crc32, ...)")
+    parser.add_argument("--samenwerking", choices=("lijst", "geschiedenis"), metavar="WAT",
+                        help="250-boek groep K (klant, samenwerking en goedkeuring): de lijst, of de "
+                             "klantgeschiedenis uit een bestand met leveringen")
+    parser.add_argument("--samenwerking-pad", metavar="BESTAND",
+                        help="JSON met leveringen voor --samenwerking geschiedenis")
+    parser.add_argument("--kiosk", choices=("lijst", "lamp"), metavar="WAT",
+                        help="250-boek groep L (kiosk, behuizing en stroom): de lijst, of de kleur van "
+                             "het statuslampje bij een reeks toestanden")
+    parser.add_argument("--kiosk-status", metavar="TOESTANDEN", default="",
+                        help="Komma-gescheiden toestanden voor --kiosk lamp")
+    parser.add_argument("--beheer", choices=("lijst", "fout", "hulp"), metavar="WAT",
+                        help="250-boek groep M (onderhoud, updates en support): de lijst, een "
+                             "foutcode verklaren, of in de hulp zoeken")
+    parser.add_argument("--beheer-code", metavar="CODE", default="",
+                        help="Foutcode voor --beheer fout")
+    parser.add_argument("--beheer-zoek", metavar="TERM", default="",
+                        help="Zoekterm voor --beheer hulp")
+    parser.add_argument("--koppeling", choices=("lijst", "tijdcode"), metavar="WAT",
+                        help="250-boek groep N (koppelingen met andere software): de lijst, of een "
+                             "aantal frames omrekenen naar tijdcode")
+    parser.add_argument("--koppeling-frames", type=int, default=0, metavar="FRAMES",
+                        help="Aantal frames voor --koppeling tijdcode")
+    parser.add_argument("--bedrijf", choices=("lijst", "pakketten", "prijslijst"), metavar="WAT",
+                        help="250-boek groep O (bedrijfsvoering en dienstverlening): de lijst, de "
+                             "pakketten met hun voordeel, of de prijslijst per dienst")
     parser.add_argument("--sleutels", choices=("lijst", "licentie", "noodtoegang"), metavar="WAT",
                         help="250-boek groep F (accounts, sleutels en beveiliging): de lijst, een "
                              "machinegebonden licentie, of een noodtoegangssleutel voor een gebruiker")
@@ -1526,6 +1551,76 @@ def main() -> None:
         print(json.dumps({"stand": stand, "uren": urenteller(stand),
                           "temperatuur": temperatuur(stand),
                           "advies": advies, "reden": reden}, ensure_ascii=False, indent=2))
+        return 0
+    if args.samenwerking:
+        from klant_samenwerking import beschrijf as klant_beschrijf
+        from klant_samenwerking import klantgeschiedenis
+
+        if args.samenwerking == "lijst":
+            print(klant_beschrijf())
+            return 0
+        if not args.samenwerking_pad:
+            parser.error("--samenwerking geschiedenis heeft --samenwerking-pad nodig")
+        try:
+            leveringen = json.loads(Path(args.samenwerking_pad).read_text(encoding="utf-8"))
+            uit = klantgeschiedenis(leveringen)
+        except Exception as fout:
+            parser.exit(2, f"FOUT: {fout}\n")
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
+        return 0
+    if args.kiosk:
+        from kiosk_behuizing import beschrijf as kiosk_beschrijf
+        from kiosk_behuizing import statuslampje
+
+        if args.kiosk == "lijst":
+            print(kiosk_beschrijf())
+            return 0
+        if not args.kiosk_status:
+            parser.error("--kiosk lamp heeft --kiosk-status nodig")
+        toestanden = [s.strip() for s in args.kiosk_status.split(",") if s.strip()]
+        try:
+            uit = statuslampje(toestanden)
+        except Exception as fout:
+            parser.exit(2, f"FOUT: {fout}\n")
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
+        return 0
+    if args.beheer:
+        from beheer_support import beschrijf as beheer_beschrijf
+        from beheer_support import hulp_zoeken, verklaar_fout
+
+        if args.beheer == "lijst":
+            print(beheer_beschrijf())
+            return 0
+        if args.beheer == "fout":
+            if not args.beheer_code:
+                parser.error("--beheer fout heeft --beheer-code nodig")
+            uit = verklaar_fout(args.beheer_code)
+        else:
+            if not args.beheer_zoek:
+                parser.error("--beheer hulp heeft --beheer-zoek nodig")
+            uit = hulp_zoeken(args.beheer_zoek)
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
+        return 0
+    if args.koppeling:
+        from koppelingen_software import beschrijf as koppeling_beschrijf
+        from koppelingen_software import frames_naar_tijdcode
+
+        if args.koppeling == "lijst":
+            print(koppeling_beschrijf())
+            return 0
+        print(json.dumps({"frames": args.koppeling_frames,
+                          "tijdcode": frames_naar_tijdcode(args.koppeling_frames)},
+                         ensure_ascii=False, indent=2))
+        return 0
+    if args.bedrijf:
+        from bedrijfsvoering import beschrijf as bedrijf_beschrijf
+        from bedrijfsvoering import pakketten, prijslijst_per_dienst
+
+        if args.bedrijf == "lijst":
+            print(bedrijf_beschrijf())
+            return 0
+        uit = pakketten() if args.bedrijf == "pakketten" else prijslijst_per_dienst()
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.sleutels:
         from accounts_sleutels import beschrijf as sleutels_beschrijf

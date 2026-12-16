@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **558**.
+- Af: **604**.
 - Gedeeltelijk: **22**.
-- Open: **68**.
+- Open: **22**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -165,9 +165,55 @@ software zit staat op af; twijfel telt als open.
 - **Wachttijd voorspellen** (250-boek 160) — Wachttijd voorspellen — `werkproces_planning.Wachttijd voorspellen` Hoe lang duurt deze kaart nog.
 - **Defect melden** (250-boek 165) — Defect melden — `werkproces_planning.Defect melden` Een kapotte kaart of camera melden bij de set.
 - **Sjabloon voor terugkerende klant** (250-boek 171) — Sjabloon voor terugkerende klant — `werkproces_planning.Sjabloon voor terugkerende klant` Vaste instellingen per klant.
+- **Voorrang per klant** (250-boek 176) — Voorrang per klant — `klant_samenwerking.Voorrang per klant` Spoedopdrachten automatisch vooraan in de rij.
+- **Klantgeschiedenis** (250-boek 177) — Klantgeschiedenis — `klant_samenwerking.Klantgeschiedenis` Wat is er eerder geleverd en hoe ging dat.
+- **Contactpersonen** (250-boek 178) — Contactpersonen — `klant_samenwerking.Contactpersonen` Wie bellen bij vragen over een productie.
+- **Kosten zichtbaar maken** (250-boek 179) — Kosten zichtbaar maken — `klant_samenwerking.Kosten zichtbaar maken` Opslag- en uploadkosten per productie tonen.
 - **Klaarzetten voor facturatie** (250-boek 180) — klaarzetten voor facturatie: `--facturatie-csv BESTAND` schrijft de regels per klant per maand weg als CSV (puntkomma, UTF-8 met BOM) zodat de administratie ze direct kan inlezen
+- **Kioskmodus zonder uitgang** (250-boek 188) — Kioskmodus zonder uitgang — `kiosk_behuizing.Kioskmodus zonder uitgang` Volledig scherm zonder afsluitknop.
+- **Grote aanraakknoppen** (250-boek 189) — Grote aanraakknoppen — `kiosk_behuizing.Grote aanraakknoppen` Bediening met werkhandschoenen aan.
+- **Statuslampje op de behuizing** (250-boek 190) — Statuslampje op de behuizing — `kiosk_behuizing.Statuslampje op de behuizing` Kleur tonen zonder naar het scherm te kijken.
+- **Voedingscontrole** (250-boek 192) — Voedingscontrole — `kiosk_behuizing.Voedingscontrole` Waarschuwen bij stroomuitval of een noodaccu die bijna leeg is.
+- **Nette afsluiting bij stroomuitval** (250-boek 193) — Nette afsluiting bij stroomuitval — `kiosk_behuizing.Nette afsluiting bij stroomuitval` De ingest veilig stoppen in plaats van abrupt.
+- **Temperatuur in de behuizing** (250-boek 194) — Temperatuur in de behuizing — `kiosk_behuizing.Temperatuur in de behuizing` Warmte binnen de kast bewaken.
+- **Behuizing met slot** (250-boek 195) — Behuizing met slot — `kiosk_behuizing.Behuizing met slot` Fysieke afscherming van de schijven.
+- **Kabelcontrole** (250-boek 196) — Kabelcontrole — `kiosk_behuizing.Kabelcontrole` Melden als een schijf of lezer is losgeraakt.
+- **Direct opstarten in de app** (250-boek 197) — Direct opstarten in de app — `kiosk_behuizing.Direct opstarten in de app` De machine start meteen in de innamesoftware.
+- **Onderhoudsmodus** (250-boek 198) — Onderhoudsmodus — `kiosk_behuizing.Onderhoudsmodus` Tijdelijk beheer toestaan met een beheerderscode.
+- **Aanraakkalibratie** (250-boek 200) — Aanraakkalibratie — `kiosk_behuizing.Aanraakkalibratie` Een test voor het touchscreen.
+- **Zonder toetsenbord** (250-boek 201) — Zonder toetsenbord — `kiosk_behuizing.Zonder toetsenbord` Alles bedienbaar met alleen aanraking.
+- **Nachtmodus** (250-boek 202) — Nachtmodus — `kiosk_behuizing.Nachtmodus` Minder fel scherm in een donkere ruimte.
+- **Stroomverbruik meten** (250-boek 203) — Stroomverbruik meten — `kiosk_behuizing.Stroomverbruik meten` Verbruik van de innamemachine bijhouden.
+- **Updates met terugroloptie** (250-boek 204) — Updates met terugroloptie — `beheer_support.Updates met terugroloptie` Veilig bijwerken en terug kunnen naar de vorige versie.
+- **Updatekanaal** (250-boek 205) — Updatekanaal — `beheer_support.Updatekanaal` Kiezen tussen een stabiele en een testversie.
+- **Bijwerken buiten draaidagen** (250-boek 206) — Bijwerken buiten draaidagen — `beheer_support.Bijwerken buiten draaidagen` Updates alleen op rustige momenten.
+- **Zelftest bij opstarten** (250-boek 207) — Zelftest bij opstarten — `beheer_support.Zelftest bij opstarten` Controle van kaartlezer, schijven en netwerk.
+- **Diagnosebundel** (250-boek 208) — Diagnosebundel — `beheer_support.Diagnosebundel` Logboeken en status in één bestand voor support.
+- **Foutcodes met uitleg** (250-boek 209) — Foutcodes met uitleg — `beheer_support.Foutcodes met uitleg` Elke fout met een vaste code en een begrijpelijke tekst.
+- **Hulp in de app** (250-boek 210) — Hulp in de app — `beheer_support.Hulp in de app` Uitleg zonder naar een pdf te zoeken.
+- **Sneltoetsen** (250-boek 211) — Sneltoetsen — `beheer_support.Sneltoetsen` Bediening zonder muis voor ervaren gebruikers.
+- **Onderhoudsherinnering** (250-boek 212) — Onderhoudsherinnering — `beheer_support.Onderhoudsherinnering` Melden wanneer een schijf of lezer vervangen moet worden.
+- **Vorige instellingen terugzetten** (250-boek 213) — Vorige instellingen terugzetten — `beheer_support.Vorige instellingen terugzetten` Terug naar de instellingen van gisteren.
+- **Proefomgeving** (250-boek 214) — Proefomgeving — `beheer_support.Proefomgeving` Een testmodus waarin niets echt wordt weggeschreven.
+- **Fout melden met één klik** (250-boek 215) — Fout melden met één klik — `beheer_support.Fout melden met één klik` Logboeken direct naar support sturen.
+- **Herstelmodus** (250-boek 216) — Herstelmodus — `beheer_support.Herstelmodus` De software herstellen bij beschadigde instellingen.
+- **Onderhoudslogboek** (250-boek 217) — Onderhoudslogboek — `beheer_support.Onderhoudslogboek` Wat is er aan de machine gebeurd.
+- **Reservekaartlezer** (250-boek 218) — Reservekaartlezer — `beheer_support.Reservekaartlezer` Automatisch overschakelen naar een tweede lezer.
+- **Testset voor de machine** (250-boek 219) — Testset voor de machine — `beheer_support.Testset voor de machine` Testbestanden waarmee je een werkstation kunt keuren.
+- **Tijdcode-overzicht** (250-boek 223) — Tijdcode-overzicht — `koppelingen_software.Tijdcode-overzicht` Uitvoer voor het synchroniseren met losse audio.
 - **Boekhouding** (250-boek 228) — boekhouding: `--boekhouding BESTAND` levert één regel per factuurpost met klant, periode, omschrijving, aantal, eenheid, tarief, bedrag, btw-tarief, btw-bedrag, totaal en betaaltermijn, plus een totaalregel per klant en maand
+- **Weekrapport per e-mail** (250-boek 229) — Weekrapport per e-mail — `koppelingen_software.Weekrapport per e-mail` Automatisch verstuurd overzicht.
+- **Statuskaart op een dashboard** (250-boek 230) — Statuskaart op een dashboard — `koppelingen_software.Statuskaart op een dashboard` De innamestatus op een bestaand intern dashboard.
+- **Agenda** (250-boek 232) — Agenda — `koppelingen_software.Agenda` Geplande innames in de agenda zetten.
+- **Backupsoftware** (250-boek 233) — Backupsoftware — `koppelingen_software.Backupsoftware` Samenwerken met bestaande backupprogramma's.
+- **Prijslijst per dienst** (250-boek 236) — Prijslijst per dienst — `bedrijfsvoering.Prijslijst per dienst` Innemen, archiveren en uploaden als losse posten.
+- **Kosten per draaidag** (250-boek 237) — Kosten per draaidag — `bedrijfsvoering.Kosten per draaidag` Vooraf een indicatie van opslag en upload.
+- **Pakketten** (250-boek 238) — Pakketten — `bedrijfsvoering.Pakketten` Vaste combinaties voor kleine en grote producties.
+- **Abonnement** (250-boek 239) — Abonnement — `bedrijfsvoering.Abonnement` Maandelijkse opslag en dienstverlening.
+- **Licentiemodel** (250-boek 240) — Licentiemodel — `bedrijfsvoering.Licentiemodel` Kiezen tussen eenmalig of per jaar.
 - **Facturatie-overzicht** (250-boek 246) — facturatie-overzicht: wat er per maand aan wie is geleverd staat in het klantoverzicht en in de CSV; de bedragen komen uit het tarievenbestand, niet uit een aparte lijst
+- **Opleiding en instructie** (250-boek 249) — Opleiding en instructie — `bedrijfsvoering.Opleiding en instructie` Korte training voor nieuwe medewerkers.
+- **Demonstratiemodus** (250-boek 250) — Demonstratiemodus — `bedrijfsvoering.Demonstratiemodus` Een veilige demo met voorbeeldmateriaal voor klanten.
 - **Sony CineAlta en FX** (500-boek 1) — Sony: herkent XAVC S/HS (PRIVATE/M4ROOT/CLIP met de XML per clip, proxy's in SUB), XAVC/XDCAM (XDROOT/Clip met DISCMETA/MEDIAPRO/CUEUP-XML) en XDCAM EX (BPAV/CLPR) aan de mappen en de naamgeving; de XML-bestanden horen bij het beeld en mogen niet weg
 - **ARRI Alexa** (500-boek 2) — ARRI Alexa: herkent de reel-map (bijvoorbeeld A016R1K4) met de MXF- of QuickTime-bestanden plus het .ALE-bestand voor Avid en de XML-lijst; bestandsnamen worden nooit gewijzigd
 - **RED** (500-boek 3) — RED: herkent de .RDM-kaartmap met .RDC-mappen erin; meldt dat een lange opname uit R3D-segmenten van ongeveer 4 GB bestaat die alleen samen één clip vormen en dat de .RMD de look bevat
@@ -785,55 +831,55 @@ software zit staat op af; twijfel telt als open.
 | 160 | Wachttijd voorspellen | af |
 | 165 | Defect melden | af |
 | 171 | Sjabloon voor terugkerende klant | af |
-| 176 | Voorrang per klant | open |
-| 177 | Klantgeschiedenis | open |
-| 178 | Contactpersonen | open |
-| 179 | Kosten zichtbaar maken | open |
+| 176 | Voorrang per klant | af |
+| 177 | Klantgeschiedenis | af |
+| 178 | Contactpersonen | af |
+| 179 | Kosten zichtbaar maken | af |
 | 180 | Klaarzetten voor facturatie | af |
-| 188 | Kioskmodus zonder uitgang | open |
-| 189 | Grote aanraakknoppen | open |
-| 190 | Statuslampje op de behuizing | open |
-| 192 | Voedingscontrole | open |
-| 193 | Nette afsluiting bij stroomuitval | open |
-| 194 | Temperatuur in de behuizing | open |
-| 195 | Behuizing met slot | open |
-| 196 | Kabelcontrole | open |
-| 197 | Direct opstarten in de app | open |
-| 198 | Onderhoudsmodus | open |
-| 200 | Aanraakkalibratie | open |
-| 201 | Zonder toetsenbord | open |
-| 202 | Nachtmodus | open |
-| 203 | Stroomverbruik meten | open |
-| 204 | Updates met terugroloptie | open |
-| 205 | Updatekanaal | open |
-| 206 | Bijwerken buiten draaidagen | open |
-| 207 | Zelftest bij opstarten | open |
-| 208 | Diagnosebundel | open |
-| 209 | Foutcodes met uitleg | open |
-| 210 | Hulp in de app | open |
-| 211 | Sneltoetsen | open |
-| 212 | Onderhoudsherinnering | open |
-| 213 | Vorige instellingen terugzetten | open |
-| 214 | Proefomgeving | open |
-| 215 | Fout melden met één klik | open |
-| 216 | Herstelmodus | open |
-| 217 | Onderhoudslogboek | open |
-| 218 | Reservekaartlezer | open |
-| 219 | Testset voor de machine | open |
-| 223 | Tijdcode-overzicht | open |
+| 188 | Kioskmodus zonder uitgang | af |
+| 189 | Grote aanraakknoppen | af |
+| 190 | Statuslampje op de behuizing | af |
+| 192 | Voedingscontrole | af |
+| 193 | Nette afsluiting bij stroomuitval | af |
+| 194 | Temperatuur in de behuizing | af |
+| 195 | Behuizing met slot | af |
+| 196 | Kabelcontrole | af |
+| 197 | Direct opstarten in de app | af |
+| 198 | Onderhoudsmodus | af |
+| 200 | Aanraakkalibratie | af |
+| 201 | Zonder toetsenbord | af |
+| 202 | Nachtmodus | af |
+| 203 | Stroomverbruik meten | af |
+| 204 | Updates met terugroloptie | af |
+| 205 | Updatekanaal | af |
+| 206 | Bijwerken buiten draaidagen | af |
+| 207 | Zelftest bij opstarten | af |
+| 208 | Diagnosebundel | af |
+| 209 | Foutcodes met uitleg | af |
+| 210 | Hulp in de app | af |
+| 211 | Sneltoetsen | af |
+| 212 | Onderhoudsherinnering | af |
+| 213 | Vorige instellingen terugzetten | af |
+| 214 | Proefomgeving | af |
+| 215 | Fout melden met één klik | af |
+| 216 | Herstelmodus | af |
+| 217 | Onderhoudslogboek | af |
+| 218 | Reservekaartlezer | af |
+| 219 | Testset voor de machine | af |
+| 223 | Tijdcode-overzicht | af |
 | 228 | Boekhouding | af |
-| 229 | Weekrapport per e-mail | open |
-| 230 | Statuskaart op een dashboard | open |
-| 232 | Agenda | open |
-| 233 | Backupsoftware | open |
-| 236 | Prijslijst per dienst | open |
-| 237 | Kosten per draaidag | open |
-| 238 | Pakketten | open |
-| 239 | Abonnement | open |
-| 240 | Licentiemodel | open |
+| 229 | Weekrapport per e-mail | af |
+| 230 | Statuskaart op een dashboard | af |
+| 232 | Agenda | af |
+| 233 | Backupsoftware | af |
+| 236 | Prijslijst per dienst | af |
+| 237 | Kosten per draaidag | af |
+| 238 | Pakketten | af |
+| 239 | Abonnement | af |
+| 240 | Licentiemodel | af |
 | 246 | Facturatie-overzicht | af |
-| 249 | Opleiding en instructie | open |
-| 250 | Demonstratiemodus | open |
+| 249 | Opleiding en instructie | af |
+| 250 | Demonstratiemodus | af |
 
 ## 500-boek
 
