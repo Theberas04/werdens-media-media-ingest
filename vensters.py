@@ -21,15 +21,61 @@ import csv
 import io
 import json
 from dataclasses import dataclass, field
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone, tzinfo
 from pathlib import Path
 
-try:  # pragma: no cover - de zonebestanden horen er te zijn
-    from zoneinfo import ZoneInfo
+def _laatste_zondag(jaar: int, maand: int) -> date:
+    """De laatste zondag van een maand (voor de Europese zomertijdregel)."""
+    dag = date(jaar, maand, 31)
+    while dag.weekday() != 6:
+        dag -= timedelta(days=1)
+    return dag
 
-    AMSTERDAM = ZoneInfo("Europe/Amsterdam")
-except Exception:  # pragma: no cover
-    AMSTERDAM = None
+
+class _EuZomertijd(tzinfo):
+    """De Europese zomertijdregel als terugval als de tijdzonebestanden ontbreken.
+
+    Op Windows zit er geen tijdzonedatabase bij Python (het pakket ``tzdata``), dus
+    dan kan ``zoneinfo`` het Europe/Amsterdam niet laden. In plaats van de software
+    daarop te laten vallen, geldt dan de regel uit Richtlijn 2000/84/EG: de zomertijd
+    loopt van de laatste zondag van maart 01:00 UTC tot de laatste zondag van
+    oktober 01:00 UTC — hier vergeleken op de klok van Amsterdam (02:00 en 03:00),
+    wat op de overgang zelf na hetzelfde is.
+    """
+
+    def _zomertijd(self, moment: datetime | None) -> bool:
+        if moment is None:
+            return False
+        kaal = moment.replace(tzinfo=None)
+        if kaal.month < 3 or kaal.month > 10:
+            return False
+        if 3 < kaal.month < 10:
+            return True
+        begin = datetime.combine(_laatste_zondag(kaal.year, 3), time(2, 0))
+        eind = datetime.combine(_laatste_zondag(kaal.year, 10), time(3, 0))
+        return begin <= kaal < eind
+
+    def utcoffset(self, moment: datetime | None) -> timedelta:
+        return timedelta(hours=2 if self._zomertijd(moment) else 1)
+
+    def dst(self, moment: datetime | None) -> timedelta:
+        return timedelta(hours=1) if self._zomertijd(moment) else timedelta(0)
+
+    def tzname(self, moment: datetime | None) -> str:
+        return "CEST" if self._zomertijd(moment) else "CET"
+
+
+def _amsterdam():
+    """De tijdzone van Amsterdam: de echte als het kan, anders de EU-regel."""
+    try:
+        from zoneinfo import ZoneInfo
+
+        return ZoneInfo("Europe/Amsterdam")
+    except Exception:
+        return _EuZomertijd()
+
+
+AMSTERDAM = _amsterdam()
 
 DAGEN = ("maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag")
 
@@ -436,8 +482,6 @@ def is_werkmoment(moment: datetime, *, feestdagen_van_het_jaar: dict | None = No
 
 def naar_utc(lokaal: datetime) -> datetime:
     """240 — Een lokale kloktijd naar UTC, met de zomertijd er echt in verwerkt."""
-    if AMSTERDAM is None:  # pragma: no cover
-        raise RuntimeError("De tijdzonebestanden ontbreken; de zomertijd is niet te bepalen")
     if lokaal.tzinfo is None:
         lokaal = lokaal.replace(tzinfo=AMSTERDAM)
     return lokaal.astimezone(timezone.utc)
@@ -445,8 +489,6 @@ def naar_utc(lokaal: datetime) -> datetime:
 
 def is_zomertijd(moment: datetime) -> bool:
     """240 — Loopt de klok op dit moment op zomertijd?"""
-    if AMSTERDAM is None:  # pragma: no cover
-        raise RuntimeError("De tijdzonebestanden ontbreken; de zomertijd is niet te bepalen")
     if moment.tzinfo is None:
         moment = moment.replace(tzinfo=AMSTERDAM)
     return bool(moment.astimezone(AMSTERDAM).dst())
