@@ -74,3 +74,76 @@ class DashboardContractTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# Namen die alleen in het scherm bestaan en daar omgerekend worden naar een echte instelling.
+# buffer_mb is het veld in megabytes; de instelling heet buffer_bytes, dus het scherm rekent om.
+SCHERM_EIGEN_NAMEN = {"buffer_mb"}
+
+
+def _sleutels_van_dictletterlijke(boom: ast.AST, naam: str) -> set[str]:
+    """De sleutels van het dict-letterlijke dat aan self.<naam> is toegewezen."""
+    for knoop in ast.walk(boom):
+        if isinstance(knoop, ast.Assign) and isinstance(knoop.targets[0], ast.Attribute):
+            if knoop.targets[0].attr == naam and isinstance(knoop.value, ast.Dict):
+                return {s.value for s in knoop.value.keys if isinstance(s, ast.Constant)}
+    raise AssertionError(f"self.{naam} niet gevonden in dashboard_ui.py")
+
+
+def _gevraagde_sleutels(boom: ast.AST, methode: str, veld: str) -> set[str]:
+    """Elke self.<veld>["sleutel"] binnen één methode."""
+    functie = next((n for n in ast.walk(boom)
+                    if isinstance(n, ast.FunctionDef) and n.name == methode), None)
+    if functie is None:
+        raise AssertionError(f"methode {methode} niet gevonden")
+    uit = set()
+    for knoop in ast.walk(functie):
+        if (isinstance(knoop, ast.Subscript) and isinstance(knoop.slice, ast.Constant)
+                and isinstance(knoop.value, ast.Attribute) and knoop.value.attr == veld):
+            uit.add(knoop.slice.value)
+    return uit
+
+
+class InstellingenContractTests(unittest.TestCase):
+    """Het instellingenscherm is op de host niet te renderen (geen tkinter), dus toetsen we de
+    broncode: elke sleutel die het scherm opvraagt moet bestaan, en elke sleutel moet een echte
+    instelling zijn. Zonder deze test kwam een KeyError pas in de schermafdrukstap op Windows naar
+    boven, en die stap staat op 'continue-on-error' — dan lijkt de pijplijn groen terwijl het
+    instellingenscherm niet meer opent."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.bron = (Path(__file__).resolve().parents[1] / "dashboard_ui.py").read_text(
+            encoding="utf-8")
+        cls.boom = ast.parse(cls.bron)
+
+    def test_elke_gevraagde_instelling_is_gedefinieerd(self):
+        gedefinieerd = _sleutels_van_dictletterlijke(self.boom, "instelling_vars")
+        gedefinieerd |= _sleutels_van_dictletterlijke(self.boom, "instelling_checks")
+        gevraagd = _gevraagde_sleutels(self.boom, "_render_settings", "instelling_vars")
+        gevraagd |= _gevraagde_sleutels(self.boom, "_render_settings", "instelling_checks")
+        ontbreekt = sorted(gevraagd - gedefinieerd)
+        self.assertEqual(ontbreekt, [], f"het scherm vraagt instellingen die niet bestaan: {ontbreekt}")
+
+    def test_elke_gevraagde_checkbox_heeft_een_variabele(self):
+        checks = _sleutels_van_dictletterlijke(self.boom, "instelling_checks")
+        gevraagd = _gevraagde_sleutels(self.boom, "_render_settings", "instelling_checks")
+        self.assertEqual(sorted(gevraagd - checks), [],
+                         "een checkbox in de lijst heeft geen BooleanVar")
+
+    def test_elke_bewaarde_instelling_bestaat_echt(self):
+        import app_settings
+
+        bewaard = _gevraagde_sleutels(self.boom, "_bewaar_instellingen", "instelling_vars")
+        bewaard |= _gevraagde_sleutels(self.boom, "_bewaar_instellingen", "instelling_checks")
+        onbekend = sorted(bewaard - set(app_settings.DEFAULTS) - SCHERM_EIGEN_NAMEN)
+        self.assertEqual(onbekend, [],
+                         f"deze instellingen worden bewaard maar bestaan niet: {onbekend}")
+
+    def test_de_gedefinieerde_variabelen_staan_ook_in_de_instellingen(self):
+        import app_settings
+
+        gedefinieerd = _sleutels_van_dictletterlijke(self.boom, "instelling_vars")
+        gedefinieerd |= _sleutels_van_dictletterlijke(self.boom, "instelling_checks")
+        onbekend = sorted(gedefinieerd - set(app_settings.DEFAULTS) - SCHERM_EIGEN_NAMEN)
+        self.assertEqual(onbekend, [], f"venstervariabelen zonder instelling: {onbekend}")

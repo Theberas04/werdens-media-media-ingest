@@ -1467,6 +1467,8 @@ class MediaIngestDashboard:
                 master=self.root, value=bool(self.settings.get("notify_on_failure"))),
             "notify_on_signin": tk.BooleanVar(
                 master=self.root, value=bool(self.settings.get("notify_on_signin"))),
+            "notify_on_ready": tk.BooleanVar(
+                master=self.root, value=bool(self.settings.get("notify_on_ready"))),
             "notify_on_denied": tk.BooleanVar(
                 master=self.root, value=bool(self.settings.get("notify_on_denied"))),
         }
