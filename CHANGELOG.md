@@ -1,5 +1,53 @@
 # Wijzigingen
 
+## 0.9.12 — het materiaal naar de post, en de matrix van systemen
+
+Twee groepen uit het 500-boek: software in de postproductie (61–80) en besturingssystemen en
+platforms (121–140). Veertig opties.
+
+- **Twintig postproductieprogramma's in `postproductie.py`** (`--postproductie-lijst`), met per
+  programma de mapstructuur die het verwacht en het overdrachtsbestand. `--postproductie-post NAAM
+  --bron <gecontroleerde kopie> --post-doel <map>` zet het klaar vanuit het manifest.
+- **Het overdrachtsbestand is wat de software eerlijk kan maken**, en dat is een bewuste keuze:
+  voor de montageprogramma's (Premiere, Resolve, Final Cut) een **OpenTimelineIO**-bestand met
+  `source_range: null` — dat betekent in OTIO "de hele media", dus het programma haalt de lengte uit
+  het bestand zelf. Een duur, tijdcode of beeldsnelheid invullen zou een verzonnen knipbestand
+  opleveren: die staan niet in het manifest en de software leest de media niet uit. Voor Avid een
+  echte **ALE** met de logkolommen (de tijdkolommen staan er leeg in, met de reden in de LEESMIJ);
+  voor de overdrachts- en beheerprogramma's een **inventaris** met per bestand de naam, het pad, de
+  grootte en de SHA-256 uit het manifest.
+- **Livegrade krijgt de kleurinformatie per clip uit het materiaal zelf**: de software zoekt de
+  lookbestanden naast de clip (`.rmd`, `.cdl`, `.cube`, `.look`, `.lut`, `.3dl`) en zet per clip op
+  een rij welke er zijn — geen aanname, maar wat er staat.
+- **Celtx leest een draaiboek** in de open Fountain-indeling (`--script`): de scènekoppen komen
+  naast het materiaal te staan, zodat een clip aan een scène te koppelen is. Vindt hij geen
+  scènekoppen, dan zegt hij dat in plaats van stilte.
+- **Vimeo en YouTube blijven op gedeeltelijk.** De titel, de omschrijving, de zichtbaarheid en de
+  bestandenlijst worden klaargezet (`upload.json`), maar het uploaden zelf vraagt een account en een
+  sleutel van Tom. Dat staat er ook zo bij — de software doet niet alsof.
+- **Elke overdracht krijgt een `LEESMIJ.TXT`** met de bron, de kaart, het aantal bestanden, het
+  advies per programma, de grens én de uitleg wat er bewust niet in zit. Een overdracht zonder die
+  uitleg is een bestand waar de monteur niet op kan vertrouwen.
+- **Twintig systemen in `platformen.py`** (`--platform-matrix`, `--platform NAAM`): per systeem de
+  eisen (Python-versie, gegevensmap, waar de kaart verschijnt, de padregels, of het dashboard kan) en
+  wat er op dat systeem **niet** kan. Een typefout krijgt een voorstel, en de gebruikelijke
+  afkortingen uit de praktijk werken: `pve`, `wsl2`, `m3`, `win11`.
+- **`--platform-controle` toetst de machine waarop je draait** en zegt eerlijk wat er niet te
+  controleren viel: de pythonversie, of tkinter er is, of er een scherm is, of de gegevensmap
+  beschrijfbaar is, of de bestemming hoofdlettergevoelig is (twee namen die alleen in hoofdletters
+  verschillen overschrijven elkaar op een bestemming die daar niet op let — precies de fout die deze
+  software moet voorkomen) en of de gereedschappen voor de opstartschijf er zijn.
+- **De matrix liegt niet over verificatie.** Bij elke regel staat waar hij is nagegaan: de
+  Windows-regels in de pijplijn op een echte Windows-machine, de Linux-familie op de machine waar de
+  testreeks loopt, en macOS, een container en de Raspberry Pi als "nog niet op een echte machine
+  nagegaan". Die vier staan daarom op gedeeltelijk.
+- **Ook de documenten bijgewerkt:** het ontwerp noemde vijf modules niet die er al waren (formaten,
+  naslag, cloud en de twee nieuwe). Het ontwerp en de onderdelenlijst zijn opnieuw gemaakt en staan
+  in deze release.
+- 49 nieuwe tests (447 in totaal), waaronder een rondgang langs alle twintig programma's die de
+  mappen en het overdrachtsbestand echt aanmaakt, en een test die de OpenTimelineIO-lezer naleest op
+  `source_range: null`.
+
 ## 0.9.11 — de clouddiensten en de laatste cameramerken
 
 Twee groepen uit het 500-boek: de cameramerken (1–20, waarvan er nog zes open stonden) en de

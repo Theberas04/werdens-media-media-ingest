@@ -918,6 +918,23 @@ def main() -> None:
     parser.add_argument("--cloud-test", action="store_true",
                         help="Schrijf een testbestand heen en lees het terug in plaats van te "
                              "uploaden")
+    parser.add_argument("--platform", metavar="NAAM",
+                        help="Toon wat de software van één besturingssysteem vraagt "
+                             "(bijvoorbeeld 'Ubuntu LTS' of 'pve')")
+    parser.add_argument("--platform-matrix", nargs="?", const="", metavar="SOORT",
+                        help="Toon de compatibiliteitsmatrix (optioneel gefilterd op soort)")
+    parser.add_argument("--platform-controle", action="store_true",
+                        help="Toets de machine waarop je dit draait aan de matrix")
+    parser.add_argument("--postproductie-lijst", action="store_true",
+                        help="Toon de twintig programma's in de postproductie")
+    parser.add_argument("--postproductie", metavar="PROGRAMMA",
+                        help="Toon de mappen en de overdracht van één programma")
+    parser.add_argument("--postproductie-post", metavar="PROGRAMMA",
+                        help="Zet de overdracht naar dat programma klaar (met --bron en --post-doel)")
+    parser.add_argument("--post-doel", metavar="MAP",
+                        help="Waar de overdracht naar de postproductie moet komen")
+    parser.add_argument("--script", metavar="BESTAND",
+                        help="Draaiboek in Fountain-indeling; de scènekoppen gaan mee in de overdracht")
     parser.add_argument("--vertraging", type=float, default=0.0,
                         help="Seconden rust tussen twee bestanden (oudere of warme kaartlezers)")
     parser.add_argument("--plafond", type=float, default=None,
@@ -1067,6 +1084,53 @@ def main() -> None:
         else:
             print(inhoud)
         return
+    if args.platform or args.platform_matrix is not None or args.platform_controle:
+        import platformen
+
+        if args.platform_controle:
+            uitslag = platformen.controleer()
+            print(json.dumps(uitslag, ensure_ascii=False, indent=2))
+            return 0 if all(c["uitkomst"] != "let op" for c in uitslag["controles"]) else 1
+        if args.platform:
+            try:
+                regels = platformen.uitleg(args.platform)
+            except KeyError as fout:
+                print(f"FOUT: {fout}")
+                return 2
+            print("\n".join(regels))
+            return 0
+        regels = platformen.tabel(args.platform_matrix or "")
+        print("\n".join(regels))
+        return 0
+
+    if args.postproductie_lijst or args.postproductie or args.postproductie_post:
+        import postproductie
+
+        if args.postproductie_lijst:
+            print("\n".join(postproductie.tabel()))
+            return 0
+        if args.postproductie:
+            try:
+                print("\n".join(postproductie.uitleg(args.postproductie)))
+            except KeyError as fout:
+                print(f"FOUT: {fout}")
+                return 2
+            return 0
+        if not args.post_doel:
+            print("FOUT: geef met --post-doel de map op waar de overdracht moet komen.")
+            return 2
+        if not args.bron:
+            print("FOUT: geef met --bron de gecontroleerde kopie op (de map met het manifest).")
+            return 2
+        try:
+            uitslag = postproductie.maak_klaar(args.postproductie_post, args.bron, args.post_doel,
+                                               script=args.script or None)
+        except (KeyError, ValueError) as fout:
+            print(f"FOUT: {fout}")
+            return 2
+        print(json.dumps(uitslag, ensure_ascii=False, indent=2))
+        return 1 if uitslag["waarschuwingen"] else 0
+
     if args.cloud:
         import os
 

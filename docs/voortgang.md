@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **171**.
-- Gedeeltelijk: **8**.
-- Open: **469**.
+- Af: **205**.
+- Gedeeltelijk: **14**.
+- Open: **429**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -111,6 +111,24 @@ software zit staat op af; twijfel telt als open.
 - **ownCloud** (500-boek 57) — ownCloud: als synchronisatiemap in de naslag — de software weet hoe de map heet, waar je op moet letten en controleert met `--cloud controle` of de map echt schrijfbaar is en of er een synchronisatiespoor in staat; zonder zo'n spoor zegt hij dat de bestemming op een gewone map lijkt: Zelfde afweging als Nextcloud: de server en het account zijn de zwakke plek.
 - **NAS via SMB** (500-boek 58) — NAS via SMB: als netwerkshare in de naslag — de software weet hoe de map heet, waar je op moet letten en controleert met `--cloud controle` of de map echt schrijfbaar is en of er een synchronisatiespoor in staat; zonder zo'n spoor zegt hij dat de bestemming op een gewone map lijkt: Schrijven naar een share is zo snel als het netwerk: doe dit naast de eigen schijf, nooit in plaats van de tweede kopie.
 - **MinIO** (500-boek 60) — MinIO: de software zet bestanden zelf in de opslag met een eigen S3-client die verzoeken ondertekent (AWS Signature v4, zonder extra pakketten); `--cloud s3-upload` verstuurt één bestand en `--cloud-test` schrijft een proefbestand heen en leest het terug. De ondertekening is tegen een nagebouwde server getest met de toetsingswaarde uit de AWS-documentatie. MinIO op locatie is een tweede kopie in hetzelfde gebouw: houd er een kopie buiten het pand bij.
+- **Adobe Premiere Pro** (500-boek 61) — Adobe Premiere Pro: montage — `--postproductie-post` zet de indeling (01_Beeld, 02_Geluid, 03_Project, 04_Uitvoer) en het overdrachtsbestand materiaal.otio (OpenTimelineIO (.otio)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
+- **DaVinci Resolve** (500-boek 62) — DaVinci Resolve: montage — `--postproductie-post` zet de indeling (01_Media, 02_Project, 03_Grade, 04_Uitvoer) en het overdrachtsbestand materiaal.otio (OpenTimelineIO (.otio)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
+- **Avid Media Composer** (500-boek 63) — Avid Media Composer: montage — `--postproductie-post` zet de indeling (Avid MediaFiles/MXF/1, Avid MediaFiles/MXF/2, Avid Project) en het overdrachtsbestand materiaal.ale (Avid Log Exchange (.ale)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
+- **Final Cut Pro** (500-boek 64) — Final Cut Pro: montage — `--postproductie-post` zet de indeling (Bibliotheek, Originelen, Opleveren) en het overdrachtsbestand materiaal.otio (OpenTimelineIO (.otio)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
+- **Adobe After Effects** (500-boek 65) — Adobe After Effects: effectwerk — `--postproductie-post` zet de indeling (Beeldreeksen, Projecten, Uitvoer) en het overdrachtsbestand beeldreeksen.csv (inventaris (.csv)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
+- **Baselight** (500-boek 66) — Baselight: gradatie — `--postproductie-post` zet de indeling (Gradatie, Referenties, Scenes) en het overdrachtsbestand gradatie.csv (inventaris (.csv)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
+- **Nuke** (500-boek 67) — Nuke: effectwerk — `--postproductie-post` zet de indeling (plates, renders, scripts, elements) en het overdrachtsbestand plates.csv (inventaris (.csv)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
+- **Silverstack** (500-boek 68) — Silverstack: overdracht — `--postproductie-post` zet de indeling (Rapporten, Bronnen, Referenties) en het overdrachtsbestand controle.csv (inventaris (.csv)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
+- **YoYotta** (500-boek 69) — YoYotta: overdracht — `--postproductie-post` zet de indeling (Rapporten, Bronnen, Logboeken) en het overdrachtsbestand controle.csv (inventaris (.csv)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
+- **Hedge OffShoot** (500-boek 70) — Hedge OffShoot: overdracht — `--postproductie-post` zet de indeling (Hedge, Offload, Rapporten) en het overdrachtsbestand controle.csv (inventaris (.csv)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
+- **ShotPut Pro** (500-boek 71) — ShotPut Pro: overdracht — `--postproductie-post` zet de indeling (Rapporten, Bronnen, Logboeken) en het overdrachtsbestand controle.csv (inventaris (.csv)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
+- **Pomfort Livegrade** (500-boek 72) — Pomfort Livegrade: gradatie — `--postproductie-post` zet de indeling (Kleur, Referenties, Scenes) en het overdrachtsbestand kleur-per-clip.csv (inventaris (.csv)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media. De kleurinformatie per clip komt uit de lookbestanden die naast de clip liggen, niet uit een aanname.
+- **Frame.io** (500-boek 73) — Frame.io: beoordeling — `--postproductie-post` zet de indeling (Beoordeling, Previews, Referenties) en het overdrachtsbestand beoordeling.csv (inventaris (.csv)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
+- **ShotGrid** (500-boek 76) — ShotGrid: productiebeheer — `--postproductie-post` zet de indeling (Project/Sequence/Shot, Verwerken) en het overdrachtsbestand shotgrid.csv (inventaris (.csv)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
+- **ftrack** (500-boek 77) — ftrack: productiebeheer — `--postproductie-post` zet de indeling (Project/Shot, Verwerken) en het overdrachtsbestand ftrack.csv (inventaris (.csv)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
+- **Celtx** (500-boek 78) — Celtx: draaiboek — `--postproductie-post` zet de indeling (Draaiboek, Scenes) en het overdrachtsbestand scenarios.csv (inventaris (.csv)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media. Met `--script` leest hij een draaiboek in Fountain-indeling en zet de scènekoppen naast het materiaal.
+- **StudioBinder** (500-boek 79) — StudioBinder: draaiboek — `--postproductie-post` zet de indeling (Shotlist, Planning) en het overdrachtsbestand shotlist.csv (inventaris (.csv)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
+- **Movie Magic Scheduling** (500-boek 80) — Movie Magic Scheduling: draaiboek — `--postproductie-post` zet de indeling (Planning, Breakdown) en het overdrachtsbestand breakdown.csv (inventaris (.csv)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
 - **Producent** (500-boek 81) — Producent: functietitel in de naslag met de rol die er in het dashboard bij hoort (kijker); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Kijkt het afleverbewijs na en tekent, maar raakt het materiaal niet aan.")
 - **Productieleider** (500-boek 82) — Productieleider: functietitel in de naslag met de rol die er in het dashboard bij hoort (beheerder); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Mag de planning en de kaarten in het systeem zetten; het materiaal alleen laten staan.")
 - **Productieassistent** (500-boek 83) — Productieassistent: functietitel in de naslag met de rol die er in het dashboard bij hoort (operator); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Doet de ingest; mag niets weggooien en geen instellingen veranderen.")
@@ -151,6 +169,22 @@ software zit staat op af; twijfel telt als open.
 - **LTO-8** (500-boek 118) — LTO-8: tape met een nominale doorvoer van 360 MB/s in de naslag, met het advies "Een LTO-8-lint is niet in een LTO-7-speler te lezen" en de bron https://www.lto.org/; `--kaartsoort "LTO-8"` geeft de verwachte leestijd voor de kaart die wordt ingelezen en waarschuwt als er ver onder de specificatie wordt gelezen
 - **USB-stick** (500-boek 119) — USB-stick: stick met een nominale doorvoer van 100 MB/s in de naslag, met het advies "Niet voor een productieopname die je maar één keer kunt maken" en de bron https://www.usb.org/; `--kaartsoort "USB-stick"` geeft de verwachte leestijd voor de kaart die wordt ingelezen en waarschuwt als er ver onder de specificatie wordt gelezen
 - **Losse camerakaart met eigen formattering** (500-boek 120) — Losse camerakaart met eigen formattering: geen nominale doorvoer te noemen zonder te gokken, dus meet de software de snelheid zelf en zegt dat in plaats van te rekenen; het advies ("Formattering zegt niets over de bestanden: neem de hele kaart mee en laat de software de snelheid meten in plaats van gokken.") staat er met de bron bij
+- **Windows 11 Pro** (500-boek 121) — Windows 11 Pro: de innamemachine op de set — matrixregel met de eisen (python, gegevensmap, kaartpad, padregels, scherm) en `--platform-controle` toetst de machine waarop je draait (pythonversie, scherm, gegevensmap, hoofdlettergevoeligheid, ruimte, opstartgereedschap) en meldt eerlijk wat niet te controleren viel; nagegaan in de pijplijn, op een echte Windows-machine.
+- **Windows 10** (500-boek 122) — Windows 10: oudere machines die nog meelopen — matrixregel met de eisen (python, gegevensmap, kaartpad, padregels, scherm) en `--platform-controle` toetst de machine waarop je draait (pythonversie, scherm, gegevensmap, hoofdlettergevoeligheid, ruimte, opstartgereedschap) en meldt eerlijk wat niet te controleren viel; nagegaan in de pijplijn, op een echte Windows-machine.
+- **Windows Server** (500-boek 123) — Windows Server: een machine in een beheerd netwerk — matrixregel met de eisen (python, gegevensmap, kaartpad, padregels, scherm) en `--platform-controle` toetst de machine waarop je draait (pythonversie, scherm, gegevensmap, hoofdlettergevoeligheid, ruimte, opstartgereedschap) en meldt eerlijk wat niet te controleren viel; nagegaan in de pijplijn, op een echte Windows-machine.
+- **Ubuntu LTS** (500-boek 126) — Ubuntu LTS: de stabiele Linux-versie — matrixregel met de eisen (python, gegevensmap, kaartpad, padregels, scherm) en `--platform-controle` toetst de machine waarop je draait (pythonversie, scherm, gegevensmap, hoofdlettergevoeligheid, ruimte, opstartgereedschap) en meldt eerlijk wat niet te controleren viel; dezelfde familie als de machine waarop de reeks loopt.
+- **Debian** (500-boek 127) — Debian: Linux met lange ondersteuning — matrixregel met de eisen (python, gegevensmap, kaartpad, padregels, scherm) en `--platform-controle` toetst de machine waarop je draait (pythonversie, scherm, gegevensmap, hoofdlettergevoeligheid, ruimte, opstartgereedschap) en meldt eerlijk wat niet te controleren viel; dezelfde familie als de machine waarop de reeks loopt.
+- **Rocky Linux** (500-boek 128) — Rocky Linux: RHEL-compatibel voor bedrijven — matrixregel met de eisen (python, gegevensmap, kaartpad, padregels, scherm) en `--platform-controle` toetst de machine waarop je draait (pythonversie, scherm, gegevensmap, hoofdlettergevoeligheid, ruimte, opstartgereedschap) en meldt eerlijk wat niet te controleren viel; dezelfde familie als de machine waarop de reeks loopt.
+- **Red Hat Enterprise Linux** (500-boek 129) — Red Hat Enterprise Linux: beheerde zakelijke Linux — matrixregel met de eisen (python, gegevensmap, kaartpad, padregels, scherm) en `--platform-controle` toetst de machine waarop je draait (pythonversie, scherm, gegevensmap, hoofdlettergevoeligheid, ruimte, opstartgereedschap) en meldt eerlijk wat niet te controleren viel; dezelfde familie als de machine waarop de reeks loopt.
+- **Proxmox VE** (500-boek 130) — Proxmox VE: draaien als virtuele machine op een server — matrixregel met de eisen (python, gegevensmap, kaartpad, padregels, scherm) en `--platform-controle` toetst de machine waarop je draait (pythonversie, scherm, gegevensmap, hoofdlettergevoeligheid, ruimte, opstartgereedschap) en meldt eerlijk wat niet te controleren viel; dezelfde familie als de machine waarop de reeks loopt.
+- **TrueNAS** (500-boek 131) — TrueNAS: opslagsysteem als bestemming — matrixregel met de eisen (python, gegevensmap, kaartpad, padregels, scherm) en `--platform-controle` toetst de machine waarop je draait (pythonversie, scherm, gegevensmap, hoofdlettergevoeligheid, ruimte, opstartgereedschap) en meldt eerlijk wat niet te controleren viel; dezelfde familie als de machine waarop de reeks loopt.
+- **Unraid** (500-boek 132) — Unraid: flexibele opslagopstelling — matrixregel met de eisen (python, gegevensmap, kaartpad, padregels, scherm) en `--platform-controle` toetst de machine waarop je draait (pythonversie, scherm, gegevensmap, hoofdlettergevoeligheid, ruimte, opstartgereedschap) en meldt eerlijk wat niet te controleren viel; dezelfde familie als de machine waarop de reeks loopt.
+- **Windows Subsystem for Linux** (500-boek 134) — Windows Subsystem for Linux: draaien binnen Windows — matrixregel met de eisen (python, gegevensmap, kaartpad, padregels, scherm) en `--platform-controle` toetst de machine waarop je draait (pythonversie, scherm, gegevensmap, hoofdlettergevoeligheid, ruimte, opstartgereedschap) en meldt eerlijk wat niet te controleren viel; dezelfde familie als de machine waarop de reeks loopt.
+- **Windows in een virtuele machine** (500-boek 135) — Windows in een virtuele machine: scheiding van de werkomgeving — matrixregel met de eisen (python, gegevensmap, kaartpad, padregels, scherm) en `--platform-controle` toetst de machine waarop je draait (pythonversie, scherm, gegevensmap, hoofdlettergevoeligheid, ruimte, opstartgereedschap) en meldt eerlijk wat niet te controleren viel; nagegaan in de pijplijn, op een echte Windows-machine.
+- **Linux in een virtuele machine** (500-boek 136) — Linux in een virtuele machine: draaien op een server — matrixregel met de eisen (python, gegevensmap, kaartpad, padregels, scherm) en `--platform-controle` toetst de machine waarop je draait (pythonversie, scherm, gegevensmap, hoofdlettergevoeligheid, ruimte, opstartgereedschap) en meldt eerlijk wat niet te controleren viel; dezelfde familie als de machine waarop de reeks loopt.
+- **Intel NUC** (500-boek 138) — Intel NUC: compacte innamemachine — matrixregel met de eisen (python, gegevensmap, kaartpad, padregels, scherm) en `--platform-controle` toetst de machine waarop je draait (pythonversie, scherm, gegevensmap, hoofdlettergevoeligheid, ruimte, opstartgereedschap) en meldt eerlijk wat niet te controleren viel; nagegaan in de pijplijn, op een echte Windows-machine.
+- **Mini-pc** (500-boek 139) — Mini-pc: voordelige compacte machine — matrixregel met de eisen (python, gegevensmap, kaartpad, padregels, scherm) en `--platform-controle` toetst de machine waarop je draait (pythonversie, scherm, gegevensmap, hoofdlettergevoeligheid, ruimte, opstartgereedschap) en meldt eerlijk wat niet te controleren viel; nagegaan in de pijplijn, op een echte Windows-machine.
+- **Laptop op de set** (500-boek 140) — Laptop op de set: mobiele innamemachine — matrixregel met de eisen (python, gegevensmap, kaartpad, padregels, scherm) en `--platform-controle` toetst de machine waarop je draait (pythonversie, scherm, gegevensmap, hoofdlettergevoeligheid, ruimte, opstartgereedschap) en meldt eerlijk wat niet te controleren viel; nagegaan in de pijplijn, op een echte Windows-machine.
 - **Maandrapport** (500-boek 186) — maandrapport: `--rapport maand --rapport-map MAP --maand jjjj-mm` telt per maand de opleveringen, bestanden, omvang, kaarten en klanten uit de manifesteren en zet ze in een tabel; naar het scherm of naar een bestand
 - **Jaarrapport** (500-boek 187) — jaarrapport: `--rapport jaar` groepeert per jaar en telt per jaar de opleveringen en de omvang
 - **Klantrapport** (500-boek 188) — klantrapport: `--rapport klant --rapport-waarde "Naam"` laat alleen de opleveringen van die klant zien, met de totalen van die klant; de klantnaam komt sinds deze versie uit het manifest (`--opdrachtgever`), en een manifest zonder klant blijft eerlijk onder "zonder klant" staan
@@ -198,6 +232,12 @@ software zit staat op af; twijfel telt als open.
 - **XAVC** (500-boek 29) — XAVC: uit de mapstructuur (XDROOT, M4ROOT) te herkennen; de codec zelf is niet van gewone H.264 of H.265 te onderscheiden en dat zegt de software ook
 - **Azure Blob** (500-boek 50) — Azure Blob: Azure ondertekent verzoeken anders dan S3 en dat koppelvlak is er nog niet; de software zegt dat eerlijk en verwijst naar een synchronisatiemap in dezelfde omgeving
 - **Eigen FTP- of SFTP-server** (500-boek 59) — Eigen FTP- of SFTP-server: FTP is onversleuteld en voor SFTP is een eigen bibliotheek nodig; de software heeft dat koppelvlak nog niet en zegt dat, met het advies de klant een synchronisatiemap of een S3-bucket te laten gebruiken
+- **Vimeo** (500-boek 74) — Vimeo: de map en de upload.json met titel, omschrijving, zichtbaarheid en bestandenlijst worden klaargezet (map 'Uploads'/'Previews'), maar het uploaden zelf doet de software niet — dat vraagt een account en een sleutel van Tom. Daarom staat deze optie op gedeeltelijk.
+- **YouTube** (500-boek 75) — YouTube: de map en de upload.json met titel, omschrijving, zichtbaarheid en bestandenlijst worden klaargezet (map 'Uploads'/'Previews'), maar het uploaden zelf doet de software niet — dat vraagt een account en een sleutel van Tom. Daarom staat deze optie op gedeeltelijk.
+- **macOS Intel** (500-boek 124) — macOS Intel: de matrixregel staat er (rol, python, gegevensmap, kaartpad, padregels, scherm, advies en grens) maar deze machine is niet nagegaan. Op een Mac kun je materiaal verkennen, hashen en controleren; de opdrachtregel werkt met dezelfde vlaggen, dus een Mac kan de tweede kopie natrekken. Er is geen kant-en-klare Mac-versie: er moet een eigen Python zijn met tkinter. Het dashboard op een Mac is daarom voor verkennen bedoeld, niet voor het innemen zelf.
+- **macOS Apple Silicon** (500-boek 125) — macOS Apple Silicon: de matrixregel staat er (rol, python, gegevensmap, kaartpad, padregels, scherm, advies en grens) maar deze machine is niet nagegaan. Hetzelfde als hierboven, maar met de snelle arm-processor: hashen van grote kaarten gaat op zo'n machine vlotter dan op een oude Intel-laptop. Sommige oudere gereedschappen met een Intel-only bouwsel vragen Rosetta; de opdrachtregel van deze software is zuivere Python en heeft dat niet nodig.
+- **Docker-container** (500-boek 133) — Docker-container: de matrixregel staat er (rol, python, gegevensmap, kaartpad, padregels, scherm, advies en grens) maar deze machine is niet nagegaan. De opdrachtregel is één Python-programma zonder eigen systeemafhankelijkheden: dat loopt in een container met de kaart of de map erin gemonteerd. Het dashboard vraagt een scherm en de container is er nu nog niet: er zit geen Dockerfile in het project. Een container zonder de kaart erin is zinloos werk.
+- **Raspberry Pi** (500-boek 137) — Raspberry Pi: de matrixregel staat er (rol, python, gegevensmap, kaartpad, padregels, scherm, advies en grens) maar deze machine is niet nagegaan. Op een Pi kun je materiaal laten hashen of een schijf laten leeghalen op een klein stroombudget; de opdrachtregel is zuivere Python. Er is geen arm-bouwsel van deze software: er moet een eigen Python met tkinter op. Het dashboard vraagt bovendien een scherm dat een Pi op een set zelden heeft.
 
 ## Als eerste aan de beurt
 
@@ -498,26 +538,26 @@ software zit staat op af; twijfel telt als open.
 | 58 | NAS via SMB | af |
 | 59 | Eigen FTP- of SFTP-server | gedeeltelijk |
 | 60 | MinIO | af |
-| 61 | Adobe Premiere Pro | open |
-| 62 | DaVinci Resolve | open |
-| 63 | Avid Media Composer | open |
-| 64 | Final Cut Pro | open |
-| 65 | Adobe After Effects | open |
-| 66 | Baselight | open |
-| 67 | Nuke | open |
-| 68 | Silverstack | open |
-| 69 | YoYotta | open |
-| 70 | Hedge OffShoot | open |
-| 71 | ShotPut Pro | open |
-| 72 | Pomfort Livegrade | open |
-| 73 | Frame.io | open |
-| 74 | Vimeo | open |
-| 75 | YouTube | open |
-| 76 | ShotGrid | open |
-| 77 | ftrack | open |
-| 78 | Celtx | open |
-| 79 | StudioBinder | open |
-| 80 | Movie Magic Scheduling | open |
+| 61 | Adobe Premiere Pro | af |
+| 62 | DaVinci Resolve | af |
+| 63 | Avid Media Composer | af |
+| 64 | Final Cut Pro | af |
+| 65 | Adobe After Effects | af |
+| 66 | Baselight | af |
+| 67 | Nuke | af |
+| 68 | Silverstack | af |
+| 69 | YoYotta | af |
+| 70 | Hedge OffShoot | af |
+| 71 | ShotPut Pro | af |
+| 72 | Pomfort Livegrade | af |
+| 73 | Frame.io | af |
+| 74 | Vimeo | gedeeltelijk |
+| 75 | YouTube | gedeeltelijk |
+| 76 | ShotGrid | af |
+| 77 | ftrack | af |
+| 78 | Celtx | af |
+| 79 | StudioBinder | af |
+| 80 | Movie Magic Scheduling | af |
 | 81 | Producent | af |
 | 82 | Productieleider | af |
 | 83 | Productieassistent | af |
@@ -558,26 +598,26 @@ software zit staat op af; twijfel telt als open.
 | 118 | LTO-8 | af |
 | 119 | USB-stick | af |
 | 120 | Losse camerakaart met eigen formattering | af |
-| 121 | Windows 11 Pro | open |
-| 122 | Windows 10 | open |
-| 123 | Windows Server | open |
-| 124 | macOS Intel | open |
-| 125 | macOS Apple Silicon | open |
-| 126 | Ubuntu LTS | open |
-| 127 | Debian | open |
-| 128 | Rocky Linux | open |
-| 129 | Red Hat Enterprise Linux | open |
-| 130 | Proxmox VE | open |
-| 131 | TrueNAS | open |
-| 132 | Unraid | open |
-| 133 | Docker-container | open |
-| 134 | Windows Subsystem for Linux | open |
-| 135 | Windows in een virtuele machine | open |
-| 136 | Linux in een virtuele machine | open |
-| 137 | Raspberry Pi | open |
-| 138 | Intel NUC | open |
-| 139 | Mini-pc | open |
-| 140 | Laptop op de set | open |
+| 121 | Windows 11 Pro | af |
+| 122 | Windows 10 | af |
+| 123 | Windows Server | af |
+| 124 | macOS Intel | gedeeltelijk |
+| 125 | macOS Apple Silicon | gedeeltelijk |
+| 126 | Ubuntu LTS | af |
+| 127 | Debian | af |
+| 128 | Rocky Linux | af |
+| 129 | Red Hat Enterprise Linux | af |
+| 130 | Proxmox VE | af |
+| 131 | TrueNAS | af |
+| 132 | Unraid | af |
+| 133 | Docker-container | gedeeltelijk |
+| 134 | Windows Subsystem for Linux | af |
+| 135 | Windows in een virtuele machine | af |
+| 136 | Linux in een virtuele machine | af |
+| 137 | Raspberry Pi | gedeeltelijk |
+| 138 | Intel NUC | af |
+| 139 | Mini-pc | af |
+| 140 | Laptop op de set | af |
 | 141 | 1 GbE | open |
 | 142 | 2,5 GbE | open |
 | 143 | 10 GbE | open |

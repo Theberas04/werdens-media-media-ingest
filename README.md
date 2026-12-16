@@ -3,7 +3,7 @@
 Een compacte Werdens Media-pilot voor het gecontroleerd innemen van camerakaarten. Er zijn twee manieren om mee te werken: een **desktopdashboard** met kiesbare functies en een **opdrachtregelversie** voor scriptgebruik. Beide kopiëren een kaart naar twee onafhankelijke bestemmingen, vergelijken de inhoud met SHA-256 en bewaren per kopie een controleerbaar manifest. De bronkaart wordt niet gewist of gewijzigd.
 
 [![Build en tests](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml)
-[![Release v0.9.11](https://img.shields.io/badge/release-v0.9.11-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
+[![Release v0.9.12](https://img.shields.io/badge/release-v0.9.12-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
 [![Licentie: alle rechten voorbehouden](https://img.shields.io/badge/licentie-alle%20rechten%20voorbehouden-55657f)](#licentie)
 
 [![Aanmelden met een rol](docs/screenshots/dashboard-aanmelden.png)](docs/screenshots/dashboard-aanmelden.png)
@@ -86,6 +86,47 @@ $ WERDENS_MEDIA_CLOUD_SLEUTEL=… werdens_media_ingest --cloud s3-upload \
   "url": "https://…/materiaal/Werdens%20Media/2026/A001_C001.mov",
   "etag": "d41d8cd98f00b204e9800998ecf8427e"
 }
+```
+
+## Naar de postproductie
+
+`--postproductie-lijst` toont de twintig programma's waar het materiaal naartoe gaat; `--postproductie-post`
+zet de mapstructuur en het overdrachtsbestand klaar vanuit het manifest van de gecontroleerde kopie:
+
+```
+$ werdens_media_ingest --postproductie-post "DaVinci Resolve" \
+    --bron /media/tom/SSD-A/Bruiloft_Van_Dijk/CAM-A-001 --post-doel ~/post/2026-01-15
+{
+  "programma": "DaVinci Resolve",
+  "mappen": ["01_Media", "02_Project", "03_Grade", "04_Uitvoer"],
+  "overdracht": "/home/tom/post/2026-01-15/materiaal.otio",
+  "overdracht_soort": "OpenTimelineIO (.otio)",
+  "aantal_clips": 3,
+  "waarschuwingen": []
+}
+```
+
+Wat er **niet** in dat overdrachtsbestand staat en waarom: tijdcode, duur en beeldsnelheid. Die
+staan niet in het manifest en de software leest de media zelf niet uit; ze invullen zou een
+knipbestand opleveren dat er in de montage net naast zit. De `source_range` staat daarom op `null`,
+wat in OpenTimelineIO betekent: de hele media. Naast het overdrachtsbestand komt altijd een
+`LEESMIJ.TXT` met de herkomst, het advies en die grens.
+
+## Op welk systeem draait dit?
+
+`--platform-matrix` toont twintig systemen met de eisen en de grenzen; `--platform NAAM` het
+volledige verhaal bij één systeem (`--platform pve`, `--platform wsl2`, `--platform win11`).
+`--platform-controle` toetst de machine waarop je het draait en zegt wat er niet te controleren viel:
+
+```
+$ werdens_media_ingest --platform-controle
+Deze machine: Debian (matrixregel 127)
+Gegevensmap: /home/tom/.local/share/WerdensMediaMediaIngest (standaard)
+  [           in orde] Python-versie: 3.14.9 (eis 3.10 of nieuwer)
+  [           in orde] Gegevensmap: … is beschrijfbaar
+  [           in orde] Hoofdlettergevoelige bestemming: CLIP1.MOV en clip1.mov blijven apart (veilig)
+  [niet te controleren] Opstartschijf bouwen: xorriso en grub-mkrescue zijn hier niet geïnstalleerd
+Nog niet op een echte machine nagegaan: macOS Intel, macOS Apple Silicon, Docker-container, Raspberry Pi
 ```
 
 ## Naslag: dragers, functietitels en branches
