@@ -898,6 +898,8 @@ def main() -> None:
                         help="Leeftijd in dagen waarna een kopie opnieuw gecontroleerd moet worden (standaard 30)")
     parser.add_argument("--herkenning", metavar="BRON",
                         help="Herken de kaartstructuur (merk en formaat) van een gemounte kaart")
+    parser.add_argument("--formaten", metavar="BRON",
+                        help="Welke beeld- en geluidsformaten staan er werkelijk op de kaart?")
     parser.add_argument("--kosten", action="store_true",
                         help="Reken een prijsindicatie uit voor een draaidag")
     parser.add_argument("--prijslijst", action="store_true", help="Toon de prijslijst en de pakketten")
@@ -1003,6 +1005,26 @@ def main() -> None:
         else:
             print(inhoud)
         return
+    if args.formaten:
+        from formaten import formaat_tabel, formaten_op_kaart
+
+        try:
+            gevonden = formaten_op_kaart(args.formaten)
+        except Exception as exc:
+            print(json.dumps({"fout": str(exc)}, ensure_ascii=False))
+            return 2
+        print("\n".join(formaat_tabel(gevonden)))
+        print()
+        for treffer in gevonden:
+            if not treffer["formaat"]:
+                continue
+            print(f"{treffer['formaat']}")
+            if treffer.get("bijzonderheid"):
+                print(f"  {treffer['bijzonderheid']}")
+            for regel in treffer["advies"]:
+                print(f"  - {regel}")
+            print(f"  Bron: {treffer['bron']}")
+        return 0
     if args.herkenning:
         from cameraherkenning import herken
 

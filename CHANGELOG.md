@@ -1,5 +1,15 @@
 # Wijzigingen
 
+## 0.9.9 — de formaten op de kaart, niet alleen het merk
+
+- **`--formaten BRON` leest de bestandskoppen en zegt welk beeld- of geluidformaat er werkelijk staat.** Van de twintig formaten uit het 500-boek (21–40) worden er achttien met zekerheid herkend: ARRIRAW, REDCODE, Blackmagic RAW, ProRes 422, ProRes 4444, ProRes RAW, DNxHR, H.264, H.265, AV1, MXF OP1a, MXF OP-Atom, MOV/MP4, AVCHD, WAV/BWF, AIFF, DPX/OpenEXR en TIFF/JPEG-reeksen.
+- **Het bewijs staat erbij.** Per formaat noemt de software waar het uit blijkt — de fourcc in de kop (`apch`, `ap4h`, `AVdn`, `avc1`, `hvc1`, `av01`), de magic bytes (`0D0D0DFA` voor MXF, `SDPX` voor DPX, `762F3101` voor EXR, `FFD8FF` voor JPEG) of de mapstructuur — plus de bron waar die ondertekening vandaan komt.
+- **Eén .mov is niet hetzelfde als één formaat.** Zegt de kop niets over het beeldspoor, dan meldt de software "container" in plaats van een gok. Zo blijft ProRes niet ongemoeid onder "H.264" hangen en andersom.
+- **MXF OP-Atom wordt van OP1a onderscheiden.** Meerdere .mxf-bestanden met dezelfde naam in verschillende mappen zijn samen één opname; de software zegt dan met zoveel woorden dat je nooit één zo'n bestand los mag kopiëren.
+- **X-OCN en XAVC staan eerlijk op gedeeltelijk.** X-OCN is alleen als MXF OP1a met de Sony-structuur te herkennen en XAVC is niet van gewone H.264/H.265 te onderscheiden; de software zegt dat in plaats van te doen alsof.
+- De formaten staan ook in de kaartherkenning (`--herkenning`) en dus in het manifest van elke ingest, met dezelfde bron per regel.
+- 13 nieuwe tests (348 in totaal).
+
 ## 0.9.8 — zelf werkruimtes toevoegen aan een rol
 
 - **Een beheerder stelt de werkruimtes van elke rol zelf samen.** In het scherm **Gebruikers** staat onder de gebruikerslijst een kaart **Werkruimtes per rol**: je ziet per werkruimte de naam, de soort, de rollen en de mappen, je vinkt aan wie hem mag gebruiken, en je haalt hem weg. Standaard heeft elke installatie acht werkruimtes (één per scherm) bij de rollen die het recht hebben; die blijven werken zoals altijd.

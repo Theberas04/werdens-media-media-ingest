@@ -3,7 +3,7 @@
 Een compacte Werdens Media-pilot voor het gecontroleerd innemen van camerakaarten. Er zijn twee manieren om mee te werken: een **desktopdashboard** met kiesbare functies en een **opdrachtregelversie** voor scriptgebruik. Beide kopiëren een kaart naar twee onafhankelijke bestemmingen, vergelijken de inhoud met SHA-256 en bewaren per kopie een controleerbaar manifest. De bronkaart wordt niet gewist of gewijzigd.
 
 [![Build en tests](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml)
-[![Release v0.9.8](https://img.shields.io/badge/release-v0.9.8-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
+[![Release v0.9.9](https://img.shields.io/badge/release-v0.9.9-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
 [![Licentie: alle rechten voorbehouden](https://img.shields.io/badge/licentie-alle%20rechten%20voorbehouden-55657f)](#licentie)
 
 [![Aanmelden met een rol](docs/screenshots/dashboard-aanmelden.png)](docs/screenshots/dashboard-aanmelden.png)
@@ -35,6 +35,31 @@ Vóór het dashboard opent, kiest de gebruiker zijn naam en vult het wachtwoord 
 - Alle aanmeldingen en beheeracties komen in het logboek, inclusief geweigerde pogingen.
 
 ![Beheerdersscherm voor gebruikers en rechten](docs/screenshots/dashboard-gebruikers.png)
+
+## Formaten op de kaart
+
+`--formaten BRON` leest de bestandskoppen van een gemounte kaart en zegt welk beeld- of
+geluidformaat er werkelijk staat, met het bewijs en de bron erbij:
+
+```
+$ werdens_media_ingest --formaten /media/A001
+ AANTAL  ZEKERHEID     FORMAAT                                                 BEWIJS
+      5  zeker         ARRIRAW (.ari / .arx, of MXF/ARRIRAW)                   extensie .ari
+      3  zeker         DPX- en OpenEXR-reeksen                                 extensie .dpx; kop begint met 53445058
+      1  zeker         Apple ProRes 422 (HQ / 422 / LT / Proxy)                extensie .mov; fourcc 'apch' in de kop
+      1  zeker         MXF OP1a                                                extensie .mxf; kop begint met 0D0D0DFA
+      1  mapstructuur  Sony XAVC (XAVC-I en XAVC-L in MXF, XAVC S in MP4)      map 'xdroot' in de kaartstructuur
+      1  zeker         WAV en Broadcast Wave (BWF, met bext)                   extensie .wav; kop begint met 52494646
+```
+
+Elk formaat krijgt zijn eigen uitleg en advies mee — bij ARRIRAW "nooit losse beeldjes kiezen",
+bij ProRes "het bestand is met één kopie compleet", bij een DPX- of EXR-reeks "de nummering
+aaneengesloten houden". Dezelfde lijst staat in de kaartherkenning (`--herkenning BRON`) en dus in
+het manifest van elke ingest.
+
+Twee formaten zeggen we eerlijk niet met zekerheid te kunnen: **X-OCN** (alleen als MXF OP1a met de
+Sony-structuur) en **XAVC** (niet van gewone H.264/H.265 te onderscheiden). Liever dat dan een
+verkeerd advies over materiaal dat je maar één keer kunt innemen.
 
 ## Werkruimtes: zelf indelen per rol
 
