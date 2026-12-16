@@ -3,7 +3,7 @@
 Een compacte Werdens Media-pilot voor het gecontroleerd innemen van camerakaarten. Er zijn twee manieren om mee te werken: een **desktopdashboard** met kiesbare functies en een **opdrachtregelversie** voor scriptgebruik. Beide kopiëren een kaart naar twee onafhankelijke bestemmingen, vergelijken de inhoud met SHA-256 en bewaren per kopie een controleerbaar manifest. De bronkaart wordt niet gewist of gewijzigd.
 
 [![Build en tests](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml)
-[![Release v0.9.12](https://img.shields.io/badge/release-v0.9.12-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
+[![Release v0.9.13](https://img.shields.io/badge/release-v0.9.13-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
 [![Licentie: alle rechten voorbehouden](https://img.shields.io/badge/licentie-alle%20rechten%20voorbehouden-55657f)](#licentie)
 
 [![Aanmelden met een rol](docs/screenshots/dashboard-aanmelden.png)](docs/screenshots/dashboard-aanmelden.png)
@@ -127,6 +127,67 @@ Gegevensmap: /home/tom/.local/share/WerdensMediaMediaIngest (standaard)
   [           in orde] Hoofdlettergevoelige bestemming: CLIP1.MOV en clip1.mov blijven apart (veilig)
   [niet te controleren] Opstartschijf bouwen: xorriso en grub-mkrescue zijn hier niet geïnstalleerd
 Nog niet op een echte machine nagegaan: macOS Intel, macOS Apple Silicon, Docker-container, Raspberry Pi
+```
+
+## Netwerk en verbindingen
+
+`--netwerk lijst` toont twintig doorvoersoorten en protocollen met de nominale én de
+praktijkdoorvoer, de versleuteling en waar het mis kan gaan. `--netwerk-naam "10 GbE"` geeft één
+regel met de bron erbij:
+
+```
+$ werdens_media_ingest --netwerk-naam "10 GbE"
+10 GbE (optie 143, bekabeld netwerk)
+  Nominaal:        10 Gbit/s
+  In de praktijk:  9,4 Gbit/s
+  Advies:          Snelle netwerkopslag zonder wachten; de gebruikelijke keuze op een set.
+  Let op:          Vraagt Cat6a of glas; over een lange Cat5e-kabel onderhandelt de poort terug.
+  Bron:            IEEE 802.3ae (10 Gigabit Ethernet)
+```
+
+`--netwerk tijd` rekent uit hoe lang een volume doet, met de **praktijk**doorvoer en de
+productiefactor van het protocol eronder — niet met de folderwaarde:
+
+```
+$ werdens_media_ingest --netwerk tijd --netwerk-naam SMB --netwerk-link "10 GbE" --netwerk-omvang 750
+{ "verbinding": "SMB", "link": "10 GbE", "doorvoer_mbps": 7191.0, "seconden": 834.4, "tekst": "14 minuten" }
+```
+
+`--netwerk toets` leest de netwerkkaarten van de machine waarop je draait en `--netwerk controle`
+meet met een proefbestand wat er werkelijk naar een bestemming gaat (onder een derde van de
+verwachting heet dat `let op`, met de reden erbij):
+
+```
+$ werdens_media_ingest --netwerk controle --netwerk-pad "Z:\Werk" --netwerk-naam "10 GbE"
+{ "gemeten_mbps": 1970.1, "verwacht_mbps": 9400.0, "oordeel": "let op",
+  "waarschuwingen": ["Gemeten 1,97 Gbit/s tegen 9,4 Gbit/s verwacht voor 10 GbE (21%). …"] }
+```
+
+## Meldingen en kanalen
+
+`--melding kanalen` toont de veertien kanalen en `--melding gebeurtenissen` de zes momenten waarop
+gemeld wordt; `--melding uitleg telegram` geeft één kanaal met zijn eisen en zijn grens.
+
+```
+$ werdens_media_ingest --melding gebeurtenissen
+   #  gebeurtenis                sleutel        standaardkanaal      wanneer
+ 175  Dagelijkse samenvatting    dagelijks      logboek              één keer per dag, aan het eind van de dag
+ 176  Wekelijkse samenvatting    wekelijks      smtp                 één keer per week, aan het eind van de week
+ 177  Melding bij een fout       fout           sms                  zodra een controle of ingest mislukt
+ 178  Melding bij gereed         gereed         webhook              zodra een ingest klaar is
+ 179  Melding bij een volle schijf volle_schijf sms                  zodra de vrije ruimte onder de drempel komt
+ 180  Melding bij inactiviteit   inactiviteit   webhook              als er lang niets gebeurt tijdens een ingest
+```
+
+`--melding test` stuurt een echt proefbericht via het kanaal dat je opgeeft (of via het kanaal uit
+de instellingen). Elk kanaal krijgt per gebeurtenis een eigen kanaal via `notify_kanalen`,
+bijvoorbeeld `{"gereed": "geluid", "fout": "sms"}`. Een kanaal dat een sleutel of apparatuur vraagt
+zegt wat er mist in plaats van te doen alsof er iets verstuurd is:
+
+```
+$ werdens_media_ingest --melding test --melding-kanaal push
+{ "verstuurd": false, "kanaal": "push",
+  "fout": "Geen bureaubladmelding mogelijk op dit systeem: [Errno 2] No such file or directory: 'notify-send'" }
 ```
 
 ## Naslag: dragers, functietitels en branches

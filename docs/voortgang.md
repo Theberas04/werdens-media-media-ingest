@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **205**.
-- Gedeeltelijk: **14**.
-- Open: **429**.
+- Af: **235**.
+- Gedeeltelijk: **16**.
+- Open: **397**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -185,6 +185,36 @@ software zit staat op af; twijfel telt als open.
 - **Intel NUC** (500-boek 138) — Intel NUC: compacte innamemachine — matrixregel met de eisen (python, gegevensmap, kaartpad, padregels, scherm) en `--platform-controle` toetst de machine waarop je draait (pythonversie, scherm, gegevensmap, hoofdlettergevoeligheid, ruimte, opstartgereedschap) en meldt eerlijk wat niet te controleren viel; nagegaan in de pijplijn, op een echte Windows-machine.
 - **Mini-pc** (500-boek 139) — Mini-pc: voordelige compacte machine — matrixregel met de eisen (python, gegevensmap, kaartpad, padregels, scherm) en `--platform-controle` toetst de machine waarop je draait (pythonversie, scherm, gegevensmap, hoofdlettergevoeligheid, ruimte, opstartgereedschap) en meldt eerlijk wat niet te controleren viel; nagegaan in de pijplijn, op een echte Windows-machine.
 - **Laptop op de set** (500-boek 140) — Laptop op de set: mobiele innamemachine — matrixregel met de eisen (python, gegevensmap, kaartpad, padregels, scherm) en `--platform-controle` toetst de machine waarop je draait (pythonversie, scherm, gegevensmap, hoofdlettergevoeligheid, ruimte, opstartgereedschap) en meldt eerlijk wat niet te controleren viel; nagegaan in de pijplijn, op een echte Windows-machine.
+- **1 GbE** (500-boek 141) — 1 GbE (bekabeld netwerk): regel in netwerk.py met de nominale doorvoer (1000 Mbit/s), de praktijkwaarde (940 Mbit/s), het advies en de grens; --netwerk lijst toont de tabel, --netwerk-naam de uitleg en --netwerk tijd rekent de overdrachtstijd uit met de praktijkwaarde in plaats van de folderwaarde. --netwerk toets leest de netwerkkaarten van de machine waarop je draait (/sys/class/net of Get-NetAdapter) en meldt eerlijk wat niet te controleren viel; --netwerk controle meet met een proefbestand en noemt het 'let op' onder 35% van de verwachting.
+- **2,5 GbE** (500-boek 142) — 2,5 GbE (bekabeld netwerk): regel in netwerk.py met de nominale doorvoer (2500 Mbit/s), de praktijkwaarde (2350 Mbit/s), het advies en de grens; --netwerk lijst toont de tabel, --netwerk-naam de uitleg en --netwerk tijd rekent de overdrachtstijd uit met de praktijkwaarde in plaats van de folderwaarde. --netwerk toets leest de netwerkkaarten van de machine waarop je draait (/sys/class/net of Get-NetAdapter) en meldt eerlijk wat niet te controleren viel; --netwerk controle meet met een proefbestand en noemt het 'let op' onder 35% van de verwachting.
+- **10 GbE** (500-boek 143) — 10 GbE (bekabeld netwerk): regel in netwerk.py met de nominale doorvoer (10000 Mbit/s), de praktijkwaarde (9400 Mbit/s), het advies en de grens; --netwerk lijst toont de tabel, --netwerk-naam de uitleg en --netwerk tijd rekent de overdrachtstijd uit met de praktijkwaarde in plaats van de folderwaarde. --netwerk toets leest de netwerkkaarten van de machine waarop je draait (/sys/class/net of Get-NetAdapter) en meldt eerlijk wat niet te controleren viel; --netwerk controle meet met een proefbestand en noemt het 'let op' onder 35% van de verwachting.
+- **25 GbE** (500-boek 144) — 25 GbE (bekabeld netwerk): regel in netwerk.py met de nominale doorvoer (25000 Mbit/s), de praktijkwaarde (23500 Mbit/s), het advies en de grens; --netwerk lijst toont de tabel, --netwerk-naam de uitleg en --netwerk tijd rekent de overdrachtstijd uit met de praktijkwaarde in plaats van de folderwaarde. --netwerk toets leest de netwerkkaarten van de machine waarop je draait (/sys/class/net of Get-NetAdapter) en meldt eerlijk wat niet te controleren viel; --netwerk controle meet met een proefbestand en noemt het 'let op' onder 35% van de verwachting.
+- **Wifi 6** (500-boek 145) — Wifi 6 (draadloos netwerk): regel in netwerk.py met de nominale doorvoer (9600 Mbit/s), de praktijkwaarde (600 Mbit/s), het advies en de grens; --netwerk lijst toont de tabel, --netwerk-naam de uitleg en --netwerk tijd rekent de overdrachtstijd uit met de praktijkwaarde in plaats van de folderwaarde. --netwerk toets leest de netwerkkaarten van de machine waarop je draait (/sys/class/net of Get-NetAdapter) en meldt eerlijk wat niet te controleren viel; --netwerk controle meet met een proefbestand en noemt het 'let op' onder 35% van de verwachting.
+- **Wifi 7** (500-boek 146) — Wifi 7 (draadloos netwerk): regel in netwerk.py met de nominale doorvoer (46000 Mbit/s), de praktijkwaarde (1500 Mbit/s), het advies en de grens; --netwerk lijst toont de tabel, --netwerk-naam de uitleg en --netwerk tijd rekent de overdrachtstijd uit met de praktijkwaarde in plaats van de folderwaarde. --netwerk toets leest de netwerkkaarten van de machine waarop je draait (/sys/class/net of Get-NetAdapter) en meldt eerlijk wat niet te controleren viel; --netwerk controle meet met een proefbestand en noemt het 'let op' onder 35% van de verwachting.
+- **USB 3.2** (500-boek 147) — USB 3.2 (bus of kabel naar buiten): regel in netwerk.py met de nominale doorvoer (10000 Mbit/s), de praktijkwaarde (9000 Mbit/s), het advies en de grens; --netwerk lijst toont de tabel, --netwerk-naam de uitleg en --netwerk tijd rekent de overdrachtstijd uit met de praktijkwaarde in plaats van de folderwaarde. --netwerk toets leest de netwerkkaarten van de machine waarop je draait (/sys/class/net of Get-NetAdapter) en meldt eerlijk wat niet te controleren viel; --netwerk controle meet met een proefbestand en noemt het 'let op' onder 35% van de verwachting.
+- **USB4 en Thunderbolt 4** (500-boek 148) — USB4 en Thunderbolt 4 (bus of kabel naar buiten): regel in netwerk.py met de nominale doorvoer (40000 Mbit/s), de praktijkwaarde (36000 Mbit/s), het advies en de grens; --netwerk lijst toont de tabel, --netwerk-naam de uitleg en --netwerk tijd rekent de overdrachtstijd uit met de praktijkwaarde in plaats van de folderwaarde. --netwerk toets leest de netwerkkaarten van de machine waarop je draait (/sys/class/net of Get-NetAdapter) en meldt eerlijk wat niet te controleren viel; --netwerk controle meet met een proefbestand en noemt het 'let op' onder 35% van de verwachting.
+- **eSATA** (500-boek 149) — eSATA (bus of kabel naar buiten): regel in netwerk.py met de nominale doorvoer (6000 Mbit/s), de praktijkwaarde (5500 Mbit/s), het advies en de grens; --netwerk lijst toont de tabel, --netwerk-naam de uitleg en --netwerk tijd rekent de overdrachtstijd uit met de praktijkwaarde in plaats van de folderwaarde. --netwerk toets leest de netwerkkaarten van de machine waarop je draait (/sys/class/net of Get-NetAdapter) en meldt eerlijk wat niet te controleren viel; --netwerk controle meet met een proefbestand en noemt het 'let op' onder 35% van de verwachting.
+- **SMB** (500-boek 150) — SMB (protocol): regel in netwerk.py met de versleuteling (versleuteld), de productiefactor 0.90 van de verbinding eronder, het advies en de grens; --netwerk-naam toont de uitleg en --netwerk tijd rekent de overdrachtstijd uit (daarvoor is --netwerk-link de verbinding eronder nodig; zonder link weigert de software te rekenen in plaats van te gokken). --netwerk controle meet met een proefbestand wat er werkelijk naar een bestemming gaat.
+- **NFS** (500-boek 151) — NFS (protocol): regel in netwerk.py met de versleuteling (versleuteling hangt van de instelling af), de productiefactor 0.90 van de verbinding eronder, het advies en de grens; --netwerk-naam toont de uitleg en --netwerk tijd rekent de overdrachtstijd uit (daarvoor is --netwerk-link de verbinding eronder nodig; zonder link weigert de software te rekenen in plaats van te gokken). --netwerk controle meet met een proefbestand wat er werkelijk naar een bestemming gaat.
+- **AFP** (500-boek 152) — AFP (protocol): regel in netwerk.py met de versleuteling (niet versleuteld), de productiefactor 0.85 van de verbinding eronder, het advies en de grens; --netwerk-naam toont de uitleg en --netwerk tijd rekent de overdrachtstijd uit (daarvoor is --netwerk-link de verbinding eronder nodig; zonder link weigert de software te rekenen in plaats van te gokken). --netwerk controle meet met een proefbestand wat er werkelijk naar een bestemming gaat.
+- **FTP** (500-boek 153) — FTP (protocol): regel in netwerk.py met de versleuteling (niet versleuteld), de productiefactor 0.95 van de verbinding eronder, het advies en de grens; --netwerk-naam toont de uitleg en --netwerk tijd rekent de overdrachtstijd uit (daarvoor is --netwerk-link de verbinding eronder nodig; zonder link weigert de software te rekenen in plaats van te gokken). --netwerk controle meet met een proefbestand wat er werkelijk naar een bestemming gaat.
+- **FTPS** (500-boek 154) — FTPS (protocol): regel in netwerk.py met de versleuteling (versleuteld), de productiefactor 0.90 van de verbinding eronder, het advies en de grens; --netwerk-naam toont de uitleg en --netwerk tijd rekent de overdrachtstijd uit (daarvoor is --netwerk-link de verbinding eronder nodig; zonder link weigert de software te rekenen in plaats van te gokken). --netwerk controle meet met een proefbestand wat er werkelijk naar een bestemming gaat.
+- **SFTP** (500-boek 155) — SFTP (protocol): regel in netwerk.py met de versleuteling (versleuteld), de productiefactor 0.65 van de verbinding eronder, het advies en de grens; --netwerk-naam toont de uitleg en --netwerk tijd rekent de overdrachtstijd uit (daarvoor is --netwerk-link de verbinding eronder nodig; zonder link weigert de software te rekenen in plaats van te gokken). --netwerk controle meet met een proefbestand wat er werkelijk naar een bestemming gaat.
+- **WebDAV** (500-boek 156) — WebDAV (protocol): regel in netwerk.py met de versleuteling (versleuteld), de productiefactor 0.50 van de verbinding eronder, het advies en de grens; --netwerk-naam toont de uitleg en --netwerk tijd rekent de overdrachtstijd uit (daarvoor is --netwerk-link de verbinding eronder nodig; zonder link weigert de software te rekenen in plaats van te gokken). --netwerk controle meet met een proefbestand wat er werkelijk naar een bestemming gaat.
+- **S3-API** (500-boek 157) — S3-API (protocol): regel in netwerk.py met de versleuteling (versleuteld), de productiefactor 0.80 van de verbinding eronder, het advies en de grens; --netwerk-naam toont de uitleg en --netwerk tijd rekent de overdrachtstijd uit (daarvoor is --netwerk-link de verbinding eronder nodig; zonder link weigert de software te rekenen in plaats van te gokken). --netwerk controle meet met een proefbestand wat er werkelijk naar een bestemming gaat.
+- **iSCSI** (500-boek 158) — iSCSI (protocol): regel in netwerk.py met de versleuteling (versleuteling hangt van de instelling af), de productiefactor 0.90 van de verbinding eronder, het advies en de grens; --netwerk-naam toont de uitleg en --netwerk tijd rekent de overdrachtstijd uit (daarvoor is --netwerk-link de verbinding eronder nodig; zonder link weigert de software te rekenen in plaats van te gokken). --netwerk controle meet met een proefbestand wat er werkelijk naar een bestemming gaat.
+- **VPN** (500-boek 159) — VPN (protocol): regel in netwerk.py met de versleuteling (versleuteld), de productiefactor 0.60 van de verbinding eronder, het advies en de grens; --netwerk-naam toont de uitleg en --netwerk tijd rekent de overdrachtstijd uit (daarvoor is --netwerk-link de verbinding eronder nodig; zonder link weigert de software te rekenen in plaats van te gokken). --netwerk controle meet met een proefbestand wat er werkelijk naar een bestemming gaat.
+- **Directe kabel tussen twee machines** (500-boek 160) — Directe kabel tussen twee machines (protocol): regel in netwerk.py met de versleuteling (versleuteling hangt van de instelling af), de productiefactor 0.95 van de verbinding eronder, het advies en de grens; --netwerk-naam toont de uitleg en --netwerk tijd rekent de overdrachtstijd uit (daarvoor is --netwerk-link de verbinding eronder nodig; zonder link weigert de software te rekenen in plaats van te gokken). --netwerk controle meet met een proefbestand wat er werkelijk naar een bestemming gaat.
+- **E-mail via SMTP** (500-boek 162) — E-mail via SMTP (kanaal): server, poort, gebruikersnaam en wachtwoord (of een app-wachtwoord). Het kanaal wordt echt verstuurd of legt het vast (webhook, RSS-bestand, logboekregel, geluidssignaal, sms via CheapConnect, SMTP via de standaardbibliotheek, Telegram-bot) en meldt eerlijk wanneer een sleutel ontbreekt. De keuze is per gebeurtenis in te stellen (notify_kanalen) en --melding test stuurt een proefbericht.
+- **Slack** (500-boek 163) — Slack (kanaal): een inkomende webhook-URL van het kanaal. Het kanaal wordt echt verstuurd of legt het vast (webhook, RSS-bestand, logboekregel, geluidssignaal, sms via CheapConnect, SMTP via de standaardbibliotheek, Telegram-bot) en meldt eerlijk wanneer een sleutel ontbreekt. De keuze is per gebeurtenis in te stellen (notify_kanalen) en --melding test stuurt een proefbericht.
+- **Webhook** (500-boek 171) — Webhook (kanaal): alleen een URL (van eigen software of een koppelingsdienst). Het kanaal wordt echt verstuurd of legt het vast (webhook, RSS-bestand, logboekregel, geluidssignaal, sms via CheapConnect, SMTP via de standaardbibliotheek, Telegram-bot) en meldt eerlijk wanneer een sleutel ontbreekt. De keuze is per gebeurtenis in te stellen (notify_kanalen) en --melding test stuurt een proefbericht.
+- **Logboekregel** (500-boek 174) — Logboekregel (kanaal): het verzegelde logboek van deze app. Het kanaal wordt echt verstuurd of legt het vast (webhook, RSS-bestand, logboekregel, geluidssignaal, sms via CheapConnect, SMTP via de standaardbibliotheek, Telegram-bot) en meldt eerlijk wanneer een sleutel ontbreekt. De keuze is per gebeurtenis in te stellen (notify_kanalen) en --melding test stuurt een proefbericht.
+- **Dagelijkse samenvatting** (500-boek 175) — Dagelijkse samenvatting (gebeurtenis 'dagelijks'): meldt één keer per dag, aan het eind van de dag. De gebeurtenis hangt aan een echt pad — de foutmelding bij een mislukte controle en bij een ingest met leesfouten, 'gereed' na een ingest zonder fouten, de volle schijf bij het vollopen van een bestemming (drempel low_space_percent), de inactiviteitswacht die één keer meldt als er tijdens een ingest niets gebeurt (inactivity_minutes) en de dag- en weeksamenvatting uit de geschiedenis. Het kanaal per gebeurtenis staat in notify_kanalen.
+- **Wekelijkse samenvatting** (500-boek 176) — Wekelijkse samenvatting (gebeurtenis 'wekelijks'): meldt één keer per week, aan het eind van de week. De gebeurtenis hangt aan een echt pad — de foutmelding bij een mislukte controle en bij een ingest met leesfouten, 'gereed' na een ingest zonder fouten, de volle schijf bij het vollopen van een bestemming (drempel low_space_percent), de inactiviteitswacht die één keer meldt als er tijdens een ingest niets gebeurt (inactivity_minutes) en de dag- en weeksamenvatting uit de geschiedenis. Het kanaal per gebeurtenis staat in notify_kanalen.
+- **Melding bij een fout** (500-boek 177) — Melding bij een fout (gebeurtenis 'fout'): meldt zodra een controle of ingest mislukt. De gebeurtenis hangt aan een echt pad — de foutmelding bij een mislukte controle en bij een ingest met leesfouten, 'gereed' na een ingest zonder fouten, de volle schijf bij het vollopen van een bestemming (drempel low_space_percent), de inactiviteitswacht die één keer meldt als er tijdens een ingest niets gebeurt (inactivity_minutes) en de dag- en weeksamenvatting uit de geschiedenis. Het kanaal per gebeurtenis staat in notify_kanalen.
+- **Melding bij gereed** (500-boek 178) — Melding bij gereed (gebeurtenis 'gereed'): meldt zodra een ingest klaar is. De gebeurtenis hangt aan een echt pad — de foutmelding bij een mislukte controle en bij een ingest met leesfouten, 'gereed' na een ingest zonder fouten, de volle schijf bij het vollopen van een bestemming (drempel low_space_percent), de inactiviteitswacht die één keer meldt als er tijdens een ingest niets gebeurt (inactivity_minutes) en de dag- en weeksamenvatting uit de geschiedenis. Het kanaal per gebeurtenis staat in notify_kanalen.
+- **Melding bij een volle schijf** (500-boek 179) — Melding bij een volle schijf (gebeurtenis 'volle_schijf'): meldt zodra de vrije ruimte onder de drempel komt. De gebeurtenis hangt aan een echt pad — de foutmelding bij een mislukte controle en bij een ingest met leesfouten, 'gereed' na een ingest zonder fouten, de volle schijf bij het vollopen van een bestemming (drempel low_space_percent), de inactiviteitswacht die één keer meldt als er tijdens een ingest niets gebeurt (inactivity_minutes) en de dag- en weeksamenvatting uit de geschiedenis. Het kanaal per gebeurtenis staat in notify_kanalen.
+- **Melding bij inactiviteit** (500-boek 180) — Melding bij inactiviteit (gebeurtenis 'inactiviteit'): meldt als er lang niets gebeurt tijdens een ingest. De gebeurtenis hangt aan een echt pad — de foutmelding bij een mislukte controle en bij een ingest met leesfouten, 'gereed' na een ingest zonder fouten, de volle schijf bij het vollopen van een bestemming (drempel low_space_percent), de inactiviteitswacht die één keer meldt als er tijdens een ingest niets gebeurt (inactivity_minutes) en de dag- en weeksamenvatting uit de geschiedenis. Het kanaal per gebeurtenis staat in notify_kanalen.
 - **Maandrapport** (500-boek 186) — maandrapport: `--rapport maand --rapport-map MAP --maand jjjj-mm` telt per maand de opleveringen, bestanden, omvang, kaarten en klanten uit de manifesteren en zet ze in een tabel; naar het scherm of naar een bestand
 - **Jaarrapport** (500-boek 187) — jaarrapport: `--rapport jaar` groepeert per jaar en telt per jaar de opleveringen en de omvang
 - **Klantrapport** (500-boek 188) — klantrapport: `--rapport klant --rapport-waarde "Naam"` laat alleen de opleveringen van die klant zien, met de totalen van die klant; de klantnaam komt sinds deze versie uit het manifest (`--opdrachtgever`), en een manifest zonder klant blijft eerlijk onder "zonder klant" staan
@@ -238,6 +268,8 @@ software zit staat op af; twijfel telt als open.
 - **macOS Apple Silicon** (500-boek 125) — macOS Apple Silicon: de matrixregel staat er (rol, python, gegevensmap, kaartpad, padregels, scherm, advies en grens) maar deze machine is niet nagegaan. Hetzelfde als hierboven, maar met de snelle arm-processor: hashen van grote kaarten gaat op zo'n machine vlotter dan op een oude Intel-laptop. Sommige oudere gereedschappen met een Intel-only bouwsel vragen Rosetta; de opdrachtregel van deze software is zuivere Python en heeft dat niet nodig.
 - **Docker-container** (500-boek 133) — Docker-container: de matrixregel staat er (rol, python, gegevensmap, kaartpad, padregels, scherm, advies en grens) maar deze machine is niet nagegaan. De opdrachtregel is één Python-programma zonder eigen systeemafhankelijkheden: dat loopt in een container met de kaart of de map erin gemonteerd. Het dashboard vraagt een scherm en de container is er nu nog niet: er zit geen Dockerfile in het project. Een container zonder de kaart erin is zinloos werk.
 - **Raspberry Pi** (500-boek 137) — Raspberry Pi: de matrixregel staat er (rol, python, gegevensmap, kaartpad, padregels, scherm, advies en grens) maar deze machine is niet nagegaan. Op een Pi kun je materiaal laten hashen of een schijf laten leeghalen op een klein stroombudget; de opdrachtregel is zuivere Python. Er is geen arm-bouwsel van deze software: er moet een eigen Python met tkinter op. Het dashboard vraagt bovendien een scherm dat een Pi op een set zelden heeft.
+- **Pushmelding** (500-boek 168) — Pushmelding (kanaal 168): niets; het systeem waarop de software draait moet meldingen ondersteunen. de aanroep is er en de eerlijke foutafhandeling is getest, maar op deze machine (zonder bureaublad) is de melding zelf niet te zien: dat is niet nagegaan. Het kanaal staat met zijn eisen, advies en grens in notifications.py en --melding kanalen toont het.
+- **Statuslampje op de kast** (500-boek 170) — Statuslampje op de kast (kanaal 170): een seriële poort of een netwerkrelais met een eigen protocol, en een kast. een statuslampje vraagt een seriële poort of een netwerkrelais met een eigen protocol in een kast; dat staat hier niet en de software doet geen poging alsof. Het kanaal staat met zijn eisen, advies en grens in notifications.py en --melding kanalen toont het.
 
 ## Als eerste aan de beurt
 
@@ -618,38 +650,38 @@ software zit staat op af; twijfel telt als open.
 | 138 | Intel NUC | af |
 | 139 | Mini-pc | af |
 | 140 | Laptop op de set | af |
-| 141 | 1 GbE | open |
-| 142 | 2,5 GbE | open |
-| 143 | 10 GbE | open |
-| 144 | 25 GbE | open |
-| 145 | Wifi 6 | open |
-| 146 | Wifi 7 | open |
-| 147 | USB 3.2 | open |
-| 148 | USB4 en Thunderbolt 4 | open |
-| 149 | eSATA | open |
-| 150 | SMB | open |
-| 151 | NFS | open |
-| 152 | AFP | open |
-| 153 | FTP | open |
-| 154 | FTPS | open |
-| 155 | SFTP | open |
-| 156 | WebDAV | open |
-| 157 | S3-API | open |
-| 158 | iSCSI | open |
-| 159 | VPN | open |
-| 160 | Directe kabel tussen twee machines | open |
-| 162 | E-mail via SMTP | open |
-| 163 | Slack | open |
-| 168 | Pushmelding | open |
-| 170 | Statuslampje op de kast | open |
-| 171 | Webhook | open |
-| 174 | Logboekregel | open |
-| 175 | Dagelijkse samenvatting | open |
-| 176 | Wekelijkse samenvatting | open |
-| 177 | Melding bij een fout | open |
-| 178 | Melding bij gereed | open |
-| 179 | Melding bij een volle schijf | open |
-| 180 | Melding bij inactiviteit | open |
+| 141 | 1 GbE | af |
+| 142 | 2,5 GbE | af |
+| 143 | 10 GbE | af |
+| 144 | 25 GbE | af |
+| 145 | Wifi 6 | af |
+| 146 | Wifi 7 | af |
+| 147 | USB 3.2 | af |
+| 148 | USB4 en Thunderbolt 4 | af |
+| 149 | eSATA | af |
+| 150 | SMB | af |
+| 151 | NFS | af |
+| 152 | AFP | af |
+| 153 | FTP | af |
+| 154 | FTPS | af |
+| 155 | SFTP | af |
+| 156 | WebDAV | af |
+| 157 | S3-API | af |
+| 158 | iSCSI | af |
+| 159 | VPN | af |
+| 160 | Directe kabel tussen twee machines | af |
+| 162 | E-mail via SMTP | af |
+| 163 | Slack | af |
+| 168 | Pushmelding | gedeeltelijk |
+| 170 | Statuslampje op de kast | gedeeltelijk |
+| 171 | Webhook | af |
+| 174 | Logboekregel | af |
+| 175 | Dagelijkse samenvatting | af |
+| 176 | Wekelijkse samenvatting | af |
+| 177 | Melding bij een fout | af |
+| 178 | Melding bij gereed | af |
+| 179 | Melding bij een volle schijf | af |
+| 180 | Melding bij inactiviteit | af |
 | 181 | Afleverbewijs per draaidag | open |
 | 182 | Hashlijst als spreadsheet | open |
 | 183 | Hashlijst als PDF | open |

@@ -1,3 +1,45 @@
+## 0.9.13 — het netwerk en de meldingen
+
+Twee groepen uit het 500-boek erbij: **H (netwerk en verbindingen, 141–160)** en
+**I (meldingen en kanalen, 161–180)**.
+
+**Netwerk (`netwerk.py`).** Twintig regels: negen doorvoersoorten (1 GbE tot 25 GbE, Wifi 6 en 7,
+USB 3.2, USB4/Thunderbolt 4, eSATA) en elf protocollen (SMB, NFS, AFP, FTP, FTPS, SFTP, WebDAV,
+S3-API, iSCSI, VPN, een directe kabel). Per regel de nominale én de praktijkdoorvoer, de
+versleuteling, het advies, de grens en een bron. De echte toepassing:
+
+* `--netwerk tijd` rekent de overdrachtstijd uit met de praktijkdoorvoer en de productiefactor van
+  het protocol; voor een protocol is `--netwerk-link` de verbinding eronder verplicht — zonder die
+  weigert de software te rekenen in plaats van te gokken;
+* `--netwerk toets` leest de netwerkkaarten van de machine waarop je draait (`/sys/class/net` op
+  Linux, `Get-NetAdapter` op Windows) en meldt eerlijk wat niet te controleren viel;
+* `--netwerk controle` schrijft een proefbestand naar de bestemming en meet wat er werkelijk
+  langskomt. Onder een derde van de verwachting heet dat `let op`, met de reden erbij. Dezelfde
+  drempel als bij de kaartlezer, zodat traag overal hetzelfde betekent.
+
+**Meldingen (`notifications.py`).** Van twee kanalen naar veertien: sms via CheapConnect, e-mail via
+SMTP (standaardbibliotheek), Slack, Microsoft Teams, Telegram, Signal, WhatsApp, een
+bureaubladmelding, een geluidssignaal, een statuslampje, een webhook, een RSS-feed, een
+Windows-melding en een logboekregel. Zes gebeurtenissen met elk een eigen kanaal
+(`notify_kanalen`): dag- en weeksamenvatting, bij een fout, bij gereed, bij een volle schijf en bij
+stilstand tijdens een ingest. De kanalen die het zonder sleutel doen worden echt verstuurd; de
+kanalen die een sleutel of apparatuur vragen zeggen wat er mist in plaats van te doen alsof er iets
+verstuurd is. `--melding test` stuurt een proefbericht.
+
+De gebeurtenissen hangen aan echte paden: de foutmelding bij een mislukte controle en bij een
+ingest met leesfouten, "gereed" na een ingest zonder fouten (standaard uit: één per kaart),
+de volle schijf bij het vollopen van een bestemming en de inactiviteitswacht die één keer meldt als
+er tijdens een ingest niets gebeurt.
+
+**Eerlijk op gedeeltelijk:** Signal (geen officiële koppeling), WhatsApp Business (Cloud
+API-token en goedgekeurde sjablonen nodig), het statuslampje (vraagt een relais in een kast), en de
+bureaublad- en Windows-melding (de aanroep en de foutafhandeling zijn getest, maar de melding zelf
+is zonder bureaublad niet na te gaan).
+
+Verder: `--netwerk` en `--melding` in de opdrachtregel, de nieuwe velden in het
+instellingenscherm, een exitcode die de uitkomst doorgeeft (0 in orde, 1 let op, 2 fout), en de
+onderdelenlijst en het ontwerp opnieuw gegenereerd. 499 tests.
+
 # Wijzigingen
 
 ## 0.9.12 — het materiaal naar de post, en de matrix van systemen

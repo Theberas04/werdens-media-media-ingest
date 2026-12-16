@@ -41,6 +41,22 @@ DEFAULTS: dict = {
     "notify_on_failure": True,
     "notify_on_signin": False,
     "notify_on_denied": True,
+    "notify_smtp_server": "",
+    "notify_smtp_port": 587,
+    "notify_smtp_user": "",
+    "notify_smtp_password": "",
+    "notify_smtp_from": "",
+    "notify_smtp_to": "",
+    "notify_slack_webhook_url": "",
+    "notify_teams_webhook_url": "",
+    "notify_telegram_token": "",
+    "notify_telegram_chat": "",
+    "notify_rss_pad": "",
+    "notify_lampje_poort": "",
+    "notify_kanalen": "",
+    "notify_on_ready": False,
+    "low_space_percent": 10,
+    "inactivity_minutes": 10,
     "resume_incomplete": True,
 }
 
@@ -63,6 +79,21 @@ LIMITS = {
     "notify_sms_apikey": (0, 200),
     "notify_sms_sender": (0, 20),
     "notify_sms_to": (0, 20),
+    "notify_smtp_server": (0, 120),
+    "notify_smtp_port": (1, 65535),
+    "notify_smtp_user": (0, 120),
+    "notify_smtp_password": (0, 200),
+    "notify_smtp_from": (0, 120),
+    "notify_smtp_to": (0, 120),
+    "notify_slack_webhook_url": (0, 300),
+    "notify_teams_webhook_url": (0, 400),
+    "notify_telegram_token": (0, 200),
+    "notify_telegram_chat": (0, 60),
+    "notify_rss_pad": (0, 260),
+    "notify_lampje_poort": (0, 60),
+    "notify_kanalen": (0, 400),
+    "low_space_percent": (1, 50),
+    "inactivity_minutes": (0, 240),
 }
 
 
@@ -129,8 +160,22 @@ class SettingsStore:
             if tekst not in FILE_ORDER:
                 raise ValueError(
                     f"Onbekende bestandsvolgorde: {tekst}; kies uit {', '.join(FILE_ORDER)}.")
-        if key == "notify_method" and tekst.lower() not in ("uit", "webhook", "sms"):
-            raise ValueError("Meldingen kunnen uit, via een webhook of via sms (CheapConnect).")
+        if key == "notify_method":
+            from notifications import KANAAL_SLEUTELS
+
+            if tekst.lower() not in ("uit", "aan") and tekst.lower() not in KANAAL_SLEUTELS:
+                raise ValueError(
+                    "Onbekend meldingskanaal: "
+                    f"{tekst}. Kies uit: uit, {', '.join(sorted(KANAAL_SLEUTELS))}.")
+        if key == "notify_kanalen" and tekst:
+            try:
+                keuze = json.loads(tekst)
+            except json.JSONDecodeError as fout:
+                raise ValueError(f"De kanaalkeuze per gebeurtenis is geen geldige JSON: {fout}") \
+                    from fout
+            if not isinstance(keuze, dict):
+                raise ValueError("De kanaalkeuze per gebeurtenis moet een JSON-object zijn, "
+                                 'bijvoorbeeld {"gereed": "push", "fout": "sms"}.')
         return tekst
 
     def set(self, key: str, value) -> None:

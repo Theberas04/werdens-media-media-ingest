@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import shutil
+import sys
 import tempfile
 import threading
 import time
@@ -122,15 +123,17 @@ def ruimteprognose(destinations: Iterable[Path], needed_bytes: int,
     for dest in destinations:
         dest = Path(dest)
         try:
-            vrij = shutil.disk_usage(dest).free
+            gebruik = shutil.disk_usage(dest)
         except OSError as exc:
-            uit.append({"destination": str(dest), "free_bytes": None, "needed_bytes": needed_bytes,
-                        "reserve_bytes": reserve_bytes, "fits": False, "used_percent": None,
-                        "error": str(exc)})
+            uit.append({"destination": str(dest), "free_bytes": None, "total_bytes": None,
+                        "needed_bytes": needed_bytes, "reserve_bytes": reserve_bytes, "fits": False,
+                        "used_percent": None, "error": str(exc)})
             continue
+        vrij, totaal = gebruik.free, gebruik.total
         ruim_voor_media = max(0, vrij - reserve_bytes)
         gebruikt = round(needed_bytes / vrij * 100, 1) if vrij else None
-        uit.append({"destination": str(dest), "free_bytes": vrij, "needed_bytes": needed_bytes,
+        uit.append({"destination": str(dest), "free_bytes": vrij, "total_bytes": totaal,
+                    "needed_bytes": needed_bytes,
                     "reserve_bytes": reserve_bytes, "fits": needed_bytes <= ruim_voor_media,
                     "used_percent": gebruikt, "error": ""})
     uit.sort(key=lambda item: (item["free_bytes"] if item["free_bytes"] is not None else -1))
@@ -925,6 +928,33 @@ def main() -> None:
                         help="Toon de compatibiliteitsmatrix (optioneel gefilterd op soort)")
     parser.add_argument("--platform-controle", action="store_true",
                         help="Toets de machine waarop je dit draait aan de matrix")
+    parser.add_argument("--netwerk", choices=("lijst", "toets", "controle", "tijd"), metavar="WAT",
+                        help="Netwerk en verbindingen: 'lijst' toont de twintig regels, 'toets' "
+                             "leest de netwerkkaarten van deze machine, 'controle' meet met een "
+                             "proefbestand wat er werkelijk naar een bestemming gaat en 'tijd' "
+                             "rekent een overdracht uit")
+    parser.add_argument("--netwerk-naam", metavar="NAAM",
+                        help="De verbinding, bijvoorbeeld '10 GbE' of 'SMB' (los: toont de uitleg)")
+    parser.add_argument("--netwerk-link", metavar="NAAM",
+                        help="De verbinding onder een protocol (bijvoorbeeld '10 GbE')")
+    parser.add_argument("--netwerk-pad", metavar="MAP",
+                        help="De bestemming om te meten (bij --netwerk controle)")
+    parser.add_argument("--netwerk-omvang", type=float, metavar="GB",
+                        help="De omvang in gigabytes (bij --netwerk tijd)")
+    parser.add_argument("--netwerk-soort", metavar="SOORT",
+                        help="Filter op soort: bekabeld, draadloos, bus of protocol")
+    parser.add_argument("--melding", choices=("kanalen", "gebeurtenissen", "uitleg", "test"),
+                        metavar="WAT",
+                        help="Meldingen en kanalen: 'kanalen' toont de veertien kanalen, "
+                             "'gebeurtenissen' de zes momenten, 'uitleg' legt één kanaal uit en "
+                             "'test' verstuurt een proefbericht via dat kanaal")
+    parser.add_argument("--melding-kanaal", metavar="KANAAL",
+                        help="Het kanaal (bij --melding uitleg en --melding test), bijvoorbeeld "
+                             "'telegram' of 'rss'")
+    parser.add_argument("--melding-tekst", metavar="TEKST",
+                        help="De tekst van het proefbericht (bij --melding test)")
+    parser.add_argument("--melding-gebeurtenis", metavar="NAAM",
+                        help="Toon wanneer één gebeurtenis meldt (bijvoorbeeld 'volle_schijf')")
     parser.add_argument("--postproductie-lijst", action="store_true",
                         help="Toon de twintig programma's in de postproductie")
     parser.add_argument("--postproductie", metavar="PROGRAMMA",
@@ -1130,6 +1160,97 @@ def main() -> None:
             return 2
         print(json.dumps(uitslag, ensure_ascii=False, indent=2))
         return 1 if uitslag["waarschuwingen"] else 0
+
+    if args.netwerk_naam and not args.netwerk:
+        import netwerk
+
+        try:
+            print("\n".join(netwerk.uitleg(args.netwerk_naam)))
+        except KeyError as fout:
+            print(f"FOUT: {fout}")
+            return 2
+        for regel in netwerk.adviezen(args.netwerk_naam):
+            print(f"  ! {regel}")
+        return 0
+
+    if args.netwerk:
+        import netwerk
+
+        if args.netwerk == "lijst":
+            try:
+                print("\n".join(netwerk.tabel(args.netwerk_soort or "")))
+            except KeyError as fout:
+                print(f"FOUT: {fout}")
+                return 2
+            return 0
+        if args.netwerk == "toets":
+            print("\n".join(netwerk.toets_tekst(netwerk.toets_netwerk())))
+            return 0
+        if args.netwerk == "tijd":
+            if not (args.netwerk_naam and args.netwerk_omvang):
+                print("FOUT: geef met --netwerk-naam en --netwerk-omvang (in GB) wat je wilt "
+                      "uitrekenen.")
+                return 2
+            try:
+                uitslag = netwerk.verwachte_tijd(args.netwerk_naam,
+                                                 args.netwerk_omvang * 10 ** 9, args.netwerk_link)
+            except (KeyError, ValueError) as fout:
+                print(f"FOUT: {fout}")
+                return 2
+            print(json.dumps(uitslag, ensure_ascii=False, indent=2))
+            return 0
+        if not args.netwerk_pad:
+            print("FOUT: geef met --netwerk-pad de bestemming op die gemeten moet worden.")
+            return 2
+        try:
+            uitslag = netwerk.controleer_pad(args.netwerk_pad, args.netwerk_naam)
+        except KeyError as fout:
+            print(f"FOUT: {fout}")
+            return 2
+        print(json.dumps(uitslag, ensure_ascii=False, indent=2))
+        return 1 if uitslag["oordeel"] == "let op" else 0
+
+    if args.melding_gebeurtenis and not args.melding:
+        import notifications
+
+        try:
+            print("\n".join(notifications.gebeurtenis_uitleg(args.melding_gebeurtenis)))
+        except KeyError as fout:
+            print(f"FOUT: {fout}")
+            return 2
+        return 0
+
+    if args.melding:
+        import notifications
+
+        if args.melding == "kanalen":
+            print("\n".join(notifications.kanaal_tabel()))
+            return 0
+        if args.melding == "gebeurtenissen":
+            print("\n".join(notifications.gebeurtenis_tabel()))
+            return 0
+        if args.melding == "uitleg":
+            if not args.melding_kanaal:
+                print("FOUT: geef met --melding-kanaal het kanaal op.")
+                return 2
+            try:
+                print("\n".join(notifications.kanaal_uitleg(args.melding_kanaal)))
+            except KeyError as fout:
+                print(f"FOUT: {fout}")
+                return 2
+            return 0
+        from app_settings import SettingsStore
+
+        melder = notifications.Melder(SettingsStore.load().as_dict())
+        if not args.melding_kanaal and not melder.actief():
+            print("FOUT: geef met --melding-kanaal een kanaal op (er is geen kanaal ingesteld).")
+            return 2
+        kanaal_naam = args.melding_kanaal or melder.methode
+        uitslag = melder.stuur_kanaal(
+            kanaal_naam, "Proefbericht",
+            args.melding_tekst or "Dit is een proefbericht van Werdens Media Media Ingest.")
+        print(json.dumps(uitslag, ensure_ascii=False, indent=2))
+        return 0 if uitslag.get("verstuurd") else 1
 
     if args.cloud:
         import os
@@ -1362,4 +1483,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    # De teruggegeven code is de uitkomst: 0 in orde, 1 let op, 2 fout.
+    sys.exit(main())

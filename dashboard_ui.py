@@ -118,6 +118,7 @@ class MediaIngestDashboard:
         self.planning = None
         self._active_progress = None
         self._voortgang: dict = {}
+        self._inactiviteitswacht = None
         self._logo = None
 
         self._configure_window()
@@ -410,14 +411,14 @@ class MediaIngestDashboard:
         entry.pack(side="left", fill="x", expand=True, ipady=7, padx=(0, 8))
         self._secondary_button(row, "Bladeren…", lambda: self._choose_folder(key)).pack(side="right")
 
-    def _text_row(self, parent, label: str, var, label_breedte: int = 19):
+    def _text_row(self, parent, label: str, var, label_breedte: int = 19, geheim: bool = False):
         row = tk.Frame(parent, bg=COLORS["surface"])
         row.pack(fill="x", pady=7)
         tk.Label(row, text=label, width=label_breedte, anchor="w", bg=COLORS["surface"],
                  fg=COLORS["text"], font=("Segoe UI", 9, "bold")).pack(side="left")
         entry = tk.Entry(row, textvariable=var, bg=COLORS["surface"], fg=COLORS["text"],
                          insertbackground=COLORS["text"], relief="solid", bd=1,
-                         font=("Segoe UI", 9))
+                         font=("Segoe UI", 9), show="•" if geheim else "")
         entry.pack(side="left", fill="x", expand=True, ipady=7)
 
     def _choose_folder(self, key: str):
@@ -620,9 +621,23 @@ class MediaIngestDashboard:
         hervatten = bool(self.settings.get("resume_incomplete"))
         pause_event, cancel_event = self.pause_event, self.cancel_event
 
+        melder = self._melder()
+        minuten = int(self.settings.get("inactivity_minutes") or 0)
+        wacht = None
+        if minuten > 0 and melder.heeft_kanaal():
+            from notifications import Inactiviteitswacht
+
+            wacht = Inactiviteitswacht(melder, kaart=values["card_id"],
+                                       drempel_seconden=minuten * 60,
+                                       melden=self._meld_uitkomst)
+            wacht.start()
+        self._inactiviteitswacht = wacht
+
         def zet_voortgang(stand: dict) -> None:
             """Bewaar alleen de tellers; deze functie loopt in een werkdraad."""
             self._voortgang = dict(stand)
+            if wacht is not None:
+                wacht.tik(stand)
 
         self._launch_job(
             lambda: ingest_card(values["source"], [values["ssd_a"], values["ssd_b"]],
@@ -810,28 +825,73 @@ class MediaIngestDashboard:
 
     def _verwerk_geschiedenis(self, resultaat: dict) -> None:
         """Leg de ingest vast in de geschiedenis en meld het als er iets misging."""
+        wacht, self._inactiviteitswacht = self._inactiviteitswacht, None
+        if wacht is not None:
+            wacht.stop()
         try:
             bewaar_ingest(resultaat)
         except Exception as fout:
             self.status_var.set(f"De geschiedenis kon niet worden bijgewerkt: {fout}")
             return
-        fouten = resultaat.get("failed_files") or []
-        if not fouten or not self.settings.get("notify_on_failure"):
-            return
         melder = self._melder()
-        if not melder.actief():
+        if not melder.heeft_kanaal():
             return
-        uitkomst = melder.meld_ingest_met_fouten(
-            kaart=str(resultaat.get("card_id") or ""), productie=str(resultaat.get("shoot") or ""),
-            bestanden=int(resultaat.get("file_count") or 0), fouten=len(fouten),
-            details=", ".join(str(item.get("path")) for item in fouten[:5]))
+        fouten = resultaat.get("failed_files") or []
+        if fouten:
+            if not self.settings.get("notify_on_failure"):
+                return
+            uitkomst = melder.meld_ingest_met_fouten(
+                kaart=str(resultaat.get("card_id") or ""),
+                productie=str(resultaat.get("shoot") or ""),
+                bestanden=int(resultaat.get("file_count") or 0), fouten=len(fouten),
+                details=", ".join(str(item.get("path")) for item in fouten[:5]))
+        else:
+            # Gebeurtenis 178: melden dat een ingest zonder fouten klaar is. Staat standaard uit
+            # (het is er één per kaart); zet notify_on_ready of notify_kanalen aan om hem te krijgen.
+            if not self.settings.get("notify_on_ready") and not self._kanaal_gekozen("gereed"):
+                return
+            doelen = resultaat.get("destinations") or []
+            uitkomst = melder.meld_gereed(
+                kaart=str(resultaat.get("card_id") or ""),
+                productie=str(resultaat.get("shoot") or ""),
+                bestanden=int(resultaat.get("file_count") or 0),
+                omvang_bytes=int(resultaat.get("bytes") or 0),
+                waar=str(doelen[0]) if doelen else "")
         self._meld_uitkomst(uitkomst)
+
+    def _meld_volle_schijven(self, payload: dict) -> None:
+        """Gebeurtenis 179: waarschuw als een bestemming bijna vol zit."""
+        melder = self._melder()
+        if not melder.heeft_kanaal():
+            return
+        drempel = int(self.settings.get("low_space_percent") or 10)
+        for item in payload.get("space_prognosis", []):
+            vrij = item.get("free_bytes")
+            totaal = item.get("total_bytes")
+            if not vrij or not totaal:
+                continue
+            if vrij / totaal * 100 >= drempel:
+                continue
+            try:
+                uitkomst = melder.meld_volle_schijf(pad=str(item.get("destination") or ""),
+                                                    vrij_bytes=int(vrij), totaal_bytes=int(totaal),
+                                                    drempel=drempel)
+            except Exception as fout:  # noqa: BLE001 - een melding mag nooit de app laten vallen
+                self.status_var.set(f"Melding niet verstuurd: {fout}")
+                return
+            self._meld_uitkomst(uitkomst)
+
+    def _kanaal_gekozen(self, gebeurtenis_sleutel: str) -> bool:
+        """Of er voor deze gebeurtenis met zoveel woorden een kanaal is gekozen."""
+        from notifications import kanaalkeuze
+
+        return bool(kanaalkeuze(self.settings).get(gebeurtenis_sleutel))
 
     def _meld_mislukte_controle(self, payload: dict) -> None:
         if not self.settings.get("notify_on_failure"):
             return
         melder = self._melder()
-        if not melder.actief():
+        if not melder.heeft_kanaal():
             return
         details = (f"Ontbreekt: {len(payload.get('missing_files') or [])}, "
                    f"gewijzigd: {len(payload.get('modified_files') or [])}, "
@@ -1029,6 +1089,7 @@ class MediaIngestDashboard:
                 f"{'Eerst vol: ' + payload['first_to_fill'] if payload.get('first_to_fill') else ''}\n\n"
                 "Deze controle kijkt alleen; er is niets gekopieerd."
             )
+            self._meld_volle_schijven(payload)
             if payload["status"] == "past":
                 self.status_var.set("De kaart past op beide bestemmingen")
                 self.status_label.configure(bg=COLORS["success_pale"], fg=COLORS["success"])
@@ -1343,6 +1404,36 @@ class MediaIngestDashboard:
                                               value=str(self.settings.get("notify_sms_sender"))),
             "notify_sms_to": tk.StringVar(master=self.root,
                                           value=str(self.settings.get("notify_sms_to"))),
+            "notify_smtp_server": tk.StringVar(master=self.root,
+                                               value=str(self.settings.get("notify_smtp_server"))),
+            "notify_smtp_port": tk.IntVar(master=self.root,
+                                          value=int(self.settings.get("notify_smtp_port"))),
+            "notify_smtp_user": tk.StringVar(master=self.root,
+                                             value=str(self.settings.get("notify_smtp_user"))),
+            "notify_smtp_password": tk.StringVar(
+                master=self.root, value=str(self.settings.get("notify_smtp_password"))),
+            "notify_smtp_from": tk.StringVar(master=self.root,
+                                             value=str(self.settings.get("notify_smtp_from"))),
+            "notify_smtp_to": tk.StringVar(master=self.root,
+                                           value=str(self.settings.get("notify_smtp_to"))),
+            "notify_slack_webhook_url": tk.StringVar(
+                master=self.root, value=str(self.settings.get("notify_slack_webhook_url"))),
+            "notify_teams_webhook_url": tk.StringVar(
+                master=self.root, value=str(self.settings.get("notify_teams_webhook_url"))),
+            "notify_telegram_token": tk.StringVar(
+                master=self.root, value=str(self.settings.get("notify_telegram_token"))),
+            "notify_telegram_chat": tk.StringVar(
+                master=self.root, value=str(self.settings.get("notify_telegram_chat"))),
+            "notify_rss_pad": tk.StringVar(master=self.root,
+                                           value=str(self.settings.get("notify_rss_pad"))),
+            "notify_lampje_poort": tk.StringVar(
+                master=self.root, value=str(self.settings.get("notify_lampje_poort"))),
+            "notify_kanalen": tk.StringVar(master=self.root,
+                                           value=str(self.settings.get("notify_kanalen"))),
+            "low_space_percent": tk.IntVar(master=self.root,
+                                           value=int(self.settings.get("low_space_percent"))),
+            "inactivity_minutes": tk.IntVar(
+                master=self.root, value=int(self.settings.get("inactivity_minutes"))),
         }
         tk.Entry(rij, textvariable=self.instelling_vars["onedrive_root"], relief="solid", bd=1,
                  bg=COLORS["surface"], fg=COLORS["text"], font=("Segoe UI", 9)).pack(
@@ -1389,6 +1480,7 @@ class MediaIngestDashboard:
                                ("notify_on_failure", "Melden wanneer een controle of ingest mislukt"),
                                ("notify_on_signin", "Melden bij elke geslaagde aanmelding"),
                                ("notify_on_denied", "Melden wanneer iemand iets probeert dat zijn rol niet mag"),
+                               ("notify_on_ready", "Ook melden als een ingest zonder fouten klaar is (één per kaart)"),
                                ("resume_incomplete", "Na een onderbreking verdergaan waar de ingest gebleven was")):
             tk.Checkbutton(kaart, text=tekst, variable=self.instelling_checks[sleutel],
                            bg=COLORS["surface"], activebackground=COLORS["surface"], fg=COLORS["text"],
@@ -1449,8 +1541,10 @@ class MediaIngestDashboard:
         meldingen.pack(fill="x", pady=(14, 0))
         tk.Label(meldingen, text="Melden bij een mislukte controle", bg=COLORS["surface"],
                  fg=COLORS["text"], font=("Segoe UI", 9, "bold")).pack(side="left")
+        from notifications import KANAAL_SLEUTELS
+
         tk.OptionMenu(meldingen, self.instelling_vars["notify_method"],
-                      "uit", "webhook", "sms").pack(side="left", padx=(8, 12))
+                      "uit", *sorted(KANAAL_SLEUTELS)).pack(side="left", padx=(8, 12))
         tk.Label(meldingen, text="Webhook-adres", bg=COLORS["surface"], fg=COLORS["text"],
                  font=("Segoe UI", 9, "bold")).pack(side="left")
         tk.Entry(meldingen, textvariable=self.instelling_vars["notify_webhook_url"], width=40,
@@ -1473,6 +1567,45 @@ class MediaIngestDashboard:
         tk.Entry(sms, textvariable=self.instelling_vars["notify_sms_to"], width=14,
                  relief="solid", bd=1, bg=COLORS["surface"], fg=COLORS["text"],
                  font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
+
+        kanalen = tk.Frame(kaart, bg=COLORS["surface"])
+        kanalen.pack(fill="x", pady=(14, 0))
+        tk.Label(kanalen, text="Kanaal per gebeurtenis (JSON)", bg=COLORS["surface"],
+                 fg=COLORS["text"], font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Entry(kanalen, textvariable=self.instelling_vars["notify_kanalen"], width=46,
+                 relief="solid", bd=1, bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
+        tk.Label(kanalen, text="bijv. {\"gereed\": \"push\", \"fout\": \"sms\"}",
+                 bg=COLORS["surface"], fg=COLORS["muted"], font=("Segoe UI", 8)).pack(side="left",
+                                                                                  padx=(8, 0))
+
+        self._text_row(kaart, "E-mailserver (SMTP)", self.instelling_vars["notify_smtp_server"])
+        self._text_row(kaart, "E-mail afzender", self.instelling_vars["notify_smtp_from"])
+        self._text_row(kaart, "E-mail ontvanger", self.instelling_vars["notify_smtp_to"])
+        self._text_row(kaart, "E-mail gebruikersnaam", self.instelling_vars["notify_smtp_user"])
+        self._text_row(kaart, "E-mail wachtwoord", self.instelling_vars["notify_smtp_password"],
+                       geheim=True)
+        self._text_row(kaart, "Slack webhook-adres",
+                       self.instelling_vars["notify_slack_webhook_url"])
+        self._text_row(kaart, "Teams webhook-adres",
+                       self.instelling_vars["notify_teams_webhook_url"])
+        self._text_row(kaart, "Telegram bot-token", self.instelling_vars["notify_telegram_token"],
+                       geheim=True)
+        self._text_row(kaart, "Telegram chat-id", self.instelling_vars["notify_telegram_chat"])
+        self._text_row(kaart, "RSS-feedbestand", self.instelling_vars["notify_rss_pad"])
+
+        grenzen = tk.Frame(kaart, bg=COLORS["surface"])
+        grenzen.pack(fill="x", pady=(14, 0))
+        tk.Label(grenzen, text="Waarschuwen als een schijf voller is dan (%)", bg=COLORS["surface"],
+                 fg=COLORS["text"], font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Spinbox(grenzen, from_=1, to=50, width=4,
+                   textvariable=self.instelling_vars["low_space_percent"], relief="solid", bd=1,
+                   font=("Segoe UI", 9)).pack(side="left", padx=(8, 16))
+        tk.Label(grenzen, text="Melden bij stilstand na (minuten, 0 = uit)", bg=COLORS["surface"],
+                 fg=COLORS["text"], font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Spinbox(grenzen, from_=0, to=240, width=4,
+                   textvariable=self.instelling_vars["inactivity_minutes"], relief="solid", bd=1,
+                   font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
 
         tk.Label(kaart, text="Meer bestanden tegelijk gaat sneller; klein-eerst zet de kleine bestanden "
                              "eerst klaar, zodat een preview snel compleet is. Bij sms loopt de melding "
@@ -1521,6 +1654,23 @@ class MediaIngestDashboard:
                 notify_sms_apikey=self.instelling_vars["notify_sms_apikey"].get().strip(),
                 notify_sms_sender=self.instelling_vars["notify_sms_sender"].get().strip(),
                 notify_sms_to=self.instelling_vars["notify_sms_to"].get().strip(),
+                notify_smtp_server=self.instelling_vars["notify_smtp_server"].get().strip(),
+                notify_smtp_port=int(self.instelling_vars["notify_smtp_port"].get()),
+                notify_smtp_user=self.instelling_vars["notify_smtp_user"].get().strip(),
+                notify_smtp_password=self.instelling_vars["notify_smtp_password"].get().strip(),
+                notify_smtp_from=self.instelling_vars["notify_smtp_from"].get().strip(),
+                notify_smtp_to=self.instelling_vars["notify_smtp_to"].get().strip(),
+                notify_slack_webhook_url=self.instelling_vars[
+                    "notify_slack_webhook_url"].get().strip(),
+                notify_teams_webhook_url=self.instelling_vars[
+                    "notify_teams_webhook_url"].get().strip(),
+                notify_telegram_token=self.instelling_vars["notify_telegram_token"].get().strip(),
+                notify_telegram_chat=self.instelling_vars["notify_telegram_chat"].get().strip(),
+                notify_rss_pad=self.instelling_vars["notify_rss_pad"].get().strip(),
+                notify_lampje_poort=self.instelling_vars["notify_lampje_poort"].get().strip(),
+                notify_kanalen=self.instelling_vars["notify_kanalen"].get().strip(),
+                low_space_percent=int(self.instelling_vars["low_space_percent"].get()),
+                inactivity_minutes=int(self.instelling_vars["inactivity_minutes"].get()),
                 **{sleutel: var.get() for sleutel, var in self.instelling_checks.items()},
             )
         except (ValueError, KeyError) as fout:
