@@ -1,3 +1,16 @@
+## 0.9.16 — het versienummer in de kop
+
+De kop van het dashboard meldde nog **v0.9.12** terwijl de releases al bij 0.9.15 waren. Dat is te
+zien op elke schermafdruk en het is misleidend: wie een oud bouwsel heeft, ziet niet welk nummer er
+loopt.
+
+* het versienummer staat nu op 0.9.16 en loopt mee met de badge en de kop van het CHANGELOG;
+* een test bewaakt dat: het nummer in de software, de badge in de README en de bovenste sectie van
+  het CHANGELOG moeten gelijk zijn, elk versienummer mag maar één keer voorkomen en de nieuwste
+  staat bovenaan;
+* de uitsnede van het instellingenscherm wordt berekend uit de echte plaats van het kanalenblok in
+  plaats van geraden, zodat het kanaal-per-gebeurtenis-veld ook in beeld staat.
+
 ## 0.9.15 — de kanalen in beeld
 
 De software verandert niet, de beelden wel. In 0.9.14 viel de schermafdrukronde om op de regel die
@@ -302,17 +315,17 @@ Drie groepen uit het 500-boek in één keer: de dragers (101–120), de rollen i
 - **Reservebeheerder.** Naast de beheerder kan één reservebeheerder worden aangewezen die de taak kan overnemen; zolang die aangewezen is, kan hij niet verwijderd of uitgezet worden.
 - **Hercontrole van bestaande kopieën.** `--verificatieplanning MAP [MAP …] --dagen 30` zoekt zelf uit welke kopieën aan een nieuwe controle toe zijn, oudste eerst, met kaart, productie, leeftijd en aantal bestanden.
 
+## 0.7.4 — instellingen weer in één kolom
+
+- Het instellingenscherm staat weer in één kolom. De tweekoloms opzet uit 0.7.2 paste niet in de vensterbreedte van het dashboard: labels en keuzeteksten werden afgesneden en de buffer-, volgorde- en webhookvelden vielen buiten de kaart. Op één kolom is alles leesbaar; het scherm is langer en schuift, en dat is beter dan tekst die wegvalt.
+- De teksten van de keuzelijst zijn kort gehouden en de uitleg staat in één blok onderaan.
+
 ## 0.7.3 — koppeling met de draaiplanning
 
 - **Planning inlezen (CSV of ICS).** De software leest de draaiplanning van de zaak: een spreadsheet met puntkomma's (kolommen datum, productie, kaart, operator, klant, bestemming) of een agenda-bestand. Meerdere kaarten per draaidag mogen, gescheiden door een komma of spatie.
 - **Kaart-ID en productie worden aangevuld** vanuit de planning zodra je één van de twee invult; wat je zelf hebt ingevuld blijft staan. Zonder duidelijke draaidag zegt de software dat er een keuze nodig is in plaats van te gokken.
 - **Draaidag van vandaag** in één oogopslag: het dashboard toont met de knop **Planning inlezen…** de draaidagen van die dag met kaarten, operator en klant; op de opdrachtregel doet `--planning BESTAND --datum 2026-12-15` hetzelfde.
 - Regels zonder leesbare datum of zonder productie worden overgeslagen, met de reden erbij; er verdwijnt niets stil.
-
-## 0.7.4 — instellingen weer in één kolom
-
-- Het instellingenscherm staat weer in één kolom. De tweekoloms opzet uit 0.7.2 paste niet in de vensterbreedte van het dashboard: labels en keuzeteksten werden afgesneden en de buffer-, volgorde- en webhookvelden vielen buiten de kaart. Op één kolom is alles leesbaar; het scherm is langer en schuift, en dat is beter dan tekst die wegvalt.
-- De teksten van de keuzelijst zijn kort gehouden en de uitleg staat in één blok onderaan.
 
 ## 0.7.2 — kortere labels op het instellingenscherm
 

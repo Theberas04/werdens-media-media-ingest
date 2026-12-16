@@ -35,7 +35,7 @@ VIEWS = (
     ("users", "Gebruikers"),
     ("audit", "Logboek"),
 )
-APP_VERSION = "0.9.12"
+APP_VERSION = "0.9.16"
 COLORS = {
     "background": "#f4f7fb",
     "surface": "#ffffff",
@@ -1572,6 +1572,7 @@ class MediaIngestDashboard:
 
         kanalen = tk.Frame(kaart, bg=COLORS["surface"])
         kanalen.pack(fill="x", pady=(14, 0))
+        self.kanalen_kader = kanalen  # zodat de schermafdrukronde dit blok in beeld kan zetten
         tk.Label(kanalen, text="Kanaal per gebeurtenis (JSON)", bg=COLORS["surface"],
                  fg=COLORS["text"], font=("Segoe UI", 9, "bold")).pack(side="left")
         tk.Entry(kanalen, textvariable=self.instelling_vars["notify_kanalen"], width=46,
