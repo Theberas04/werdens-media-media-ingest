@@ -1,3 +1,38 @@
+## 0.9.26 — het 50-boek, en daarmee alle drie de boeken
+
+De vijfendertig opties uit het 50-boek die nog openstonden, in vier modules: `vijftig_ingest.py`
+(groepen A en B), `vijftig_netwerk.py` (C), `vijftig_rechten.py` (D) en `vijftig_media.py`
+(F, G en H). Ze zijn te zien met `--vijftig`, `--doelen`, `--rechten` en `--setwerk`. **Daarmee zijn
+alle groepen van het 50-boek, het 250-boek én het 500-boek gebouwd.**
+
+* **Ingest, opslag en veiligheid** (A en B). Een droogloop die de kopieerlijst opbouwt zonder één
+  byte te schrijven, de keuze van controlesom met een waarschuwing zodra je van SHA-256 afwijkt, te
+  kleine of lege bestanden opsporen, twee-persoonscontrole voordat een kaart wordt vrijgegeven,
+  kaart-ID-controle met de twee innames naast elkaar, een NAS- of serverbestemming, mappen vooraf
+  volgens de conventie, veilig ontkoppelen, twee kaarten tegelijk naar aparte mappen, en een tweede
+  controlelaag op blokniveau.
+* **Netwerk en cloud** (C). Twintig clouddoelen met per dienst het transport, de mapnaam, een advies
+  en **een bron die je kunt nalezen** (Microsoft, Google, Dropbox, Box, Apple, Synology, pCloud,
+  MEGA, Nextcloud, ownCloud, AWS, Backblaze, Wasabi, MinIO, Google Cloud). Azure Blob en een eigen
+  FTP/SFTP-server staan er met de eerlijke mededeling dat de software dat nog niet doet en waarom.
+  Verder een uploadvenster, versleutelde upload, uploadbewijs per bestand en een netwerkshare als
+  bestemming.
+* **Accounts en rechten** (D). Eigen rollen samenstellen uit losse rechten (was gedeeltelijk, nu
+  af), een tweede factor met blokkade, wachtwoordverloop, tijdgebonden toegang tot draaidagen en
+  uren, een gastaccount dat alleen mag lezen, productietoewijzing per gebruiker en rechten per
+  productie (was gedeeltelijk, nu af). Gebouwd op `accounts.py` en `accounts_sleutels.py` in plaats
+  van ernaast.
+* **Media en set** (F, G en H). Proxykeuze, contactsheets per kaart, geluids- en metadatacontrole,
+  reviewupload, automatisch hernoemen, werkbon per kaart, draaidag-afvinklijst, terugkoppeling naar
+  de set, sjablonen per klant, automatisch bijwerken, instellingen exporteren en een diagnosebundel.
+  Geen uitspraken over beeldinhoud: contactsheets blijven plannen met tijdstippen en een ontbrekend
+  geluidsspoor heet "onbekend" in plaats van "stil".
+* **Narekening.** Van alle vier de modules klopten de optienummers precies tegen het kaartbestand.
+  Deze keer is vóór het toevoegen van de vlaggen eerst gecontroleerd dat geen van de twaalf nieuwe
+  namen al bestond — dat misging in de vorige ronde met `--klant`, en dat kostte de hele
+  opdrachtregel.
+* De teller in `docs/voortgang.md` gaat naar **af 624 · gedeeltelijk 20 · open 4**.
+
 ## 0.9.25 — het 250-boek is af
 
 De laatste vijf groepen van het 250-boek, samen zesenzeventig opties: `klant_samenwerking.py`

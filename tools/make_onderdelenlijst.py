@@ -298,6 +298,21 @@ MODULES: list[tuple[str, str, str]] = [
                         "een demonstratiemodus. Bedragen komen uit de invoer of uit `tarieven.py` en "
                         "`commercie.py`, niet uit de lucht (`--bedrijf`).",
      "bedrijfsvoering.py"),
+    ("Vijftigboek", "De vijfendertig opties uit het 50-boek die nog openstonden: droogloop, de keuze "
+                    "van controlesom met een waarschuwing buiten SHA-256, te kleine of lege bestanden "
+                    "opsporen, twee-persoonscontrole, kaart-ID-controle, NAS- en serverbestemming, "
+                    "mappen vooraf aanmaken, veilig ontkoppelen, twee kaarten tegelijk, "
+                    "blokniveau-verificatie, extra clouddoelen met bron per dienst (van OneDrive tot "
+                    "MinIO, en eerlijk over wat er nog niet is), een uploadvenster, versleutelde "
+                    "upload, uploadbewijs per bestand, een netwerkshare als bestemming, eigen rollen "
+                    "samenstellen, een tweede factor, wachtwoordverloop, tijdgebonden toegang, een "
+                    "gastaccount dat alleen mag lezen, productietoewijzing per gebruiker, rechten per "
+                    "productie, proxykeuze, contactsheets, geluids- en metadatacontrole, "
+                    "reviewupload, automatisch hernoemen, werkbon, draaidag-afvinklijst, "
+                    "terugkoppeling naar de set, sjablonen per klant, automatisch bijwerken, "
+                    "instellingen exporteren en een diagnosebundel (`--vijftig`, `--doelen`, "
+                    "`--rechten`, `--setwerk`).",
+     "vijftig_ingest.py, vijftig_netwerk.py, vijftig_rechten.py, vijftig_media.py"),
 ]
 
 # (onderdeel, aantal, waarvoor, let op)
