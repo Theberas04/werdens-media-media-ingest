@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **308**.
+- Af: **373**.
 - Gedeeltelijk: **22**.
-- Open: **318**.
+- Open: **253**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -315,12 +315,77 @@ software zit staat op af; twijfel telt als open.
 - **Reiniging** (500-boek 318) — Reiniging — `onderhoud.stofvrij` houdt de laatste schoonmaakdatum bij en zegt wanneer het weer nodig is (standaard elke zes maanden).
 - **Jaarlijkse keuring** (500-boek 319) — Jaarlijkse keuring — `onderhoud.jaarlijkse_keuring` is een afvinklijst van acht punten, van lezers doorblazen tot de afschrijving bijwerken; `--onderhoud keuring` toont wat er nog openstaat.
 - **Afschrijving** (500-boek 320) — Afschrijving — `onderhoud.afschrijving` rekent de afschrijving lineair uit over een aantal jaren met een restwaarde; de som van de jaarlijkse bedragen komt precies uit op aanschaf min restwaarde.
+- **Stroomuitval** (500-boek 322) — Stroomuitval — `herstel.herstelplan_stroomuitval` leest het voortgangsjournaal, slaat een half geschreven laatste regel over en zegt per bestand of het klaar, bezig of onbetrouwbaar is, met het eerstvolgende werk erbij.
+- **Kaart plots weg** (500-boek 323) — Kaart plots weg — `herstel.kaart_weg_herstel` vergelijkt wat er van de kaart verwacht werd met wat er op de bestemming staat en noemt elk bestand dat half of niet overkwam.
+- **Schijf vol** (500-boek 324) — Schijf vol — `herstel.past_de_ingest` rekent uit of de ingest past en met hoeveel ruimte er tekort is, in leesbare maten (38,1 MB, niet 0,0 GB), met een advies.
+- **Leesfout op de kaart** (500-boek 325) — Leesfout op de kaart — `herstel.leesfout_herstel` leest blok voor blok door, legt elk onleesbaar blok apart vast met zijn positie en gaat door in plaats van de kaart te weigeren.
+- **Netwerkstoring** (500-boek 327) — Netwerkstoring — `herstel.netwerkstoring_plan` rekent de oplopende wachttijd uit en noemt een storing hardnekkig zodra het wachten niet meer helpt; de drempels staan als constanten in de module.
+- **Cloud uitval** (500-boek 328) — Cloud uitval — `herstel.clouduitval_opvang` bepaalt of de uploads lokaal kunnen wachten op de cloud en meldt het tekort als de ruimte niet toereikend is.
+- **Account geblokkeerd** (500-boek 330) — Account geblokkeerd — `herstel.account_geblokkeerd` zegt hoelang de blokkade nog duurt; is de eindtijd niet bekend, dan meldt hij dat met zoveel woorden in plaats van een tijd te verzinnen.
+- **Beschadigde administratie** (500-boek 331) — Beschadigde administratie — `herstel.beschadigde_administratie` leest een beschadigd administratiebestand en vertelt welke regels nog te redden zijn en welke verloren.
+- **Gedeeltelijke upload** (500-boek 333) — Gedeeltelijke upload — `herstel.gedeeltelijke_upload` bepaalt per deel of het binnen, deels of nog niet binnen is en wat er opnieuw moet.
+- **Antivirusblokkade** (500-boek 339) — Antivirusblokkade — `herstel.antivirusblokkade` onderzoekt of een grendelbestand een bestand tegenhoudt en meet desgewenst hoe vaak dat gebeurt voordat hij een advies geeft.
+- **Schijf losgeraakt** (500-boek 340) — Schijf losgeraakt — `herstel.schijf_losgeraakt_herstel` leest de tussenstand en noemt welke bestemmingsschijf wegviel, met waar het werk hervat wordt.
+- **Sneltoetsen** (500-boek 341) — Sneltoetsen — `bediening.sneltoetsen` houdt de tabel bij en `opdracht_voor` zet een toetsaanslag om in de opdracht; onbekende combinaties worden met zoveel woorden geweigerd.
+- **Donkere modus** (500-boek 342) — Donkere modus — `bediening.donkere_modus` levert een volledig thema met kleuren en maten, en `thema_controleren` meet het contrast van elk paar (tekst, accent, waarschuwing).
+- **Lichte modus** (500-boek 343) — Lichte modus — `bediening.lichte_modus`, dezelfde opzet met donkere letters op licht; het contrast wordt op dezelfde manier gemeten.
+- **Grote letters** (500-boek 344) — Grote letters — `bediening.grote_letters` schaalt een thema op (standaard anderhalf keer) en rekent de regelafstand en de knopphoogte mee, met de leesbaarheid erbij.
+- **Kleurenblindvriendelijk** (500-boek 345) — Kleurenblindvriendelijk — `bediening.kleurenblindvriendelijk` vervangt de kleuren door een palet dat ook zonder rood-groenonderscheid werkt, met `contrast` (WCAG-verhouding) als meetlat.
 - **Meertalig** (500-boek 346) — meertalig: `--taal nl|en|beide` op rapporten, het uploadbewijs en het verzendrapport; bij beide staan Nederlands en Engels naast elkaar ("Datum / Date"), alle teksten staan in taal.py en een test bewaakt dat geen enkele tekst maar in één taal bestaat
+- **Spraakbediening** (500-boek 347) — Spraakbediening — `bediening.spraakopdracht` herkent een uitgesproken opdracht en zet hem om in dezelfde opdrachten als de sneltoetsen; onbekende spraak wordt gemeld.
+- **Aanraakbediening** (500-boek 348) — Aanraakbediening — `bediening.aanraakbediening` en `aanraakdoel` controleren of elk bedieningselement groot genoeg is (standaard 44 punten) om met een vinger te raken.
+- **Muisbediening** (500-boek 349) — Muisbediening — `bediening.muisbediening` koppelt klik, dubbelklik en rechtermuisklik aan hun handeling.
+- **Toetsenbordnavigatie** (500-boek 350) — Toetsenbordnavigatie — `bediening.toetsenbordnavigatie` loopt de bedieningselementen in volgorde af en controleert of alles met het toetsenbord te bereiken is.
+- **Voortgangsbalk** (500-boek 351) — Voortgangsbalk — `bediening.voortgangsbalk` tekent de balk en geeft het percentage; bij een totaal van nul weigert hij in plaats van te delen door nul.
+- **Voortgang per bestand** (500-boek 352) — Voortgang per bestand — `bediening.voortgang_per_bestand` telt hoeveel bestanden klaar, bezig en nog te doen zijn en welk bestand nu loopt.
+- **Pictogrammen** (500-boek 353) — Pictogrammen — `bediening.pictogram` zoekt het pictogram bij een naam en meldt eerlijk wanneer er geen bestaat voor die naam.
+- **Uitleg in de app** (500-boek 354) — Uitleg in de app — `bediening.uitleg` geeft per scherm de uitleg, met de tekst erbij; een onbekend scherm wordt niet verzonnen maar gemeld.
+- **Eerste-keer-uitleg** (500-boek 355) — Eerste-keer-uitleg — `bediening.eerste_keer_uitleg` houdt bij wat een gebruiker al gezien heeft en toont alleen wat nog nieuw is.
+- **Foutmeldingen in gewone taal** (500-boek 356) — Foutmeldingen in gewone taal — `bediening.gewone_taal` herkent bekende fouten (bestand niet gevonden, geen rechten, volle schijf, losgeraakte schijf) en zet ze om in gewone taal met een advies; wat hij niet herkent wordt als onbekend doorgegeven, niet verzonnen.
+- **Ongedaan maken** (500-boek 357) — Ongedaan maken — `bediening.OngedaanMaken` houdt een stapel bij van wat er gedaan is en draait dat stap voor stap terug, met `opnieuw` voor de andere richting.
+- **Bevestigingsvenster** (500-boek 358) — Bevestigingsvenster — `bediening.bevestigingsvenster` vraagt om bevestiging zodra een handeling onomkeerbaar is of veel bestanden raakt.
+- **Schermafdruk maken** (500-boek 359) — Schermafdruk maken — `bediening.schermafdruk_maken` bepaalt de bestandsnaam met tijdstempel en de map, en meldt het als de map niet bestaat.
+- **Logboek exporteren** (500-boek 360) — Logboek exporteren — `bediening.logboek_exporteren` schrijft de logboekregels als CSV weg met de gekozen kolommen.
 - **Prijslijst per dienst** (500-boek 361) — prijslijst per dienst: innemen, archiveren en uploaden per terabyte, uren op locatie, voorrijkosten en de btw, met een eigen tarievenbestand naast de app
 - **Kostenberekening per draaidag** (500-boek 362) — kostenberekening per draaidag: --kosten --tb 2 --uren 4 --voorrijkosten geeft een indicatie met losse posten, korting, btw en totaal, en kan als CSV naar de boekhouding
 - **Pakketten** (500-boek 363) — pakketten: een vaste combinatie voor een kleine (tot 2 TB en 4 uur) of grote productie (tot 8 TB en 10 uur), met de inhoud op de regel en een weigering als de draaidag buiten het pakket valt
+- **Abonnement** (500-boek 364) — Abonnement — `commercie.abonnement` rekent de maandprijs om naar een totaal per jaar en over de hele looptijd.
+- **Licentie per jaar** (500-boek 365) — Licentie per jaar — `commercie.jaarlicentie`, dezelfde opzet per jaar.
+- **Eenmalige licentie** (500-boek 366) — Eenmalige licentie — `commercie.eenmalige_licentie` telt de eenmalige aankoop en het jaarlijkse onderhoud bij elkaar op, zodat hij met een abonnement te vergelijken is.
+- **Proefperiode** (500-boek 367) — Proefperiode — `commercie.proefperiode` rekent de einddatum uit en vertelt hoeveel dagen er nog zijn of dat de proef voorbij is.
+- **Servicecontract** (500-boek 368) — Servicecontract — `commercie.servicecontract` zet een meerjarencontract met jaarlijkse verhoging op een rij.
+- **Serviceafspraken** (500-boek 369) — Serviceafspraken — `commercie.serviceafspraken` toetst de afspraken aan een grens in uren en noemt wat erbuiten valt.
+- **Meerwerk** (500-boek 370) — Meerwerk — `commercie.meerwerk` rekent de posten die buiten de afspraak vallen door tegen het uurloon, met de inbegrepen uren eraf.
 - **Facturatie-overzicht** (500-boek 371) — facturatie-overzicht per maand: het klantoverzicht groepeert per klant en per maand, met de terabytes en de bedragen die daarbij horen
+- **Kosten per terabyte** (500-boek 372) — Kosten per terabyte — `commercie.kosten_per_terabyte` rekent vaste kosten en een tarief per TB om naar een prijs per terabyte en een totaal.
+- **Tarief per upload** (500-boek 373) — Tarief per upload — `commercie.tarief_per_upload` rekent het tarief maal het aantal, met een korting eraf.
+- **Prijs per draaidag** (500-boek 374) — Prijs per draaidag — `commercie.prijs_per_draaidag` rekent het dagtarief met een opslag per dag door over het aantal dagen.
+- **Korting bij volume** (500-boek 375) — Korting bij volume — `commercie.volume_korting` loopt een staffel af en rekent de korting per schijf uit, met het effectieve percentage erbij.
+- **Offerte-sjabloon** (500-boek 376) — Offerte-sjabloon — `commercie.offerte` maakt de offerte op met regels, korting en btw; het btw-percentage wordt uit `tarieven.py` geleend zodat de prijslijst niet dubbel bestaat.
 - **Betalingsvoorwaarden** (500-boek 377) — betalingsvoorwaarden: de betaaltermijn staat in tarieven.json ("betaaltermijn_dagen", standaard 14) en is met `--betaaltermijn DAGEN` te overschrijven; hij staat in het overzicht en als kolom in beide CSV's
+- **Winstberekening** (500-boek 378) — Winstberekening — `commercie.winstberekening` trekt de kostenposten van de opbrengst af en rekent de marge uit.
+- **Groeiplanning** (500-boek 379) — Groeiplanning — `commercie.groeiplanning` zet een meerjarenreeks met groeipercentage op een rij.
+- **Investeringsplan** (500-boek 380) — Investeringsplan — `commercie.investeringsplan` zet investeringen af tegen de jaarlijkse opbrengst en rekent uit in welk jaar ze zijn terugverdiend.
+- **Gebruikershandleiding** (500-boek 381) — Gebruikershandleiding — `opleiding.gebruikershandleiding` levert de handleiding op met de schermen en de rollen die echt in het programma zitten.
+- **Quickstart** (500-boek 382) — Quickstart — `opleiding.quickstart` geeft de kortste weg van kaart naar twee kopieën.
+- **Video-instructie** (500-boek 383) — Video-instructie — `opleiding.video_instructie` levert het draaiboek van de instructiefilm, met per scène wat er te zien is.
+- **Spiekbriefje** (500-boek 384) — Spiekbriefje — `opleiding.spiekbriefje` bouwt het overzicht op uit de echte opties van het programma (via `ast` uit `werdens_media_ingest.py`), niet uit een met de hand bijgehouden lijst die kan afwijken.
+- **Sticker op de machine** (500-boek 385) — Sticker op de machine — `opleiding.stickertekst` breekt de tekst op een vaste regelbreedte af zodat hij op een sticker past.
+- **Training op locatie** (500-boek 386) — Training op locatie — `opleiding.training_op_locatie` zet het dagprogramma op een rij vanaf een begintijd.
+- **Online cursus** (500-boek 387) — Online cursus — `opleiding.online_cursus` levert de leerlijn met de onderdelen per les.
+- **Oefenomgeving** (500-boek 388) — Oefenomgeving — `opleiding.oefenomgeving` zet een echte oefenmap neer met de mappen die het programma verwacht en meldt wat er al stond.
+- **Testset** (500-boek 389) — Testset — `opleiding.testset` controleert of de oefenset compleet is (grote bestanden, kleine bestanden, vreemde tekens, lege bestanden) en wat er ontbreekt.
+- **Veelgestelde vragen** (500-boek 390) — Veelgestelde vragen — `opleiding.zoekantwoord` doorzoekt de vragen op trefwoord en geeft het antwoord met de bron erbij; geen treffer wordt als geen treffer gemeld.
+- **Foutcode-uitleg** (500-boek 391) — Foutcode-uitleg — `opleiding.foutcode` zoekt een code op en zegt welke codes wel bekend zijn wanneer de opgezochte code er niet bij zit.
+- **Onderhoudshandleiding** (500-boek 392) — Onderhoudshandleiding — `opleiding.onderhoudshandleiding` geeft de onderhoudsstappen met de termijnen.
+- **Installatiehandleiding** (500-boek 393) — Installatiehandleiding — `opleiding.installatiehandleiding` geeft de installatiestappen op een rij.
+- **Netwerkhandleiding** (500-boek 394) — Netwerkhandleiding — `opleiding.netwerkhandleiding` geeft de netwerkstappen, inclusief wat er nodig is voordat de software gaat praten.
+- **Checklist voor draaidagen** (500-boek 395) — Checklist voor draaidagen — `opleiding.draaidag_checklist` is een afvinklijst met bijhouden wat er nog openstaat.
+- **Checklist voor storingen** (500-boek 396) — Checklist voor storingen — `opleiding.storing_checklist` doet hetzelfde voor een storing, in de volgorde waarin je moet kijken.
+- **Rollen-uitleg** (500-boek 397) — Rollen-uitleg — `opleiding.rollen_uitleg` haalt de vier rollen en hun rechten uit `accounts.py`, zodat de uitleg niet afwijkt van wat het programma doet.
+- **Overdrachtsdocument** (500-boek 398) — Overdrachtsdocument — `opleiding.overdrachtsdocument` zet de vaste punten van een overdracht op een rij en vult aan met wat je zelf meegeeft.
+- **Release notes** (500-boek 399) — Release notes — `opleiding.releasenotes` leest de bovenste secties van het echte CHANGELOG, dus wat er staat is wat er is uitgebracht.
+- **Demonstratie voor klanten** (500-boek 400) — Demonstratie voor klanten — `opleiding.demonstratie` levert het draaiboek van een demonstratie met de schermen in een zinvolle volgorde.
 - **Koppeling met facturatie** (500-boek 494) — koppeling met facturatie: het boekhoudbestand is één regel per post met vaste kolommen, dus te importeren zonder op te schonen; wat niet in het manifest staat (uren op locatie, voorrijkosten) wordt met zoveel woorden als handwerk gemeld
 - **Webportaal** (500-boek 497) — webportaal: één zelfstandige pagina per oplevering die de klant zonder software opent — bestanden, groottes, controlewaarden, opnieuw nagekeken of niet, een uitleg om zelf te controleren en een akkoordblok om af te drukken; zonder internet, javascript of externe bestanden en met alle namen veilig overgenomen
 - **Buitenlandse uitbreiding** (500-boek 500) — buitenlandse uitbreiding: meerdere talen (nl/en/beide) en bedragen in euro én dollar — `--koers` of "usd_koers" in tarieven.json rekent de prijslijst, de kostenberekening en de CSV om; is er geen koers, dan zegt de software dat er geen koers is in plaats van er een te verzinnen
@@ -883,77 +948,77 @@ software zit staat op af; twijfel telt als open.
 | 318 | Reiniging | af |
 | 319 | Jaarlijkse keuring | af |
 | 320 | Afschrijving | af |
-| 322 | Stroomuitval | open |
-| 323 | Kaart plots weg | open |
-| 324 | Schijf vol | open |
-| 325 | Leesfout op de kaart | open |
-| 327 | Netwerkstoring | open |
-| 328 | Cloud uitval | open |
-| 330 | Account geblokkeerd | open |
-| 331 | Beschadigde administratie | open |
-| 333 | Gedeeltelijke upload | open |
-| 339 | Antivirusblokkade | open |
-| 340 | Schijf losgeraakt | open |
-| 341 | Sneltoetsen | open |
-| 342 | Donkere modus | open |
-| 343 | Lichte modus | open |
-| 344 | Grote letters | open |
-| 345 | Kleurenblindvriendelijk | open |
+| 322 | Stroomuitval | af |
+| 323 | Kaart plots weg | af |
+| 324 | Schijf vol | af |
+| 325 | Leesfout op de kaart | af |
+| 327 | Netwerkstoring | af |
+| 328 | Cloud uitval | af |
+| 330 | Account geblokkeerd | af |
+| 331 | Beschadigde administratie | af |
+| 333 | Gedeeltelijke upload | af |
+| 339 | Antivirusblokkade | af |
+| 340 | Schijf losgeraakt | af |
+| 341 | Sneltoetsen | af |
+| 342 | Donkere modus | af |
+| 343 | Lichte modus | af |
+| 344 | Grote letters | af |
+| 345 | Kleurenblindvriendelijk | af |
 | 346 | Meertalig | af |
-| 347 | Spraakbediening | open |
-| 348 | Aanraakbediening | open |
-| 349 | Muisbediening | open |
-| 350 | Toetsenbordnavigatie | open |
-| 351 | Voortgangsbalk | open |
-| 352 | Voortgang per bestand | open |
-| 353 | Pictogrammen | open |
-| 354 | Uitleg in de app | open |
-| 355 | Eerste-keer-uitleg | open |
-| 356 | Foutmeldingen in gewone taal | open |
-| 357 | Ongedaan maken | open |
-| 358 | Bevestigingsvenster | open |
-| 359 | Schermafdruk maken | open |
-| 360 | Logboek exporteren | open |
+| 347 | Spraakbediening | af |
+| 348 | Aanraakbediening | af |
+| 349 | Muisbediening | af |
+| 350 | Toetsenbordnavigatie | af |
+| 351 | Voortgangsbalk | af |
+| 352 | Voortgang per bestand | af |
+| 353 | Pictogrammen | af |
+| 354 | Uitleg in de app | af |
+| 355 | Eerste-keer-uitleg | af |
+| 356 | Foutmeldingen in gewone taal | af |
+| 357 | Ongedaan maken | af |
+| 358 | Bevestigingsvenster | af |
+| 359 | Schermafdruk maken | af |
+| 360 | Logboek exporteren | af |
 | 361 | Prijslijst per dienst | af |
 | 362 | Kostenberekening per draaidag | af |
 | 363 | Pakketten | af |
-| 364 | Abonnement | open |
-| 365 | Licentie per jaar | open |
-| 366 | Eenmalige licentie | open |
-| 367 | Proefperiode | open |
-| 368 | Servicecontract | open |
-| 369 | Serviceafspraken | open |
-| 370 | Meerwerk | open |
+| 364 | Abonnement | af |
+| 365 | Licentie per jaar | af |
+| 366 | Eenmalige licentie | af |
+| 367 | Proefperiode | af |
+| 368 | Servicecontract | af |
+| 369 | Serviceafspraken | af |
+| 370 | Meerwerk | af |
 | 371 | Facturatie-overzicht | af |
-| 372 | Kosten per terabyte | open |
-| 373 | Tarief per upload | open |
-| 374 | Prijs per draaidag | open |
-| 375 | Korting bij volume | open |
-| 376 | Offerte-sjabloon | open |
+| 372 | Kosten per terabyte | af |
+| 373 | Tarief per upload | af |
+| 374 | Prijs per draaidag | af |
+| 375 | Korting bij volume | af |
+| 376 | Offerte-sjabloon | af |
 | 377 | Betalingsvoorwaarden | af |
-| 378 | Winstberekening | open |
-| 379 | Groeiplanning | open |
-| 380 | Investeringsplan | open |
-| 381 | Gebruikershandleiding | open |
-| 382 | Quickstart | open |
-| 383 | Video-instructie | open |
-| 384 | Spiekbriefje | open |
-| 385 | Sticker op de machine | open |
-| 386 | Training op locatie | open |
-| 387 | Online cursus | open |
-| 388 | Oefenomgeving | open |
-| 389 | Testset | open |
-| 390 | Veelgestelde vragen | open |
-| 391 | Foutcode-uitleg | open |
-| 392 | Onderhoudshandleiding | open |
-| 393 | Installatiehandleiding | open |
-| 394 | Netwerkhandleiding | open |
-| 395 | Checklist voor draaidagen | open |
-| 396 | Checklist voor storingen | open |
-| 397 | Rollen-uitleg | open |
-| 398 | Overdrachtsdocument | open |
-| 399 | Release notes | open |
-| 400 | Demonstratie voor klanten | open |
+| 378 | Winstberekening | af |
+| 379 | Groeiplanning | af |
+| 380 | Investeringsplan | af |
+| 381 | Gebruikershandleiding | af |
+| 382 | Quickstart | af |
+| 383 | Video-instructie | af |
+| 384 | Spiekbriefje | af |
+| 385 | Sticker op de machine | af |
+| 386 | Training op locatie | af |
+| 387 | Online cursus | af |
+| 388 | Oefenomgeving | af |
+| 389 | Testset | af |
+| 390 | Veelgestelde vragen | af |
+| 391 | Foutcode-uitleg | af |
+| 392 | Onderhoudshandleiding | af |
+| 393 | Installatiehandleiding | af |
+| 394 | Netwerkhandleiding | af |
+| 395 | Checklist voor draaidagen | af |
+| 396 | Checklist voor storingen | af |
+| 397 | Rollen-uitleg | af |
+| 398 | Overdrachtsdocument | af |
+| 399 | Release notes | af |
+| 400 | Demonstratie voor klanten | af |
 | 401 | Unittests | open |
 | 402 | Integratietests | open |
 | 403 | Rooktest | open |

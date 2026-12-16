@@ -1,3 +1,32 @@
+## 0.9.21 — herstel, bediening, commercie en opleiding (500-boek 322-400)
+
+Vier modules erbij, samen vijfenzestig opties: `herstel.py` (groep Q, 322-340), `bediening.py`
+(groep R, 341-360), `commercie.py` (groep S, 364-380) en `opleiding.py` (groep T, 381-400). Ze zijn
+te zien met `--herstel`, `--bediening`, `--commercie` en `--opleiding`.
+
+* **Herstel** (Q). Wat er na een storing nog staat en waar het werk hervat wordt, op grond van het
+  voortgangsjournaal: stroomuitval, een kaart die plots wegvalt, een volle schijf met het tekort in
+  leesbare maten, leesfouten per blok, netwerk- en cloudstoringen, een geblokkeerd account, een
+  beschadigde administratie, een gedeeltelijke upload, een antivirusblokkade en een losgeraakte
+  schijf. Wat niet vast te stellen is heet "onbekend" en wordt niet verzonnen.
+* **Bediening** (R). Sneltoetsen, een donker en een licht thema waarvan het contrast echt wordt
+  gemeten (WCAG-verhouding), grote letters, een kleurenblindvriendelijk palet, spraak-, aanraak-,
+  muis- en toetsenbordbediening (met de 44-puntsgrens voor aanraakdoelen), voortgang, uitleg,
+  foutmeldingen in gewone taal, ongedaan maken, bevestigingsvensters, schermafdruk en logboekexport.
+* **Commercie** (S). Abonnement, jaarlicentie en eenmalige licentie naast elkaar met het omslagpunt,
+  proefperiode, servicecontract en -afspraken, meerwerk, kosten per terabyte, tarief per upload en
+  per draaidag, staffelkorting, een offerte (btw geleend uit `tarieven.py`), winstberekening en een
+  groei- en investeringsplan met terugverdientijd.
+* **Opleiding** (T). Handleidingen, quickstart, draaiboek voor de instructiefilm, een spiekbriefje
+  dat uit de echte opties van het programma wordt opgebouwd, stickertekst met vaste regelbreedte,
+  oefenomgeving en testset, veelgestelde vragen met bron, foutcode-uitleg, checklists, rollen-uitleg
+  uit `accounts.py`, release notes uit het echte CHANGELOG en een demonstratiedraaiboek.
+* **Wat de bouwers beweerden is nagerekend, niet nagepraat.** De functies zijn met de hand
+  aangeroepen (schijf vol, gedeeltelijke upload, contrast, foutmelding, licentievergelijking,
+  foutcode, release notes) en één fout is daarbij gerepareerd: een tekort van 40 MB werd als
+  "0,0 GB" getoond, nu als "38,1 MB".
+* De teller in `docs/voortgang.md` gaat naar **af 373 · gedeeltelijk 22 · open 253**.
+
 ## 0.9.20 — onderhoud en levensduur (500-boek 301-320)
 
 `onderhoud.py` is nieuw: de negentien opties van groep P, te zien met `--onderhoud` en te gebruiken
