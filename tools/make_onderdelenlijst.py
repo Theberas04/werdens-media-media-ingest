@@ -216,6 +216,45 @@ MODULES: list[tuple[str, str, str]] = [
                             "dagrapport, hervatten na een storing, een nachtvenster, accounts per "
                             "klant, een cloudcontrole en een spoedupload (`--cloudsync`).",
      "cloud_synchronisatie.py"),
+    ("Sleutels en beveiliging", "De dertien openstaande opties van 250-boek groep F (accounts, "
+                                "sleutels en beveiliging): een sleutelhanger of pincode uitgeven en "
+                                "aanmelden, sessies tonen en op afstand beeindigen, rechten op een "
+                                "tijdvenster en per machine, vergrendeling bij inactiviteit, een "
+                                "sleutelregister, een beveiligde gegevensmap, een back-up van accounts, "
+                                "noodtoegang, roigeschiedenis, een machinegebonden licentie en het "
+                                "overdragen daarvan (`--sleutels`).",
+     "accounts_sleutels.py"),
+    ("Naleving", "De vijftien openstaande opties van 250-boek groep G (controle, logboek en "
+                 "naleving): een dagzegel op het logboek, doorsturen naar een centrale logserver, "
+                 "bewaarplicht, een verklaring van herkomst, een persoonsgegevensregister, toegangs- "
+                 "en wijzigingsrapporten, bestandshistorie, hercontrole op verzoek, een digitale "
+                 "handtekening, een productie verzegelen, het beoordelen van een land, een "
+                 "verzekeringsbewijs, zoeken in het logboek en het bundelen van foutmeldingen "
+                 "(`--naleving`).",
+     "controle_naleving.py"),
+    ("Opleverrapport", "De vijftien opties van 250-boek groep H (rapportage en oplevering): een "
+                       "rapport in eigen huisstijl en in klantstijl, een samenvatting van een pagina, "
+                       "een leveringsnota, een schijflabel, een QR-label, een maand- en jaaroverzicht, "
+                       "een bewijs van upload, een verzendrapport, een fotorapport, het rapport als "
+                       "PDF en spreadsheet, automatisch versturen, een uitzonderingenrapport en een "
+                       "voorblad met samenvatting (`--opleverrapport`).",
+     "opleverrapport.py"),
+    ("Media en preview", "De zeventien opties van 250-boek groep I (media verwerken en preview): "
+                         "proxy's volgens specificatie, tijdcode in het beeld, audio-normalisatie, "
+                         "een contactsheet per clip, een posterframe kiezen, kleurmetagegevens, "
+                         "HDR-scheiding, framerate-controle, resolutiemix, lengtecontrole, geluid "
+                         "koppelen, transcriptietaken, reviewversies, een watermerk op previews, "
+                         "inventarisatie, slimme thumbnails en formaat omzetten (`--media`). De "
+                         "software leest geen videobeeld uit; wat niet kan heet 'onbekend' in plaats "
+                         "van een gok.",
+     "media_preview.py"),
+    ("Werkproces", "De zeventien opties van 250-boek groep J (werkproces, planning en set): "
+                   "draaidagplanning, een setformulier, kaartnummers uitgeven, een statusbord, "
+                   "terugkoppeling naar de set, wachttijd voorspellen, een draaiboek koppelen, "
+                   "verdelen over machines, een takenlijst, een verantwoordelijke per kaart, een "
+                   "defectlogboek, notities, proefdraaien, een inwerkmodus, een productie afsluiten "
+                   "en heropenen met reden, en een sjabloon per klant (`--werkproces`).",
+     "werkproces_planning.py"),
 ]
 
 # (onderdeel, aantal, waarvoor, let op)

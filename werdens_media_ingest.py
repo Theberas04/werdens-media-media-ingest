@@ -1019,6 +1019,35 @@ def main() -> None:
                         help="Doelbestand of doelmap voor --verificatie vergelijk")
     parser.add_argument("--verificatie-algoritme", default="sha256",
                         help="Controlesom voor --verificatie digest (sha256, sha512, crc32, ...)")
+    parser.add_argument("--sleutels", choices=("lijst", "licentie", "noodtoegang"), metavar="WAT",
+                        help="250-boek groep F (accounts, sleutels en beveiliging): de lijst, een "
+                             "machinegebonden licentie, of een noodtoegangssleutel voor een gebruiker")
+    parser.add_argument("--sleutels-machine", metavar="MACHINE", default="",
+                        help="Machinenummer voor --sleutels licentie")
+    parser.add_argument("--sleutels-gebruiker", metavar="NAAM", default="",
+                        help="Gebruikersnaam voor --sleutels noodtoegang")
+    parser.add_argument("--naleving", choices=("lijst", "verzegel"), metavar="WAT",
+                        help="250-boek groep G (controle, logboek en naleving): de lijst, of een "
+                             "productie verzegelen met een digitale handtekening")
+    parser.add_argument("--naleving-productie", metavar="NAAM", default="",
+                        help="Productienaam voor --naleving verzegel")
+    parser.add_argument("--opleverrapport", choices=("lijst", "samenvatting"), metavar="WAT",
+                        help="250-boek groep H (rapportage en oplevering): de lijst, of een "
+                             "samenvatting van een pagina voor een klant wegschrijven")
+    parser.add_argument("--opleverrapport-pad", metavar="BESTAND",
+                        help="Doelbestand voor --opleverrapport samenvatting")
+    parser.add_argument("--opleverrapport-klant", metavar="KLANT", default="",
+                        help="Klantnaam voor --opleverrapport samenvatting")
+    parser.add_argument("--media", choices=("lijst", "inventaris"), metavar="WAT",
+                        help="250-boek groep I (media verwerken en preview): de lijst, of een map "
+                             "doorlopen en de clips op een rij zetten")
+    parser.add_argument("--media-pad", metavar="MAP", help="Map voor --media inventaris")
+    parser.add_argument("--werkproces", choices=("lijst", "planning"), metavar="WAT",
+                        help="250-boek groep J (werkproces, planning en set): de lijst, of een "
+                             "draaidagplanning opbouwen uit een draaiboek")
+    parser.add_argument("--werkproces-bron", metavar="BESTAND", help="Draaiboek voor --werkproces planning")
+    parser.add_argument("--werkproces-datum", metavar="DATUM", default="",
+                        help="Datum voor --werkproces planning")
     parser.add_argument("--kaarten", choices=("lijst", "type"), metavar="WAT",
                         help="250-boek groep A (camera's en kaarten): de lijst, of het kaarttype en de "
                              "camerastructuur bepalen uit een echte kaartmap")
@@ -1497,6 +1526,88 @@ def main() -> None:
         print(json.dumps({"stand": stand, "uren": urenteller(stand),
                           "temperatuur": temperatuur(stand),
                           "advies": advies, "reden": reden}, ensure_ascii=False, indent=2))
+        return 0
+    if args.sleutels:
+        from accounts_sleutels import beschrijf as sleutels_beschrijf
+        from accounts_sleutels import genereer_noodtoegang, licentie_voor_machine
+
+        if args.sleutels == "lijst":
+            print(sleutels_beschrijf())
+            return 0
+        if args.sleutels == "licentie":
+            if not args.sleutels_machine:
+                parser.error("--sleutels licentie heeft --sleutels-machine nodig")
+            print(json.dumps({"licentie": licentie_voor_machine(args.sleutels_machine)},
+                             ensure_ascii=False, indent=2))
+            return 0
+        if not args.sleutels_gebruiker:
+            parser.error("--sleutels noodtoegang heeft --sleutels-gebruiker nodig")
+        try:
+            uit = genereer_noodtoegang(args.sleutels_gebruiker)
+        except Exception as fout:
+            parser.exit(2, f"FOUT: {fout}\n")
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
+        return 0
+    if args.naleving:
+        from controle_naleving import beschrijf as naleving_beschrijf
+        from controle_naleving import verzegel_productie
+
+        if args.naleving == "lijst":
+            print(naleving_beschrijf())
+            return 0
+        if not args.naleving_productie:
+            parser.error("--naleving verzegel heeft --naleving-productie nodig")
+        try:
+            uit = verzegel_productie({"naam": args.naleving_productie})
+        except Exception as fout:
+            parser.exit(2, f"FOUT: {fout}\n")
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
+        return 0
+    if args.opleverrapport:
+        from opleverrapport import beschrijf as oplever_beschrijf
+        from opleverrapport import samenvatting_een_pagina
+
+        if args.opleverrapport == "lijst":
+            print(oplever_beschrijf())
+            return 0
+        if not args.opleverrapport_pad:
+            parser.error("--opleverrapport samenvatting heeft --opleverrapport-pad nodig")
+        try:
+            uit = samenvatting_een_pagina({"klant": args.opleverrapport_klant},
+                                          args.opleverrapport_pad)
+        except Exception as fout:
+            parser.exit(2, f"FOUT: {fout}\n")
+        print(json.dumps({"geschreven": str(uit)}, ensure_ascii=False, indent=2))
+        return 0
+    if args.media:
+        from media_preview import beschrijf as media_beschrijf
+        from media_preview import inventarisatie
+
+        if args.media == "lijst":
+            print(media_beschrijf())
+            return 0
+        if not args.media_pad:
+            parser.error("--media inventaris heeft --media-pad nodig")
+        try:
+            uit = inventarisatie(args.media_pad)
+        except Exception as fout:
+            parser.exit(2, f"FOUT: {fout}\n")
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
+        return 0
+    if args.werkproces:
+        from werkproces_planning import beschrijf as werkproces_beschrijf
+        from werkproces_planning import draaidagplanning
+
+        if args.werkproces == "lijst":
+            print(werkproces_beschrijf())
+            return 0
+        if not args.werkproces_bron:
+            parser.error("--werkproces planning heeft --werkproces-bron nodig")
+        try:
+            uit = draaidagplanning(args.werkproces_bron, args.werkproces_datum or None)
+        except Exception as fout:
+            parser.exit(2, f"FOUT: {fout}\n")
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.kaarten:
         from cameras_kaarten import beschrijf as kaarten_beschrijf
