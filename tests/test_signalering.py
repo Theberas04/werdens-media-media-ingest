@@ -12,6 +12,7 @@ import json
 import socket
 import socketserver
 import threading
+import time
 import unittest
 import urllib.parse
 
@@ -95,6 +96,18 @@ class SocketOpvang:
     @property
     def poort(self) -> int:
         return self.server.server_address[1]
+
+    def wacht_op_ontvangst(self, aantal: int = 1, timeout: float = 2.0) -> None:
+        """Wacht tot de ontvanger de bytes echt gelezen heeft.
+
+        Zonder dit zit er een wedloop in: `stuur_lamp` is klaar zodra de bytes de deur uit zijn,
+        maar de server moet de verbinding nog aannemen en lezen. Verlaat de test de context eerder,
+        dan neemt `shutdown()` de verbinding mee en blijft `ontvangen` leeg — de ene keer wel, de
+        andere keer niet, en dan valt de test om op `0 != 1` precies zoals hier is gebeurd.
+        """
+        einde = time.monotonic() + timeout
+        while time.monotonic() < einde and len(self.server.ontvangen) < aantal:
+            time.sleep(0.01)
 
     def __enter__(self):
         self.draad.start()
@@ -210,6 +223,7 @@ class LampSocketTest(unittest.TestCase):
             uitkomst = signalering.stuur_lamp("rood", adres="127.0.0.1", poort=opvang.poort)
             self.assertTrue(uitkomst["verzonden"])
             self.assertEqual(uitkomst["kleur"], "rood")
+            opvang.wacht_op_ontvangst()
         self.assertEqual(len(opvang.server.ontvangen), 1)
         ontleed = lees_opdracht(opvang.server.ontvangen[0])
         self.assertTrue(ontleed["geldig"])
