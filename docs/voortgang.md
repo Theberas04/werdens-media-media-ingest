@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **89**.
+- Af: **149**.
 - Gedeeltelijk: **4**.
-- Open: **555**.
+- Open: **495**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -89,6 +89,46 @@ software zit staat op af; twijfel telt als open.
 - **AIFF** (500-boek 38) — AIFF: FORM/AIFF en AIFF-C worden herkend
 - **DPX en EXR** (500-boek 39) — DPX en OpenEXR: SDPX/XPDS en de OpenEXR-magic worden gelezen, met het advies de reeks aaneengesloten te houden
 - **TIFF- en JPEG-reeksen** (500-boek 40) — TIFF- en JPEG-reeksen: II*, MM* en FFD8FF worden gelezen, met hetzelfde advies plus de .xmp- en .dop-zijbestanden
+- **Producent** (500-boek 81) — Producent: functietitel in de naslag met de rol die er in het dashboard bij hoort (kijker); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Kijkt het afleverbewijs na en tekent, maar raakt het materiaal niet aan.")
+- **Productieleider** (500-boek 82) — Productieleider: functietitel in de naslag met de rol die er in het dashboard bij hoort (beheerder); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Mag de planning en de kaarten in het systeem zetten; het materiaal alleen laten staan.")
+- **Productieassistent** (500-boek 83) — Productieassistent: functietitel in de naslag met de rol die er in het dashboard bij hoort (operator); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Doet de ingest; mag niets weggooien en geen instellingen veranderen.")
+- **Digital Imaging Technician** (500-boek 84) — Digital Imaging Technician: functietitel in de naslag met de rol die er in het dashboard bij hoort (operator); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Doet de ingest, controleert de kopie en meldt een afwijking meteen.")
+- **Datawranger** (500-boek 85) — Datawranger: functietitel in de naslag met de rol die er in het dashboard bij hoort (operator); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Doet de ingest en de controle; is degene die het afleverbewijs opmaakt.")
+- **Editor** (500-boek 86) — Editor: functietitel in de naslag met de rol die er in het dashboard bij hoort (kijker); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Haalt de gecontroleerde kopie op; hoeft geen rechten op de kaarten.")
+- **Assistent-editor** (500-boek 87) — Assistent-editor: functietitel in de naslag met de rol die er in het dashboard bij hoort (kijker); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Werkt in dezelfde mapstructuur; mag niets hernoemen.")
+- **Kleurist** (500-boek 88) — Kleurist: functietitel in de naslag met de rol die er in het dashboard bij hoort (kijker); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Heeft het oorspronkelijke materiaal nodig, niet de omgezette versie: gebruik de gecontroleerde kopie.")
+- **Geluidsman** (500-boek 89) — Geluidsman: functietitel in de naslag met de rol die er in het dashboard bij hoort (kijker); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Levert losse geluidsbestanden met dezelfde tijdcode als het beeld.")
+- **Mixage** (500-boek 90) — Mixage: functietitel in de naslag met de rol die er in het dashboard bij hoort (kijker); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Heeft de geluidssporen en de tijdcode nodig; laat de beelden er niet voor omzetten.")
+- **Regisseur** (500-boek 91) — Regisseur: functietitel in de naslag met de rol die er in het dashboard bij hoort (kijker); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Kijkt het materiaal na; hoeft niets te kunnen aanpassen.")
+- **Director of Photography** (500-boek 92) — Director of Photography: functietitel in de naslag met de rol die er in het dashboard bij hoort (kijker); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Wil de opname precies zoals hij uit de camera komt, inclusief de metagegevens.")
+- **Camera-assistent** (500-boek 93) — Camera-assistent: functietitel in de naslag met de rol die er in het dashboard bij hoort (operator); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Doet de ingest; krijgt het kaartnummer te zien en meldt een volle kaart.")
+- **Script** (500-boek 94) — Script: functietitel in de naslag met de rol die er in het dashboard bij hoort (kijker); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Controleert of alle opnamen uit het script er zijn; leest, schrijft niet.")
+- **Klant** (500-boek 95) — Klant: functietitel in de naslag met de rol die er in het dashboard bij hoort (kijker); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Krijgt het klantportaal en het afleverbewijs in gewone taal.")
+- **Eindredacteur** (500-boek 96) — Eindredacteur: functietitel in de naslag met de rol die er in het dashboard bij hoort (controleur); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Controleert de kopie en het afleverbewijs en mag een afkeuring vastleggen.")
+- **Omroeptechnicus** (500-boek 97) — Omroeptechnicus: functietitel in de naslag met de rol die er in het dashboard bij hoort (controleur); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Controleert specificaties en tijdcode; mag controle uitvoeren maar niet innemen.")
+- **IT-beheerder** (500-boek 98) — IT-beheerder: functietitel in de naslag met de rol die er in het dashboard bij hoort (beheerder); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Beheert gebruikers en instellingen; neemt zelf geen kaarten in.")
+- **Stagiair** (500-boek 99) — Stagiair: functietitel in de naslag met de rol die er in het dashboard bij hoort (kijker); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Alleen lezen: geen ingest, geen gebruikersbeheer.")
+- **Externe leverancier** (500-boek 100) — Externe leverancier: functietitel in de naslag met de rol die er in het dashboard bij hoort (kijker); te kiezen bij het aanmaken van een gebruiker en later te wijzigen, met de eigen rol op het scherm van de gebruikers en in het logboek ("Mag alleen de eigen map zien; geen toegang tot andere producties.")
+- **CFexpress Type A** (500-boek 101) — CFexpress Type A: kaart met een nominale doorvoer van 800 MB/s in de naslag, met het advies "Erg compact: raak de contacten niet aan en bewaar hem in het hoesje" en de bron https://www.compactflash.org/; `--kaartsoort "CFexpress Type A"` geeft de verwachte leestijd voor de kaart die wordt ingelezen en waarschuwt als er ver onder de specificatie wordt gelezen
+- **CFexpress Type B** (500-boek 102) — CFexpress Type B: kaart met een nominale doorvoer van 1.5 GB/s in de naslag, met het advies "Deze kaart vraagt een lezer op USB 3.2 of sneller" en de bron https://www.compactflash.org/; `--kaartsoort "CFexpress Type B"` geeft de verwachte leestijd voor de kaart die wordt ingelezen en waarschuwt als er ver onder de specificatie wordt gelezen
+- **SD UHS-I** (500-boek 103) — SD UHS-I: kaart met een nominale doorvoer van 104 MB/s in de naslag, met het advies "104 MB/s is de bovengrens van de hele weg: gebruik een UHS-II-lezer en kaart, anders duurt een volle kaart uren." en de bron https://www.sdcard.org/developers/sd-standard-overview/speed-class/; `--kaartsoort "SD UHS-I"` geeft de verwachte leestijd voor de kaart die wordt ingelezen en waarschuwt als er ver onder de specificatie wordt gelezen
+- **SD UHS-II** (500-boek 104) — SD UHS-II: kaart met een nominale doorvoer van 312 MB/s in de naslag, met het advies "Alleen sneller met een UHS-II-lezer: kijk naar de tweede rij contacten." en de bron https://www.sdcard.org/developers/sd-standard-overview/speed-class/; `--kaartsoort "SD UHS-II"` geeft de verwachte leestijd voor de kaart die wordt ingelezen en waarschuwt als er ver onder de specificatie wordt gelezen
+- **SD Express** (500-boek 105) — SD Express: kaart met een nominale doorvoer van 985 MB/s in de naslag, met het advies "Nieuwe generatie: controleer of de lezer SD Express aankan, anders valt hij terug op UHS-I." en de bron https://www.sdcard.org/developers/sd-standard-overview/; `--kaartsoort "SD Express"` geeft de verwachte leestijd voor de kaart die wordt ingelezen en waarschuwt als er ver onder de specificatie wordt gelezen
+- **microSD** (500-boek 106) — microSD: kaart met een nominale doorvoer van 104 MB/s in de naslag, met het advies "Werkt alleen in een adapter" en de bron https://www.sdcard.org/developers/sd-standard-overview/; `--kaartsoort "microSD"` geeft de verwachte leestijd voor de kaart die wordt ingelezen en waarschuwt als er ver onder de specificatie wordt gelezen
+- **CFast 2.0** (500-boek 107) — CFast 2.0: kaart met een nominale doorvoer van 600 MB/s in de naslag, met het advies "SATA doorvoer: prima, maar de kaart wordt niet meer overal geleverd — houd hem apart." en de bron https://www.compactflash.org/; `--kaartsoort "CFast 2.0"` geeft de verwachte leestijd voor de kaart die wordt ingelezen en waarschuwt als er ver onder de specificatie wordt gelezen
+- **XQD** (500-boek 108) — XQD: kaart met een nominale doorvoer van 1.0 GB/s in de naslag, met het advies "Een XQD-lezer leest geen CFexpress Type B en omgekeerd" en de bron https://en.wikipedia.org/wiki/XQD_(memory_card); `--kaartsoort "XQD"` geeft de verwachte leestijd voor de kaart die wordt ingelezen en waarschuwt als er ver onder de specificatie wordt gelezen
+- **SxS** (500-boek 109) — SxS: kaart met een nominale doorvoer van 440 MB/s in de naslag, met het advies "De aanduiding SxS PRO+ gaat tot circa 440 MB/s" en de bron https://en.wikipedia.org/wiki/SxS; `--kaartsoort "SxS"` geeft de verwachte leestijd voor de kaart die wordt ingelezen en waarschuwt als er ver onder de specificatie wordt gelezen
+- **RED MINI-MAG** (500-boek 110) — RED MINI-MAG: kaart met een nominale doorvoer van 300 MB/s in de naslag, met het advies "Eigendom van de camera: gebruik de RED-lezer en bewaar de kaart in de houder." en de bron https://en.wikipedia.org/wiki/RED_Digital_Cinema; `--kaartsoort "RED MINI-MAG"` geeft de verwachte leestijd voor de kaart die wordt ingelezen en waarschuwt als er ver onder de specificatie wordt gelezen
+- **Codex Compact Drive** (500-boek 111) — Codex Compact Drive: kaart met een nominale doorvoer van 1.0 GB/s in de naslag, met het advies "Dezelfde kaart in verschillende camera's: laat de kaart leeg aan de camera-eigenaar terug." en de bron https://en.wikipedia.org/wiki/Codex_Digital; `--kaartsoort "Codex Compact Drive"` geeft de verwachte leestijd voor de kaart die wordt ingelezen en waarschuwt als er ver onder de specificatie wordt gelezen
+- **ARRI Codex** (500-boek 112) — ARRI Codex: kaart met een nominale doorvoer van 1.0 GB/s in de naslag, met het advies "De ARRI-bestandsnamen bevatten de rol en de clip: verander er niets aan, dan blijft de koppeling heel." en de bron https://www.arri.com/; `--kaartsoort "ARRI Codex"` geeft de verwachte leestijd voor de kaart die wordt ingelezen en waarschuwt als er ver onder de specificatie wordt gelezen
+- **Atomos SSD** (500-boek 113) — Atomos SSD: ssd met een nominale doorvoer van 550 MB/s in de naslag, met het advies "Let op de houder: de SSD moet hetzelfde bestandssysteem hebben als de opnemer verwacht." en de bron https://en.wikipedia.org/wiki/Atomos_(company); `--kaartsoort "Atomos SSD"` geeft de verwachte leestijd voor de kaart die wordt ingelezen en waarschuwt als er ver onder de specificatie wordt gelezen
+- **NVMe SSD** (500-boek 114) — NVMe SSD: ssd met een nominale doorvoer van 3.0 GB/s in de naslag, met het advies "Reken op de helft van de piek zolang de schijf warm is" en de bron https://nvmexpress.org/; `--kaartsoort "NVMe SSD"` geeft de verwachte leestijd voor de kaart die wordt ingelezen en waarschuwt als er ver onder de specificatie wordt gelezen
+- **SATA SSD** (500-boek 115) — SATA SSD: ssd met een nominale doorvoer van 550 MB/s in de naslag, met het advies "De 550 MB/s is de bovengrens van de aansluiting" en de bron https://sata-io.org/; `--kaartsoort "SATA SSD"` geeft de verwachte leestijd voor de kaart die wordt ingelezen en waarschuwt als er ver onder de specificatie wordt gelezen
+- **Harddisk** (500-boek 116) — Harddisk: schijf met een nominale doorvoer van 150 MB/s in de naslag, met het advies "Een kaart naar een harde schijf kopiëren is traag: gebruik niet meer dan één bestand tegelijk en geen stromen." en de bron https://sata-io.org/; `--kaartsoort "Harddisk"` geeft de verwachte leestijd voor de kaart die wordt ingelezen en waarschuwt als er ver onder de specificatie wordt gelezen
+- **LTO-9** (500-boek 117) — LTO-9: tape met een nominale doorvoer van 400 MB/s in de naslag, met het advies "Lint is geen werkschijf: archiveer op volgorde en houd de index bij de hand." en de bron https://www.lto.org/; `--kaartsoort "LTO-9"` geeft de verwachte leestijd voor de kaart die wordt ingelezen en waarschuwt als er ver onder de specificatie wordt gelezen
+- **LTO-8** (500-boek 118) — LTO-8: tape met een nominale doorvoer van 360 MB/s in de naslag, met het advies "Een LTO-8-lint is niet in een LTO-7-speler te lezen" en de bron https://www.lto.org/; `--kaartsoort "LTO-8"` geeft de verwachte leestijd voor de kaart die wordt ingelezen en waarschuwt als er ver onder de specificatie wordt gelezen
+- **USB-stick** (500-boek 119) — USB-stick: stick met een nominale doorvoer van 100 MB/s in de naslag, met het advies "Niet voor een productieopname die je maar één keer kunt maken" en de bron https://www.usb.org/; `--kaartsoort "USB-stick"` geeft de verwachte leestijd voor de kaart die wordt ingelezen en waarschuwt als er ver onder de specificatie wordt gelezen
+- **Losse camerakaart met eigen formattering** (500-boek 120) — Losse camerakaart met eigen formattering: geen nominale doorvoer te noemen zonder te gokken, dus meet de software de snelheid zelf en zegt dat in plaats van te rekenen; het advies ("Formattering zegt niets over de bestanden: neem de hele kaart mee en laat de software de snelheid meten in plaats van gokken.") staat er met de bron bij
 - **Maandrapport** (500-boek 186) — maandrapport: `--rapport maand --rapport-map MAP --maand jjjj-mm` telt per maand de opleveringen, bestanden, omvang, kaarten en klanten uit de manifesteren en zet ze in een tabel; naar het scherm of naar een bestand
 - **Jaarrapport** (500-boek 187) — jaarrapport: `--rapport jaar` groepeert per jaar en telt per jaar de opleveringen en de omvang
 - **Klantrapport** (500-boek 188) — klantrapport: `--rapport klant --rapport-waarde "Naam"` laat alleen de opleveringen van die klant zien, met de totalen van die klant; de klantnaam komt sinds deze versie uit het manifest (`--opdrachtgever`), en een manifest zonder klant blijft eerlijk onder "zonder klant" staan
@@ -96,6 +136,26 @@ software zit staat op af; twijfel telt als open.
 - **Kaartrapport** (500-boek 190) — kaartrapport: `--rapport kaart` laat per kaartnummer zien wat erop stond, wanneer het is ingenomen en waar het nu staat (het pad naar de gecontroleerde kopie)
 - **Uploadbewijs** (500-boek 191) — uploadbewijs: `--uploadbewijs WACHTRIJ` bevestigt per afgeronde upload waar de kopie in de cloud staat, hoeveel mediabestanden er zijn en of die kopie nu nog gelijk is aan het manifest; een ontbrekende of gewijzigde kopie wordt met zoveel woorden gemeld in plaats van stil goedgekeurd
 - **Verzendrapport** (500-boek 192) — verzendrapport: `--verzendrapport WACHTRIJ` zet elke upload op een rij met klant, productie, kaart, doelpad, omvang, tijdstip en de uitkomst van de controle, plus de mislukte taken met hun fout en het aantal pogingen
+- **Omroep** (500-boek 241) — Omroep: branche in de naslag met wat er gevraagd wordt (beeldformaat, beeldverhouding en tijdcode volgens de zenderspecificatie; leveringsnota erbij); met `--branche "Omroep"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://www.npo.nl/
+- **Nieuws** (500-boek 242) — Nieuws: branche in de naslag met wat er gevraagd wordt (vandaag geleverd, vaak ruw materiaal); met `--branche "Nieuws"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Omroep
+- **Sport** (500-boek 243) — Sport: branche in de naslag met wat er gevraagd wordt (meerdere camera's, lange opnamen, tijdcode onderling gelijk); met `--branche "Sport"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Sportjournalistiek
+- **Documentaire** (500-boek 244) — Documentaire: branche in de naslag met wat er gevraagd wordt (alles bewaren, ook wat niet gebruikt wordt); met `--branche "Documentaire"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Documentaire
+- **Commercieel** (500-boek 245) — Commercieel: branche in de naslag met wat er gevraagd wordt (hoge resolutie en kleurruimte, weinig speelruimte); met `--branche "Commercieel"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Reclame
+- **Corporate** (500-boek 246) — Corporate: branche in de naslag met wat er gevraagd wordt (overdraagbaar bestand, afspraken over hergebruik); met `--branche "Corporate"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Corporate_film
+- **Bruiloft** (500-boek 247) — Bruiloft: branche in de naslag met wat er gevraagd wordt (nooit een opname kwijtraken, tweede kopie verplicht); met `--branche "Bruiloft"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Bruiloft
+- **Muziekvideo** (500-boek 248) — Muziekvideo: branche in de naslag met wat er gevraagd wordt (kleurruimte en framerate volgens afspraak, projectbestanden erbij); met `--branche "Muziekvideo"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Muziekvideo
+- **Speelfilm** (500-boek 249) — Speelfilm: branche in de naslag met wat er gevraagd wordt (tijdcode gelijk tussen camera's en geluid, vaste naamgeving); met `--branche "Speelfilm"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Speelfilm
+- **Serie** (500-boek 250) — Serie: branche in de naslag met wat er gevraagd wordt (dezelfde mapstructuur per aflevering); met `--branche "Serie"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Televisieserie
+- **Animatie** (500-boek 251) — Animatie: branche in de naslag met wat er gevraagd wordt (beeldreeksen aaneengesloten, geen gaten in de nummering); met `--branche "Animatie"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Animatie
+- **Fashion** (500-boek 252) — Fashion: branche in de naslag met wat er gevraagd wordt (hoge resolutie, korte oplevertijd); met `--branche "Fashion"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Mode
+- **Vastgoed** (500-boek 253) — Vastgoed: branche in de naslag met wat er gevraagd wordt (veel kleine bestanden, vaste mappen per woning); met `--branche "Vastgoed"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Vastgoed
+- **Overheid** (500-boek 254) — Overheid: branche in de naslag met wat er gevraagd wordt (geen openbare cloud, aantoonbare herkomst en bewaring); met `--branche "Overheid"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://www.rijksoverheid.nl/
+- **Onderwijs** (500-boek 255) — Onderwijs: branche in de naslag met wat er gevraagd wordt (geen persoonsgegevens in bestandsnamen, zorgvuldige bewaring); met `--branche "Onderwijs"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://www.autoriteitpersoonsgegevens.nl/
+- **Zorg** (500-boek 256) — Zorg: branche in de naslag met wat er gevraagd wordt (geen persoonsgegevens, geen cloud zonder afspraak); met `--branche "Zorg"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://www.autoriteitpersoonsgegevens.nl/
+- **Sportclub** (500-boek 257) — Sportclub: branche in de naslag met wat er gevraagd wordt (eenvoudige bediening, duidelijke knoppen); met `--branche "Sportclub"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Sportclub
+- **Kerkgenootschap** (500-boek 258) — Kerkgenootschap: branche in de naslag met wat er gevraagd wordt (opname en uitzending tegelijk, vaste tijden); met `--branche "Kerkgenootschap"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Kerkdienst
+- **Evenement** (500-boek 259) — Evenement: branche in de naslag met wat er gevraagd wordt (dezelfde dag veiligstellen, oplevering 's ochtends); met `--branche "Evenement"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Evenement
+- **Livestream** (500-boek 260) — Livestream: branche in de naslag met wat er gevraagd wordt (opname lokaal, tijdcode voor het terugzoeken); met `--branche "Livestream"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Livestream
 - **Meertalig** (500-boek 346) — meertalig: `--taal nl|en|beide` op rapporten, het uploadbewijs en het verzendrapport; bij beide staan Nederlands en Engels naast elkaar ("Datum / Date"), alle teksten staan in taal.py en een test bewaakt dat geen enkele tekst maar in één taal bestaat
 - **Prijslijst per dienst** (500-boek 361) — prijslijst per dienst: innemen, archiveren en uploaden per terabyte, uren op locatie, voorrijkosten en de btw, met een eigen tarievenbestand naast de app
 - **Kostenberekening per draaidag** (500-boek 362) — kostenberekening per draaidag: --kosten --tb 2 --uren 4 --voorrijkosten geeft een indicatie met losse posten, korting, btw en totaal, en kan als CSV naar de boekhouding
@@ -432,46 +492,46 @@ software zit staat op af; twijfel telt als open.
 | 78 | Celtx | open |
 | 79 | StudioBinder | open |
 | 80 | Movie Magic Scheduling | open |
-| 81 | Producent | open |
-| 82 | Productieleider | open |
-| 83 | Productieassistent | open |
-| 84 | Digital Imaging Technician | open |
-| 85 | Datawranger | open |
-| 86 | Editor | open |
-| 87 | Assistent-editor | open |
-| 88 | Kleurist | open |
-| 89 | Geluidsman | open |
-| 90 | Mixage | open |
-| 91 | Regisseur | open |
-| 92 | Director of Photography | open |
-| 93 | Camera-assistent | open |
-| 94 | Script | open |
-| 95 | Klant | open |
-| 96 | Eindredacteur | open |
-| 97 | Omroeptechnicus | open |
-| 98 | IT-beheerder | open |
-| 99 | Stagiair | open |
-| 100 | Externe leverancier | open |
-| 101 | CFexpress Type A | open |
-| 102 | CFexpress Type B | open |
-| 103 | SD UHS-I | open |
-| 104 | SD UHS-II | open |
-| 105 | SD Express | open |
-| 106 | microSD | open |
-| 107 | CFast 2.0 | open |
-| 108 | XQD | open |
-| 109 | SxS | open |
-| 110 | RED MINI-MAG | open |
-| 111 | Codex Compact Drive | open |
-| 112 | ARRI Codex | open |
-| 113 | Atomos SSD | open |
-| 114 | NVMe SSD | open |
-| 115 | SATA SSD | open |
-| 116 | Harddisk | open |
-| 117 | LTO-9 | open |
-| 118 | LTO-8 | open |
-| 119 | USB-stick | open |
-| 120 | Losse camerakaart met eigen formattering | open |
+| 81 | Producent | af |
+| 82 | Productieleider | af |
+| 83 | Productieassistent | af |
+| 84 | Digital Imaging Technician | af |
+| 85 | Datawranger | af |
+| 86 | Editor | af |
+| 87 | Assistent-editor | af |
+| 88 | Kleurist | af |
+| 89 | Geluidsman | af |
+| 90 | Mixage | af |
+| 91 | Regisseur | af |
+| 92 | Director of Photography | af |
+| 93 | Camera-assistent | af |
+| 94 | Script | af |
+| 95 | Klant | af |
+| 96 | Eindredacteur | af |
+| 97 | Omroeptechnicus | af |
+| 98 | IT-beheerder | af |
+| 99 | Stagiair | af |
+| 100 | Externe leverancier | af |
+| 101 | CFexpress Type A | af |
+| 102 | CFexpress Type B | af |
+| 103 | SD UHS-I | af |
+| 104 | SD UHS-II | af |
+| 105 | SD Express | af |
+| 106 | microSD | af |
+| 107 | CFast 2.0 | af |
+| 108 | XQD | af |
+| 109 | SxS | af |
+| 110 | RED MINI-MAG | af |
+| 111 | Codex Compact Drive | af |
+| 112 | ARRI Codex | af |
+| 113 | Atomos SSD | af |
+| 114 | NVMe SSD | af |
+| 115 | SATA SSD | af |
+| 116 | Harddisk | af |
+| 117 | LTO-9 | af |
+| 118 | LTO-8 | af |
+| 119 | USB-stick | af |
+| 120 | Losse camerakaart met eigen formattering | af |
 | 121 | Windows 11 Pro | open |
 | 122 | Windows 10 | open |
 | 123 | Windows Server | open |
@@ -584,26 +644,26 @@ software zit staat op af; twijfel telt als open.
 | 238 | Agenda-koppeling | open |
 | 239 | Feestdagen | open |
 | 240 | Zomertijd | open |
-| 241 | Omroep | open |
-| 242 | Nieuws | open |
-| 243 | Sport | open |
-| 244 | Documentaire | open |
-| 245 | Commercieel | open |
-| 246 | Corporate | open |
-| 247 | Bruiloft | open |
-| 248 | Muziekvideo | open |
-| 249 | Speelfilm | open |
-| 250 | Serie | open |
-| 251 | Animatie | open |
-| 252 | Fashion | open |
-| 253 | Vastgoed | open |
-| 254 | Overheid | open |
-| 255 | Onderwijs | open |
-| 256 | Zorg | open |
-| 257 | Sportclub | open |
-| 258 | Kerkgenootschap | open |
-| 259 | Evenement | open |
-| 260 | Livestream | open |
+| 241 | Omroep | af |
+| 242 | Nieuws | af |
+| 243 | Sport | af |
+| 244 | Documentaire | af |
+| 245 | Commercieel | af |
+| 246 | Corporate | af |
+| 247 | Bruiloft | af |
+| 248 | Muziekvideo | af |
+| 249 | Speelfilm | af |
+| 250 | Serie | af |
+| 251 | Animatie | af |
+| 252 | Fashion | af |
+| 253 | Vastgoed | af |
+| 254 | Overheid | af |
+| 255 | Onderwijs | af |
+| 256 | Zorg | af |
+| 257 | Sportclub | af |
+| 258 | Kerkgenootschap | af |
+| 259 | Evenement | af |
+| 260 | Livestream | af |
 | 268 | Sessietimeout | open |
 | 277 | Noodtoegang | open |
 | 281 | Aanraakscherm | open |
