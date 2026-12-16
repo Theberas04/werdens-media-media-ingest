@@ -1,3 +1,22 @@
+## 0.9.18 — tijd, planning en vensters (500-boek 221-240)
+
+`vensters.py` is nieuw: de twintig opties van groep L, aan te roepen met `--venster`.
+
+* **Vensters** (221-223, 233-234): een uploadvenster, een nachtvenster en een weekendvenster, met
+  een venster dat over middernacht loopt. Daarnaast stille uren en een meldingsstilte, zodat er
+  tijdens het draaien niets afgaat. Te zien met `--venster lijst` en `--venster nu`.
+* **Planning** (224-226, 236-238): de draaidag met een afvinklijst per kaart, de week van maandag
+  tot zondag en de maand met alleen de draaidagen. In- en uitvoer als CSV met puntkomma's, en een
+  echt agenda-bestand (RFC 5545) waarmee de innames in een agenda komen te staan.
+* **Klok** (227-231, 239-240): herinneringen voor taken die blijven liggen, deadlinebewaking,
+  aftellen, een schatting van de duur en van de wachttijd, de Nederlandse feestdagen (Pasen volgens
+  het algoritme van Meeus/Jones/Butcher, Koningsdag die naar de 26e wijkt als de 27e een zondag is)
+  en de zomertijd — die vraag gaat aan `zoneinfo` en wordt niet zelf uitgerekend.
+* **Onderbreken** (232, 235): pauzeren en hervatten zonder verlies, plus een herstartbeleid met een
+  oplopende wachttijd. Dat beleid is gebouwd en getoetst, maar de wachtrij gebruikt het nog niet bij
+  het opnieuw proberen: optie 235 staat daarom op gedeeltelijk.
+* De teller in `docs/voortgang.md` gaat naar **af 272 · gedeeltelijk 19 · open 357**.
+
 ## 0.9.17 — de controles van groep K (500-boek 201-220)
 
 Er komt een nieuw bestand bij: `verificatie.py`, met de twintig controles uit groep K. Ze zijn

@@ -105,6 +105,13 @@ MODULES: list[tuple[str, str, str]] = [
                   "volledige mapvergelijking, teruglezen, steekproef, oude hashlijsten en periodieke "
                   "hercontrole; aan te roepen met `--verificatie` en een eigen controlesom per stuk.",
      "verificatie.py"),
+    ("Tijd en planning", "De twintig opties van groep L (500-boek 221-240): tijdvensters voor de upload "
+                         "(nacht, weekend), de draaidag-, week- en maandplanning met een afvinklijst, "
+                         "herinneringen, deadlinebewaking, aftellen, een schatting van de duur en de "
+                         "wachttijd, pauzeren en hervatten, stilte tijdens het draaien, een herstartbeleid, "
+                         "planning in- en uitvoer met agendakoppeling, de Nederlandse feestdagen en de "
+                         "zomertijd via de tijdzone van de machine; te zien met `--venster`.",
+     "vensters.py"),
 ]
 
 # (onderdeel, aantal, waarvoor, let op)

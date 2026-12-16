@@ -1019,6 +1019,10 @@ def main() -> None:
                         help="Doelbestand of doelmap voor --verificatie vergelijk")
     parser.add_argument("--verificatie-algoritme", default="sha256",
                         help="Controlesom voor --verificatie digest (sha256, sha512, crc32, ...)")
+    parser.add_argument("--venster", choices=("lijst", "nu", "feestdagen", "week", "maand"),
+                        metavar="WAT",
+                        help="Tijdvensters en planning: de vensters, de stand van nu, de "
+                             "feestdagen van dit jaar, of de week/maand uit --planning")
     parser.add_argument("--kosten", action="store_true",
                         help="Reken een prijsindicatie uit voor een draaidag")
     parser.add_argument("--prijslijst", action="store_true", help="Toon de prijslijst en de pakketten")
@@ -1372,6 +1376,40 @@ def main() -> None:
         uit["aantal"] = bestandsaantal_vergelijking(bron, args.verificatie_doel)
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0 if uit["gelijk"] else 1
+    if args.venster:
+        from datetime import datetime as _nu
+
+        from planning import lees_planning
+        from vensters import (STANDAARD_VENSTERS, beschrijf, feestdagen, is_zomertijd,
+                              maandplanning, weekplanning)
+
+        wat = args.venster
+        if wat == "lijst":
+            print(beschrijf())
+            return 0
+        if wat == "nu":
+            nu = _nu.now()
+            uit = {naam: {"open": venster.bevat(nu), "venster": venster.beschrijf()}
+                   for naam, venster in STANDAARD_VENSTERS.items()}
+            uit["zomertijd"] = is_zomertijd(nu)
+            print(json.dumps(uit, ensure_ascii=False, indent=2))
+            return 0
+        if wat == "feestdagen":
+            print(json.dumps(feestdagen(_nu.now().year), ensure_ascii=False, indent=2))
+            return 0
+        if not args.planning:
+            parser.error(f"--venster {wat} heeft --planning BESTAND nodig")
+        try:
+            plan = lees_planning(args.planning)
+        except Exception as exc:
+            parser.exit(2, f"FOUT: {exc}\n")
+        if wat == "week":
+            uit = weekplanning(plan, vanaf=args.datum)
+        else:
+            anker = _nu.fromisoformat(args.datum) if args.datum else _nu.now()
+            uit = maandplanning(plan, jaar=anker.year, maand=anker.month)
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
+        return 0
     if args.herkenning:
         from cameraherkenning import herken
 
