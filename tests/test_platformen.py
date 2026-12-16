@@ -138,23 +138,30 @@ class ControleTests(unittest.TestCase):
         self.assertEqual(regel["uitkomst"], "in orde")
 
     def test_een_onbeschrijfbare_map_geeft_let_op(self):
-        uitslag = controleer(gegevensmap="/proc/kan-niet/werdens")
+        # Draagbaar 'onmogelijk': een map onder een bestand kan op geen enkel systeem ontstaan
+        # (een vast pad als /proc werkt niet op Windows, daar lukt het aanmaken juist wel).
+        with tempfile.TemporaryDirectory() as tmp:
+            blokker = Path(tmp) / "geen-map"
+            blokker.write_text("x", encoding="utf-8")
+            uitslag = controleer(gegevensmap=blokker / "erdoor")
         regel = next(c for c in uitslag["controles"] if c["naam"] == "Gegevensmap")
         self.assertEqual(regel["uitkomst"], "let op")
         self.assertIn("NIET beschrijfbaar", regel["detail"])
 
     def test_de_gegevensvariabele_van_de_omgeving_wordt_gebruikt(self):
-        oud = os.environ.get("WERDENS_MEDIA_DATA_DIR")
-        os.environ["WERDENS_MEDIA_DATA_DIR"] = "/tmp/werdens-controle-test"
-        try:
-            uitslag = controleer()
-            self.assertEqual(uitslag["gegevensmap"], "/tmp/werdens-controle-test")
-            self.assertTrue(uitslag["gegevensmap_ingesteld"])
-        finally:
-            if oud is None:
-                os.environ.pop("WERDENS_MEDIA_DATA_DIR", None)
-            else:
-                os.environ["WERDENS_MEDIA_DATA_DIR"] = oud
+        with tempfile.TemporaryDirectory() as tmp:
+            ingesteld = str(Path(tmp) / "eigen-map")
+            oud = os.environ.get("WERDENS_MEDIA_DATA_DIR")
+            os.environ["WERDENS_MEDIA_DATA_DIR"] = ingesteld
+            try:
+                uitslag = controleer()
+                self.assertEqual(uitslag["gegevensmap"], ingesteld)
+                self.assertTrue(uitslag["gegevensmap_ingesteld"])
+            finally:
+                if oud is None:
+                    os.environ.pop("WERDENS_MEDIA_DATA_DIR", None)
+                else:
+                    os.environ["WERDENS_MEDIA_DATA_DIR"] = oud
 
     def test_de_tekst_is_leesbaar_en_noemt_de_niet_nagegane_regels(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -175,7 +182,10 @@ class HoofdletterTests(unittest.TestCase):
         self.assertIn(uitslag, (True, False))
 
     def test_een_map_die_niet_te_maken_is_geeft_geen_oordeel(self):
-        self.assertIsNone(hoofdlettergevoelig("/proc/nergens/werdens-gevoel"))
+        with tempfile.TemporaryDirectory() as tmp:
+            blokker = Path(tmp) / "geen-map"
+            blokker.write_text("x", encoding="utf-8")
+            self.assertIsNone(hoofdlettergevoelig(blokker / "erdoor"))
 
     def test_de_proef_laat_geen_bestand_achter(self):
         with tempfile.TemporaryDirectory() as tmp:

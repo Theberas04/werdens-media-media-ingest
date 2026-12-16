@@ -168,12 +168,15 @@ class OtioTests(unittest.TestCase):
                 self.assertEqual(len(clip["metadata"]["werdens"]["sha256"]), 64)
 
     def test_de_mediaverwijzing_wijst_naar_een_bestaand_bestand(self):
-        from urllib.parse import unquote, urlparse
+        # url2pathname doet het goed op beide systemen (op Windows is het pad /C:/… anders een
+        # pad dat daar niet bestaat).
+        from urllib.parse import urlparse
+        from urllib.request import url2pathname
 
         map_, manifest = self.proef()
         document = json.loads(otio_document(map_, manifest))
         for clip in document["tracks"]["children"][0]["children"]:
-            pad = Path(unquote(urlparse(clip["media_reference"]["target_url"]).path))
+            pad = Path(url2pathname(urlparse(clip["media_reference"]["target_url"]).path))
             with self.subTest(clip=clip["name"]):
                 self.assertTrue(pad.is_file(), pad)
 
