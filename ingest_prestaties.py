@@ -175,11 +175,20 @@ def procesprioriteit(prioriteit: str = "hoog", *, toepassen: bool = True) -> dic
                          + ", ".join(PRIORITEITEN))
     doel_nice = PRIORITEITEN[prioriteit]
     klasse, niveau = IOPRIO[prioriteit]
-    voor = os.getpriority(os.PRIO_PROCESS, 0)
+    # os.getpriority en os.setpriority bestaan alleen op Linux en macOS. Op Windows
+    # kent een proces geen nice-waarde; daar stelt de taakplanner de prioriteit in.
+    # Dat eerlijk melden is beter dan omvallen.
+    ondersteund = (hasattr(os, "getpriority") and hasattr(os, "setpriority")
+                   and hasattr(os, "PRIO_PROCESS"))
+    voor = os.getpriority(os.PRIO_PROCESS, 0) if ondersteund else None
 
     toegepast = False
     reden = ""
-    if toepassen:
+    if not ondersteund:
+        reden = ("Dit systeem kent geen nice-waarde voor een proces. Op Windows stelt "
+                 "de taakplanner de prioriteit in; de software meldt dat in plaats van "
+                 "te doen alsof het gelukt is.")
+    elif toepassen:
         try:
             os.setpriority(os.PRIO_PROCESS, 0, doel_nice)
             toegepast = True
@@ -189,7 +198,7 @@ def procesprioriteit(prioriteit: str = "hoog", *, toepassen: bool = True) -> dic
         except OSError as fout:
             reden = str(fout)
 
-    na = os.getpriority(os.PRIO_PROCESS, 0)
+    na = os.getpriority(os.PRIO_PROCESS, 0) if ondersteund else None
     return {
         "nummer": 26,
         "prioriteit": prioriteit,

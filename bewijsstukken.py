@@ -554,7 +554,7 @@ def inventarislijst(map_: str | Path, pad: str | Path | None = None, *,
             continue
         bestanden.append({
             "bestand": bestand.name,
-            "pad": str(bestand.relative_to(basis)),
+            "pad": bestand.relative_to(basis).as_posix(),
             "grootte": bestand.stat().st_size,
             "sha256": _sha256_van(bestand),
         })

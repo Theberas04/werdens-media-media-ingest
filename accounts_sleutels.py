@@ -25,6 +25,7 @@ import platform
 import secrets
 import shutil
 import stat
+import subprocess
 from datetime import datetime, time as dt_time, timedelta
 from pathlib import Path
 
@@ -497,15 +498,31 @@ class Sleutelregister:
 # 96: beveiligde gegevensmap
 # --------------------------------------------------------------------------
 
-def beveilig_map(pad: str | Path) -> dict:
+def beveilig_map(pad: str | Path, *, runner=subprocess.run) -> dict:
     """96 — Scherm de gegevensmap af zodat alleen de eigenaar erbij kan.
 
-    De map wordt aangemaakt als dat nodig is en de rechten worden op 700 gezet
-    (alleen de eigenaar mag lezen, schrijven en betreden). De functie meldt
-    daadwerkelijk de rechten op schijf, niet wat gevraagd was.
+    Op Linux en macOS gaat dat met rechten op de map zelf (700: alleen de eigenaar mag
+    lezen, schrijven en betreden). Op Windows bestaan die rechten niet — daar zet
+    ``icacls`` de erfenis uit en geeft alleen de eigen gebruiker toegang. De functie meldt
+    wat er daarna werkelijk staat, niet wat er gevraagd was.
     """
     pad = Path(pad)
     pad.mkdir(parents=True, exist_ok=True)
+    if os.name == "nt":
+        gebruiker = os.environ.get("USERNAME") or os.environ.get("USER") or ""
+        if not gebruiker:
+            return {"pad": str(pad), "modus": "icacls", "beveiligd": False,
+                    "tekst": "De gebruikersnaam is niet te bepalen; de map is niet afgeschermd."}
+        opdracht = ["icacls", str(pad), "/inheritance:r", "/grant:r", f"{gebruiker}:(OI)(CI)F"]
+        uit = runner(opdracht, capture_output=True, text=True)
+        gelukt = getattr(uit, "returncode", 1) == 0
+        dicht = map_is_beveiligd(pad, runner=runner) if gelukt else False
+        return {"pad": str(pad), "modus": "icacls", "beveiligd": bool(gelukt and dicht),
+                "opdracht": opdracht,
+                "tekst": (f"De gegevensmap is afgeschermd voor anderen; alleen {gebruiker} "
+                          "heeft er nog toegang."
+                          if gelukt and dicht else
+                          "De rechten konden niet volledig worden afgeschermd.")}
     os.chmod(pad, 0o700)
     modus = stat.S_IMODE(pad.stat().st_mode)
     return {"pad": str(pad), "modus": oct(modus), "beveiligd": (modus & 0o077) == 0,
@@ -514,11 +531,21 @@ def beveilig_map(pad: str | Path) -> dict:
                       else "De rechten konden niet volledig worden afgeschermd.")}
 
 
-def map_is_beveiligd(pad: str | Path) -> bool:
-    """96 — Is deze map voor anderen afgeschermd?"""
+def map_is_beveiligd(pad: str | Path, *, runner=subprocess.run) -> bool:
+    """96 — Is deze map voor anderen afgeschermd?
+
+    Op Windows wordt dat nagevraagd bij ``icacls``: zolang er nog een groep als
+    Iedereen of Gebruikers bij kan, is de map niet dicht.
+    """
     pad = Path(pad)
     if not pad.is_dir():
         return False
+    if os.name == "nt":
+        uit = runner(["icacls", str(pad)], capture_output=True, text=True)
+        if getattr(uit, "returncode", 1) != 0:
+            return False
+        tekst = (getattr(uit, "stdout", "") or "") + (getattr(uit, "stderr", "") or "")
+        return not any(naam in tekst for naam in ("Everyone", "Iedereen", "BUILTIN\\Users"))
     return (stat.S_IMODE(pad.stat().st_mode) & 0o077) == 0
 
 
