@@ -1,3 +1,37 @@
+## 0.9.22 — kwaliteit, contracten, bewijsstukken, continuïteit en archief
+
+Vijf modules erbij, samen vierenzeventig opties: `kwaliteit.py` (groep U, 401-420),
+`contracten.py` (groep W, 441-460), `bewijsstukken.py` (de openstaande rapport- en bewijsopties van
+groep J, 181-200), `continuiteit.py` (groep X en Z) en `archief.py` (groep V, 422-440). Ze zijn te
+zien met `--kwaliteit`, `--contracten`, `--bewijsstukken`, `--continuiteit` en `--archief`.
+
+* **Kwaliteit** (U). Unit-, integratie-, rook-, acceptatie-, stress- en regressietests, een testset
+  met echte media (grote kaart, kleine bestanden, veel bestanden, lange namen, vreemde tekens, lege
+  en beschadigde bestanden), een langzame kaart nagebootst, een echte snelheidsmeting,
+  terugleescontrole tegen het manifest, en foutinjectie die de software moet opmerken.
+* **Contracten** (W). Afspraken, bewaar- en uitleverplichting, aansprakelijkheid, verzekering,
+  garantie, klachtenprocedure, escalatiepad, responstijden, onderhoudsvenster, wijzigings- en
+  releasebeleid, bewaartermijnen per klant, verwijderbewijs, meldplicht bij een datalek en een
+  jaarlijkse evaluatie. Termijnen en bedragen zijn invoer: de module verzint geen juridische feiten.
+* **Bewijsstukken** (J). Afleverbewijs per draaidag, hash-lijsten als spreadsheet (puntkomma,
+  UTF-8-BOM) en als PDF, leveringsnota, weekrapport, uitzonderingen- en fotorapport, schijflabel,
+  QR-label, inventarislijst, onderhoudsrapport en controlebewijs.
+* **Continuïteit** (X en Z). De overbrugtijd van een noodstroomvoorziening uit gemeten verbruik en
+  accucapaciteit, een back-up van instellingen en logboek die echt wordt weggeschreven en teruggelezen,
+  een hersteltest in een proefmap, en de toekomst: grotere volumes, snellere netwerken, 8K en HDR
+  getoetst tegen echte eisen, plannen voor transcriptie, beeldherkenning en scènedetectie, een
+  koppelvlak dat de echte opdrachten van het programma als contract oplevert, en mobiele en
+  afstandstoegang. Wat nog niet gebouwd is draagt `gebouwd=False` in plaats van een belofte.
+* **Archief** (V). Archiefopdracht naar de cloud (en weigert een opdracht zonder projectnaam),
+  archieflabel, wettelijke bewaarplicht met de datum waarop iets weg mag, einde-project-archivering
+  met een controle vooraf, archiefrapport en -melding, archiefruimte met waarschuwing, en een
+  archiefbeleid dat de termijnen per soort materiaal toetst.
+* **Narekening in plaats van napraten.** Van elke module is nagegaan dat de optienummers precies
+  kloppen, dat `beschrijf()` gevuld is en dat de functies echt werk doen in een proefmap — inclusief
+  de weigeringen: een back-up schrijft nergens anders dan in de opgegeven map en een archiefopdracht
+  zonder projectnaam wordt geweigerd.
+* De teller in `docs/voortgang.md` gaat naar **af 447 · gedeeltelijk 22 · open 179**.
+
 ## 0.9.21 — herstel, bediening, commercie en opleiding (500-boek 322-400)
 
 Vier modules erbij, samen vijfenzestig opties: `herstel.py` (groep Q, 322-340), `bediening.py`

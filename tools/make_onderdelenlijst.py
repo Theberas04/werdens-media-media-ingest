@@ -145,6 +145,40 @@ MODULES: list[tuple[str, str, str]] = [
                   "vragen, foutcode-uitleg, onderhouds-, installatie- en netwerkhandleiding, checklists "
                   "voor draaidagen en storingen, rollen-uitleg, overdrachtsdocument, release notes uit het "
                   "CHANGELOG en een demonstratie (`--opleiding`).", "opleiding.py"),
+    ("Kwaliteit", "De twintig opties van groep U (500-boek 401-420): unit-, integratie-, rook- en "
+                  "acceptatietests, een testset met echte media (grote kaart, kleine bestanden, veel "
+                  "bestanden, lange namen, vreemde tekens, lege en beschadigde bestanden), stresstest, "
+                  "langzame kaart, snelheidsmeting, terugleescontrole, foutinjectie, herstart- en "
+                  "netwerktest, en een regressielijst die bijhoudt wat eerder goed ging (`--kwaliteit`).",
+     "kwaliteit.py"),
+    ("Contracten", "De twintig opties van groep W (500-boek 441-460): leverings-, geheimhoudings- en "
+                   "gebruiksafspraken, eigendom, bewaar- en uitleverplichting, aansprakelijkheid, "
+                   "verzekering, garantie, klachtenprocedure, escalatiepad, contactpersonen, "
+                   "responstijden, onderhoudsvenster, wijzigings- en releasebeleid, bewaartermijnen per "
+                   "klant, verwijderbewijs, meldplicht bij een datalek en een jaarlijkse evaluatie "
+                   "(`--contracten`). Termijnen en bedragen zijn invoer, niet verzonnen.",
+     "contracten.py"),
+    ("Bewijsstukken", "De twaalf rapport- en bewijsopties van groep J (500-boek 181-200): "
+                      "afleverbewijs per draaidag, hash-lijsten als spreadsheet (puntkomma, UTF-8-BOM) "
+                      "en als PDF, leveringsnota, weekrapport, uitzonderingen- en fotorapport, "
+                      "schijflabel, QR-label, inventarislijst, onderhoudsrapport en controlebewijs "
+                      "(`--bewijsstukken`).",
+     "bewijsstukken.py"),
+    ("Continuiteit", "De veertien opties van groep X en Z (500-boek): noodstroom met de overbrugtijd uit "
+                     "gemeten verbruik en accucapaciteit, back-up van instellingen en logboek die echt "
+                     "wordt weggeschreven en teruggelezen, hersteltest in een proefmap, en de toekomst: "
+                     "grotere volumes, snellere netwerken, 8K en HDR getoetst tegen echte eisen, plannen "
+                     "voor transcriptie, beeldherkenning en scenedetectie, een koppelvlak dat de echte "
+                     "opdrachten van het programma als contract oplevert, en mobiele en afstandstoegang "
+                     "met hun beveiligingseisen (`--continuiteit`). Wat nog niet gebouwd is heet "
+                     "gebouwd=False.",
+     "continuiteit.py"),
+    ("Archief", "De acht opties van groep V (500-boek 422-440): archiefopdracht naar de cloud, "
+                "archieflabel, wettelijke bewaarplicht met de datum waarop iets weg mag, "
+                "einde-project-archivering met controle vooraf, archiefrapport en -melding, "
+                "archiefruimte met waarschuwing bij een vol raken, en een archiefbeleid dat de "
+                "termijnen per soort materiaal toetst (`--archief`).",
+     "archief.py"),
 ]
 
 # (onderdeel, aantal, waarvoor, let op)
