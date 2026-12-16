@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **624**.
+- Af: **628**.
 - Gedeeltelijk: **20**.
-- Open: **4**.
+- Open: **0**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -409,6 +409,7 @@ software zit staat op af; twijfel telt als open.
 - **Schijflabel** (500-boek 195) — Schijflabel — `bewijsstukken.schijflabel` zet project, klant, datum en bewaartermijn op een label van vaste breedte.
 - **QR-label op de schijf** (500-boek 196) — QR-label op de schijf — `bewijsstukken.qr_schijflabel` bouwt een QR-blok op dat naar de schijf verwijst.
 - **Inventarislijst** (500-boek 197) — Inventarislijst — `bewijsstukken.inventarislijst` loopt een map door en zet bestanden, groottes en controlesommen op een rij.
+- **Archiefindex** (500-boek 198) — Archiefindex — waar staat welke productie. Gebouwd als `opslag_archief.Archiefindex` (250-boek groep C): een echte index met toevoegen, zoeken, tellen en inhoud. Dezelfde functie dient deze optie en 250-boek 44.
 - **Onderhoudsrapport** (500-boek 199) — Onderhoudsrapport — `bewijsstukken.onderhoudsrapport` zet de onderhoudsbeurt op met de punten en de uitkomst.
 - **Controlebewijs** (500-boek 200) — Controlebewijs — `bewijsstukken.controlebewijs` legt vast wie wat controleerde en wat de uitkomst was.
 - **SHA-256** (500-boek 201) — SHA-256 als controlesom — `--verificatie digest --verificatie-algoritme sha256` rekent hem uit over een echt bestand; de opstarttest toetst de uitkomst tegen de bekende waarde van 'abc' (ba7816bf…). Dit is de standaard die elke ingest al gebruikt.
@@ -468,6 +469,8 @@ software zit staat op af; twijfel telt als open.
 - **Kerkgenootschap** (500-boek 258) — Kerkgenootschap: branche in de naslag met wat er gevraagd wordt (opname en uitzending tegelijk, vaste tijden); met `--branche "Kerkgenootschap"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Kerkdienst
 - **Evenement** (500-boek 259) — Evenement: branche in de naslag met wat er gevraagd wordt (dezelfde dag veiligstellen, oplevering 's ochtends); met `--branche "Evenement"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Evenement
 - **Livestream** (500-boek 260) — Livestream: branche in de naslag met wat er gevraagd wordt (opname lokaal, tijdcode voor het terugzoeken); met `--branche "Livestream"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Livestream
+- **Sessietimeout** (500-boek 268) — Sessietimeout — automatisch afmelden bij inactiviteit. Gebouwd als `accounts_sleutels.Sessiebeheer` met `SESSIE_TIMEOUT_MINUTEN` en `vergrendeld` (250-boek 88, 89 en 94). Dezelfde functie dient deze optie en 250-boek 94.
+- **Noodtoegang** (500-boek 277) — Noodtoegang — binnenkomen als de beheerder uitvalt. Gebouwd als `accounts_sleutels.genereer_noodtoegang` en `toets_noodtoegang`, met een sleutel van vaste lengte en een vervaltijd (250-boek 98).
 - **Aanraakscherm** (500-boek 281) — Aanraakscherm — de eis (capacitief, twee aanraakpunten, geen weerstandsaanraking met handschoenen) staat in de tabel van `hardware.py`, de aansluiting en het aandachtspunt erbij, en `--hardware-controle` telt de invoerapparaten van de machine; het scherm zelf is een aanschaf.
 - **Toetsenbord** (500-boek 282) — Toetsenbord — als invoerapparaat in de tabel met de eis van echte functietoetsen; `--hardware-controle` telt de invoerapparaten.
 - **Muis** (500-boek 283) — Muis — in de tabel met het advies om in een kast een trackball of aanraakpad te nemen.
@@ -499,6 +502,7 @@ software zit staat op af; twijfel telt als open.
 - **Onderhoudslog** (500-boek 312) — Onderhoudslog — `onderhoud.Onderhoudslog` schrijft elke handeling met datum en naam als JSON-regel bij en slaat een half geschreven regel over in plaats van de rest onleesbaar te maken; een ontbrekende regeleinde wordt eerst hersteld, zodat twee records niet aan elkaar plakken.
 - **Onderhoudsherinnering** (500-boek 313) — Onderhoudsherinnering — `onderhoud.onderhoudsherinnering` kijkt naar de laatste regel in het log en rekent uit of het onderhoud weer aan de beurt is.
 - **Reservelezer** (500-boek 314) — Reservelezer — `onderhoud.reservelezer` houdt de kastlijst bij met de vijf reserveonderdelen, waarvan drie noodzakelijk, en noemt wat er ontbreekt.
+- **Reserveschijf** (500-boek 315) — Reserveschijf — een geteste schijf op voorraad. Gebouwd als `opslag_archief.reserveschijf`: kiest de meest recent getestte reserve, meldt versleten of nooit getestte reserves en weigert te adviseren als er geen bruikbare reserve is.
 - **Kabeltest** (500-boek 316) — Kabeltest — `onderhoud.kabeltest` rekent de gemiddelde doorvoer per kabel uit de metingen uit en merkt een kabel aan die meer dan dertig procent onder het gemiddelde blijft.
 - **Stofvrij houden** (500-boek 317) — Stofvrij houden — de eisen staan in `onderhoud.RESERVE_ONDERDELEN` en in de keuringslijst (filters, ventilatoren, overdruk met filter), met de reden erbij.
 - **Reiniging** (500-boek 318) — Reiniging — `onderhoud.stofvrij` houdt de laatste schoonmaakdatum bij en zegt wanneer het weer nodig is (standaard elke zes maanden).
@@ -1092,7 +1096,7 @@ software zit staat op af; twijfel telt als open.
 | 195 | Schijflabel | af |
 | 196 | QR-label op de schijf | af |
 | 197 | Inventarislijst | af |
-| 198 | Archiefindex | open |
+| 198 | Archiefindex | af |
 | 199 | Onderhoudsrapport | af |
 | 200 | Controlebewijs | af |
 | 201 | SHA-256 | af |
@@ -1155,8 +1159,8 @@ software zit staat op af; twijfel telt als open.
 | 258 | Kerkgenootschap | af |
 | 259 | Evenement | af |
 | 260 | Livestream | af |
-| 268 | Sessietimeout | open |
-| 277 | Noodtoegang | open |
+| 268 | Sessietimeout | af |
+| 277 | Noodtoegang | af |
 | 281 | Aanraakscherm | af |
 | 282 | Toetsenbord | af |
 | 283 | Muis | af |
@@ -1191,7 +1195,7 @@ software zit staat op af; twijfel telt als open.
 | 312 | Onderhoudslog | af |
 | 313 | Onderhoudsherinnering | af |
 | 314 | Reservelezer | af |
-| 315 | Reserveschijf | open |
+| 315 | Reserveschijf | af |
 | 316 | Kabeltest | af |
 | 317 | Stofvrij houden | af |
 | 318 | Reiniging | af |

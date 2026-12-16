@@ -279,3 +279,40 @@ class BeschrijfTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReserveschijfTest(unittest.TestCase):
+    """500-boek 315 — een geteste schijf op voorraad."""
+
+    def test_fris_geteste_reserve_wordt_gekozen(self) -> None:
+        uit = opslag_archief.reserveschijf([
+            {"naam": "SSD-1", "reserve": True, "laatste_test": "2026-11-01", "getest_ok": True},
+            {"naam": "SSD-2", "reserve": True, "laatste_test": "2026-06-01", "getest_ok": True},
+        ], nu="2026-12-16")
+        self.assertEqual(uit["gekozen"], "SSD-1")
+
+    def test_te_oude_test_is_geen_reserve(self) -> None:
+        uit = opslag_archief.reserveschijf([
+            {"naam": "SSD-1", "reserve": True, "laatste_test": "2025-01-01", "getest_ok": True},
+        ], nu="2026-12-16", max_leeftijd_dagen=180)
+        self.assertIsNone(uit["gekozen"])
+        self.assertEqual(len(uit["verouderd"]), 1)
+        self.assertIn("grens is 180", uit["verouderd"][0]["reden"])
+
+    def test_niet_als_reserve_geregistreerde_schijf_telt_niet_mee(self) -> None:
+        uit = opslag_archief.reserveschijf([
+            {"naam": "SSD-1", "laatste_test": "2026-12-01", "getest_ok": True},
+        ], nu="2026-12-16")
+        self.assertIsNone(uit["gekozen"])
+        self.assertEqual(uit["reserves"], 0)
+
+    def test_mislukte_test_wordt_gemeld(self) -> None:
+        uit = opslag_archief.reserveschijf([
+            {"naam": "SSD-1", "reserve": True, "laatste_test": "2026-12-01", "getest_ok": False},
+        ], nu="2026-12-16")
+        self.assertIsNone(uit["gekozen"])
+        self.assertIn("niet geslaagd", uit["verouderd"][0]["reden"])
+
+    def test_zonder_schijven_weigert_hij(self) -> None:
+        with self.assertRaises(opslag_archief.OpslagError):
+            opslag_archief.reserveschijf([])

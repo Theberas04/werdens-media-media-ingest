@@ -740,3 +740,58 @@ def beschrijf() -> str:
         regels.append(f"  {naam:<9}{laag['medium']:<24}"
                       f"EUR {laag['kosten_per_tb']:.0f}/TB  ({laag['toegang']})")
     return "\n".join(regels)
+
+
+def reserveschijf(schijven: list[dict], *, nu: "str | date | datetime | None" = None,
+                  max_leeftijd_dagen: int = 180) -> dict:
+    """315 (500-boek) — Een geteste schijf op voorraad, klaar om een kapotte te vervangen.
+
+    Alleen schijven die als reserve staan en waarvan de laatste test niet te oud is, komen
+    in aanmerking. Is er geen bruikbare reserve, dan zegt de functie dat met zoveel woorden
+    in plaats van een schijf aan te wijzen die nooit getest is: een reserve die je niet
+    getest hebt, is geen reserve.
+    """
+    if not schijven:
+        raise OpslagError("Geef minstens één schijf mee om een reserve uit te kiezen.")
+    nu_datum = _als_datum(nu) if nu else date.today()
+    reserves, verouderd, bruikbaar = [], [], []
+    for schijf in schijven:
+        naam = str(schijf.get("naam") or "?")
+        if not schijf.get("reserve"):
+            continue
+        laatste = _als_datum(schijf["laatste_test"]) if schijf.get("laatste_test") else None
+        leeftijd = (nu_datum - laatste).days if laatste else None
+        getest = bool(schijf.get("getest_ok"))
+        regel = {"naam": naam, "laatste_test": laatste.isoformat() if laatste else None,
+                 "leeftijd_dagen": leeftijd, "getest_ok": getest}
+        reserves.append(regel)
+        if laatste is None:
+            verouderd.append({**regel, "reden": "nooit getest"})
+        elif leeftijd is not None and leeftijd > max_leeftijd_dagen:
+            verouderd.append({**regel, "reden": f"test is {leeftijd} dagen oud, grens is "
+                                               f"{max_leeftijd_dagen}"})
+        elif not getest:
+            verouderd.append({**regel, "reden": "de laatste test is niet geslaagd"})
+        else:
+            bruikbaar.append(regel)
+
+    if not reserves:
+        return {"gekozen": None, "bruikbaar": [], "verouderd": [], "reserves": 0,
+                "tekst": "Er staat geen enkele schijf als reserve geregistreerd; zet er één klaar "
+                         "en test hem voordat je hem nodig hebt."}
+    if not bruikbaar:
+        return {"gekozen": None, "bruikbaar": [], "verouderd": verouderd, "reserves": len(reserves),
+                "tekst": f"Alle {len(reserves)} gereserveerde schijf(en) zijn onbruikbaar "
+                         f"({'; '.join(v['reden'] for v in verouderd)}). Test een schijf voordat "
+                         f"je erop vertrouwt."}
+
+    bruikbaar.sort(key=lambda r: (r["leeftijd_dagen"], r["naam"]))
+    gekozen = bruikbaar[0]
+    tekst = (f"Reserve '{gekozen['naam']}' is het meest recent getest "
+             f"({gekozen['leeftijd_dagen']} dagen geleden) en mag een kapotte schijf vervangen.")
+    if verouderd:
+        tekst += (f" Let op: {len(verouderd)} andere reserve(s) zijn niet meer bruikbaar: "
+                  f"{'; '.join(v['naam'] + ' — ' + v['reden'] for v in verouderd)}.")
+    return {"gekozen": gekozen["naam"], "bruikbaar": bruikbaar, "verouderd": verouderd,
+            "reserves": len(reserves), "tekst": tekst}
+
