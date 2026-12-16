@@ -1,8 +1,10 @@
 """Tests voor groep F (250-boek 87-103): accounts, sleutels en beveiliging."""
 from __future__ import annotations
 
+import os
 import tempfile
 import unittest
+import unittest.mock as mock
 from datetime import datetime
 from pathlib import Path
 
@@ -165,8 +167,37 @@ class BeveiligdeMapTest(unittest.TestCase):
         doel = Path(tempfile.mkdtemp()) / "gegevens"
         uit = sleutels.beveilig_map(doel)
         self.assertTrue(uit["beveiligd"])
-        self.assertTrue(uit["modus"].endswith("700"))
+        if os.name == "nt":
+            # Op Windows bestaan de POSIX-rechten (700) niet; daar zet icacls de erfenis uit
+            # en geeft alleen de eigen gebruiker toegang. De functie meldt dat ook als modus,
+            # in plaats van een cijfer dat daar niets betekent.
+            self.assertEqual(uit["modus"], "icacls")
+            self.assertEqual(uit["opdracht"][0], "icacls")
+        else:
+            self.assertTrue(uit["modus"].endswith("700"))
         self.assertTrue(sleutels.map_is_beveiligd(doel))
+
+    def test_de_icacls_opdracht_is_wat_hij_hoort_te_zijn(self) -> None:
+        """De opdracht die op Windows de rechten zet, is los te controleren."""
+        opdracht = sleutels._icacls_opdracht(Path("D:/materiaal/gegevens"), "onderzoeker")
+        self.assertEqual(opdracht[0], "icacls")
+        self.assertIn("/inheritance:r", opdracht)
+        self.assertIn("/grant:r", opdracht)
+        self.assertIn("onderzoeker:(OI)(CI)F", opdracht)
+        self.assertTrue(opdracht[1].endswith("gegevens"))
+
+    def test_iedereen_in_de_rechten_betekent_niet_dicht(self) -> None:
+        """Een groep die er nog bij kan betekent: niet afgeschermd. Dit mag nooit stil goed
+        heten — het is precies de fout die deze optie moet voorkomen."""
+        self.assertTrue(sleutels._rechten_zijn_dicht(
+            "gegevens HERMES\\onderzoeker:(OI)(CI)(F)"))
+        self.assertFalse(sleutels._rechten_zijn_dicht(
+            "gegevens Iedereen:(OI)(CI)(F)"))
+        self.assertFalse(sleutels._rechten_zijn_dicht(
+            "gegevens BUILTIN\\Users:(OI)(CI)(R)"))
+        # Administrators bevat de reeks 'Users' niet en is dus geen valse treffer.
+        self.assertTrue(sleutels._rechten_zijn_dicht(
+            "gegevens BUILTIN\\Administrators:(OI)(CI)(F)"))
 
 
 class AccountbackupTest(unittest.TestCase):
