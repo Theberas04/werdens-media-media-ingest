@@ -1,3 +1,24 @@
+## 0.9.14 — het instellingenscherm weer open
+
+0.9.13 ging de deur uit met een fout die de pijplijn niet zag: het instellingenscherm opende niet
+meer (`KeyError: 'notify_on_ready'` — de nieuwe schakelaar stond wel in de lijst van het scherm maar
+niet in de variabelen). De schermafdrukstap viel daardoor om, maar die staat op `continue-on-error`,
+dus de keten bleef groen en de release ging door. Terecht dat dat opviel.
+
+Wat er nu anders is:
+
+* de schakelaar bestaat, dus het scherm opent weer;
+* de **opstarttest opent elk scherm van de beheerder** en laat de pijplijn vallen als er één niet
+  meer opbouwt — dat had deze fout meteen gevangen;
+* een **contracttest op de broncode** toetst dat elke sleutel die het instellingenscherm opvraagt
+  bestaat, dat elke bewaarde sleutel een echte instelling is en dat er geen venstervariabelen
+  zonder instelling zijn (op de host is er geen tkinter, dus dit is de enige plek waar dat te
+  toetsen is);
+* de schermafdrukronde telt aan het eind hoeveel schermen er echt gemaakt zijn en waarschuwt als
+  dat er minder zijn dan verwacht;
+* het instellingenscherm wordt nu met proefgegevens vastgelegd (kanalen, server, ontvanger,
+  kanaalkeuze per gebeurtenis), plus een tweede beeld onderaan het scherm bij de kanalen.
+
 ## 0.9.13 — het netwerk en de meldingen
 
 Twee groepen uit het 500-boek erbij: **H (netwerk en verbindingen, 141–160)** en

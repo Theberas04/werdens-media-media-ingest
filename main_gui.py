@@ -131,6 +131,15 @@ def run_selftest(report_path: str | Path) -> int:
         report["admin_views"] = [view for view, _ in dashboard.views]
         report["admin_navigation_buttons"] = len(dashboard.nav_buttons)
 
+        # Elk scherm van de beheerder wordt echt opgebouwd. Zonder deze ronde valt een scherm dat
+        # niet meer opent pas op in de schermafdrukstap, en die mag niet het uitbrengen stoppen.
+        app.root.update_idletasks()
+        report["views_rendered"] = []
+        for view_id in [view for view, _ in dashboard.views]:
+            dashboard.show_view(view_id)
+            app.root.update_idletasks()
+            report["views_rendered"].append(view_id)
+
         app.toon_dashboard(app.store.authenticate(operator["id"], "Operator-Wachtwoord-1"))
         report["operator_views"] = [view for view, _ in app.dashboard.views]
 
@@ -300,6 +309,8 @@ def run_screenshots(out_dir: str | Path) -> int:
         canvas.yview_moveto(1.0)
         canvas.update_idletasks()
 
+    gemaakt: list[str] = []
+
     def capture(naam: str, scroll_bottom: bool = False, lees_verder: bool = False,
                 scroll_fractie: float | None = None) -> str:
         if scroll_fractie is not None and app.dashboard is not None:
@@ -326,6 +337,7 @@ def run_screenshots(out_dir: str | Path) -> int:
         pad = doel / f"dashboard-{naam}.png"
         beeld.save(pad)
         print(f"SCREENSHOT {pad} {breedte}x{hoogte} {pad.stat().st_size} bytes", flush=True)
+        gemaakt.append(naam)
         return str(pad)
 
     app.start()
@@ -392,8 +404,20 @@ def run_screenshots(out_dir: str | Path) -> int:
 
     dashboard.show_view("users")
     capture("gebruikers")
+    # Proefgegevens in de meldingsvelden, zodat de schermafdruk het kanaalwerk laat zien in
+    # plaats van lege velden. Het wachtwoordveld blijft leeg: een voorbeeldwachtwoord in een
+    # schermafdruk is een slecht idee.
+    dashboard.instelling_vars["notify_method"].set("rss")
+    dashboard.instelling_vars["notify_rss_pad"].set(str(doel / "meldingen.xml"))
+    dashboard.instelling_vars["notify_smtp_server"].set("smtp.voorbeeld.nl")
+    dashboard.instelling_vars["notify_smtp_from"].set("innames@voorbeeld.nl")
+    dashboard.instelling_vars["notify_smtp_to"].set("productie@voorbeeld.nl")
+    dashboard.instelling_vars["notify_telegram_chat"].set("123456789")
+    dashboard.instelling_vars["notify_kanalen"].set('{"gereed": "geluid", "fout": "sms"}')
+    dashboard.instelling_checks["notify_on_ready"].set(True)
     dashboard.show_view("settings")
     capture("instellingen")
+    capture("instellingen-kanalen", scroll_bottom=True)
     dashboard.show_view("audit")
     capture("logboek")
 
@@ -478,6 +502,12 @@ def run_screenshots(out_dir: str | Path) -> int:
     app.queue.save()
     root.destroy()
     shutil.rmtree(data, ignore_errors=True)
+    # Een eerlijke telling: zonder deze regel ziet een halve ronde er in het logboek hetzelfde uit
+    # als een hele, en de schermafdrukstap in de pijplijn mag het uitbrengen niet stoppen.
+    print(f"SCREENSHOTS {len(gemaakt)} schermen: {', '.join(gemaakt)}", flush=True)
+    if len(gemaakt) < 16:
+        print(f"LET OP: er zijn minder schermen vastgelegd dan verwacht ({len(gemaakt)} van 16+)",
+              flush=True)
     return 0
 
 
