@@ -2,9 +2,9 @@ import ast
 import unittest
 from pathlib import Path
 
-import dashboard_ui
-from accounts import allowed_views
-from dashboard_ui import VIEWS, MediaIngestDashboard
+from applicatie import dashboard_ui
+from applicatie.accounts import allowed_views
+from applicatie.dashboard_ui import VIEWS, MediaIngestDashboard
 
 
 def _venstergebruik_in_lambda(bron: str, methode: str) -> list[str]:
@@ -37,7 +37,7 @@ def _venstergebruik_in_lambda(bron: str, methode: str) -> list[str]:
 class DashboardContractTests(unittest.TestCase):
     def test_werktaken_lezen_geen_venster_in_de_werkdraad(self):
         """Een lamdba loopt in een werkdraad; tkinter mag daar niet aangeraakt worden."""
-        bron = (Path(__file__).resolve().parents[1] / "dashboard_ui.py").read_text(encoding="utf-8")
+        bron = (Path(__file__).resolve().parents[1] / "applicatie/dashboard_ui.py").read_text(encoding="utf-8")
         for methode in ("_start_ingest", "_start_ruimteprognose", "_queue_after_ingest"):
             self.assertEqual(_venstergebruik_in_lambda(bron, methode), [], methode)
 
@@ -113,7 +113,7 @@ class InstellingenContractTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.bron = (Path(__file__).resolve().parents[1] / "dashboard_ui.py").read_text(
+        cls.bron = (Path(__file__).resolve().parents[1] / "applicatie/dashboard_ui.py").read_text(
             encoding="utf-8")
         cls.boom = ast.parse(cls.bron)
 
@@ -132,8 +132,7 @@ class InstellingenContractTests(unittest.TestCase):
                          "een checkbox in de lijst heeft geen BooleanVar")
 
     def test_elke_bewaarde_instelling_bestaat_echt(self):
-        import app_settings
-
+        from applicatie import app_settings
         bewaard = _gevraagde_sleutels(self.boom, "_bewaar_instellingen", "instelling_vars")
         bewaard |= _gevraagde_sleutels(self.boom, "_bewaar_instellingen", "instelling_checks")
         onbekend = sorted(bewaard - set(app_settings.DEFAULTS) - SCHERM_EIGEN_NAMEN)
@@ -141,8 +140,7 @@ class InstellingenContractTests(unittest.TestCase):
                          f"deze instellingen worden bewaard maar bestaan niet: {onbekend}")
 
     def test_de_gedefinieerde_variabelen_staan_ook_in_de_instellingen(self):
-        import app_settings
-
+        from applicatie import app_settings
         gedefinieerd = _sleutels_van_dictletterlijke(self.boom, "instelling_vars")
         gedefinieerd |= _sleutels_van_dictletterlijke(self.boom, "instelling_checks")
         onbekend = sorted(gedefinieerd - set(app_settings.DEFAULTS) - SCHERM_EIGEN_NAMEN)

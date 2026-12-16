@@ -8,9 +8,7 @@ import wave
 from datetime import datetime
 from pathlib import Path
 
-import kiosk_behuizing as kb
-
-
+from werkspoor import kiosk_behuizing as kb
 class KioskTest(unittest.TestCase):
     def test_kioskmodus_zonder_uitgang_met_een_uitweg(self) -> None:
         uit = kb.kioskmodus(uitweg_code="1234")

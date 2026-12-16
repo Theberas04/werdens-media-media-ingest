@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from app_settings import SettingsStore
-from notifications import Melder, machine_naam
+from applicatie.app_settings import SettingsStore
+from applicatie.notifications import Melder, machine_naam
 
 
 class FakeAntwoord:

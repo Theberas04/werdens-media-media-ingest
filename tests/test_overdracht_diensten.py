@@ -17,9 +17,7 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-import overdracht_diensten as overdracht
-
-
+from doorgifte import overdracht_diensten as overdracht
 # --------------------------------------------------------------------------
 # een minimale FTP-server met socket, net genoeg voor ftplib
 # --------------------------------------------------------------------------

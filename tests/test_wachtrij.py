@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from onedrive import UploadError, UploadQueue
+from doorgifte.onedrive import UploadError, UploadQueue
 
 MANIFEST = "WERDENS_MEDIA_SHA256.json"
 

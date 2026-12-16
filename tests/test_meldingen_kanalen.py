@@ -14,8 +14,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import notifications
-from notifications import Inactiviteitswacht, Melder, gebeurtenis, kanaal, kanaalkeuze
+from applicatie import notifications
+from applicatie.notifications import Inactiviteitswacht, Melder, gebeurtenis, kanaal, kanaalkeuze
 
 
 def melder_met(**instellingen) -> Melder:

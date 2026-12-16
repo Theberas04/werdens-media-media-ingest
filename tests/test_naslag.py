@@ -9,8 +9,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from accounts import AccountsStore
-from naslag import (
+from applicatie.accounts import AccountsStore
+from naslag.naslag import (
     BRANCHES,
     DRAGERS,
     ROLLEN,

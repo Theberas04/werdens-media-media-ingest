@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from cameraherkenning import (ALTIJD_MEENEMEN, STRUCTUREN, VEILIG_ADVIES, herken,
+from inname.cameraherkenning import (ALTIJD_MEENEMEN, STRUCTUREN, VEILIG_ADVIES, herken,
                               waarschuw_voor_filter)
 
 WORTEL = Path(__file__).resolve().parent.parent

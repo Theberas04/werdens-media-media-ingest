@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from klantportaal import lees_manifest, portaal_html, schrijf_portaal
+from klant.klantportaal import lees_manifest, portaal_html, schrijf_portaal
 from werdens_media_ingest import ingest_card, verify_manifest
 
 WORTEL = Path(__file__).resolve().parent.parent

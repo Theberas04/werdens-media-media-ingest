@@ -12,9 +12,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import bewijsstukken
-
-
+from klant import bewijsstukken
 def geldige_pdf(pad: str | Path) -> bytes:
     data = Path(pad).read_bytes()
     assert data.startswith(b"%PDF-1.4"), "geen geldige PDF-kop"

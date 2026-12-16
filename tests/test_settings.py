@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from app_settings import DEFAULTS, SettingsStore
+from applicatie.app_settings import DEFAULTS, SettingsStore
 
 
 class SettingsTests(unittest.TestCase):

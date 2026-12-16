@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from onedrive import (
+from doorgifte.onedrive import (
     STATUS_MISLUKT,
     STATUS_VOLTOOID,
     STATUS_WACHTEND,

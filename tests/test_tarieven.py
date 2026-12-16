@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tarieven import (OMSCHRIJVINGEN, PAKKETTEN, TARIEVEN, bereken_kosten, kosten_csv, laad_tarieven,
+from klant.tarieven import (OMSCHRIJVINGEN, PAKKETTEN, TARIEVEN, bereken_kosten, kosten_csv, laad_tarieven,
                       prijslijst_regels)
 
 WORTEL = Path(__file__).resolve().parent.parent

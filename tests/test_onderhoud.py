@@ -6,8 +6,8 @@ import unittest
 from datetime import date, datetime
 from pathlib import Path
 
-import onderhoud
-from onderhoud import Onderhoudslog
+from werkspoor import onderhoud
+from werkspoor.onderhoud import Onderhoudslog
 
 
 class TellenTest(unittest.TestCase):

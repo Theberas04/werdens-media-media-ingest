@@ -8,9 +8,7 @@ import zipfile
 from datetime import date
 from pathlib import Path
 
-import vijftig_media
-
-
+from werkspoor import vijftig_media
 class ProxykeuzeTest(unittest.TestCase):
     def test_bekende_productie_krijgt_de_vaste_codec(self) -> None:
         uit = vijftig_media.proxykeuze("Omroep Noord")

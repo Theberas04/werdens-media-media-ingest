@@ -8,10 +8,8 @@ import unittest.mock as mock
 from datetime import datetime
 from pathlib import Path
 
-import accounts
-import accounts_sleutels as sleutels
-
-
+from applicatie import accounts
+from applicatie import accounts_sleutels as sleutels
 class SleutelhangerTest(unittest.TestCase):
     def setUp(self) -> None:
         self.map = Path(tempfile.mkdtemp())

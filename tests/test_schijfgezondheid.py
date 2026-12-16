@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import drive_health
+from opslag import drive_health
 import werdens_media_ingest as ingest
 
 

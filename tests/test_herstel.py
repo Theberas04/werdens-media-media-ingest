@@ -7,9 +7,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
-import herstel
-
-
+from opslag import herstel
 class TussenstandTest(unittest.TestCase):
     def setUp(self) -> None:
         self.map = Path(tempfile.mkdtemp())

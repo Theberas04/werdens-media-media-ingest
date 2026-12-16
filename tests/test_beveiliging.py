@@ -7,7 +7,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from accounts import (WACHTWOORD_HERGEBRUIK, AccountsStore, check_password,
+from applicatie.accounts import (WACHTWOORD_HERGEBRUIK, AccountsStore, check_password,
                       hash_password, wachtwoord_verlopen)
 
 WACHTWOORD = "Korrekt-Paard-1"

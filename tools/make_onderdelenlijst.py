@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from simple_pdf import PdfDocument  # noqa: E402
+from naslag.simple_pdf import PdfDocument  # noqa: E402
 
 DOCS = ROOT / "docs"
 
@@ -26,46 +26,46 @@ MODULES: list[tuple[str, str, str]] = [
                    "uiteindelijke volgorde, parallelle stromen, buffergrootte en direct schrijven.",
      "werdens_media_ingest.py"),
     ("Dashboard", "De schermen met rollen en rechten, de knoppen, de voortgangsbalk en de tellers "
-                  "tijdens het kopiëren.", "dashboard_ui.py"),
+                  "tijdens het kopiëren.", "applicatie/dashboard_ui.py"),
     ("Aanmelden", "Inloggen, de eerste installatie en het starten van het dashboard na aanmelding.",
-     "login_ui.py, main_gui.py"),
+     "applicatie/login_ui.py, main_gui.py"),
     ("Accounts", "Gebruikers, rollen en rechten, wachtwoordbeleid, blokkade na vijf pogingen en het "
-                 "verzegelde logboek.", "accounts.py"),
+                 "verzegelde logboek.", "applicatie/accounts.py"),
     ("Instellingen", "Alles wat per machine instelbaar is, met een grens per veld zodat een typefout "
-                     "geen rare waarde oplevert.", "app_settings.py"),
+                     "geen rare waarde oplevert.", "applicatie/app_settings.py"),
     ("Uploadwachtrij", "Gecontroleerde kopieën klaarzetten voor OneDrive, opnieuw proberen, sorteren "
-                       "op leeftijd en het padsjabloon per klant, productie en datum.", "onedrive.py"),
+                       "op leeftijd en het padsjabloon per klant, productie en datum.", "doorgifte/onedrive.py"),
     ("Afleverbewijs", "PDF per draaidag met kaart, productie, bestemmingen, controlelijst en een "
-                      "veld voor de handtekening.", "delivery_report.py"),
+                      "veld voor de handtekening.", "klant/delivery_report.py"),
     ("Hashlijst", "CSV per draaidag met alle SHA-256-waarden, puntkomma en UTF-8 met BOM zodat Excel "
-                  "hem direct goed opent.", "delivery_report.py"),
+                  "hem direct goed opent.", "klant/delivery_report.py"),
     ("Schijfgezondheid", "Gezondheid, slijtage, draaiuren en temperatuur van de bestemmingsschijven, "
                          "met een vervangingsadvies en een eerlijk 'onbekend' als het systeem het "
-                         "niet kan zeggen.", "drive_health.py"),
-    ("Geschiedenis", "Wat er per draaidag is ingenomen en het weekoverzicht daarvan.", "history.py"),
+                         "niet kan zeggen.", "opslag/drive_health.py"),
+    ("Geschiedenis", "Wat er per draaidag is ingenomen en het weekoverzicht daarvan.", "applicatie/history.py"),
     ("Klantportaal", "Eén zelfstandige pagina per oplevering voor de opdrachtgever: bestanden met "
                      "grootte en controlewaarde, de uitkomst van de controle, uitleg om zelf na te "
                      "rekenen en een akkoordblok; zonder internet, javascript of externe bestanden.",
-     "klantportaal.py"),
+     "klant/klantportaal.py"),
     ("Kaartherkenning", "Herkent per merk en formaat de kaartstructuur (Sony, ARRI, RED, "
                         "Blackmagic, Canon, Panasonic, Nikon, Fujifilm, Leica, DJI, GoPro, "
                         "Insta360, Atomos, Sound Devices) en zegt wat er mee moet en wat niet weg "
                         "mag; onbekende structuren krijgen het veilige advies en elke regel heeft "
-                        "een bron.", "cameraherkenning.py"),
+                        "een bron.", "inname/cameraherkenning.py"),
     ("Talen", "Elke tekst voor de klant in het Nederlands, in het Engels of in beide talen naast "
               "elkaar; één plaats voor alle teksten, met een test die ontbrekende vertalingen "
-              "opspoort.", "taal.py"),
+              "opspoort.", "applicatie/taal.py"),
     ("Facturatie", "Klantoverzicht per maand, een CSV om klaar te zetten voor de administratie en "
                    "een boekhoudbestand met één regel per post, inclusief btw en betaaltermijn.",
-     "rapportage.py"),
+     "klant/rapportage.py"),
     ("Rapporten", "Maand-, jaar-, klant-, productie- en kaartrapporten uit de manifesteren, met "
                   "totalen, periode en het pad naar elke gecontroleerde kopie; plus het uploadbewijs "
                   "en het verzendrapport uit de uploadwachtrij, met de uitkomst van de controle op de "
-                  "cloudkopie.", "rapportage.py"),
+                  "cloudkopie.", "klant/rapportage.py"),
     ("Planning", "De draaiplanning inlezen (CSV of een agenda-bestand), kaarten per dag tonen en "
-                 "kaart-ID en productie voorstellen.", "planning.py"),
+                 "kaart-ID en productie voorstellen.", "klant/planning.py"),
     ("Tarieven", "Prijslijst per dienst, vaste pakketten, kostenberekening per draaidag en een CSV "
-                 "voor de boekhouding.", "tarieven.py"),
+                 "voor de boekhouding.", "klant/tarieven.py"),
     ("Meldingen en kanalen", "Veertien kanalen (sms via CheapConnect, e-mail via SMTP, Slack, "
                              "Teams, Telegram, Signal, WhatsApp, een bureaubladmelding, een "
                              "geluidssignaal, een statuslampje, een webhook, een RSS-feed, een "
@@ -73,97 +73,97 @@ MODULES: list[tuple[str, str, str]] = [
                              "weeksamenvatting, bij een fout, bij gereed, bij een volle schijf en "
                              "bij stilstand), met per gebeurtenis een eigen kanaal; een kanaal dat "
                              "een sleutel of apparatuur vraagt zegt wat er mist in plaats van te "
-                             "doen alsof er iets verstuurd is.", "notifications.py"),
+                             "doen alsof er iets verstuurd is.", "applicatie/notifications.py"),
     ("Netwerk en verbindingen", "Twintig doorvoersoorten en protocollen met de nominale én de "
                                 "praktijkdoorvoer en de versleuteling; rekent de overdrachtstijd "
                                 "uit, leest de netwerkkaarten van de machine waarop je draait en "
                                 "meet met een proefbestand wat er werkelijk naar een bestemming "
                                 "gaat (onder een derde van de verwachting heet dat 'let op').",
-     "netwerk.py"),
+     "doorgifte/netwerk.py"),
     ("Formaten", "Leest de kop van de bestanden op een kaart en zegt welk beeld- of geluidsformaat "
                  "er werkelijk staat (MXF, DPX, OpenEXR, ProRes, DNxHR, RAW-varianten), met de "
-                 "fourcc van het beeldspoor als bewijs in plaats van de extensie.", "formaten.py"),
+                 "fourcc van het beeldspoor als bewijs in plaats van de extensie.", "formaten/formaten.py"),
     ("Naslag", "De dragers, functietitels en branches met een bron per regel, plus de verwachte "
                "leestijd per drager; een onbekende functietitel wordt geweigerd met een voorstel.",
-     "naslag.py"),
+     "naslag/naslag.py"),
     ("Cloud en opslag", "Twintig cloud- en opslagdiensten met per dienst de verbinding, de mapnaam "
                         "en het advies; controleert of een bestemming echt synchroniseert en zet "
                         "bestanden zelf in een S3-compatibele opslag (AWS Signature v4, zonder extra "
-                        "pakketten).", "cloud.py"),
+                        "pakketten).", "doorgifte/cloud.py"),
     ("Platformen", "De compatibiliteitsmatrix van twintig besturingssystemen en platforms met de "
                    "eisen per platform, plus een zelfcontrole die de machine waarop je draait toetst "
                    "(pythonversie, scherm, gegevensmap, hoofdlettergevoeligheid, ruimte) en eerlijk "
-                   "meldt wat niet te controleren viel.", "platformen.py"),
+                   "meldt wat niet te controleren viel.", "naslag/platformen.py"),
     ("Postproductie", "Twintig programma's waar het materiaal naartoe gaat, met per programma de "
                       "mapstructuur die het verwacht en het overdrachtsbestand (OpenTimelineIO, "
                       "Avid Log Exchange, of een inventaris); zet de overdracht klaar vanuit het "
                       "manifest, met een LEESMIJ waarin ook staat wat er bewust niet in zit.",
-     "postproductie.py"),
+     "naslag/postproductie.py"),
     ("Controles", "De twintig controles van groep K (500-boek 201-220): vijf controlesommen "
                   "(SHA-256, SHA-512, BLAKE3, XXH3, CRC32), grootte, tijdcode, aantal, bitvergelijk, "
                   "leesfouten, bestandstype, notities, gaten in de nummering, dubbele hashes, "
                   "volledige mapvergelijking, teruglezen, steekproef, oude hashlijsten en periodieke "
                   "hercontrole; aan te roepen met `--verificatie` en een eigen controlesom per stuk.",
-     "verificatie.py"),
+     "inname/verificatie.py"),
     ("Tijd en planning", "De twintig opties van groep L (500-boek 221-240): tijdvensters voor de upload "
                          "(nacht, weekend), de draaidag-, week- en maandplanning met een afvinklijst, "
                          "herinneringen, deadlinebewaking, aftellen, een schatting van de duur en de "
                          "wachttijd, pauzeren en hervatten, stilte tijdens het draaien, een herstartbeleid, "
                          "planning in- en uitvoer met agendakoppeling, de Nederlandse feestdagen en de "
                          "zomertijd via de tijdzone van de machine; te zien met `--venster`.",
-     "vensters.py"),
+     "applicatie/vensters.py"),
     ("Hardware", "De twintig uitbreidingen van groep O (500-boek 281-300): aanraakscherm, toetsenbord, "
                  "muis, barcode-scanner, labelprinter, statuslamp, noodaccu, temperatuursensor, kastventilator, "
                  "montagebeugel, kabelgoot, usb-hub, tweede kaartlezer, dockingstation, tweede monitor, "
                  "monitorstaander, kastslot, rfid-lezer, toetsenbordverlichting en noodstop — met per stuk de "
                  "aansluiting, het aandachtspunt en de bron, plus een echte controle van wat er op de machine "
-                 "hangt (`--hardware`, `--hardware-controle`).", "hardware.py"),
+                 "hangt (`--hardware`, `--hardware-controle`).", "werkspoor/hardware.py"),
     ("Onderhoud", "De negentien opties van groep P (500-boek 301-320): SMART-controle, temperatuurmeting, "
                   "urenteller, schrijfvolume per schijf, vervangingsadvies, een echte schijftest met teruglezen, "
                   "lees- en schrijfsnelheid, firmwareversie en updatevergelijking, terugroloptie, een "
                   "onderhoudslog dat tegen een afgebroken schrijfactie kan, een herinnering, de reservelezer, "
                   "een kabeltest, stofvrij houden, reiniging, de jaarlijkse keuring als afvinklijst en de "
                   "afschrijving; te zien met `--onderhoud` en `--onderhoud schijf|test|keuring`.",
-     "onderhoud.py"),
+     "werkspoor/onderhoud.py"),
     ("Herstel", "De elf foutscenario's van groep Q (500-boek 322-340): stroomuitval, een kaart die "
                 "plots wegvalt, een volle schijf, leesfouten op de kaart, netwerk- en cloudstoringen, "
                 "een geblokkeerd account, een beschadigde administratie, een gedeeltelijke upload, een "
                 "antivirusblokkade en een losgeraakte schijf — elk met een herstelplan op grond van de "
-                "tussenstand van de ingest (`--herstel`).", "herstel.py"),
+                "tussenstand van de ingest (`--herstel`).", "opslag/herstel.py"),
     ("Bediening", "De negentien opties van groep R (500-boek 341-360): sneltoetsen, donkere en lichte "
                   "modus met gemeten contrast, grote letters, kleurenblindvriendelijk, spraak-, aanraak-, "
                   "muis- en toetsenbordbediening, voortgang, pictogrammen, uitleg in de app, "
                   "foutmeldingen in gewone taal, ongedaan maken, bevestigingsvensters, schermafdruk en "
-                  "logboek exporteren (`--bediening`).", "bediening.py"),
+                  "logboek exporteren (`--bediening`).", "werkspoor/bediening.py"),
     ("Commercie", "De vijftien opties van groep S (500-boek 364-380): abonnement, jaarlicentie, eenmalige "
                   "licentie met onderhoud, proefperiode, servicecontract en -afspraken, meerwerk, kosten "
                   "per terabyte, tarief per upload en per draaidag, staffelkorting, offerte, "
-                  "winstberekening, groei- en investeringsplan (`--commercie`).", "commercie.py"),
+                  "winstberekening, groei- en investeringsplan (`--commercie`).", "klant/commercie.py"),
     ("Opleiding", "De twintig opties van groep T (500-boek 381-400): gebruikershandleiding, quickstart, "
                   "video-instructie, spiekbriefje uit de echte opties van het programma, stickertekst met "
                   "vaste regelbreedte, training, online cursus, oefenomgeving, testset, veelgestelde "
                   "vragen, foutcode-uitleg, onderhouds-, installatie- en netwerkhandleiding, checklists "
                   "voor draaidagen en storingen, rollen-uitleg, overdrachtsdocument, release notes uit het "
-                  "CHANGELOG en een demonstratie (`--opleiding`).", "opleiding.py"),
+                  "CHANGELOG en een demonstratie (`--opleiding`).", "naslag/opleiding.py"),
     ("Kwaliteit", "De twintig opties van groep U (500-boek 401-420): unit-, integratie-, rook- en "
                   "acceptatietests, een testset met echte media (grote kaart, kleine bestanden, veel "
                   "bestanden, lange namen, vreemde tekens, lege en beschadigde bestanden), stresstest, "
                   "langzame kaart, snelheidsmeting, terugleescontrole, foutinjectie, herstart- en "
                   "netwerktest, en een regressielijst die bijhoudt wat eerder goed ging (`--kwaliteit`).",
-     "kwaliteit.py"),
+     "opslag/kwaliteit.py"),
     ("Contracten", "De twintig opties van groep W (500-boek 441-460): leverings-, geheimhoudings- en "
                    "gebruiksafspraken, eigendom, bewaar- en uitleverplichting, aansprakelijkheid, "
                    "verzekering, garantie, klachtenprocedure, escalatiepad, contactpersonen, "
                    "responstijden, onderhoudsvenster, wijzigings- en releasebeleid, bewaartermijnen per "
                    "klant, verwijderbewijs, meldplicht bij een datalek en een jaarlijkse evaluatie "
                    "(`--contracten`). Termijnen en bedragen zijn invoer, niet verzonnen.",
-     "contracten.py"),
+     "klant/contracten.py"),
     ("Bewijsstukken", "De twaalf rapport- en bewijsopties van groep J (500-boek 181-200): "
                       "afleverbewijs per draaidag, hash-lijsten als spreadsheet (puntkomma, UTF-8-BOM) "
                       "en als PDF, leveringsnota, weekrapport, uitzonderingen- en fotorapport, "
                       "schijflabel, QR-label, inventarislijst, onderhoudsrapport en controlebewijs "
                       "(`--bewijsstukken`).",
-     "bewijsstukken.py"),
+     "klant/bewijsstukken.py"),
     ("Continuiteit", "De veertien opties van groep X en Z (500-boek): noodstroom met de overbrugtijd uit "
                      "gemeten verbruik en accucapaciteit, back-up van instellingen en logboek die echt "
                      "wordt weggeschreven en teruggelezen, hersteltest in een proefmap, en de toekomst: "
@@ -172,13 +172,13 @@ MODULES: list[tuple[str, str, str]] = [
                      "opdrachten van het programma als contract oplevert, en mobiele en afstandstoegang "
                      "met hun beveiligingseisen (`--continuiteit`). Wat nog niet gebouwd is heet "
                      "gebouwd=False.",
-     "continuiteit.py"),
+     "opslag/continuiteit.py"),
     ("Archief", "De acht opties van groep V (500-boek 422-440): archiefopdracht naar de cloud, "
                 "archieflabel, wettelijke bewaarplicht met de datum waarop iets weg mag, "
                 "einde-project-archivering met controle vooraf, archiefrapport en -melding, "
                 "archiefruimte met waarschuwing bij een vol raken, en een archiefbeleid dat de "
                 "termijnen per soort materiaal toetst (`--archief`).",
-     "archief.py"),
+     "opslag/archief.py"),
     ("Kaarten", "De negentien opties van 250-boek groep A (camera's en kaarten): cameraprofielen per "
                 "merk, kaarttype-herkenning uit de echte mapstructuur, meerdere kaarten per camera, "
                 "kaartserienummers, formaatcontrole op de bestandskoppen, kaartgeschiedenis, verloren "
@@ -187,12 +187,12 @@ MODULES: list[tuple[str, str, str]] = [
                 "actioncam-profielen, twee lezers als controle, de uitsluitlijst per camera, de "
                 "doelstructuur, firmware uit de metagegevens, opnamelocatie en het wisselen van kaarten "
                 "(`--kaarten`).",
-     "cameras_kaarten.py"),
+     "inname/cameras_kaarten.py"),
     ("Prestaties", "De vier openstaande opties van 250-boek groep B (ingest-prestaties en schrijven): "
                    "netwerkopslag als eerste kopie, procesprioriteit met nice en ionice, overnemen op "
                    "een tweede machine en het leespatroon optimaliseren met een echte meting van de "
                    "blokgrootte (`--prestaties`).",
-     "ingest_prestaties.py"),
+     "inname/ingest_prestaties.py"),
     ("Opslag en archief", "De vijftien opties van 250-boek groep C (opslag, RAID en archief): RAID-1 "
                           "als bestemming met de bruikbare ruimte van de kleinste schijf, een "
                           "archiefschijf na goedkeuring, een LTO-catalogus, bewaarbeleid per productie, "
@@ -200,14 +200,14 @@ MODULES: list[tuple[str, str, str]] = [
                           "schijfvergelijking, het monitoren van behuizingen, hercontrole na een jaar, "
                           "terugzetten uit het archief, een quarantainemap, meerdere archieflagen en "
                           "vaste stationsletters (`--opslag`).",
-     "opslag_archief.py"),
+     "opslag/opslag_archief.py"),
     ("Netwerk", "De zestien opties van 250-boek groep D (netwerk en verbindingen): netwerkcontrole "
                 "vooraf, SMB/NFS/SFTP, doorvoer echt meten met een proefbestand, verbindingsherstel met "
                 "oplopende wachttijd, routekeuze, bandbreedteverdeling, VPN, netwerklogboek, wifi "
                 "afraden, een tweede locatie, Wake-on-LAN, de status van een netwerkschijf, "
                 "serverprioriteit, meerdere bestemmingen tegelijk, een trage netwerklaag en de "
                 "verbindingskwaliteit (`--verbindingen`).",
-     "netwerk_verbindingen.py"),
+     "doorgifte/netwerk_verbindingen.py"),
     ("Cloudsynchronisatie", "De zeventien opties van 250-boek groep E (cloudplatformen en "
                             "synchronisatie): extra synchronisatiediensten naast wat er al is, "
                             "S3-voorinstellingen, de mapstructuur spiegelen, slimme uploadvolgorde, "
@@ -215,7 +215,7 @@ MODULES: list[tuple[str, str, str]] = [
                             "opslaglimiet, versleuteld verzenden, cloudopruiming, deelbare links, een "
                             "dagrapport, hervatten na een storing, een nachtvenster, accounts per "
                             "klant, een cloudcontrole en een spoedupload (`--cloudsync`).",
-     "cloud_synchronisatie.py"),
+     "doorgifte/cloud_synchronisatie.py"),
     ("Sleutels en beveiliging", "De dertien openstaande opties van 250-boek groep F (accounts, "
                                 "sleutels en beveiliging): een sleutelhanger of pincode uitgeven en "
                                 "aanmelden, sessies tonen en op afstand beeindigen, rechten op een "
@@ -223,7 +223,7 @@ MODULES: list[tuple[str, str, str]] = [
                                 "sleutelregister, een beveiligde gegevensmap, een back-up van accounts, "
                                 "noodtoegang, roigeschiedenis, een machinegebonden licentie en het "
                                 "overdragen daarvan (`--sleutels`).",
-     "accounts_sleutels.py"),
+     "applicatie/accounts_sleutels.py"),
     ("Naleving", "De vijftien openstaande opties van 250-boek groep G (controle, logboek en "
                  "naleving): een dagzegel op het logboek, doorsturen naar een centrale logserver, "
                  "bewaarplicht, een verklaring van herkomst, een persoonsgegevensregister, toegangs- "
@@ -231,14 +231,14 @@ MODULES: list[tuple[str, str, str]] = [
                  "handtekening, een productie verzegelen, het beoordelen van een land, een "
                  "verzekeringsbewijs, zoeken in het logboek en het bundelen van foutmeldingen "
                  "(`--naleving`).",
-     "controle_naleving.py"),
+     "naslag/controle_naleving.py"),
     ("Opleverrapport", "De vijftien opties van 250-boek groep H (rapportage en oplevering): een "
                        "rapport in eigen huisstijl en in klantstijl, een samenvatting van een pagina, "
                        "een leveringsnota, een schijflabel, een QR-label, een maand- en jaaroverzicht, "
                        "een bewijs van upload, een verzendrapport, een fotorapport, het rapport als "
                        "PDF en spreadsheet, automatisch versturen, een uitzonderingenrapport en een "
                        "voorblad met samenvatting (`--opleverrapport`).",
-     "opleverrapport.py"),
+     "klant/opleverrapport.py"),
     ("Media en preview", "De zeventien opties van 250-boek groep I (media verwerken en preview): "
                          "proxy's volgens specificatie, tijdcode in het beeld, audio-normalisatie, "
                          "een contactsheet per clip, een posterframe kiezen, kleurmetagegevens, "
@@ -247,14 +247,14 @@ MODULES: list[tuple[str, str, str]] = [
                          "inventarisatie, slimme thumbnails en formaat omzetten (`--media`). De "
                          "software leest geen videobeeld uit; wat niet kan heet 'onbekend' in plaats "
                          "van een gok.",
-     "media_preview.py"),
+     "inname/media_preview.py"),
     ("Werkproces", "De zeventien opties van 250-boek groep J (werkproces, planning en set): "
                    "draaidagplanning, een setformulier, kaartnummers uitgeven, een statusbord, "
                    "terugkoppeling naar de set, wachttijd voorspellen, een draaiboek koppelen, "
                    "verdelen over machines, een takenlijst, een verantwoordelijke per kaart, een "
                    "defectlogboek, notities, proefdraaien, een inwerkmodus, een productie afsluiten "
                    "en heropenen met reden, en een sjabloon per klant (`--werkproces`).",
-     "werkproces_planning.py"),
+     "werkspoor/werkproces_planning.py"),
     ("Klant en goedkeuring", "De vijftien opties van 250-boek groep K (klant, samenwerking en "
                              "goedkeuring): een klantportaal, goedkeuring met een echt "
                              "goedkeuringsbewijs, klantopmerkingen per tijdcode, leverings- en "
@@ -262,7 +262,7 @@ MODULES: list[tuple[str, str, str]] = [
                              "contactpersonen, kosten per productie, klantfeedback, een statuspagina, "
                              "meldingen naar de klant, vertrouwelijkheid, een "
                              "geheimhoudingsbevestiging en klantspecifieke naamgeving (`--samenwerking`).",
-     "klant_samenwerking.py"),
+     "klant/klant_samenwerking.py"),
     ("Kiosk en stroom", "De zestien opties van 250-boek groep L (kiosk, behuizing en stroom): "
                         "kioskmodus met een onderhoudsuitweg, grote knoppen voor handschoenen, een "
                         "statuslampje, een geluidssignaal als echt WAV-bestand, voedingscontrole met "
@@ -271,7 +271,7 @@ MODULES: list[tuple[str, str, str]] = [
                         "als systemd-dienst, onderhoudsmodus, staand scherm, aanraakkalibratie, "
                         "bediening zonder toetsenbord, nachtmodus en stroomverbruik in kWh en kosten "
                         "(`--kiosk`).",
-     "kiosk_behuizing.py"),
+     "werkspoor/kiosk_behuizing.py"),
     ("Beheer en support", "De zestien opties van 250-boek groep M (onderhoud, updates en support): "
                           "bijwerken met terugrol, een updatekanaal, bijwerken buiten draaidagen, een "
                           "zelftest, een diagnosebundel, een foutcode verklaren, hulp zoeken, "
@@ -280,7 +280,7 @@ MODULES: list[tuple[str, str, str]] = [
                           "machinegebeurtenissen, een lezer overschakelen en een werkstation keuren "
                           "tegen echte eisen (800 MB/s lezen, 700 schrijven, 100 netwerk, geen "
                           "leesfouten) (`--beheer`).",
-     "beheer_support.py"),
+     "naslag/beheer_support.py"),
     ("Koppelingen", "De vijftien opties van 250-boek groep N (koppelingen met andere software): een "
                     "montagemap met geldige FCP7-XML, een asset-import met MAM-kolommen, montagebins, "
                     "een tijdcode-overzicht met echte frames-omrekening, een leeg project, een "
@@ -288,16 +288,16 @@ MODULES: list[tuple[str, str, str]] = [
                     "een weekrapport als RFC822-bestand, een statuskaart voor een dashboard, een "
                     "melding voor een teamkanaal, een agenda als iCalendar, een backuptaak, een "
                     "wachtwoordkluis en een cameratools-rapport (`--koppeling`).",
-     "koppelingen_software.py"),
+     "werkspoor/koppelingen_software.py"),
     ("Bedrijfsvoering", "De veertien openstaande opties van 250-boek groep O (bedrijfsvoering en "
                         "dienstverlening): een prijslijst per dienst, kosten per draaidag, pakketten "
                         "met het echte voordeel, een maandabonnement, een licentiemodel, een "
                         "proefperiode, een servicecontract, storingafspraken op urgentie, een "
                         "verzekeringsbewijs, oplevering aan de eindklant, capaciteitsplanning met het "
                         "jaar van een tweede machine, onderscheidend vermogen, een opleidingsplan en "
-                        "een demonstratiemodus. Bedragen komen uit de invoer of uit `tarieven.py` en "
-                        "`commercie.py`, niet uit de lucht (`--bedrijf`).",
-     "bedrijfsvoering.py"),
+                        "een demonstratiemodus. Bedragen komen uit de invoer of uit `klant/tarieven.py` en "
+                        "`klant/commercie.py`, niet uit de lucht (`--bedrijf`).",
+     "klant/bedrijfsvoering.py"),
     ("Vijftigboek", "De vijfendertig opties uit het 50-boek die nog openstonden: droogloop, de keuze "
                     "van controlesom met een waarschuwing buiten SHA-256, te kleine of lege bestanden "
                     "opsporen, twee-persoonscontrole, kaart-ID-controle, NAS- en serverbestemming, "
@@ -312,22 +312,22 @@ MODULES: list[tuple[str, str, str]] = [
                     "terugkoppeling naar de set, sjablonen per klant, automatisch bijwerken, "
                     "instellingen exporteren en een diagnosebundel (`--vijftig`, `--doelen`, "
                     "`--rechten`, `--setwerk`).",
-     "vijftig_ingest.py, vijftig_netwerk.py, vijftig_rechten.py, vijftig_media.py"),
+     "werkspoor/vijftig_ingest.py, werkspoor/vijftig_netwerk.py, werkspoor/vijftig_rechten.py, werkspoor/vijftig_media.py"),
     ("Verzenden",
      "Verzenden van bestanden naar een eigen andere computer of naar een videodienst: FTP met de eigen middelen van Python, SFTP via het programma van het systeem (het wachtwoord gaat nooit mee op de opdrachtregel), en het uploaden naar Vimeo en YouTube met de sleutel uit de omgeving.",
-     "overdracht_diensten.py"),
+     "doorgifte/overdracht_diensten.py"),
     ("Controlesommen",
      "De controlesommen BLAKE3 en XXH3, allebei volledig in Python. Ze werken ook als de pakketten blake3 en xxhash niet op de machine staan; staan ze er wel, dan komt er hetzelfde uit.",
-     "controlesommen.py"),
+     "inname/controlesommen.py"),
     ("Signalering",
      "Meldingen zonder bureaublad (een bericht naar een meldingsdienst of een webhook), het statuslampje op de kast over het netwerk, en de hartslag voor een lamp die zijn kleur zelf niet onthoudt.",
-     "signalering.py"),
+     "doorgifte/signalering.py"),
     ("Apparatuur",
      "De labelprinter (echte ZPL- en ESC/POS-opdrachten voor een schijflabel), het ophalen en vergelijken van een updatemaniest zonder ooit stil te installeren, en het herstartbeleid met oplopende wachttijd dat een herstart overleeft.",
-     "apparatuur.py"),
+     "doorgifte/apparatuur.py"),
     ("Sony-formaten",
      "Het codeclabel uit de kop van een .mxf-bestand lezen (X-OCN en verwante codecs), bepalen of een set OP1a of OP-Atom is, en de eerlijke uitkomst bij XAVC: dat blijkt uit de kaartstructuur en niet uit de codec.",
-     "formaten_sony.py"),
+     "formaten/formaten_sony.py"),
 ]
 
 # (onderdeel, aantal, waarvoor, let op)

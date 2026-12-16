@@ -6,9 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import media_preview
-
-
+from inname import media_preview
 def _maak_kaart() -> Path:
     """Een tijdelijke kaartmap met een paar nagebootste mediabestanden."""
     map_ = Path(tempfile.mkdtemp())

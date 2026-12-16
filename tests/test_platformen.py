@@ -12,8 +12,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import platformen
-from platformen import (
+from naslag import platformen
+from naslag.platformen import (
     PLATFORMEN,
     SOORTEN,
     Platform,

@@ -315,7 +315,7 @@ def ingest_card(
     # GoPro-kaart: daar zit metadata naast het beeld die mee moet. Lukt de herkenning
     # niet, dan gaat de ingest gewoon door met het veilige advies.
     try:
-        from cameraherkenning import herken, waarschuw_voor_filter
+        from inname.cameraherkenning import herken, waarschuw_voor_filter
 
         camera = herken(src)
         camera["filterwaarschuwingen"] = waarschuw_voor_filter(camera, list(skip_patterns))
@@ -345,8 +345,8 @@ def ingest_card(
     total_bytes = sum(p.stat().st_size for p in files)
     # Naslag: de branche van de klant en de drager waar de kaart uit komt. Allebei sturen ze het
     # advies, en de branche komt in het manifest zodat later te zien is welke eisen golden.
-    from naslag import NaslagError, advies_voor_branche, advies_voor_drager
-    from naslag import branche as _branche, drager as _drager
+    from naslag.naslag import NaslagError, advies_voor_branche, advies_voor_drager
+    from naslag.naslag import branche as _branche, drager as _drager
 
     branche_naam = ""
     if str(branch).strip():
@@ -404,18 +404,18 @@ def ingest_card(
 
     lezer = health_reader
     if health_check and lezer is None:
-        from drive_health import lees_schijfstand as lezer  # noqa: PLC0415
+        from opslag.drive_health import lees_schijfstand as lezer  # noqa: PLC0415
 
     schijf_rapport: dict | None = None
     if health_check and lezer is not None:
-        from drive_health import schijfcontrole
+        from opslag.drive_health import schijfcontrole
 
         schijf_rapport = schijfcontrole(dests, lezer=lezer)
         waarschuwingen.extend(schijf_rapport["warnings"])
 
     bewaking = None
     if health_check and lezer is not None:
-        from drive_health import Temperatuurbewaking
+        from opslag.drive_health import Temperatuurbewaking
 
         bewaking = Temperatuurbewaking(dests, lezer=lezer, interval=temperature_interval,
                                        grens=temperature_limit)
@@ -704,8 +704,8 @@ def schijf_controle_opdracht(destinations: Iterable[str | Path], *, lezer=None) 
     if not dests:
         raise ValueError("Geef minimaal één bestemmingsmap op om te controleren.")
     if lezer is None:
-        from drive_health import lees_schijfstand as lezer  # noqa: PLC0415
-    from drive_health import schijfcontrole
+        from opslag.drive_health import lees_schijfstand as lezer  # noqa: PLC0415
+    from opslag.drive_health import schijfcontrole
 
     return schijfcontrole(dests, lezer=lezer)
 
@@ -1287,7 +1287,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.controlesom:
-        from controlesommen import blake3_hexdigest, xxh3_64_hexdigest
+        from inname.controlesommen import blake3_hexdigest, xxh3_64_hexdigest
 
         pad = Path(args.controlesom)
         if not pad.is_file():
@@ -1307,7 +1307,7 @@ def main() -> None:
         }, ensure_ascii=False, indent=2))
         return
     if args.mxf_ul:
-        from formaten_sony import bepaal_operationeel_patroon, lees_mxf_codec, xavc_uit_structuur
+        from formaten.formaten_sony import bepaal_operationeel_patroon, lees_mxf_codec, xavc_uit_structuur
 
         pad = Path(args.mxf_ul)
         if not pad.is_file():
@@ -1339,23 +1339,23 @@ def main() -> None:
                     parser.exit(2, "FOUT: zet WERDENS_MEDIA_FTP_WACHTWOORD in de omgeving; "
                                    "een wachtwoord op de opdrachtregel is onveilig.\n")
                 if args.verzend_dienst == "ftp":
-                    from overdracht_diensten import verzend_naar_ftp
+                    from doorgifte.overdracht_diensten import verzend_naar_ftp
 
                     uitslag = verzend_naar_ftp(args.verzend_adres, args.verzend_gebruiker,
                                                wachtwoord, args.verzend_doel,
                                                {pad.name: pad})
                 else:
-                    from overdracht_diensten import verzend_naar_sftp
+                    from doorgifte.overdracht_diensten import verzend_naar_sftp
 
                     uitslag = verzend_naar_sftp(args.verzend_adres, args.verzend_gebruiker,
                                                 wachtwoord, args.verzend_doel,
                                                 {pad.name: pad})
             elif args.verzend_dienst == "vimeo":
-                from overdracht_diensten import upload_naar_vimeo
+                from doorgifte.overdracht_diensten import upload_naar_vimeo
 
                 uitslag = upload_naar_vimeo(pad, eindpunt=args.verzend_adres, naam=pad.stem)
             else:
-                from overdracht_diensten import upload_naar_youtube
+                from doorgifte.overdracht_diensten import upload_naar_youtube
 
                 uitslag = upload_naar_youtube(pad, eindpunt=args.verzend_adres, titel=pad.stem)
         except Exception as exc:
@@ -1363,7 +1363,7 @@ def main() -> None:
         print(json.dumps(uitslag, ensure_ascii=False, indent=2))
         return
     if args.proefmelding:
-        from signalering import stuur_pushmelding
+        from doorgifte.signalering import stuur_pushmelding
 
         if not args.melding_adres:
             parser.error("--proefmelding heeft --melding-adres nodig")
@@ -1374,7 +1374,7 @@ def main() -> None:
         print(json.dumps(uitslag, ensure_ascii=False, indent=2))
         return
     if args.lamp:
-        from signalering import stuur_lamp
+        from doorgifte.signalering import stuur_lamp
 
         if not args.lamp_adres:
             parser.error("--lamp heeft --lamp-adres nodig")
@@ -1390,7 +1390,7 @@ def main() -> None:
         print(json.dumps(leesbaar, ensure_ascii=False, indent=2))
         return
     if args.label:
-        from apparatuur import stuur_label
+        from doorgifte.apparatuur import stuur_label
 
         gegevens = {
             "kaart_id": args.kaart or "",
@@ -1421,8 +1421,8 @@ def main() -> None:
         print(json.dumps({"label": uitslag, "gegevens": gegevens}, ensure_ascii=False, indent=2))
         return
     if args.update_controle:
-        from apparatuur import controleer_update
-        from dashboard_ui import APP_VERSION
+        from doorgifte.apparatuur import controleer_update
+        from applicatie.dashboard_ui import APP_VERSION
 
         try:
             uitslag = controleer_update(args.update_controle, APP_VERSION)
@@ -1431,7 +1431,7 @@ def main() -> None:
         print(json.dumps(uitslag, ensure_ascii=False, indent=2))
         return
     if args.herstart_beleid:
-        from apparatuur import nieuw_beleid, wachttijd
+        from doorgifte.apparatuur import nieuw_beleid, wachttijd
 
         beleid = nieuw_beleid()
         print(json.dumps({"beleid": beleid, "eerste_wachttijd": wachttijd(beleid),
@@ -1448,8 +1448,8 @@ def main() -> None:
             parser.exit(2, f"FOUT: {exc}\n")
         return
     if args.klantoverzicht or args.facturatie_csv or args.boekhouding:
-        from rapportage import boekhouding_csv, facturatie_csv, klantoverzicht, verzamel
-        from tarieven import laad_tarieven
+        from klant.rapportage import boekhouding_csv, facturatie_csv, klantoverzicht, verzamel
+        from klant.tarieven import laad_tarieven
 
         if not args.rapport_map:
             parser.error("--klantoverzicht heeft minstens één --rapport-map nodig")
@@ -1470,7 +1470,7 @@ def main() -> None:
         except Exception as exc:
             parser.exit(2, f"FOUT: {exc}\n")
         if args.rapport_uit:
-            from rapportage import schrijf_rapport
+            from klant.rapportage import schrijf_rapport
 
             uitkomsten["klantoverzicht"] = str(schrijf_rapport(args.rapport_uit, tekst))
             print(json.dumps(uitkomsten, ensure_ascii=False, indent=2))
@@ -1480,7 +1480,7 @@ def main() -> None:
                 print(json.dumps(uitkomsten, ensure_ascii=False, indent=2))
         return
     if args.uploadbewijs or args.verzendrapport:
-        from rapportage import schrijf_rapport, uploadbewijs, verzendrapport
+        from klant.rapportage import schrijf_rapport, uploadbewijs, verzendrapport
 
         try:
             if args.uploadbewijs:
@@ -1498,8 +1498,7 @@ def main() -> None:
             print(inhoud)
         return
     if args.platform or args.platform_matrix is not None or args.platform_controle:
-        import platformen
-
+        from naslag import platformen
         if args.platform_controle:
             uitslag = platformen.controleer()
             print(json.dumps(uitslag, ensure_ascii=False, indent=2))
@@ -1517,8 +1516,7 @@ def main() -> None:
         return 0
 
     if args.postproductie_lijst or args.postproductie or args.postproductie_post:
-        import postproductie
-
+        from naslag import postproductie
         if args.postproductie_lijst:
             print("\n".join(postproductie.tabel()))
             return 0
@@ -1545,8 +1543,7 @@ def main() -> None:
         return 1 if uitslag["waarschuwingen"] else 0
 
     if args.netwerk_naam and not args.netwerk:
-        import netwerk
-
+        from doorgifte import netwerk
         try:
             print("\n".join(netwerk.uitleg(args.netwerk_naam)))
         except KeyError as fout:
@@ -1557,8 +1554,7 @@ def main() -> None:
         return 0
 
     if args.netwerk:
-        import netwerk
-
+        from doorgifte import netwerk
         if args.netwerk == "lijst":
             try:
                 print("\n".join(netwerk.tabel(args.netwerk_soort or "")))
@@ -1594,8 +1590,7 @@ def main() -> None:
         return 1 if uitslag["oordeel"] == "let op" else 0
 
     if args.melding_gebeurtenis and not args.melding:
-        import notifications
-
+        from applicatie import notifications
         try:
             print("\n".join(notifications.gebeurtenis_uitleg(args.melding_gebeurtenis)))
         except KeyError as fout:
@@ -1604,8 +1599,7 @@ def main() -> None:
         return 0
 
     if args.melding:
-        import notifications
-
+        from applicatie import notifications
         if args.melding == "kanalen":
             print("\n".join(notifications.kanaal_tabel()))
             return 0
@@ -1622,7 +1616,7 @@ def main() -> None:
                 print(f"FOUT: {fout}")
                 return 2
             return 0
-        from app_settings import SettingsStore
+        from applicatie.app_settings import SettingsStore
 
         melder = notifications.Melder(SettingsStore.load().as_dict())
         if not args.melding_kanaal and not melder.actief():
@@ -1638,7 +1632,7 @@ def main() -> None:
     if args.cloud:
         import os
 
-        from cloud import CloudError, S3Bestemming, controleer_map, dienst, tabel
+        from doorgifte.cloud import CloudError, S3Bestemming, controleer_map, dienst, tabel
 
         if args.cloud == "lijst":
             print("\n".join(tabel()))
@@ -1657,7 +1651,7 @@ def main() -> None:
         # azure-upload: Azure ondertekent met een eigen tekenreeks (Shared Key). De sleutel komt
         # uit de omgeving, net als bij S3; het account mag ook daar staan.
         if args.cloud == "azure-upload":
-            from cloud import CloudError, azure_uit_omgeving
+            from doorgifte.cloud import CloudError, azure_uit_omgeving
 
             if not args.cloud_container:
                 print("FOUT: geef met --cloud-container de container op.")
@@ -1707,7 +1701,7 @@ def main() -> None:
         print(json.dumps(uitslag, ensure_ascii=False, indent=2))
         return 0
     if args.naslag:
-        from naslag import SOORTEN, NaslagError, alles
+        from naslag.naslag import SOORTEN, NaslagError, alles
 
         try:
             soorten = SOORTEN if args.naslag == "alles" else (args.naslag,)
@@ -1721,7 +1715,7 @@ def main() -> None:
             return 2
         return 0
     if args.formaten:
-        from formaten import formaat_tabel, formaten_op_kaart
+        from formaten.formaten import formaat_tabel, formaten_op_kaart
 
         try:
             gevonden = formaten_op_kaart(args.formaten)
@@ -1741,7 +1735,7 @@ def main() -> None:
             print(f"  Bron: {treffer['bron']}")
         return 0
     if args.verificatie:
-        from verificatie import (beschrijf, bestandsaantal_vergelijking, digest_van,
+        from inname.verificatie import (beschrijf, bestandsaantal_vergelijking, digest_van,
                                  gaten_in_nummering, volledige_mapvergelijking)
 
         wat = args.verificatie
@@ -1772,7 +1766,7 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0 if uit["gelijk"] else 1
     if args.onderhoud:
-        from onderhoud import (beschrijf as onderhoud_beschrijf, jaarlijkse_keuring,
+        from werkspoor.onderhoud import (beschrijf as onderhoud_beschrijf, jaarlijkse_keuring,
                                schijftest, schijfstand, temperatuur, urenteller,
                                vervangingsadvies)
 
@@ -1799,8 +1793,8 @@ def main() -> None:
                           "advies": advies, "reden": reden}, ensure_ascii=False, indent=2))
         return 0
     if args.vijftig:
-        from vijftig_ingest import beschrijf as vijftig_beschrijf
-        from vijftig_ingest import controlesom_keuze, minimale_bestandsgrootte, veilig_ontkoppelen
+        from werkspoor.vijftig_ingest import beschrijf as vijftig_beschrijf
+        from werkspoor.vijftig_ingest import controlesom_keuze, minimale_bestandsgrootte, veilig_ontkoppelen
 
         if args.vijftig == "lijst":
             print(vijftig_beschrijf())
@@ -1821,8 +1815,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.doelen:
-        from vijftig_netwerk import beschrijf as doelen_beschrijf
-        from vijftig_netwerk import clouddoel, extra_clouddoelen, netwerkshare_bestemming
+        from werkspoor.vijftig_netwerk import beschrijf as doelen_beschrijf
+        from werkspoor.vijftig_netwerk import clouddoel, extra_clouddoelen, netwerkshare_bestemming
 
         if args.doelen == "lijst":
             uit = extra_clouddoelen()
@@ -1841,8 +1835,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.rechten:
-        from vijftig_rechten import beschrijf as rechten_beschrijf
-        from vijftig_rechten import maak_gastaccount
+        from werkspoor.vijftig_rechten import beschrijf as rechten_beschrijf
+        from werkspoor.vijftig_rechten import maak_gastaccount
 
         if args.rechten == "lijst":
             print(rechten_beschrijf())
@@ -1853,8 +1847,8 @@ def main() -> None:
                              default=list))
         return 0
     if args.setwerk:
-        from vijftig_media import beschrijf as setwerk_beschrijf
-        from vijftig_media import instellingen_inlezen, tijdcode
+        from werkspoor.vijftig_media import beschrijf as setwerk_beschrijf
+        from werkspoor.vijftig_media import instellingen_inlezen, tijdcode
 
         if args.setwerk == "lijst":
             print(setwerk_beschrijf())
@@ -1873,8 +1867,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.samenwerking:
-        from klant_samenwerking import beschrijf as klant_beschrijf
-        from klant_samenwerking import klantgeschiedenis
+        from klant.klant_samenwerking import beschrijf as klant_beschrijf
+        from klant.klant_samenwerking import klantgeschiedenis
 
         if args.samenwerking == "lijst":
             print(klant_beschrijf())
@@ -1889,8 +1883,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.kiosk:
-        from kiosk_behuizing import beschrijf as kiosk_beschrijf
-        from kiosk_behuizing import statuslampje
+        from werkspoor.kiosk_behuizing import beschrijf as kiosk_beschrijf
+        from werkspoor.kiosk_behuizing import statuslampje
 
         if args.kiosk == "lijst":
             print(kiosk_beschrijf())
@@ -1905,8 +1899,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.beheer:
-        from beheer_support import beschrijf as beheer_beschrijf
-        from beheer_support import hulp_zoeken, verklaar_fout
+        from naslag.beheer_support import beschrijf as beheer_beschrijf
+        from naslag.beheer_support import hulp_zoeken, verklaar_fout
 
         if args.beheer == "lijst":
             print(beheer_beschrijf())
@@ -1922,8 +1916,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.koppeling:
-        from koppelingen_software import beschrijf as koppeling_beschrijf
-        from koppelingen_software import frames_naar_tijdcode
+        from werkspoor.koppelingen_software import beschrijf as koppeling_beschrijf
+        from werkspoor.koppelingen_software import frames_naar_tijdcode
 
         if args.koppeling == "lijst":
             print(koppeling_beschrijf())
@@ -1933,8 +1927,8 @@ def main() -> None:
                          ensure_ascii=False, indent=2))
         return 0
     if args.bedrijf:
-        from bedrijfsvoering import beschrijf as bedrijf_beschrijf
-        from bedrijfsvoering import pakketten, prijslijst_per_dienst
+        from klant.bedrijfsvoering import beschrijf as bedrijf_beschrijf
+        from klant.bedrijfsvoering import pakketten, prijslijst_per_dienst
 
         if args.bedrijf == "lijst":
             print(bedrijf_beschrijf())
@@ -1943,8 +1937,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.sleutels:
-        from accounts_sleutels import beschrijf as sleutels_beschrijf
-        from accounts_sleutels import genereer_noodtoegang, licentie_voor_machine
+        from applicatie.accounts_sleutels import beschrijf as sleutels_beschrijf
+        from applicatie.accounts_sleutels import genereer_noodtoegang, licentie_voor_machine
 
         if args.sleutels == "lijst":
             print(sleutels_beschrijf())
@@ -1964,8 +1958,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.naleving:
-        from controle_naleving import beschrijf as naleving_beschrijf
-        from controle_naleving import verzegel_productie
+        from naslag.controle_naleving import beschrijf as naleving_beschrijf
+        from naslag.controle_naleving import verzegel_productie
 
         if args.naleving == "lijst":
             print(naleving_beschrijf())
@@ -1979,8 +1973,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.opleverrapport:
-        from opleverrapport import beschrijf as oplever_beschrijf
-        from opleverrapport import samenvatting_een_pagina
+        from klant.opleverrapport import beschrijf as oplever_beschrijf
+        from klant.opleverrapport import samenvatting_een_pagina
 
         if args.opleverrapport == "lijst":
             print(oplever_beschrijf())
@@ -1995,8 +1989,8 @@ def main() -> None:
         print(json.dumps({"geschreven": str(uit)}, ensure_ascii=False, indent=2))
         return 0
     if args.media:
-        from media_preview import beschrijf as media_beschrijf
-        from media_preview import inventarisatie
+        from inname.media_preview import beschrijf as media_beschrijf
+        from inname.media_preview import inventarisatie
 
         if args.media == "lijst":
             print(media_beschrijf())
@@ -2010,8 +2004,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.werkproces:
-        from werkproces_planning import beschrijf as werkproces_beschrijf
-        from werkproces_planning import draaidagplanning
+        from werkspoor.werkproces_planning import beschrijf as werkproces_beschrijf
+        from werkspoor.werkproces_planning import draaidagplanning
 
         if args.werkproces == "lijst":
             print(werkproces_beschrijf())
@@ -2025,8 +2019,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.kaarten:
-        from cameras_kaarten import beschrijf as kaarten_beschrijf
-        from cameras_kaarten import kaarttype_uit_map
+        from inname.cameras_kaarten import beschrijf as kaarten_beschrijf
+        from inname.cameras_kaarten import kaarttype_uit_map
 
         if args.kaarten == "lijst":
             print(kaarten_beschrijf())
@@ -2040,8 +2034,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.prestaties:
-        from ingest_prestaties import beschrijf as prestaties_beschrijf
-        from ingest_prestaties import procesprioriteit
+        from inname.ingest_prestaties import beschrijf as prestaties_beschrijf
+        from inname.ingest_prestaties import procesprioriteit
 
         if args.prestaties == "lijst":
             print(prestaties_beschrijf())
@@ -2053,8 +2047,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.opslag:
-        from opslag_archief import beschrijf as opslag_beschrijf
-        from opslag_archief import kies_archieflaag
+        from opslag.opslag_archief import beschrijf as opslag_beschrijf
+        from opslag.opslag_archief import kies_archieflaag
 
         if args.opslag == "lijst":
             print(opslag_beschrijf())
@@ -2063,8 +2057,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.verbindingen:
-        from netwerk_verbindingen import beschrijf as verbindingen_beschrijf
-        from netwerk_verbindingen import doorvoer_meten, wol_pakket
+        from doorgifte.netwerk_verbindingen import beschrijf as verbindingen_beschrijf
+        from doorgifte.netwerk_verbindingen import doorvoer_meten, wol_pakket
 
         if args.verbindingen == "lijst":
             print(verbindingen_beschrijf())
@@ -2086,8 +2080,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.cloudsync:
-        from cloud_synchronisatie import beschrijf as cloudsync_beschrijf
-        from cloud_synchronisatie import deelbare_link
+        from doorgifte.cloud_synchronisatie import beschrijf as cloudsync_beschrijf
+        from doorgifte.cloud_synchronisatie import deelbare_link
 
         if args.cloudsync == "lijst":
             print(cloudsync_beschrijf())
@@ -2097,8 +2091,8 @@ def main() -> None:
         print(json.dumps(deelbare_link(args.cloudsync_productie), ensure_ascii=False, indent=2))
         return 0
     if args.kwaliteit:
-        from kwaliteit import beschrijf as kwaliteit_beschrijf
-        from kwaliteit import maak_testset, rooktest, snelheidsmeting
+        from opslag.kwaliteit import beschrijf as kwaliteit_beschrijf
+        from opslag.kwaliteit import maak_testset, rooktest, snelheidsmeting
 
         if args.kwaliteit == "lijst":
             print(kwaliteit_beschrijf())
@@ -2117,8 +2111,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.contracten:
-        from contracten import beschrijf as contracten_beschrijf
-        from contracten import responstijden
+        from klant.contracten import beschrijf as contracten_beschrijf
+        from klant.contracten import responstijden
         from datetime import datetime
 
         if args.contracten == "lijst":
@@ -2128,8 +2122,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.bewijsstukken:
-        from bewijsstukken import beschrijf as bewijs_beschrijf
-        from bewijsstukken import inventarislijst, schijflabel
+        from klant.bewijsstukken import beschrijf as bewijs_beschrijf
+        from klant.bewijsstukken import inventarislijst, schijflabel
 
         if args.bewijsstukken == "lijst":
             print(bewijs_beschrijf())
@@ -2146,8 +2140,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.continuiteit:
-        from continuiteit import beschrijf as continu_beschrijf
-        from continuiteit import backup_instellingen, overbrugtijd
+        from opslag.continuiteit import beschrijf as continu_beschrijf
+        from opslag.continuiteit import backup_instellingen, overbrugtijd
 
         if args.continuiteit == "lijst":
             print(continu_beschrijf())
@@ -2155,7 +2149,7 @@ def main() -> None:
         if args.continuiteit == "backup":
             if not args.continuiteit_pad:
                 parser.error("--continuiteit backup heeft --continuiteit-pad nodig")
-            from app_settings import laad_instellingen
+            from applicatie.app_settings import laad_instellingen
             try:
                 uit = backup_instellingen(laad_instellingen(), args.continuiteit_pad)
             except Exception as fout:
@@ -2165,8 +2159,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.archief:
-        from archief import beschrijf as archief_beschrijf
-        from archief import archiefruimte, juridische_bewaarplicht
+        from opslag.archief import beschrijf as archief_beschrijf
+        from opslag.archief import archiefruimte, juridische_bewaarplicht
 
         if args.archief == "lijst":
             print(archief_beschrijf())
@@ -2185,8 +2179,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.herstel:
-        from herstel import beschrijf as herstel_beschrijf
-        from herstel import herstelplan_stroomuitval, lees_tussenstand
+        from opslag.herstel import beschrijf as herstel_beschrijf
+        from opslag.herstel import herstelplan_stroomuitval, lees_tussenstand
 
         if args.herstel == "lijst":
             print(herstel_beschrijf())
@@ -2201,8 +2195,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.bediening:
-        from bediening import beschrijf as bediening_beschrijf
-        from bediening import donkere_modus, gewone_taal, lichte_modus, thema_controleren
+        from werkspoor.bediening import beschrijf as bediening_beschrijf
+        from werkspoor.bediening import donkere_modus, gewone_taal, lichte_modus, thema_controleren
 
         if args.bediening == "lijst":
             print(bediening_beschrijf())
@@ -2217,8 +2211,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.commercie:
-        from commercie import beschrijf as commercie_beschrijf
-        from commercie import licentievergelijking, volume_korting
+        from klant.commercie import beschrijf as commercie_beschrijf
+        from klant.commercie import licentievergelijking, volume_korting
 
         if args.commercie == "lijst":
             print(commercie_beschrijf())
@@ -2230,8 +2224,8 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.opleiding:
-        from opleiding import beschrijf as opleiding_beschrijf
-        from opleiding import foutcode, releasenotes, spiekbriefje
+        from naslag.opleiding import beschrijf as opleiding_beschrijf
+        from naslag.opleiding import foutcode, releasenotes, spiekbriefje
 
         if args.opleiding == "lijst":
             print(opleiding_beschrijf())
@@ -2247,7 +2241,7 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.hardware or args.hardware_controle:
-        from hardware import aanbeveling, beschrijf, controleer, tabel
+        from werkspoor.hardware import aanbeveling, beschrijf, controleer, tabel
 
         if args.hardware:
             print(beschrijf())
@@ -2259,8 +2253,8 @@ def main() -> None:
     if args.venster:
         from datetime import datetime as _nu
 
-        from planning import lees_planning
-        from vensters import (STANDAARD_VENSTERS, beschrijf, feestdagen, is_zomertijd,
+        from klant.planning import lees_planning
+        from applicatie.vensters import (STANDAARD_VENSTERS, beschrijf, feestdagen, is_zomertijd,
                               maandplanning, weekplanning)
 
         wat = args.venster
@@ -2291,7 +2285,7 @@ def main() -> None:
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.herkenning:
-        from cameraherkenning import herken
+        from inname.cameraherkenning import herken
 
         try:
             print(json.dumps(herken(args.herkenning), ensure_ascii=False, indent=2))
@@ -2299,7 +2293,7 @@ def main() -> None:
             parser.exit(2, f"FOUT: {exc}\n")
         return
     if args.rapport:
-        from rapportage import maak_rapport, schrijf_rapport, totalen, verzamel
+        from klant.rapportage import maak_rapport, schrijf_rapport, totalen, verzamel
 
         if not args.rapport_map:
             parser.error("--rapport heeft minstens één --rapport-map nodig")
@@ -2320,7 +2314,7 @@ def main() -> None:
             print(inhoud)
         return
     if args.klantportaal:
-        from klantportaal import schrijf_portaal
+        from klant.klantportaal import schrijf_portaal
 
         try:
             controle = verify_manifest(Path(args.klantportaal).expanduser() / MANIFEST_NAME)
@@ -2336,13 +2330,13 @@ def main() -> None:
                          ensure_ascii=False, indent=2))
         return
     if args.prijslijst:
-        from tarieven import laad_tarieven, prijslijst_regels
+        from klant.tarieven import laad_tarieven, prijslijst_regels
 
         for regel in prijslijst_regels(laad_tarieven(args.tarieven), koers=args.koers, taal=args.taal):
             print(regel)
         return
     if args.kosten:
-        from tarieven import bereken_kosten, kosten_csv, laad_tarieven
+        from klant.tarieven import bereken_kosten, kosten_csv, laad_tarieven
 
         try:
             uitslag = bereken_kosten(terabytes=args.tb, uren=args.uren, voorrijkosten=args.voorrijkosten,
@@ -2368,7 +2362,7 @@ def main() -> None:
         parser.error("--bron is vereist.")
     planning = None
     if args.planning:
-        from planning import lees_planning, samenvatting
+        from klant.planning import lees_planning, samenvatting
 
         try:
             planning = lees_planning(args.planning)
@@ -2381,7 +2375,7 @@ def main() -> None:
     if args.samenvatting is not None:
         if args.bron or args.doel:
             parser.error("--samenvatting gaat niet samen met een ingest.")
-        from history import week_samenvatting
+        from applicatie.history import week_samenvatting
 
         try:
             print(json.dumps(week_samenvatting(args.geschiedenis, dagen=args.samenvatting),
@@ -2407,7 +2401,7 @@ def main() -> None:
         return
     missing = [name for name, value in (("--bron", args.bron), ("--doel", args.doel)) if not value]
     if planning and not (args.kaart and args.productie):
-        from planning import voorstel_voor_ingest
+        from klant.planning import voorstel_voor_ingest
 
         voorstel = voorstel_voor_ingest(planning, datum=args.datum, productie=args.productie or "",
                                         kaart=args.kaart or "")
@@ -2429,11 +2423,11 @@ def main() -> None:
             resume=not args.geen_vervolg, client=args.opdrachtgever,
             branch=args.branche, medium=args.kaartsoort)
         if args.bewijs:
-            from delivery_report import bewijs_bij_ingest
+            from klant.delivery_report import bewijs_bij_ingest
 
             resultaat["delivery_report"] = bewijs_bij_ingest(resultaat, args.bewijs,
                                                              ontvanger=args.ontvanger)
-        from history import bewaar_ingest
+        from applicatie.history import bewaar_ingest
 
         resultaat["history"] = str(bewaar_ingest(resultaat, args.geschiedenis))
         print(json.dumps(resultaat, ensure_ascii=False, indent=2))

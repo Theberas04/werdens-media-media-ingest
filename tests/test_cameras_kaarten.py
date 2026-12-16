@@ -6,8 +6,8 @@ import unittest
 from datetime import date, datetime
 from pathlib import Path
 
-import cameras_kaarten
-from cameras_kaarten import Kaartgeschiedenis, Kaartserienummers
+from inname import cameras_kaarten
+from inname.cameras_kaarten import Kaartgeschiedenis, Kaartserienummers
 
 
 class CameraprofielenTest(unittest.TestCase):

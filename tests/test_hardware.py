@@ -5,9 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import hardware
-
-
+from werkspoor import hardware
 def maak_boom(wortel: Path, paden: list[str]) -> None:
     for pad in paden:
         if pad.endswith("/"):
