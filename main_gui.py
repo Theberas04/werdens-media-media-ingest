@@ -404,18 +404,29 @@ def run_screenshots(out_dir: str | Path) -> int:
 
     dashboard.show_view("users")
     capture("gebruikers")
-    # Proefgegevens in de meldingsvelden, zodat de schermafdruk het kanaalwerk laat zien in
-    # plaats van lege velden. Het wachtwoordveld blijft leeg: een voorbeeldwachtwoord in een
-    # schermafdruk is een slecht idee.
-    dashboard.instelling_vars["notify_method"].set("rss")
-    dashboard.instelling_vars["notify_rss_pad"].set(str(doel / "meldingen.xml"))
-    dashboard.instelling_vars["notify_smtp_server"].set("smtp.voorbeeld.nl")
-    dashboard.instelling_vars["notify_smtp_from"].set("innames@voorbeeld.nl")
-    dashboard.instelling_vars["notify_smtp_to"].set("productie@voorbeeld.nl")
-    dashboard.instelling_vars["notify_telegram_chat"].set("123456789")
-    dashboard.instelling_vars["notify_kanalen"].set('{"gereed": "geluid", "fout": "sms"}')
-    dashboard.instelling_checks["notify_on_ready"].set(True)
+    # Eerst het scherm opbouwen: de variabelen bestaan pas nadat dit scherm is getekend. Alles
+    # hieronder is defensief, want een scherm dat tussen twee stappen is opgeruimd mag de hele
+    # schermafdrukronde niet laten omvallen (dat gebeurde eerder met een bijwerkende widget).
     dashboard.show_view("settings")
+    velden = getattr(dashboard, "instelling_vars", None)
+    checks = getattr(dashboard, "instelling_checks", None)
+    # Proefgegevens in de meldingsvelden, zodat de schermafdruk het kanaalwerk laat zien in plaats
+    # van lege velden. Het wachtwoordveld blijft leeg: een voorbeeldwachtwoord in een schermafdruk
+    # is een slecht idee.
+    if velden is not None:
+        for veld, waarde in (
+            ("notify_method", "rss"),
+            ("notify_rss_pad", str(doel / "meldingen.xml")),
+            ("notify_smtp_server", "smtp.voorbeeld.nl"),
+            ("notify_smtp_from", "innames@voorbeeld.nl"),
+            ("notify_smtp_to", "productie@voorbeeld.nl"),
+            ("notify_telegram_chat", "123456789"),
+            ("notify_kanalen", '{"gereed": "geluid", "fout": "sms"}'),
+        ):
+            if veld in velden:
+                velden[veld].set(waarde)
+    if checks is not None and "notify_on_ready" in checks:
+        checks["notify_on_ready"].set(True)
     capture("instellingen")
     capture("instellingen-kanalen", scroll_bottom=True)
     dashboard.show_view("audit")

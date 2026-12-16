@@ -1,3 +1,20 @@
+## 0.9.15 — de kanalen in beeld
+
+De software verandert niet, de beelden wel. In 0.9.14 viel de schermafdrukronde om op de regel die
+proefgegevens in de meldingsvelden zet: die variabelen bestaan pas nadat het instellingenscherm is
+getekend, en de ronde zette ze er eerder neer. De schermafbeeldingen liepen daardoor tot en met het
+gebruikerscherm en stopten daarna.
+
+* het instellingenscherm wordt gezet vóór de proefgegevens erin gaan, en elk veld wordt defensief
+  ingevuld (`getattr`), zodat een scherm dat al is opgeruimd de ronde niet meer laat vallen;
+* er is een tweede beeld van onderaan het instellingenscherm bij het kanalenblok, zodat de
+  veertien kanalen en de kanaalkeuze per gebeurtenis te zien zijn;
+* het logboek van de ronde eindigt met het aantal gemaakte schermen en waarschuwt als dat er minder
+  zijn dan verwacht;
+* de beelden staan in de repo (`docs/screenshots`) en gaan zo ook mee op de opstartschijf.
+
+Het instellingenscherm zelf was al gemaakt in 0.9.14 (`KeyError: 'notify_on_ready'`).
+
 ## 0.9.14 — het instellingenscherm weer open
 
 0.9.13 ging de deur uit met een fout die de pijplijn niet zag: het instellingenscherm opende niet
