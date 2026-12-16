@@ -6,10 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import accounts
-import opleiding
-
-
+from applicatie import accounts
+from naslag import opleiding
 class HandleidingTest(unittest.TestCase):
     def test_gebruikershandleiding_volgt_de_echte_schermen(self) -> None:
         uit = opleiding.gebruikershandleiding()

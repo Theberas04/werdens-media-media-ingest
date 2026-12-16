@@ -9,7 +9,7 @@ import re
 import unittest
 from pathlib import Path
 
-from dashboard_ui import APP_VERSION
+from applicatie.dashboard_ui import APP_VERSION
 
 REPO = Path(__file__).resolve().parents[1]
 PATROON = re.compile(r"^\d+\.\d+\.\d+$")

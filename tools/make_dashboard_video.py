@@ -94,7 +94,7 @@ def main() -> int:
     WERK.mkdir(parents=True, exist_ok=True)
     UIT.parent.mkdir(parents=True, exist_ok=True)
     versie = "0.9.27"
-    for regel in (ROOT / "dashboard_ui.py").read_text(encoding="utf-8").splitlines():
+    for regel in (ROOT / "applicatie/dashboard_ui.py").read_text(encoding="utf-8").splitlines():
         if regel.startswith("APP_VERSION"):
             versie = regel.split('"')[1]
             break

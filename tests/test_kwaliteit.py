@@ -6,9 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import kwaliteit
-
-
+from opslag import kwaliteit
 class TestLadderTest(unittest.TestCase):
     def test_unittests_draait_een_echte_module(self) -> None:
         uit = kwaliteit.unittests("tests.test_onderhoud")

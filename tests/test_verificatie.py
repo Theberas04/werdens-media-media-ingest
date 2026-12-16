@@ -12,9 +12,7 @@ import unittest
 import zlib
 from pathlib import Path
 
-import verificatie
-
-
+from inname import verificatie
 class ControlesommenTest(unittest.TestCase):
     def setUp(self) -> None:
         self.map = Path(tempfile.mkdtemp())

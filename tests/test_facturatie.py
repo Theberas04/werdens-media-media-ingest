@@ -8,8 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rapportage import boekhouding_csv, facturatie_csv, facturatie_regels, klantoverzicht, verzamel
-from tarieven import TARIEVEN
+from klant.rapportage import boekhouding_csv, facturatie_csv, facturatie_regels, klantoverzicht, verzamel
+from klant.tarieven import TARIEVEN
 from tests.test_rapportage import proefarchief
 
 WORTEL = Path(__file__).resolve().parent.parent

@@ -15,8 +15,8 @@ import threading
 import unittest
 import urllib.parse
 
-import signalering
-from signalering import Statuslamp, lees_opdracht, toestand_naar_kleur
+from doorgifte import signalering
+from doorgifte.signalering import Statuslamp, lees_opdracht, toestand_naar_kleur
 
 # --------------------------------------------------------------------------
 # Nagebouwde servers op 127.0.0.1

@@ -6,8 +6,8 @@ import unittest
 from datetime import date, datetime
 from pathlib import Path
 
-import opslag_archief
-from opslag_archief import Archiefindex
+from opslag import opslag_archief
+from opslag.opslag_archief import Archiefindex
 
 
 class RaidEnSchijvenTest(unittest.TestCase):

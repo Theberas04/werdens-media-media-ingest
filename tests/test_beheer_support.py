@@ -7,10 +7,8 @@ import zipfile
 from datetime import datetime
 from pathlib import Path
 
-import beheer_support
-import onderhoud
-
-
+from naslag import beheer_support
+from werkspoor import onderhoud
 class UpdatesTest(unittest.TestCase):
     def setUp(self) -> None:
         self.map = Path(tempfile.mkdtemp())

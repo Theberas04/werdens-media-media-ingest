@@ -10,9 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import netwerk
-
-
+from doorgifte import netwerk
 class TabelTests(unittest.TestCase):
     def test_twintig_regels_met_de_eigen_nummers(self):
         self.assertEqual(len(netwerk.VERBINDINGEN), 20)

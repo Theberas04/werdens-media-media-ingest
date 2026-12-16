@@ -6,9 +6,7 @@ import unittest
 from datetime import date, datetime
 from pathlib import Path
 
-import controle_naleving as cn
-
-
+from naslag import controle_naleving as cn
 class LogboekTest(unittest.TestCase):
     def _regels(self) -> list[dict]:
         return [

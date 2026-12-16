@@ -10,9 +10,7 @@ from datetime import datetime
 from email import message_from_bytes
 from pathlib import Path
 
-import koppelingen_software as koppelingen
-
-
+from werkspoor import koppelingen_software as koppelingen
 def _maak_bron(map_: Path, *, kaart: str = "A001", opname: str = "2026-12-14") -> Path:
     """Een nagebootste gecontroleerde kopie met een manifest van twee clips."""
     bron = map_ / "bron"

@@ -6,10 +6,8 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-import accounts
-import vijftig_rechten as rechten
-
-
+from applicatie import accounts
+from werkspoor import vijftig_rechten as rechten
 class EigenRollenTest(unittest.TestCase):
     def test_rol_wordt_uit_losse_rechten_gebouwd_en_getoetst(self) -> None:
         rol = rechten.stel_rol_samen(

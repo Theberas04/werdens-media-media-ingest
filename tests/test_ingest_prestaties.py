@@ -6,9 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import ingest_prestaties
-
-
+from inname import ingest_prestaties
 class NetwerkEersteKopieTest(unittest.TestCase):
     def test_plan_zet_netwerk_voor_en_telt_de_tijdlijn(self) -> None:
         uit = ingest_prestaties.netwerk_eerste_kopie(

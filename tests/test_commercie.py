@@ -4,9 +4,7 @@ from __future__ import annotations
 import unittest
 from datetime import date
 
-import commercie
-
-
+from klant import commercie
 class VerdienmodellenTest(unittest.TestCase):
     def test_abonnement_rekent_per_jaar_en_over_de_jaren(self) -> None:
         uit = commercie.abonnement(50.0, jaren=3)

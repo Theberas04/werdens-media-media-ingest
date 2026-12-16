@@ -7,8 +7,8 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import bediening
-from bediening import OngedaanMaken
+from werkspoor import bediening
+from werkspoor.bediening import OngedaanMaken
 
 
 class SneltoetsenTest(unittest.TestCase):

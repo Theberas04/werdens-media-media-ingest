@@ -6,7 +6,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from planning import (datum_uit, kaarten_uit, lees_planning, samenvatting, voor_datum,
+from klant.planning import (datum_uit, kaarten_uit, lees_planning, samenvatting, voor_datum,
                       voorstel_voor_ingest)
 
 CSV_INHOUD = """datum;productie;kaart;operator;klant;bestemming

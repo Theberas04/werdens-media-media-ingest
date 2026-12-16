@@ -17,12 +17,12 @@ from pathlib import Path
 
 import tkinter as tk
 
-from accounts import AccountsStore, app_data_dir, werkruimte_tabel
-from app_settings import SETTINGS_NAME, SettingsStore
-from dashboard_ui import APP_VERSION, asset_path, MediaIngestDashboard
-from login_ui import LoginWindow
-from notifications import Melder
-from onedrive import UploadQueue
+from applicatie.accounts import AccountsStore, app_data_dir, werkruimte_tabel
+from applicatie.app_settings import SETTINGS_NAME, SettingsStore
+from applicatie.dashboard_ui import APP_VERSION, asset_path, MediaIngestDashboard
+from applicatie.login_ui import LoginWindow
+from applicatie.notifications import Melder
+from doorgifte.onedrive import UploadQueue
 from werdens_media_ingest import IngestCancelled, ingest_card, ruimte_prognose_opdracht, verify_manifest
 
 DEMO_FILES = {

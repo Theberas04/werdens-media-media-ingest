@@ -4,9 +4,7 @@ from __future__ import annotations
 import unittest
 from datetime import date, datetime
 
-import contracten
-
-
+from klant import contracten
 class LeverenOverdragenTest(unittest.TestCase):
     def test_leveringsafspraken_vinkt_per_levering_af(self) -> None:
         uit = contracten.leveringsafspraken({

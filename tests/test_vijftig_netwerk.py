@@ -7,9 +7,9 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import cloud_synchronisatie
-import vijftig_netwerk
-from vijftig_netwerk import UploadbewijsPerBestand
+from doorgifte import cloud_synchronisatie
+from werkspoor import vijftig_netwerk
+from werkspoor.vijftig_netwerk import UploadbewijsPerBestand
 
 
 class ClouddoelenTest(unittest.TestCase):

@@ -6,8 +6,8 @@ import unittest
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-import vensters
-from vensters import Venster
+from applicatie import vensters
+from applicatie.vensters import Venster
 
 
 class VensterTest(unittest.TestCase):

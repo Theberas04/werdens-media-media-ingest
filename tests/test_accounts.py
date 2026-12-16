@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from accounts import (
+from applicatie.accounts import (
     AUDIT_VIEW,
     INGEST_START,
     ONEDRIVE_CONFIGURE,
@@ -178,7 +178,7 @@ class AccountsStoreTests(unittest.TestCase):
         self.assertEqual(json.loads(self.path.read_text(encoding="utf-8"))["version"], 1)
 
     def test_data_dir_can_be_redirected(self):
-        from accounts import app_data_dir
+        from applicatie.accounts import app_data_dir
 
         self.assertEqual(app_data_dir({"WERDENS_MEDIA_DATA_DIR": str(self.tmp.name)}), Path(self.tmp.name))
 

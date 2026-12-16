@@ -10,11 +10,9 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-from cloud import S3Bestemming
+from doorgifte.cloud import S3Bestemming
 
-import cloud_synchronisatie as cs
-
-
+from doorgifte import cloud_synchronisatie as cs
 class PlatformenTest(unittest.TestCase):
     def test_optie70_extra_synchronisatiediensten_laten_microsoft_erbuiten(self) -> None:
         uit = cs.extra_synchronisatiediensten()

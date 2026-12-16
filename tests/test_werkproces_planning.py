@@ -6,8 +6,8 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import werkproces_planning as wp
-from werkproces_planning import (
+from werkspoor import werkproces_planning as wp
+from werkspoor.werkproces_planning import (
     DefectLog,
     Notities,
     Productie,

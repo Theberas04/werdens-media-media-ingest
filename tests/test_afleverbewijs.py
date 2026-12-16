@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 import werdens_media_ingest as ingest
-from delivery_report import bewijs_bij_ingest, hashlijst_csv
+from klant.delivery_report import bewijs_bij_ingest, hashlijst_csv
 
 try:
     import PIL  # noqa: F401
@@ -59,7 +59,7 @@ class HashlijstTests(unittest.TestCase):
 class AfleverbewijsTests(unittest.TestCase):
     def test_bewijspaden_werken_ook_zonder_resultaatvenster(self):
         """In de zelfstandige testmodus is het resultaatvenster er niet; het bewijs moet toch werken."""
-        bron = (Path(__file__).resolve().parents[1] / "dashboard_ui.py").read_text(encoding="utf-8")
+        bron = (Path(__file__).resolve().parents[1] / "applicatie/dashboard_ui.py").read_text(encoding="utf-8")
         self.assertIn('houder = getattr(self, "ingest_result", None)', bron)
 
     def test_pdf_is_geldig_en_bevat_de_gegevens(self):
@@ -118,8 +118,7 @@ class BewijsMapTests(unittest.TestCase):
 
     def test_bijwerken_van_een_verdwenen_venster_faalt_niet(self):
         """Het tekstvak kan weg zijn (schermafdrukmodus); dat mag geen fout geven."""
-        import dashboard_ui
-
+        from applicatie import dashboard_ui
         class Klas:
             def __init__(self):
                 class Houder:
@@ -150,8 +149,7 @@ class BewijsMapTests(unittest.TestCase):
             return self.settings.get(sleutel, "")
 
     def test_ingestelde_map_wint(self):
-        import dashboard_ui
-
+        from applicatie import dashboard_ui
         class MetMap(BewijsMapTests.NepDashboard):
             def __init__(self, pad):
                 self.settings = {"delivery_folder": str(pad)}
@@ -162,8 +160,7 @@ class BewijsMapTests(unittest.TestCase):
             self.assertEqual(dashboard_ui.MediaIngestDashboard._bewijs_map(dashboard), Path(tmp))
 
     def test_terugval_ligt_naast_de_productiemap(self):
-        import dashboard_ui
-
+        from applicatie import dashboard_ui
         dashboard = BewijsMapTests.NepDashboard(
             doelen=["/mnt/ssd/Draaidag 5/KAART-5", "/mnt/ssd2/Draaidag 5/KAART-5"])
         uitkomst = dashboard_ui.MediaIngestDashboard._bewijs_map(dashboard)
@@ -171,8 +168,7 @@ class BewijsMapTests(unittest.TestCase):
         self.assertNotIn("KAART-5", str(uitkomst))
 
     def test_zonder_ingest_geen_map(self):
-        import dashboard_ui
-
+        from applicatie import dashboard_ui
         dashboard = BewijsMapTests.NepDashboard()
         self.assertIsNone(dashboard_ui.MediaIngestDashboard._bewijs_map(dashboard))
 

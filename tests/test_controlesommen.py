@@ -30,9 +30,7 @@ from __future__ import annotations
 
 import unittest
 
-import controlesommen
-
-
+from inname import controlesommen
 def patroon(lengte: int) -> bytes:
     """Deterministische invoer van de gevraagde lengte, dezelfde als in het verslag."""
     return bytes(((i * 131 + 7) & 0xFF) for i in range(lengte))

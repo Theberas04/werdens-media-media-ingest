@@ -7,9 +7,9 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from accounts import AccountsStore
-from history import bewaar_ingest, lees_geschiedenis, week_samenvatting
-from notifications import CHEAPCONNECT_URL, Melder, samenvatting_tekst, stuur_sms, stuur_webhook
+from applicatie.accounts import AccountsStore
+from applicatie.history import bewaar_ingest, lees_geschiedenis, week_samenvatting
+from applicatie.notifications import CHEAPCONNECT_URL, Melder, samenvatting_tekst, stuur_sms, stuur_webhook
 
 
 class NepAntwoord:

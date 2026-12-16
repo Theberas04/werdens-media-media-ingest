@@ -10,8 +10,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import formaten_sony
-from formaten_sony import (
+from formaten import formaten_sony
+from formaten.formaten_sony import (
     BEELD_LABELS,
     Mxffout,
     NOG_NA_TE_GAAN,

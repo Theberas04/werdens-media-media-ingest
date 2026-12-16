@@ -5,9 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import vijftig_ingest
-
-
+from werkspoor import vijftig_ingest
 class DroogloopTest(unittest.TestCase):
     def setUp(self) -> None:
         self.bron = Path(tempfile.mkdtemp())

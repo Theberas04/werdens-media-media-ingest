@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from formaten import (
+from formaten.formaten import (
     CONTAINERS,
     FORMATEN,
     formaat_tabel,
@@ -165,7 +165,7 @@ class FormaatHerkenningsTests(unittest.TestCase):
                                 or formaat.mappen, formaat.naam)
 
     def test_herkenning_neemt_de_formaten_mee(self):
-        from cameraherkenning import herken
+        from inname.cameraherkenning import herken
 
         self._schrijf("Sony/FX6/C0001.mp4", _mov(b"hvc1"))
         self._schrijf("Sony/FX6/C0001M01.XML", b"<NonRealTimeMeta/>")

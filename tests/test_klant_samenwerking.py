@@ -6,8 +6,8 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import klant_samenwerking
-from klant_samenwerking import Klantgoedkeuring, Klantopmerkingen
+from klant import klant_samenwerking
+from klant.klant_samenwerking import Klantgoedkeuring, Klantopmerkingen
 
 
 class BeginTest(unittest.TestCase):

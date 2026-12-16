@@ -12,10 +12,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import app_settings
-import continuiteit
-
-
+from applicatie import app_settings
+from opslag import continuiteit
 class OverbrugtijdTest(unittest.TestCase):
     """464 — noodstroom."""
 

@@ -6,11 +6,9 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-import bedrijfsvoering
-import commercie
-import tarieven
-
-
+from klant import bedrijfsvoering
+from klant import commercie
+from klant import tarieven
 class PrijslijstTest(unittest.TestCase):
     def test_prijslijst_geeft_elke_dienst_met_btw(self) -> None:
         uit = bedrijfsvoering.prijslijst_per_dienst()

@@ -194,7 +194,7 @@ class StromenEnBufferTests(unittest.TestCase):
 
 class InstellingenEnDashboardTests(unittest.TestCase):
     def test_instellingen_kennen_stromen_buffer_en_volgorde(self):
-        from app_settings import DEFAULTS, LIMITS, SettingsStore
+        from applicatie.app_settings import DEFAULTS, LIMITS, SettingsStore
 
         for sleutel in ("streams", "buffer_bytes", "file_order"):
             self.assertIn(sleutel, DEFAULTS)
@@ -214,7 +214,7 @@ class InstellingenEnDashboardTests(unittest.TestCase):
                 store.set("file_order", "achterstevoren")
 
     def test_dashboard_geeft_de_instellingen_door(self):
-        bron = (Path(__file__).resolve().parents[1] / "dashboard_ui.py").read_text(encoding="utf-8")
+        bron = (Path(__file__).resolve().parents[1] / "applicatie/dashboard_ui.py").read_text(encoding="utf-8")
         self.assertIn("streams=stromen", bron)
         self.assertIn("buffer_bytes=buffer_bytes", bron)
         self.assertIn("order=volgorde", bron)

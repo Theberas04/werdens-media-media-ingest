@@ -15,8 +15,7 @@ import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import apparatuur
-
+from doorgifte import apparatuur
 #: Het manifest dat de nagebouwde server teruggeeft; tests kunnen dit aanpassen.
 MANIFEST = {
     "kanalen": {

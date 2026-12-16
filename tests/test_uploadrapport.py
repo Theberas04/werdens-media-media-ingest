@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rapportage import (MANIFEST, controleer_doel, lees_wachtrij, uploadbewijs,
+from klant.rapportage import (MANIFEST, controleer_doel, lees_wachtrij, uploadbewijs,
                         verzendrapport)
 
 WORTEL = Path(__file__).resolve().parent.parent
@@ -246,7 +246,7 @@ class OpdrachtregelTests(unittest.TestCase):
             self.assertIn("Geen wachtrijbestand", uit.stderr)
 
     def test_een_voltooide_upload_onthoudt_het_doelpad(self):
-        from onedrive import UploadQueue
+        from doorgifte.onedrive import UploadQueue
         with tempfile.TemporaryDirectory() as tmp:
             wortel = Path(tmp)
             kopie = maak_kopie(wortel, "CAM-D-001", "Kade BV", "Kade")
@@ -261,7 +261,7 @@ class OpdrachtregelTests(unittest.TestCase):
             self.assertTrue(Path(doel, MANIFEST).is_file())
 
     def test_bewijs_maakt_onderscheid_tussen_media_en_het_manifest(self):
-        from onedrive import UploadQueue
+        from doorgifte.onedrive import UploadQueue
         with tempfile.TemporaryDirectory() as tmp:
             wortel = Path(tmp)
             kopie = maak_kopie(wortel, "CAM-D-002", "Kade BV", "Kade")

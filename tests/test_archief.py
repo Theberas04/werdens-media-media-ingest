@@ -6,8 +6,8 @@ import unittest
 from datetime import date, datetime
 from pathlib import Path
 
-import archief
-from archief import Archiefbeleid, Cloudarchief
+from opslag import archief
+from opslag.archief import Archiefbeleid, Cloudarchief
 
 
 class CloudarchiefTest(unittest.TestCase):

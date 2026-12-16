@@ -6,8 +6,8 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import netwerk_verbindingen as nv
-from netwerk_verbindingen import Netwerklog
+from doorgifte import netwerk_verbindingen as nv
+from doorgifte.netwerk_verbindingen import Netwerklog
 
 
 class ControleTest(unittest.TestCase):
@@ -61,7 +61,7 @@ class ProtocolTest(unittest.TestCase):
 
 def netwerk_verbindingen_link(uit: dict) -> float:
     """De nominale doorvoer van de link eronder, om mee te vergelijken."""
-    import netwerk
+    from doorgifte import netwerk
     return float(netwerk.verbinding(uit["link"]).praktijk_mbps)
 
 

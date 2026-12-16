@@ -13,9 +13,7 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-import opleverrapport
-
-
+from klant import opleverrapport
 def geldige_pdf(pad: str | Path) -> bytes:
     data = Path(pad).read_bytes()
     assert data.startswith(b"%PDF-1.4"), "geen geldige PDF-kop"

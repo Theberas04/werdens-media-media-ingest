@@ -9,8 +9,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from taal import TEKSTEN, TALEN, controleer_talen, t
-from tarieven import bereken_kosten, kosten_csv, laad_tarieven, prijslijst_regels
+from applicatie.taal import TEKSTEN, TALEN, controleer_talen, t
+from klant.tarieven import bereken_kosten, kosten_csv, laad_tarieven, prijslijst_regels
 
 WORTEL = Path(__file__).resolve().parent.parent
 
@@ -55,7 +55,7 @@ def archief(wortel: Path) -> Path:
 
 class TweetaligRapportTests(unittest.TestCase):
     def test_engels_rapport_krijgt_engelse_koppen(self):
-        from rapportage import maak_rapport, verzamel
+        from klant.rapportage import maak_rapport, verzamel
         with tempfile.TemporaryDirectory() as tmp:
             opleveringen = verzamel([archief(Path(tmp))])
             tekst = maak_rapport(opleveringen, "alles", taal="en")
@@ -65,7 +65,7 @@ class TweetaligRapportTests(unittest.TestCase):
             self.assertNotIn("Opleveringen:", tekst)
 
     def test_beide_talen_staan_naast_elkaar(self):
-        from rapportage import maak_rapport, verzamel
+        from klant.rapportage import maak_rapport, verzamel
         with tempfile.TemporaryDirectory() as tmp:
             opleveringen = verzamel([archief(Path(tmp))])
             tekst = maak_rapport(opleveringen, "klant", taal="beide")
@@ -74,7 +74,7 @@ class TweetaligRapportTests(unittest.TestCase):
             self.assertIn("Samen / Total", tekst)
 
     def test_zonder_klant_wordt_ook_in_het_engels_uitgelegd(self):
-        from rapportage import ZONDER_KLANT, maak_rapport, verzamel
+        from klant.rapportage import ZONDER_KLANT, maak_rapport, verzamel
         with tempfile.TemporaryDirectory() as tmp:
             opleveringen = verzamel([archief(Path(tmp))])
             tekst = maak_rapport(opleveringen, "klant", waarde=ZONDER_KLANT, taal="en")
@@ -82,14 +82,14 @@ class TweetaligRapportTests(unittest.TestCase):
             self.assertIn("without a client name in the manifest", tekst)
 
     def test_kapotte_taal_wordt_gemeld(self):
-        from rapportage import maak_rapport
+        from klant.rapportage import maak_rapport
         with self.assertRaises(ValueError):
             maak_rapport([], "alles", taal="de")
 
 
 class TweetaligeUploadTests(unittest.TestCase):
     def test_uploadbewijs_in_het_engels(self):
-        from rapportage import uploadbewijs
+        from klant.rapportage import uploadbewijs
         from tests.test_uploadrapport import maak_kopie, maak_wachtrij, taak
         with tempfile.TemporaryDirectory() as tmp:
             wortel = Path(tmp)
@@ -105,7 +105,7 @@ class TweetaligeUploadTests(unittest.TestCase):
             self.assertNotIn("Kopie nu", tekst)
 
     def test_verzendrapport_in_het_engels(self):
-        from rapportage import verzendrapport
+        from klant.rapportage import verzendrapport
         from tests.test_uploadrapport import maak_wachtrij, taak
         with tempfile.TemporaryDirectory() as tmp:
             wortel = Path(tmp)
@@ -120,7 +120,7 @@ class TweetaligeUploadTests(unittest.TestCase):
             self.assertIn("attempts: 3", tekst)
 
     def test_bewijs_in_beide_talen(self):
-        from rapportage import uploadbewijs
+        from klant.rapportage import uploadbewijs
         from tests.test_uploadrapport import maak_kopie, maak_wachtrij, taak
         with tempfile.TemporaryDirectory() as tmp:
             wortel = Path(tmp)

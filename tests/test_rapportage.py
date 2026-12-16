@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rapportage import (MANIFEST, ZONDER_KLANT, lees_oplevering, maak_rapport, omvang,
+from klant.rapportage import (MANIFEST, ZONDER_KLANT, lees_oplevering, maak_rapport, omvang,
                         per_klant, per_maand, totalen, verzamel)
 
 WORTEL = Path(__file__).resolve().parent.parent
@@ -76,7 +76,7 @@ class VerzamelenTests(unittest.TestCase):
             klanten = per_klant(opleveringen)
             self.assertEqual(list(klanten)[0], "Familie Van Dijk")
             self.assertIn(ZONDER_KLANT, klanten)
-            from rapportage import per_kaart, per_productie
+            from klant.rapportage import per_kaart, per_productie
             self.assertEqual(len(per_productie(opleveringen)["Bruiloft Van Dijk"]), 2)
             self.assertEqual(per_kaart(opleveringen)["CAM-B-007"][0]["bytes"], 1_000_000)
 

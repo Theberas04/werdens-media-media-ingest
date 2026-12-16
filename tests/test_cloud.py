@@ -10,7 +10,7 @@ import base64
 import os
 import subprocess
 import unittest.mock as mock
-import cloud as cloud_mod
+from doorgifte import cloud as cloud_mod
 from datetime import datetime, timezone
 import hashlib
 import hmac
@@ -21,7 +21,7 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from cloud import (
+from doorgifte.cloud import (
     API,
     DIENSTEN,
     S3,
@@ -243,7 +243,7 @@ class S3Tests(unittest.TestCase):
 
     def test_de_ondertekening_is_herhaalbaar_en_klopt_met_de_handleiding(self):
         """De afgeleide sleutel uit de AWS-documentatie, nagerekend met de hand."""
-        from cloud import _ondertekeningssleutel
+        from doorgifte.cloud import _ondertekeningssleutel
 
         # Voorbeeld uit de AWS-documentatie: sleutel 'wJalrXUtnFEMI', 20150830, us-east-1, iam.
         sleutel = _ondertekeningssleutel("wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY",

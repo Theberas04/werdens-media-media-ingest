@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from accounts import (
+from applicatie.accounts import (
     INGEST_START,
     AccountsStore,
     allowed_views,

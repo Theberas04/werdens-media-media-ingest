@@ -7,7 +7,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
 endobj
 3 0 obj
-<< /Length 4660 >>
+<< /Length 4768 >>
 stream
 BT /F2 18.0 Tf 56.00 760.00 Td (Ontwerp media-inname) Tj ET
 BT /F1 9.0 Tf 56.00 749.00 Td (Werdens Media · opgesteld 16-12-2026) Tj ET
@@ -22,37 +22,37 @@ BT /F2 10.0 Tf 56.00 611.00 Td (Innamekern  ·  werdens_media_ingest.py) Tj ET
 BT /F1 9.5 Tf 56.00 595.50 Td (Kopiëren naar twee bestemmingen, teruglezen en met SHA-256 vergelijken, journaal en tussenstand per) Tj ET
 BT /F1 9.5 Tf 56.00 583.00 Td (bestemming, hervatten na een onderbreking, uiteindelijke volgorde, parallelle stromen, buffergrootte) Tj ET
 BT /F1 9.5 Tf 56.00 570.50 Td (en direct schrijven.) Tj ET
-BT /F2 10.0 Tf 56.00 551.50 Td (Dashboard  ·  dashboard_ui.py) Tj ET
+BT /F2 10.0 Tf 56.00 551.50 Td (Dashboard  ·  applicatie/dashboard_ui.py) Tj ET
 BT /F1 9.5 Tf 56.00 536.00 Td (De schermen met rollen en rechten, de knoppen, de voortgangsbalk en de tellers tijdens het kopiëren.) Tj ET
-BT /F2 10.0 Tf 56.00 517.00 Td (Aanmelden  ·  login_ui.py, main_gui.py) Tj ET
+BT /F2 10.0 Tf 56.00 517.00 Td (Aanmelden  ·  applicatie/login_ui.py, main_gui.py) Tj ET
 BT /F1 9.5 Tf 56.00 501.50 Td (Inloggen, de eerste installatie en het starten van het dashboard na aanmelding.) Tj ET
-BT /F2 10.0 Tf 56.00 482.50 Td (Accounts  ·  accounts.py) Tj ET
+BT /F2 10.0 Tf 56.00 482.50 Td (Accounts  ·  applicatie/accounts.py) Tj ET
 BT /F1 9.5 Tf 56.00 467.00 Td (Gebruikers, rollen en rechten, wachtwoordbeleid, blokkade na vijf pogingen en het verzegelde logboek.) Tj ET
-BT /F2 10.0 Tf 56.00 448.00 Td (Instellingen  ·  app_settings.py) Tj ET
+BT /F2 10.0 Tf 56.00 448.00 Td (Instellingen  ·  applicatie/app_settings.py) Tj ET
 BT /F1 9.5 Tf 56.00 432.50 Td (Alles wat per machine instelbaar is, met een grens per veld zodat een typefout geen rare waarde) Tj ET
 BT /F1 9.5 Tf 56.00 420.00 Td (oplevert.) Tj ET
-BT /F2 10.0 Tf 56.00 401.00 Td (Uploadwachtrij  ·  onedrive.py) Tj ET
+BT /F2 10.0 Tf 56.00 401.00 Td (Uploadwachtrij  ·  doorgifte/onedrive.py) Tj ET
 BT /F1 9.5 Tf 56.00 385.50 Td (Gecontroleerde kopieën klaarzetten voor OneDrive, opnieuw proberen, sorteren op leeftijd en het) Tj ET
 BT /F1 9.5 Tf 56.00 373.00 Td (padsjabloon per klant, productie en datum.) Tj ET
-BT /F2 10.0 Tf 56.00 354.00 Td (Afleverbewijs  ·  delivery_report.py) Tj ET
+BT /F2 10.0 Tf 56.00 354.00 Td (Afleverbewijs  ·  klant/delivery_report.py) Tj ET
 BT /F1 9.5 Tf 56.00 338.50 Td (PDF per draaidag met kaart, productie, bestemmingen, controlelijst en een veld voor de handtekening.) Tj ET
-BT /F2 10.0 Tf 56.00 319.50 Td (Hashlijst  ·  delivery_report.py) Tj ET
+BT /F2 10.0 Tf 56.00 319.50 Td (Hashlijst  ·  klant/delivery_report.py) Tj ET
 BT /F1 9.5 Tf 56.00 304.00 Td (CSV per draaidag met alle SHA-256-waarden, puntkomma en UTF-8 met BOM zodat Excel hem direct goed) Tj ET
 BT /F1 9.5 Tf 56.00 291.50 Td (opent.) Tj ET
-BT /F2 10.0 Tf 56.00 272.50 Td (Schijfgezondheid  ·  drive_health.py) Tj ET
+BT /F2 10.0 Tf 56.00 272.50 Td (Schijfgezondheid  ·  opslag/drive_health.py) Tj ET
 BT /F1 9.5 Tf 56.00 257.00 Td (Gezondheid, slijtage, draaiuren en temperatuur van de bestemmingsschijven, met een vervangingsadvies) Tj ET
 BT /F1 9.5 Tf 56.00 244.50 Td (en een eerlijk 'onbekend' als het systeem het niet kan zeggen.) Tj ET
-BT /F2 10.0 Tf 56.00 225.50 Td (Geschiedenis  ·  history.py) Tj ET
+BT /F2 10.0 Tf 56.00 225.50 Td (Geschiedenis  ·  applicatie/history.py) Tj ET
 BT /F1 9.5 Tf 56.00 210.00 Td (Wat er per draaidag is ingenomen en het weekoverzicht daarvan.) Tj ET
-BT /F2 10.0 Tf 56.00 191.00 Td (Klantportaal  ·  klantportaal.py) Tj ET
+BT /F2 10.0 Tf 56.00 191.00 Td (Klantportaal  ·  klant/klantportaal.py) Tj ET
 BT /F1 9.5 Tf 56.00 175.50 Td (Eén zelfstandige pagina per oplevering voor de opdrachtgever: bestanden met grootte en) Tj ET
 BT /F1 9.5 Tf 56.00 163.00 Td (controlewaarde, de uitkomst van de controle, uitleg om zelf na te rekenen en een akkoordblok; zonder) Tj ET
 BT /F1 9.5 Tf 56.00 150.50 Td (internet, javascript of externe bestanden.) Tj ET
-BT /F2 10.0 Tf 56.00 131.50 Td (Kaartherkenning  ·  cameraherkenning.py) Tj ET
+BT /F2 10.0 Tf 56.00 131.50 Td (Kaartherkenning  ·  inname/cameraherkenning.py) Tj ET
 BT /F1 9.5 Tf 56.00 116.00 Td (Herkent per merk en formaat de kaartstructuur \(Sony, ARRI, RED, Blackmagic, Canon, Panasonic, Nikon,) Tj ET
 BT /F1 9.5 Tf 56.00 103.50 Td (Fujifilm, Leica, DJI, GoPro, Insta360, Atomos, Sound Devices\) en zegt wat er mee moet en wat niet weg) Tj ET
 BT /F1 9.5 Tf 56.00 91.00 Td (mag; onbekende structuren krijgen het veilige advies en elke regel heeft een bron.) Tj ET
-BT /F2 10.0 Tf 56.00 72.00 Td (Talen  ·  taal.py) Tj ET
+BT /F2 10.0 Tf 56.00 72.00 Td (Talen  ·  applicatie/taal.py) Tj ET
 BT /F1 9.5 Tf 56.00 56.50 Td (Elke tekst voor de klant in het Nederlands, in het Engels of in beide talen naast elkaar; één plaats) Tj ET
 endstream
 endobj
@@ -60,53 +60,53 @@ endobj
 << /Type /Page /Parent 19 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 3 0 R >>
 endobj
 5 0 obj
-<< /Length 5326 >>
+<< /Length 5418 >>
 stream
 BT /F1 9.5 Tf 56.00 774.50 Td (voor alle teksten, met een test die ontbrekende vertalingen opspoort.) Tj ET
-BT /F2 10.0 Tf 56.00 755.50 Td (Facturatie  ·  rapportage.py) Tj ET
+BT /F2 10.0 Tf 56.00 755.50 Td (Facturatie  ·  klant/rapportage.py) Tj ET
 BT /F1 9.5 Tf 56.00 740.00 Td (Klantoverzicht per maand, een CSV om klaar te zetten voor de administratie en een boekhoudbestand met) Tj ET
 BT /F1 9.5 Tf 56.00 727.50 Td (één regel per post, inclusief btw en betaaltermijn.) Tj ET
-BT /F2 10.0 Tf 56.00 708.50 Td (Rapporten  ·  rapportage.py) Tj ET
+BT /F2 10.0 Tf 56.00 708.50 Td (Rapporten  ·  klant/rapportage.py) Tj ET
 BT /F1 9.5 Tf 56.00 693.00 Td (Maand-, jaar-, klant-, productie- en kaartrapporten uit de manifesteren, met totalen, periode en het) Tj ET
 BT /F1 9.5 Tf 56.00 680.50 Td (pad naar elke gecontroleerde kopie; plus het uploadbewijs en het verzendrapport uit de) Tj ET
 BT /F1 9.5 Tf 56.00 668.00 Td (uploadwachtrij, met de uitkomst van de controle op de cloudkopie.) Tj ET
-BT /F2 10.0 Tf 56.00 649.00 Td (Planning  ·  planning.py) Tj ET
+BT /F2 10.0 Tf 56.00 649.00 Td (Planning  ·  klant/planning.py) Tj ET
 BT /F1 9.5 Tf 56.00 633.50 Td (De draaiplanning inlezen \(CSV of een agenda-bestand\), kaarten per dag tonen en kaart-ID en productie) Tj ET
 BT /F1 9.5 Tf 56.00 621.00 Td (voorstellen.) Tj ET
-BT /F2 10.0 Tf 56.00 602.00 Td (Tarieven  ·  tarieven.py) Tj ET
+BT /F2 10.0 Tf 56.00 602.00 Td (Tarieven  ·  klant/tarieven.py) Tj ET
 BT /F1 9.5 Tf 56.00 586.50 Td (Prijslijst per dienst, vaste pakketten, kostenberekening per draaidag en een CSV voor de boekhouding.) Tj ET
-BT /F2 10.0 Tf 56.00 567.50 Td (Meldingen en kanalen  ·  notifications.py) Tj ET
+BT /F2 10.0 Tf 56.00 567.50 Td (Meldingen en kanalen  ·  applicatie/notifications.py) Tj ET
 BT /F1 9.5 Tf 56.00 552.00 Td (Veertien kanalen \(sms via CheapConnect, e-mail via SMTP, Slack, Teams, Telegram, Signal, WhatsApp,) Tj ET
 BT /F1 9.5 Tf 56.00 539.50 Td (een bureaubladmelding, een geluidssignaal, een statuslampje, een webhook, een RSS-feed, een) Tj ET
 BT /F1 9.5 Tf 56.00 527.00 Td (Windows-melding en een logboekregel\) en zes gebeurtenissen \(dag- en weeksamenvatting, bij een fout,) Tj ET
 BT /F1 9.5 Tf 56.00 514.50 Td (bij gereed, bij een volle schijf en bij stilstand\), met per gebeurtenis een eigen kanaal; een kanaal) Tj ET
 BT /F1 9.5 Tf 56.00 502.00 Td (dat een sleutel of apparatuur vraagt zegt wat er mist in plaats van te doen alsof er iets verstuurd) Tj ET
 BT /F1 9.5 Tf 56.00 489.50 Td (is.) Tj ET
-BT /F2 10.0 Tf 56.00 470.50 Td (Netwerk en verbindingen  ·  netwerk.py) Tj ET
+BT /F2 10.0 Tf 56.00 470.50 Td (Netwerk en verbindingen  ·  doorgifte/netwerk.py) Tj ET
 BT /F1 9.5 Tf 56.00 455.00 Td (Twintig doorvoersoorten en protocollen met de nominale én de praktijkdoorvoer en de versleuteling;) Tj ET
 BT /F1 9.5 Tf 56.00 442.50 Td (rekent de overdrachtstijd uit, leest de netwerkkaarten van de machine waarop je draait en meet met) Tj ET
 BT /F1 9.5 Tf 56.00 430.00 Td (een proefbestand wat er werkelijk naar een bestemming gaat \(onder een derde van de verwachting heet) Tj ET
 BT /F1 9.5 Tf 56.00 417.50 Td (dat 'let op'\).) Tj ET
-BT /F2 10.0 Tf 56.00 398.50 Td (Formaten  ·  formaten.py) Tj ET
+BT /F2 10.0 Tf 56.00 398.50 Td (Formaten  ·  formaten/formaten.py) Tj ET
 BT /F1 9.5 Tf 56.00 383.00 Td (Leest de kop van de bestanden op een kaart en zegt welk beeld- of geluidsformaat er werkelijk staat) Tj ET
 BT /F1 9.5 Tf 56.00 370.50 Td (\(MXF, DPX, OpenEXR, ProRes, DNxHR, RAW-varianten\), met de fourcc van het beeldspoor als bewijs in) Tj ET
 BT /F1 9.5 Tf 56.00 358.00 Td (plaats van de extensie.) Tj ET
-BT /F2 10.0 Tf 56.00 339.00 Td (Naslag  ·  naslag.py) Tj ET
+BT /F2 10.0 Tf 56.00 339.00 Td (Naslag  ·  naslag/naslag.py) Tj ET
 BT /F1 9.5 Tf 56.00 323.50 Td (De dragers, functietitels en branches met een bron per regel, plus de verwachte leestijd per drager;) Tj ET
 BT /F1 9.5 Tf 56.00 311.00 Td (een onbekende functietitel wordt geweigerd met een voorstel.) Tj ET
-BT /F2 10.0 Tf 56.00 292.00 Td (Cloud en opslag  ·  cloud.py) Tj ET
+BT /F2 10.0 Tf 56.00 292.00 Td (Cloud en opslag  ·  doorgifte/cloud.py) Tj ET
 BT /F1 9.5 Tf 56.00 276.50 Td (Twintig cloud- en opslagdiensten met per dienst de verbinding, de mapnaam en het advies; controleert) Tj ET
 BT /F1 9.5 Tf 56.00 264.00 Td (of een bestemming echt synchroniseert en zet bestanden zelf in een S3-compatibele opslag \(AWS) Tj ET
 BT /F1 9.5 Tf 56.00 251.50 Td (Signature v4, zonder extra pakketten\).) Tj ET
-BT /F2 10.0 Tf 56.00 232.50 Td (Platformen  ·  platformen.py) Tj ET
+BT /F2 10.0 Tf 56.00 232.50 Td (Platformen  ·  naslag/platformen.py) Tj ET
 BT /F1 9.5 Tf 56.00 217.00 Td (De compatibiliteitsmatrix van twintig besturingssystemen en platforms met de eisen per platform, plus) Tj ET
 BT /F1 9.5 Tf 56.00 204.50 Td (een zelfcontrole die de machine waarop je draait toetst \(pythonversie, scherm, gegevensmap,) Tj ET
 BT /F1 9.5 Tf 56.00 192.00 Td (hoofdlettergevoeligheid, ruimte\) en eerlijk meldt wat niet te controleren viel.) Tj ET
-BT /F2 10.0 Tf 56.00 173.00 Td (Postproductie  ·  postproductie.py) Tj ET
+BT /F2 10.0 Tf 56.00 173.00 Td (Postproductie  ·  naslag/postproductie.py) Tj ET
 BT /F1 9.5 Tf 56.00 157.50 Td (Twintig programma's waar het materiaal naartoe gaat, met per programma de mapstructuur die het) Tj ET
 BT /F1 9.5 Tf 56.00 145.00 Td (verwacht en het overdrachtsbestand \(OpenTimelineIO, Avid Log Exchange, of een inventaris\); zet de) Tj ET
 BT /F1 9.5 Tf 56.00 132.50 Td (overdracht klaar vanuit het manifest, met een LEESMIJ waarin ook staat wat er bewust niet in zit.) Tj ET
-BT /F2 10.0 Tf 56.00 113.50 Td (Controles  ·  verificatie.py) Tj ET
+BT /F2 10.0 Tf 56.00 113.50 Td (Controles  ·  inname/verificatie.py) Tj ET
 BT /F1 9.5 Tf 56.00 98.00 Td (De twintig controles van groep K \(500-boek 201-220\): vijf controlesommen \(SHA-256, SHA-512, BLAKE3,) Tj ET
 BT /F1 9.5 Tf 56.00 85.50 Td (XXH3, CRC32\), grootte, tijdcode, aantal, bitvergelijk, leesfouten, bestandstype, notities, gaten in) Tj ET
 BT /F1 9.5 Tf 56.00 73.00 Td (de nummering, dubbele hashes, volledige mapvergelijking, teruglezen, steekproef, oude hashlijsten en) Tj ET
@@ -117,57 +117,57 @@ endobj
 << /Type /Page /Parent 19 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 5 0 R >>
 endobj
 7 0 obj
-<< /Length 5961 >>
+<< /Length 6035 >>
 stream
-BT /F2 10.0 Tf 56.00 774.00 Td (Tijd en planning  ·  vensters.py) Tj ET
+BT /F2 10.0 Tf 56.00 774.00 Td (Tijd en planning  ·  applicatie/vensters.py) Tj ET
 BT /F1 9.5 Tf 56.00 758.50 Td (De twintig opties van groep L \(500-boek 221-240\): tijdvensters voor de upload \(nacht, weekend\), de) Tj ET
 BT /F1 9.5 Tf 56.00 746.00 Td (draaidag-, week- en maandplanning met een afvinklijst, herinneringen, deadlinebewaking, aftellen, een) Tj ET
 BT /F1 9.5 Tf 56.00 733.50 Td (schatting van de duur en de wachttijd, pauzeren en hervatten, stilte tijdens het draaien, een) Tj ET
 BT /F1 9.5 Tf 56.00 721.00 Td (herstartbeleid, planning in- en uitvoer met agendakoppeling, de Nederlandse feestdagen en de) Tj ET
 BT /F1 9.5 Tf 56.00 708.50 Td (zomertijd via de tijdzone van de machine; te zien met `--venster`.) Tj ET
-BT /F2 10.0 Tf 56.00 689.50 Td (Hardware  ·  hardware.py) Tj ET
+BT /F2 10.0 Tf 56.00 689.50 Td (Hardware  ·  werkspoor/hardware.py) Tj ET
 BT /F1 9.5 Tf 56.00 674.00 Td (De twintig uitbreidingen van groep O \(500-boek 281-300\): aanraakscherm, toetsenbord, muis,) Tj ET
 BT /F1 9.5 Tf 56.00 661.50 Td (barcode-scanner, labelprinter, statuslamp, noodaccu, temperatuursensor, kastventilator,) Tj ET
 BT /F1 9.5 Tf 56.00 649.00 Td (montagebeugel, kabelgoot, usb-hub, tweede kaartlezer, dockingstation, tweede monitor,) Tj ET
 BT /F1 9.5 Tf 56.00 636.50 Td (monitorstaander, kastslot, rfid-lezer, toetsenbordverlichting en noodstop — met per stuk de) Tj ET
 BT /F1 9.5 Tf 56.00 624.00 Td (aansluiting, het aandachtspunt en de bron, plus een echte controle van wat er op de machine hangt) Tj ET
 BT /F1 9.5 Tf 56.00 611.50 Td (\(`--hardware`, `--hardware-controle`\).) Tj ET
-BT /F2 10.0 Tf 56.00 592.50 Td (Onderhoud  ·  onderhoud.py) Tj ET
+BT /F2 10.0 Tf 56.00 592.50 Td (Onderhoud  ·  werkspoor/onderhoud.py) Tj ET
 BT /F1 9.5 Tf 56.00 577.00 Td (De negentien opties van groep P \(500-boek 301-320\): SMART-controle, temperatuurmeting, urenteller,) Tj ET
 BT /F1 9.5 Tf 56.00 564.50 Td (schrijfvolume per schijf, vervangingsadvies, een echte schijftest met teruglezen, lees- en) Tj ET
 BT /F1 9.5 Tf 56.00 552.00 Td (schrijfsnelheid, firmwareversie en updatevergelijking, terugroloptie, een onderhoudslog dat tegen een) Tj ET
 BT /F1 9.5 Tf 56.00 539.50 Td (afgebroken schrijfactie kan, een herinnering, de reservelezer, een kabeltest, stofvrij houden,) Tj ET
 BT /F1 9.5 Tf 56.00 527.00 Td (reiniging, de jaarlijkse keuring als afvinklijst en de afschrijving; te zien met `--onderhoud` en) Tj ET
 BT /F1 9.5 Tf 56.00 514.50 Td (`--onderhoud schijf|test|keuring`.) Tj ET
-BT /F2 10.0 Tf 56.00 495.50 Td (Herstel  ·  herstel.py) Tj ET
+BT /F2 10.0 Tf 56.00 495.50 Td (Herstel  ·  opslag/herstel.py) Tj ET
 BT /F1 9.5 Tf 56.00 480.00 Td (De elf foutscenario's van groep Q \(500-boek 322-340\): stroomuitval, een kaart die plots wegvalt, een) Tj ET
 BT /F1 9.5 Tf 56.00 467.50 Td (volle schijf, leesfouten op de kaart, netwerk- en cloudstoringen, een geblokkeerd account, een) Tj ET
 BT /F1 9.5 Tf 56.00 455.00 Td (beschadigde administratie, een gedeeltelijke upload, een antivirusblokkade en een losgeraakte schijf) Tj ET
 BT /F1 9.5 Tf 56.00 442.50 Td (— elk met een herstelplan op grond van de tussenstand van de ingest \(`--herstel`\).) Tj ET
-BT /F2 10.0 Tf 56.00 423.50 Td (Bediening  ·  bediening.py) Tj ET
+BT /F2 10.0 Tf 56.00 423.50 Td (Bediening  ·  werkspoor/bediening.py) Tj ET
 BT /F1 9.5 Tf 56.00 408.00 Td (De negentien opties van groep R \(500-boek 341-360\): sneltoetsen, donkere en lichte modus met gemeten) Tj ET
 BT /F1 9.5 Tf 56.00 395.50 Td (contrast, grote letters, kleurenblindvriendelijk, spraak-, aanraak-, muis- en toetsenbordbediening,) Tj ET
 BT /F1 9.5 Tf 56.00 383.00 Td (voortgang, pictogrammen, uitleg in de app, foutmeldingen in gewone taal, ongedaan maken,) Tj ET
 BT /F1 9.5 Tf 56.00 370.50 Td (bevestigingsvensters, schermafdruk en logboek exporteren \(`--bediening`\).) Tj ET
-BT /F2 10.0 Tf 56.00 351.50 Td (Commercie  ·  commercie.py) Tj ET
+BT /F2 10.0 Tf 56.00 351.50 Td (Commercie  ·  klant/commercie.py) Tj ET
 BT /F1 9.5 Tf 56.00 336.00 Td (De vijftien opties van groep S \(500-boek 364-380\): abonnement, jaarlicentie, eenmalige licentie met) Tj ET
 BT /F1 9.5 Tf 56.00 323.50 Td (onderhoud, proefperiode, servicecontract en -afspraken, meerwerk, kosten per terabyte, tarief per) Tj ET
 BT /F1 9.5 Tf 56.00 311.00 Td (upload en per draaidag, staffelkorting, offerte, winstberekening, groei- en investeringsplan) Tj ET
 BT /F1 9.5 Tf 56.00 298.50 Td (\(`--commercie`\).) Tj ET
-BT /F2 10.0 Tf 56.00 279.50 Td (Opleiding  ·  opleiding.py) Tj ET
+BT /F2 10.0 Tf 56.00 279.50 Td (Opleiding  ·  naslag/opleiding.py) Tj ET
 BT /F1 9.5 Tf 56.00 264.00 Td (De twintig opties van groep T \(500-boek 381-400\): gebruikershandleiding, quickstart,) Tj ET
 BT /F1 9.5 Tf 56.00 251.50 Td (video-instructie, spiekbriefje uit de echte opties van het programma, stickertekst met vaste) Tj ET
 BT /F1 9.5 Tf 56.00 239.00 Td (regelbreedte, training, online cursus, oefenomgeving, testset, veelgestelde vragen, foutcode-uitleg,) Tj ET
 BT /F1 9.5 Tf 56.00 226.50 Td (onderhouds-, installatie- en netwerkhandleiding, checklists voor draaidagen en storingen,) Tj ET
 BT /F1 9.5 Tf 56.00 214.00 Td (rollen-uitleg, overdrachtsdocument, release notes uit het CHANGELOG en een demonstratie) Tj ET
 BT /F1 9.5 Tf 56.00 201.50 Td (\(`--opleiding`\).) Tj ET
-BT /F2 10.0 Tf 56.00 182.50 Td (Kwaliteit  ·  kwaliteit.py) Tj ET
+BT /F2 10.0 Tf 56.00 182.50 Td (Kwaliteit  ·  opslag/kwaliteit.py) Tj ET
 BT /F1 9.5 Tf 56.00 167.00 Td (De twintig opties van groep U \(500-boek 401-420\): unit-, integratie-, rook- en acceptatietests, een) Tj ET
 BT /F1 9.5 Tf 56.00 154.50 Td (testset met echte media \(grote kaart, kleine bestanden, veel bestanden, lange namen, vreemde tekens,) Tj ET
 BT /F1 9.5 Tf 56.00 142.00 Td (lege en beschadigde bestanden\), stresstest, langzame kaart, snelheidsmeting, terugleescontrole,) Tj ET
 BT /F1 9.5 Tf 56.00 129.50 Td (foutinjectie, herstart- en netwerktest, en een regressielijst die bijhoudt wat eerder goed ging) Tj ET
 BT /F1 9.5 Tf 56.00 117.00 Td (\(`--kwaliteit`\).) Tj ET
-BT /F2 10.0 Tf 56.00 98.00 Td (Contracten  ·  contracten.py) Tj ET
+BT /F2 10.0 Tf 56.00 98.00 Td (Contracten  ·  klant/contracten.py) Tj ET
 BT /F1 9.5 Tf 56.00 82.50 Td (De twintig opties van groep W \(500-boek 441-460\): leverings-, geheimhoudings- en gebruiksafspraken,) Tj ET
 BT /F1 9.5 Tf 56.00 70.00 Td (eigendom, bewaar- en uitleverplichting, aansprakelijkheid, verzekering, garantie, klachtenprocedure,) Tj ET
 BT /F1 9.5 Tf 56.00 57.50 Td (escalatiepad, contactpersonen, responstijden, onderhoudsvenster, wijzigings- en releasebeleid,) Tj ET
@@ -177,28 +177,28 @@ endobj
 << /Type /Page /Parent 19 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 7 0 R >>
 endobj
 9 0 obj
-<< /Length 6073 >>
+<< /Length 6145 >>
 stream
 BT /F1 9.5 Tf 56.00 774.50 Td (bewaartermijnen per klant, verwijderbewijs, meldplicht bij een datalek en een jaarlijkse evaluatie) Tj ET
 BT /F1 9.5 Tf 56.00 762.00 Td (\(`--contracten`\). Termijnen en bedragen zijn invoer, niet verzonnen.) Tj ET
-BT /F2 10.0 Tf 56.00 743.00 Td (Bewijsstukken  ·  bewijsstukken.py) Tj ET
+BT /F2 10.0 Tf 56.00 743.00 Td (Bewijsstukken  ·  klant/bewijsstukken.py) Tj ET
 BT /F1 9.5 Tf 56.00 727.50 Td (De twaalf rapport- en bewijsopties van groep J \(500-boek 181-200\): afleverbewijs per draaidag,) Tj ET
 BT /F1 9.5 Tf 56.00 715.00 Td (hash-lijsten als spreadsheet \(puntkomma, UTF-8-BOM\) en als PDF, leveringsnota, weekrapport,) Tj ET
 BT /F1 9.5 Tf 56.00 702.50 Td (uitzonderingen- en fotorapport, schijflabel, QR-label, inventarislijst, onderhoudsrapport en) Tj ET
 BT /F1 9.5 Tf 56.00 690.00 Td (controlebewijs \(`--bewijsstukken`\).) Tj ET
-BT /F2 10.0 Tf 56.00 671.00 Td (Continuiteit  ·  continuiteit.py) Tj ET
+BT /F2 10.0 Tf 56.00 671.00 Td (Continuiteit  ·  opslag/continuiteit.py) Tj ET
 BT /F1 9.5 Tf 56.00 655.50 Td (De veertien opties van groep X en Z \(500-boek\): noodstroom met de overbrugtijd uit gemeten verbruik) Tj ET
 BT /F1 9.5 Tf 56.00 643.00 Td (en accucapaciteit, back-up van instellingen en logboek die echt wordt weggeschreven en teruggelezen,) Tj ET
 BT /F1 9.5 Tf 56.00 630.50 Td (hersteltest in een proefmap, en de toekomst: grotere volumes, snellere netwerken, 8K en HDR getoetst) Tj ET
 BT /F1 9.5 Tf 56.00 618.00 Td (tegen echte eisen, plannen voor transcriptie, beeldherkenning en scenedetectie, een koppelvlak dat de) Tj ET
 BT /F1 9.5 Tf 56.00 605.50 Td (echte opdrachten van het programma als contract oplevert, en mobiele en afstandstoegang met hun) Tj ET
 BT /F1 9.5 Tf 56.00 593.00 Td (beveiligingseisen \(`--continuiteit`\). Wat nog niet gebouwd is heet gebouwd=False.) Tj ET
-BT /F2 10.0 Tf 56.00 574.00 Td (Archief  ·  archief.py) Tj ET
+BT /F2 10.0 Tf 56.00 574.00 Td (Archief  ·  opslag/archief.py) Tj ET
 BT /F1 9.5 Tf 56.00 558.50 Td (De acht opties van groep V \(500-boek 422-440\): archiefopdracht naar de cloud, archieflabel,) Tj ET
 BT /F1 9.5 Tf 56.00 546.00 Td (wettelijke bewaarplicht met de datum waarop iets weg mag, einde-project-archivering met controle) Tj ET
 BT /F1 9.5 Tf 56.00 533.50 Td (vooraf, archiefrapport en -melding, archiefruimte met waarschuwing bij een vol raken, en een) Tj ET
 BT /F1 9.5 Tf 56.00 521.00 Td (archiefbeleid dat de termijnen per soort materiaal toetst \(`--archief`\).) Tj ET
-BT /F2 10.0 Tf 56.00 502.00 Td (Kaarten  ·  cameras_kaarten.py) Tj ET
+BT /F2 10.0 Tf 56.00 502.00 Td (Kaarten  ·  inname/cameras_kaarten.py) Tj ET
 BT /F1 9.5 Tf 56.00 486.50 Td (De negentien opties van 250-boek groep A \(camera's en kaarten\): cameraprofielen per merk,) Tj ET
 BT /F1 9.5 Tf 56.00 474.00 Td (kaarttype-herkenning uit de echte mapstructuur, meerdere kaarten per camera, kaartserienummers,) Tj ET
 BT /F1 9.5 Tf 56.00 461.50 Td (formaatcontrole op de bestandskoppen, kaartgeschiedenis, verloren bestanden zoeken, dubbele opnamen,) Tj ET
@@ -206,29 +206,29 @@ BT /F1 9.5 Tf 56.00 449.00 Td (clipnummer-controle met de gaten erin, klokafwijk
 BT /F1 9.5 Tf 56.00 436.50 Td (audiobronnen, drone- en actioncam-profielen, twee lezers als controle, de uitsluitlijst per camera,) Tj ET
 BT /F1 9.5 Tf 56.00 424.00 Td (de doelstructuur, firmware uit de metagegevens, opnamelocatie en het wisselen van kaarten) Tj ET
 BT /F1 9.5 Tf 56.00 411.50 Td (\(`--kaarten`\).) Tj ET
-BT /F2 10.0 Tf 56.00 392.50 Td (Prestaties  ·  ingest_prestaties.py) Tj ET
+BT /F2 10.0 Tf 56.00 392.50 Td (Prestaties  ·  inname/ingest_prestaties.py) Tj ET
 BT /F1 9.5 Tf 56.00 377.00 Td (De vier openstaande opties van 250-boek groep B \(ingest-prestaties en schrijven\): netwerkopslag als) Tj ET
 BT /F1 9.5 Tf 56.00 364.50 Td (eerste kopie, procesprioriteit met nice en ionice, overnemen op een tweede machine en het leespatroon) Tj ET
 BT /F1 9.5 Tf 56.00 352.00 Td (optimaliseren met een echte meting van de blokgrootte \(`--prestaties`\).) Tj ET
-BT /F2 10.0 Tf 56.00 333.00 Td (Opslag en archief  ·  opslag_archief.py) Tj ET
+BT /F2 10.0 Tf 56.00 333.00 Td (Opslag en archief  ·  opslag/opslag_archief.py) Tj ET
 BT /F1 9.5 Tf 56.00 317.50 Td (De vijftien opties van 250-boek groep C \(opslag, RAID en archief\): RAID-1 als bestemming met de) Tj ET
 BT /F1 9.5 Tf 56.00 305.00 Td (bruikbare ruimte van de kleinste schijf, een archiefschijf na goedkeuring, een LTO-catalogus,) Tj ET
 BT /F1 9.5 Tf 56.00 292.50 Td (bewaarbeleid per productie, opslaglabel, mapstructuur per klant, archiefindex, maandrapport,) Tj ET
 BT /F1 9.5 Tf 56.00 280.00 Td (schijfvergelijking, het monitoren van behuizingen, hercontrole na een jaar, terugzetten uit het) Tj ET
 BT /F1 9.5 Tf 56.00 267.50 Td (archief, een quarantainemap, meerdere archieflagen en vaste stationsletters \(`--opslag`\).) Tj ET
-BT /F2 10.0 Tf 56.00 248.50 Td (Netwerk  ·  netwerk_verbindingen.py) Tj ET
+BT /F2 10.0 Tf 56.00 248.50 Td (Netwerk  ·  doorgifte/netwerk_verbindingen.py) Tj ET
 BT /F1 9.5 Tf 56.00 233.00 Td (De zestien opties van 250-boek groep D \(netwerk en verbindingen\): netwerkcontrole vooraf,) Tj ET
 BT /F1 9.5 Tf 56.00 220.50 Td (SMB/NFS/SFTP, doorvoer echt meten met een proefbestand, verbindingsherstel met oplopende wachttijd,) Tj ET
 BT /F1 9.5 Tf 56.00 208.00 Td (routekeuze, bandbreedteverdeling, VPN, netwerklogboek, wifi afraden, een tweede locatie, Wake-on-LAN,) Tj ET
 BT /F1 9.5 Tf 56.00 195.50 Td (de status van een netwerkschijf, serverprioriteit, meerdere bestemmingen tegelijk, een trage) Tj ET
 BT /F1 9.5 Tf 56.00 183.00 Td (netwerklaag en de verbindingskwaliteit \(`--verbindingen`\).) Tj ET
-BT /F2 10.0 Tf 56.00 164.00 Td (Cloudsynchronisatie  ·  cloud_synchronisatie.py) Tj ET
+BT /F2 10.0 Tf 56.00 164.00 Td (Cloudsynchronisatie  ·  doorgifte/cloud_synchronisatie.py) Tj ET
 BT /F1 9.5 Tf 56.00 148.50 Td (De zeventien opties van 250-boek groep E \(cloudplatformen en synchronisatie\): extra) Tj ET
 BT /F1 9.5 Tf 56.00 136.00 Td (synchronisatiediensten naast wat er al is, S3-voorinstellingen, de mapstructuur spiegelen, slimme) Tj ET
 BT /F1 9.5 Tf 56.00 123.50 Td (uploadvolgorde, uploaden na goedkeuring, uploadgeschiedenis, dubbele uploads opsporen, de) Tj ET
 BT /F1 9.5 Tf 56.00 111.00 Td (opslaglimiet, versleuteld verzenden, cloudopruiming, deelbare links, een dagrapport, hervatten na een) Tj ET
 BT /F1 9.5 Tf 56.00 98.50 Td (storing, een nachtvenster, accounts per klant, een cloudcontrole en een spoedupload \(`--cloudsync`\).) Tj ET
-BT /F2 10.0 Tf 56.00 79.50 Td (Sleutels en beveiliging  ·  accounts_sleutels.py) Tj ET
+BT /F2 10.0 Tf 56.00 79.50 Td (Sleutels en beveiliging  ·  applicatie/accounts_sleutels.py) Tj ET
 BT /F1 9.5 Tf 56.00 64.00 Td (De dertien openstaande opties van 250-boek groep F \(accounts, sleutels en beveiliging\): een) Tj ET
 endstream
 endobj
@@ -236,58 +236,58 @@ endobj
 << /Type /Page /Parent 19 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 9 0 R >>
 endobj
 11 0 obj
-<< /Length 6220 >>
+<< /Length 6283 >>
 stream
 BT /F1 9.5 Tf 56.00 774.50 Td (sleutelhanger of pincode uitgeven en aanmelden, sessies tonen en op afstand beeindigen, rechten op) Tj ET
 BT /F1 9.5 Tf 56.00 762.00 Td (een tijdvenster en per machine, vergrendeling bij inactiviteit, een sleutelregister, een beveiligde) Tj ET
 BT /F1 9.5 Tf 56.00 749.50 Td (gegevensmap, een back-up van accounts, noodtoegang, roigeschiedenis, een machinegebonden licentie en) Tj ET
 BT /F1 9.5 Tf 56.00 737.00 Td (het overdragen daarvan \(`--sleutels`\).) Tj ET
-BT /F2 10.0 Tf 56.00 718.00 Td (Naleving  ·  controle_naleving.py) Tj ET
+BT /F2 10.0 Tf 56.00 718.00 Td (Naleving  ·  naslag/controle_naleving.py) Tj ET
 BT /F1 9.5 Tf 56.00 702.50 Td (De vijftien openstaande opties van 250-boek groep G \(controle, logboek en naleving\): een dagzegel op) Tj ET
 BT /F1 9.5 Tf 56.00 690.00 Td (het logboek, doorsturen naar een centrale logserver, bewaarplicht, een verklaring van herkomst, een) Tj ET
 BT /F1 9.5 Tf 56.00 677.50 Td (persoonsgegevensregister, toegangs- en wijzigingsrapporten, bestandshistorie, hercontrole op verzoek,) Tj ET
 BT /F1 9.5 Tf 56.00 665.00 Td (een digitale handtekening, een productie verzegelen, het beoordelen van een land, een) Tj ET
 BT /F1 9.5 Tf 56.00 652.50 Td (verzekeringsbewijs, zoeken in het logboek en het bundelen van foutmeldingen \(`--naleving`\).) Tj ET
-BT /F2 10.0 Tf 56.00 633.50 Td (Opleverrapport  ·  opleverrapport.py) Tj ET
+BT /F2 10.0 Tf 56.00 633.50 Td (Opleverrapport  ·  klant/opleverrapport.py) Tj ET
 BT /F1 9.5 Tf 56.00 618.00 Td (De vijftien opties van 250-boek groep H \(rapportage en oplevering\): een rapport in eigen huisstijl en) Tj ET
 BT /F1 9.5 Tf 56.00 605.50 Td (in klantstijl, een samenvatting van een pagina, een leveringsnota, een schijflabel, een QR-label, een) Tj ET
 BT /F1 9.5 Tf 56.00 593.00 Td (maand- en jaaroverzicht, een bewijs van upload, een verzendrapport, een fotorapport, het rapport als) Tj ET
 BT /F1 9.5 Tf 56.00 580.50 Td (PDF en spreadsheet, automatisch versturen, een uitzonderingenrapport en een voorblad met samenvatting) Tj ET
 BT /F1 9.5 Tf 56.00 568.00 Td (\(`--opleverrapport`\).) Tj ET
-BT /F2 10.0 Tf 56.00 549.00 Td (Media en preview  ·  media_preview.py) Tj ET
+BT /F2 10.0 Tf 56.00 549.00 Td (Media en preview  ·  inname/media_preview.py) Tj ET
 BT /F1 9.5 Tf 56.00 533.50 Td (De zeventien opties van 250-boek groep I \(media verwerken en preview\): proxy's volgens specificatie,) Tj ET
 BT /F1 9.5 Tf 56.00 521.00 Td (tijdcode in het beeld, audio-normalisatie, een contactsheet per clip, een posterframe kiezen,) Tj ET
 BT /F1 9.5 Tf 56.00 508.50 Td (kleurmetagegevens, HDR-scheiding, framerate-controle, resolutiemix, lengtecontrole, geluid koppelen,) Tj ET
 BT /F1 9.5 Tf 56.00 496.00 Td (transcriptietaken, reviewversies, een watermerk op previews, inventarisatie, slimme thumbnails en) Tj ET
 BT /F1 9.5 Tf 56.00 483.50 Td (formaat omzetten \(`--media`\). De software leest geen videobeeld uit; wat niet kan heet 'onbekend' in) Tj ET
 BT /F1 9.5 Tf 56.00 471.00 Td (plaats van een gok.) Tj ET
-BT /F2 10.0 Tf 56.00 452.00 Td (Werkproces  ·  werkproces_planning.py) Tj ET
+BT /F2 10.0 Tf 56.00 452.00 Td (Werkproces  ·  werkspoor/werkproces_planning.py) Tj ET
 BT /F1 9.5 Tf 56.00 436.50 Td (De zeventien opties van 250-boek groep J \(werkproces, planning en set\): draaidagplanning, een) Tj ET
 BT /F1 9.5 Tf 56.00 424.00 Td (setformulier, kaartnummers uitgeven, een statusbord, terugkoppeling naar de set, wachttijd) Tj ET
 BT /F1 9.5 Tf 56.00 411.50 Td (voorspellen, een draaiboek koppelen, verdelen over machines, een takenlijst, een verantwoordelijke) Tj ET
 BT /F1 9.5 Tf 56.00 399.00 Td (per kaart, een defectlogboek, notities, proefdraaien, een inwerkmodus, een productie afsluiten en) Tj ET
 BT /F1 9.5 Tf 56.00 386.50 Td (heropenen met reden, en een sjabloon per klant \(`--werkproces`\).) Tj ET
-BT /F2 10.0 Tf 56.00 367.50 Td (Klant en goedkeuring  ·  klant_samenwerking.py) Tj ET
+BT /F2 10.0 Tf 56.00 367.50 Td (Klant en goedkeuring  ·  klant/klant_samenwerking.py) Tj ET
 BT /F1 9.5 Tf 56.00 352.00 Td (De vijftien opties van 250-boek groep K \(klant, samenwerking en goedkeuring\): een klantportaal,) Tj ET
 BT /F1 9.5 Tf 56.00 339.50 Td (goedkeuring met een echt goedkeuringsbewijs, klantopmerkingen per tijdcode, leverings- en) Tj ET
 BT /F1 9.5 Tf 56.00 327.00 Td (serviceafspraken per klant, voorrang per klant, klantgeschiedenis, contactpersonen, kosten per) Tj ET
 BT /F1 9.5 Tf 56.00 314.50 Td (productie, klantfeedback, een statuspagina, meldingen naar de klant, vertrouwelijkheid, een) Tj ET
 BT /F1 9.5 Tf 56.00 302.00 Td (geheimhoudingsbevestiging en klantspecifieke naamgeving \(`--samenwerking`\).) Tj ET
-BT /F2 10.0 Tf 56.00 283.00 Td (Kiosk en stroom  ·  kiosk_behuizing.py) Tj ET
+BT /F2 10.0 Tf 56.00 283.00 Td (Kiosk en stroom  ·  werkspoor/kiosk_behuizing.py) Tj ET
 BT /F1 9.5 Tf 56.00 267.50 Td (De zestien opties van 250-boek groep L \(kiosk, behuizing en stroom\): kioskmodus met een) Tj ET
 BT /F1 9.5 Tf 56.00 255.00 Td (onderhoudsuitweg, grote knoppen voor handschoenen, een statuslampje, een geluidssignaal als echt) Tj ET
 BT /F1 9.5 Tf 56.00 242.50 Td (WAV-bestand, voedingscontrole met overbrugtijd, nette afsluiting voor de stroom valt, temperatuur en) Tj ET
 BT /F1 9.5 Tf 56.00 230.00 Td (luchtstroom, een behuizings- en vergrendelingsplan, kabelcontrole, autostart als systemd-dienst,) Tj ET
 BT /F1 9.5 Tf 56.00 217.50 Td (onderhoudsmodus, staand scherm, aanraakkalibratie, bediening zonder toetsenbord, nachtmodus en) Tj ET
 BT /F1 9.5 Tf 56.00 205.00 Td (stroomverbruik in kWh en kosten \(`--kiosk`\).) Tj ET
-BT /F2 10.0 Tf 56.00 186.00 Td (Beheer en support  ·  beheer_support.py) Tj ET
+BT /F2 10.0 Tf 56.00 186.00 Td (Beheer en support  ·  naslag/beheer_support.py) Tj ET
 BT /F1 9.5 Tf 56.00 170.50 Td (De zestien opties van 250-boek groep M \(onderhoud, updates en support\): bijwerken met terugrol, een) Tj ET
 BT /F1 9.5 Tf 56.00 158.00 Td (updatekanaal, bijwerken buiten draaidagen, een zelftest, een diagnosebundel, een foutcode verklaren,) Tj ET
 BT /F1 9.5 Tf 56.00 145.50 Td (hulp zoeken, sneltoetsen, vervangingsadvies per machine, instellingen terugzetten, een proefomgeving,) Tj ET
 BT /F1 9.5 Tf 56.00 133.00 Td (een serviceverzoek, herstel van instellingen, machinegebeurtenissen, een lezer overschakelen en een) Tj ET
 BT /F1 9.5 Tf 56.00 120.50 Td (werkstation keuren tegen echte eisen \(800 MB/s lezen, 700 schrijven, 100 netwerk, geen leesfouten\)) Tj ET
 BT /F1 9.5 Tf 56.00 108.00 Td (\(`--beheer`\).) Tj ET
-BT /F2 10.0 Tf 56.00 89.00 Td (Koppelingen  ·  koppelingen_software.py) Tj ET
+BT /F2 10.0 Tf 56.00 89.00 Td (Koppelingen  ·  werkspoor/koppelingen_software.py) Tj ET
 BT /F1 9.5 Tf 56.00 73.50 Td (De vijftien opties van 250-boek groep N \(koppelingen met andere software\): een montagemap met geldige) Tj ET
 BT /F1 9.5 Tf 56.00 61.00 Td (FCP7-XML, een asset-import met MAM-kolommen, montagebins, een tijdcode-overzicht met echte) Tj ET
 endstream
@@ -296,20 +296,20 @@ endobj
 << /Type /Page /Parent 19 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 11 0 R >>
 endobj
 13 0 obj
-<< /Length 6006 >>
+<< /Length 6110 >>
 stream
 BT /F1 9.5 Tf 56.00 774.50 Td (frames-omrekening, een leeg project, een 3D-LUT als echt .cube-bestand, ondertiteling als SRT, een) Tj ET
 BT /F1 9.5 Tf 56.00 762.00 Td (planningstool inlezen, een weekrapport als RFC822-bestand, een statuskaart voor een dashboard, een) Tj ET
 BT /F1 9.5 Tf 56.00 749.50 Td (melding voor een teamkanaal, een agenda als iCalendar, een backuptaak, een wachtwoordkluis en een) Tj ET
 BT /F1 9.5 Tf 56.00 737.00 Td (cameratools-rapport \(`--koppeling`\).) Tj ET
-BT /F2 10.0 Tf 56.00 718.00 Td (Bedrijfsvoering  ·  bedrijfsvoering.py) Tj ET
+BT /F2 10.0 Tf 56.00 718.00 Td (Bedrijfsvoering  ·  klant/bedrijfsvoering.py) Tj ET
 BT /F1 9.5 Tf 56.00 702.50 Td (De veertien openstaande opties van 250-boek groep O \(bedrijfsvoering en dienstverlening\): een) Tj ET
 BT /F1 9.5 Tf 56.00 690.00 Td (prijslijst per dienst, kosten per draaidag, pakketten met het echte voordeel, een maandabonnement,) Tj ET
 BT /F1 9.5 Tf 56.00 677.50 Td (een licentiemodel, een proefperiode, een servicecontract, storingafspraken op urgentie, een) Tj ET
 BT /F1 9.5 Tf 56.00 665.00 Td (verzekeringsbewijs, oplevering aan de eindklant, capaciteitsplanning met het jaar van een tweede) Tj ET
 BT /F1 9.5 Tf 56.00 652.50 Td (machine, onderscheidend vermogen, een opleidingsplan en een demonstratiemodus. Bedragen komen uit de) Tj ET
-BT /F1 9.5 Tf 56.00 640.00 Td (invoer of uit `tarieven.py` en `commercie.py`, niet uit de lucht \(`--bedrijf`\).) Tj ET
-BT /F2 10.0 Tf 56.00 621.00 Td (Vijftigboek  ·  vijftig_ingest.py, vijftig_netwerk.py, vijftig_rechten.py, vijftig_media.py) Tj ET
+BT /F1 9.5 Tf 56.00 640.00 Td (invoer of uit `klant/tarieven.py` en `klant/commercie.py`, niet uit de lucht \(`--bedrijf`\).) Tj ET
+BT /F2 10.0 Tf 56.00 621.00 Td (Vijftigboek  ·  werkspoor/vijftig_ingest.py, werkspoor/vijftig_netwerk.py, werkspoor/vijftig_rechten.py, werkspoor/vijftig_media.py) Tj ET
 BT /F1 9.5 Tf 56.00 605.50 Td (De vijfendertig opties uit het 50-boek die nog openstonden: droogloop, de keuze van controlesom met) Tj ET
 BT /F1 9.5 Tf 56.00 593.00 Td (een waarschuwing buiten SHA-256, te kleine of lege bestanden opsporen, twee-persoonscontrole,) Tj ET
 BT /F1 9.5 Tf 56.00 580.50 Td (kaart-ID-controle, NAS- en serverbestemming, mappen vooraf aanmaken, veilig ontkoppelen, twee kaarten) Tj ET
@@ -321,21 +321,21 @@ BT /F1 9.5 Tf 56.00 518.00 Td (rechten per productie, proxykeuze, contactsheets,
 BT /F1 9.5 Tf 56.00 505.50 Td (automatisch hernoemen, werkbon, draaidag-afvinklijst, terugkoppeling naar de set, sjablonen per) Tj ET
 BT /F1 9.5 Tf 56.00 493.00 Td (klant, automatisch bijwerken, instellingen exporteren en een diagnosebundel \(`--vijftig`, `--doelen`,) Tj ET
 BT /F1 9.5 Tf 56.00 480.50 Td (`--rechten`, `--setwerk`\).) Tj ET
-BT /F2 10.0 Tf 56.00 461.50 Td (Verzenden  ·  overdracht_diensten.py) Tj ET
+BT /F2 10.0 Tf 56.00 461.50 Td (Verzenden  ·  doorgifte/overdracht_diensten.py) Tj ET
 BT /F1 9.5 Tf 56.00 446.00 Td (Verzenden van bestanden naar een eigen andere computer of naar een videodienst: FTP met de eigen) Tj ET
 BT /F1 9.5 Tf 56.00 433.50 Td (middelen van Python, SFTP via het programma van het systeem \(het wachtwoord gaat nooit mee op de) Tj ET
 BT /F1 9.5 Tf 56.00 421.00 Td (opdrachtregel\), en het uploaden naar Vimeo en YouTube met de sleutel uit de omgeving.) Tj ET
-BT /F2 10.0 Tf 56.00 402.00 Td (Controlesommen  ·  controlesommen.py) Tj ET
+BT /F2 10.0 Tf 56.00 402.00 Td (Controlesommen  ·  inname/controlesommen.py) Tj ET
 BT /F1 9.5 Tf 56.00 386.50 Td (De controlesommen BLAKE3 en XXH3, allebei volledig in Python. Ze werken ook als de pakketten blake3) Tj ET
 BT /F1 9.5 Tf 56.00 374.00 Td (en xxhash niet op de machine staan; staan ze er wel, dan komt er hetzelfde uit.) Tj ET
-BT /F2 10.0 Tf 56.00 355.00 Td (Signalering  ·  signalering.py) Tj ET
+BT /F2 10.0 Tf 56.00 355.00 Td (Signalering  ·  doorgifte/signalering.py) Tj ET
 BT /F1 9.5 Tf 56.00 339.50 Td (Meldingen zonder bureaublad \(een bericht naar een meldingsdienst of een webhook\), het statuslampje op) Tj ET
 BT /F1 9.5 Tf 56.00 327.00 Td (de kast over het netwerk, en de hartslag voor een lamp die zijn kleur zelf niet onthoudt.) Tj ET
-BT /F2 10.0 Tf 56.00 308.00 Td (Apparatuur  ·  apparatuur.py) Tj ET
+BT /F2 10.0 Tf 56.00 308.00 Td (Apparatuur  ·  doorgifte/apparatuur.py) Tj ET
 BT /F1 9.5 Tf 56.00 292.50 Td (De labelprinter \(echte ZPL- en ESC/POS-opdrachten voor een schijflabel\), het ophalen en vergelijken) Tj ET
 BT /F1 9.5 Tf 56.00 280.00 Td (van een updatemaniest zonder ooit stil te installeren, en het herstartbeleid met oplopende wachttijd) Tj ET
 BT /F1 9.5 Tf 56.00 267.50 Td (dat een herstart overleeft.) Tj ET
-BT /F2 10.0 Tf 56.00 248.50 Td (Sony-formaten  ·  formaten_sony.py) Tj ET
+BT /F2 10.0 Tf 56.00 248.50 Td (Sony-formaten  ·  formaten/formaten_sony.py) Tj ET
 BT /F1 9.5 Tf 56.00 233.00 Td (Het codeclabel uit de kop van een .mxf-bestand lezen \(X-OCN en verwante codecs\), bepalen of een set) Tj ET
 BT /F1 9.5 Tf 56.00 220.50 Td (OP1a of OP-Atom is, en de eerlijke uitkomst bij XAVC: dat blijkt uit de kaartstructuur en niet uit de) Tj ET
 BT /F1 9.5 Tf 56.00 208.00 Td (codec.) Tj ET
@@ -408,25 +408,25 @@ xref
 0000000015 00000 n 
 0000000112 00000 n 
 0000000214 00000 n 
-0000004925 00000 n 
-0000005062 00000 n 
-0000010439 00000 n 
-0000010576 00000 n 
-0000016588 00000 n 
-0000016725 00000 n 
-0000022849 00000 n 
-0000022987 00000 n 
-0000029259 00000 n 
-0000029398 00000 n 
-0000035456 00000 n 
-0000035595 00000 n 
-0000038123 00000 n 
-0000038262 00000 n 
-0000038312 00000 n 
-0000038451 00000 n 
-0000038556 00000 n 
+0000005033 00000 n 
+0000005170 00000 n 
+0000010639 00000 n 
+0000010776 00000 n 
+0000016862 00000 n 
+0000016999 00000 n 
+0000023195 00000 n 
+0000023333 00000 n 
+0000029668 00000 n 
+0000029807 00000 n 
+0000035969 00000 n 
+0000036108 00000 n 
+0000038636 00000 n 
+0000038775 00000 n 
+0000038825 00000 n 
+0000038964 00000 n 
+0000039069 00000 n 
 trailer
 << /Size 21 /Root 20 0 R >>
 startxref
-38607
+39120
 %%EOF
