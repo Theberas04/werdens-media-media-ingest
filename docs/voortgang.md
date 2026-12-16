@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **373**.
+- Af: **447**.
 - Gedeeltelijk: **22**.
-- Open: **253**.
+- Open: **179**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -215,6 +215,11 @@ software zit staat op af; twijfel telt als open.
 - **Melding bij gereed** (500-boek 178) — Melding bij gereed (gebeurtenis 'gereed'): meldt zodra een ingest klaar is. De gebeurtenis hangt aan een echt pad — de foutmelding bij een mislukte controle en bij een ingest met leesfouten, 'gereed' na een ingest zonder fouten, de volle schijf bij het vollopen van een bestemming (drempel low_space_percent), de inactiviteitswacht die één keer meldt als er tijdens een ingest niets gebeurt (inactivity_minutes) en de dag- en weeksamenvatting uit de geschiedenis. Het kanaal per gebeurtenis staat in notify_kanalen.
 - **Melding bij een volle schijf** (500-boek 179) — Melding bij een volle schijf (gebeurtenis 'volle_schijf'): meldt zodra de vrije ruimte onder de drempel komt. De gebeurtenis hangt aan een echt pad — de foutmelding bij een mislukte controle en bij een ingest met leesfouten, 'gereed' na een ingest zonder fouten, de volle schijf bij het vollopen van een bestemming (drempel low_space_percent), de inactiviteitswacht die één keer meldt als er tijdens een ingest niets gebeurt (inactivity_minutes) en de dag- en weeksamenvatting uit de geschiedenis. Het kanaal per gebeurtenis staat in notify_kanalen.
 - **Melding bij inactiviteit** (500-boek 180) — Melding bij inactiviteit (gebeurtenis 'inactiviteit'): meldt als er lang niets gebeurt tijdens een ingest. De gebeurtenis hangt aan een echt pad — de foutmelding bij een mislukte controle en bij een ingest met leesfouten, 'gereed' na een ingest zonder fouten, de volle schijf bij het vollopen van een bestemming (drempel low_space_percent), de inactiviteitswacht die één keer meldt als er tijdens een ingest niets gebeurt (inactivity_minutes) en de dag- en weeksamenvatting uit de geschiedenis. Het kanaal per gebeurtenis staat in notify_kanalen.
+- **Afleverbewijs per draaidag** (500-boek 181) — Afleverbewijs per draaidag — `bewijsstukken.afleverbewijs_per_draaidag` zet per dag op een rij wat er is afgeleverd, met een ondertekeningveld.
+- **Hashlijst als spreadsheet** (500-boek 182) — Hashlijst als spreadsheet — `bewijsstukken.hashlijst_spreadsheet` schrijft de controlesommen als CSV met puntkomma's en UTF-8-BOM, zodat Excel het in één keer goed opent.
+- **Hashlijst als PDF** (500-boek 183) — Hashlijst als PDF — `bewijsstukken.hashlijst_pdf` maakt dezelfde lijst als PDF via `simple_pdf`.
+- **Leveringsnota** (500-boek 184) — Leveringsnota — `bewijsstukken.leveringsnota` zet de levering op met de partijen en de aantallen.
+- **Weekrapport** (500-boek 185) — Weekrapport — `bewijsstukken.weekrapport` telt de week bij elkaar op en schrijft het rapport weg.
 - **Maandrapport** (500-boek 186) — maandrapport: `--rapport maand --rapport-map MAP --maand jjjj-mm` telt per maand de opleveringen, bestanden, omvang, kaarten en klanten uit de manifesteren en zet ze in een tabel; naar het scherm of naar een bestand
 - **Jaarrapport** (500-boek 187) — jaarrapport: `--rapport jaar` groepeert per jaar en telt per jaar de opleveringen en de omvang
 - **Klantrapport** (500-boek 188) — klantrapport: `--rapport klant --rapport-waarde "Naam"` laat alleen de opleveringen van die klant zien, met de totalen van die klant; de klantnaam komt sinds deze versie uit het manifest (`--opdrachtgever`), en een manifest zonder klant blijft eerlijk onder "zonder klant" staan
@@ -222,6 +227,13 @@ software zit staat op af; twijfel telt als open.
 - **Kaartrapport** (500-boek 190) — kaartrapport: `--rapport kaart` laat per kaartnummer zien wat erop stond, wanneer het is ingenomen en waar het nu staat (het pad naar de gecontroleerde kopie)
 - **Uploadbewijs** (500-boek 191) — uploadbewijs: `--uploadbewijs WACHTRIJ` bevestigt per afgeronde upload waar de kopie in de cloud staat, hoeveel mediabestanden er zijn en of die kopie nu nog gelijk is aan het manifest; een ontbrekende of gewijzigde kopie wordt met zoveel woorden gemeld in plaats van stil goedgekeurd
 - **Verzendrapport** (500-boek 192) — verzendrapport: `--verzendrapport WACHTRIJ` zet elke upload op een rij met klant, productie, kaart, doelpad, omvang, tijdstip en de uitkomst van de controle, plus de mislukte taken met hun fout en het aantal pogingen
+- **Uitzonderingenrapport** (500-boek 193) — Uitzonderingenrapport — `bewijsstukken.uitzonderingenrapport` zet de afwijkingen op een rij met de reden erbij.
+- **Fotorapport** (500-boek 194) — Fotorapport — `bewijsstukken.fotorapport` groepeert de beelden per scène met hun kenmerken.
+- **Schijflabel** (500-boek 195) — Schijflabel — `bewijsstukken.schijflabel` zet project, klant, datum en bewaartermijn op een label van vaste breedte.
+- **QR-label op de schijf** (500-boek 196) — QR-label op de schijf — `bewijsstukken.qr_schijflabel` bouwt een QR-blok op dat naar de schijf verwijst.
+- **Inventarislijst** (500-boek 197) — Inventarislijst — `bewijsstukken.inventarislijst` loopt een map door en zet bestanden, groottes en controlesommen op een rij.
+- **Onderhoudsrapport** (500-boek 199) — Onderhoudsrapport — `bewijsstukken.onderhoudsrapport` zet de onderhoudsbeurt op met de punten en de uitkomst.
+- **Controlebewijs** (500-boek 200) — Controlebewijs — `bewijsstukken.controlebewijs` legt vast wie wat controleerde en wat de uitkomst was.
 - **SHA-256** (500-boek 201) — SHA-256 als controlesom — `--verificatie digest --verificatie-algoritme sha256` rekent hem uit over een echt bestand; de opstarttest toetst de uitkomst tegen de bekende waarde van 'abc' (ba7816bf…). Dit is de standaard die elke ingest al gebruikt.
 - **SHA-512** (500-boek 202) — SHA-512 — dezelfde opzet met `--verificatie-algoritme sha512`, narekend tegen de bekende waarde uit FIPS 180-4. Trager dan SHA-256 en daarom voor kritieke dagen.
 - **CRC32** (500-boek 205) — CRC32 — dezelfde controlesomfunctie die `zlib` gebruikt, met de uitkomst tegen `zlib.crc32` getoetst. Snel, maar zwak; de software noemt hem daarom een zeef en geen bewijs.
@@ -386,8 +398,70 @@ software zit staat op af; twijfel telt als open.
 - **Overdrachtsdocument** (500-boek 398) — Overdrachtsdocument — `opleiding.overdrachtsdocument` zet de vaste punten van een overdracht op een rij en vult aan met wat je zelf meegeeft.
 - **Release notes** (500-boek 399) — Release notes — `opleiding.releasenotes` leest de bovenste secties van het echte CHANGELOG, dus wat er staat is wat er is uitgebracht.
 - **Demonstratie voor klanten** (500-boek 400) — Demonstratie voor klanten — `opleiding.demonstratie` levert het draaiboek van een demonstratie met de schermen in een zinvolle volgorde.
+- **Unittests** (500-boek 401) — Unittests — `kwaliteit.unittests` draait de unittests van opgegeven modules en telt de uitkomsten.
+- **Integratietests** (500-boek 402) — Integratietests — `kwaliteit.integratietests` loopt een reeks stappen af en meldt per stap of hij slaagde.
+- **Rooktest** (500-boek 403) — Rooktest — `kwaliteit.rooktest` doet de eerste controle op een map: is hij er, is hij leesbaar, wat staat erin.
+- **Acceptatietest** (500-boek 404) — Acceptatietest — `kwaliteit.acceptatietest` toetst een map aan de acceptatiepunten en zegt wat er niet gehaald werd.
+- **Testset met echte media** (500-boek 405) — Testset met echte media — `kwaliteit.maak_testset` zet een testset met bestanden van verschillende groottes klaar.
+- **Stresstest** (500-boek 406) — Stresstest — `kwaliteit.stresstest` zet veel kleine bestanden neer en meet hoe lang het schrijven en opsommen duurt.
+- **Grote kaart** (500-boek 407) — Grote kaart — `kwaliteit.grote_kaart` schrijft en leest een groot bestand, meet de snelheid in MB per seconde en vergelijkt de controlesom.
+- **Kleine bestanden** (500-boek 408) — Kleine bestanden — `kwaliteit.kleine_bestanden` zet een groot aantal kleine bestanden neer en meet het gemiddelde.
+- **Veel bestanden in één map** (500-boek 409) — Veel bestanden in één map — `kwaliteit.veel_bestanden` meet hoe lang het opsommen van een volle map duurt.
+- **Lange bestandsnamen** (500-boek 410) — Lange bestandsnamen — `kwaliteit.lange_namen` maakt namen van de opgegeven lengte en controleert of ze te schrijven en terug te vinden zijn.
+- **Vreemde tekens** (500-boek 411) — Vreemde tekens — `kwaliteit.vreemde_tekens` probeert namen met accenten, spaties en leestekens en meldt wat er misging.
+- **Lege bestanden** (500-boek 412) — Lege bestanden — `kwaliteit.lege_bestanden` zet lege bestanden neer en controleert dat de software ze als leeg herkent.
+- **Beschadigde bestanden** (500-boek 413) — Beschadigde bestanden — `kwaliteit.beschadigde_bestanden` maakt beschadigde bestanden en kijkt of ze als beschadigd worden opgemerkt.
+- **Langzame kaart** (500-boek 414) — Langzame kaart — `kwaliteit.langzame_kaart` bootst een trage kaart na met een vertraging per brok en meet het effect.
+- **Snelheidsmeting** (500-boek 415) — Snelheidsmeting — `kwaliteit.snelheidsmeting` meet de lees- en schrijfsnelheid van een schijf en zet die naast de eisen.
+- **Terugleescontrole** (500-boek 416) — Terugleescontrole — `kwaliteit.terugleescontrole` vergelijkt wat er op de bestemming staat met het manifest van de bron.
+- **Foutinjectie** (500-boek 417) — Foutinjectie — `kwaliteit.foutinjectie` breekt een bestand, een controlesom en een half bestand opzettelijk en controleert dat de software ze opmerkt.
+- **Herstarttest** (500-boek 418) — Herstarttest — `kwaliteit.herstarttest` onderbreekt een kopie halverwege en controleert dat het werk daarna hervat wordt.
+- **Netwerktest** (500-boek 419) — Netwerktest — `kwaliteit.netwerktest` meet de doorvoer naar een netwerkbestemming en meldt of die toereikend is.
+- **Regressietest** (500-boek 420) — Regressietest — `kwaliteit.regressietest` houdt een lijst met controles bij die eerder goed gingen en meldt wat er nu afwijkt.
+- **Cloudarchief** (500-boek 422) — Cloudarchief — `archief.bouw_archiefopdracht` weigert een opdracht zonder projectnaam en bouwt er anders een die `verwerk_archiefopdracht` bijhoudt in een register.
+- **Archieflabel** (500-boek 432) — Archieflabel — `archief.archieflabel` zet de vaste gegevens op een label, met `schrijf_label` om het weg te zetten.
+- **Juridische bewaring** (500-boek 433) — Juridische bewaring — `archief.juridische_bewaarplicht` rekent de bewaartermijn door en zegt tot welke datum iets bewaard moet blijven en of het weg mag.
+- **Einde-project archivering** (500-boek 434) — Einde-project archivering — `archief.einde_project_archivering` sluit een project af en `einde_project_controle` kijkt vooraf of alles er is.
+- **Archiefrapport** (500-boek 437) — Archiefrapport — `archief.archiefrapport` telt het archief bij elkaar op.
+- **Archiefmelding** (500-boek 438) — Archiefmelding — `archief.archiefmelding` meldt wat er nieuw in het archief staat.
+- **Archiefruimte** (500-boek 439) — Archiefruimte — `archief.archiefruimte` houdt gebruik en capaciteit bij en waarschuwt als het vol raakt.
+- **Archiefbeleid** (500-boek 440) — Archiefbeleid — `archief.Archiefbeleid.toets` legt de termijnen per soort materiaal vast en toetst of een partij eraan voldoet.
+- **Leveringsafspraken** (500-boek 441) — Leveringsafspraken — `contracten.leveringsafspraken` houdt per afspraak bij wat er geleverd moet zijn en wat er nog openstaat.
+- **Geheimhouding** (500-boek 442) — Geheimhouding — `contracten.geheimhouding` rekent uit tot wanneer een geheimhoudingsafspraak loopt en of hij nog geldt.
+- **Gebruiksrecht** (500-boek 443) — Gebruiksrecht — `contracten.gebruiksrecht` toetst of een gebruik binnen de licentie valt, met het gebied erbij.
+- **Eigendom van materiaal** (500-boek 444) — Eigendom van materiaal — `contracten.eigendom` volgt de eigenaar van materiaal door de overdrachten heen.
+- **Bewaarplicht** (500-boek 445) — Bewaarplicht — `contracten.bewaarplicht` toetst welke stukken hun bewaartermijn voorbij zijn en weg mogen.
+- **Uitleverplichting** (500-boek 446) — Uitleverplichting — `contracten.uitleverplichting` zet wat uitgeleverd moest worden naast wat er geleverd is.
+- **Aansprakelijkheid** (500-boek 447) — Aansprakelijkheid — `contracten.aansprakelijkheid` toetst een schadebedrag aan de aansprakelijkheidsgrens.
+- **Verzekering** (500-boek 448) — Verzekering — `contracten.verzekering` zet de verzekerde som naast de vervangingswaarde en meldt een tekort.
+- **Garantie** (500-boek 449) — Garantie — `contracten.garantie` rekent de garantietermijn door vanaf de afnamedatum en meldt of iets er nog onder valt.
+- **Klachtenprocedure** (500-boek 450) — Klachtenprocedure — `contracten.klachtenprocedure` toetst per klacht of hij binnen de behandeltijd is afgehandeld.
+- **Escalatiepad** (500-boek 451) — Escalatiepad — `contracten.escalatiepad` loopt de stappen af en zegt wie er nu aan zet is.
+- **Contactpersonen** (500-boek 452) — Contactpersonen — `contracten.contactpersonen` controleert of elke rol een contactpersoon heeft.
+- **Responstijden** (500-boek 453) — Responstijden — `contracten.responstijden` toetst of de reactie binnen de afgesproken tijd viel.
+- **Onderhoudsvenster** (500-boek 454) — Onderhoudsvenster — `contracten.onderhoudsvenster` toetst of een moment binnen het afgesproken venster valt.
+- **Wijzigingsbeheer** (500-boek 455) — Wijzigingsbeheer — `contracten.wijzigingsbeheer` legt een wijziging vast met wie hem aanvroeg en wat de uitkomst was.
+- **Releasebeleid** (500-boek 456) — Releasebeleid — `contracten.releasebeleid` houdt de uitgaven bij en toetst ze aan het beleid.
+- **Bewaartermijnen per klant** (500-boek 457) — Bewaartermijnen per klant — `contracten.bewaartermijnen_per_klant` rekent per klant uit wat er nu weg mag, met de opgegeven datum als ijkpunt.
+- **Verwijderafspraken** (500-boek 458) — Verwijderafspraken — `contracten.verwijderbewijs` legt vast wie wat wanneer verwijderde, met `controleer_verwijderbewijs` om het na te kijken.
+- **Meldplicht bij een datalek** (500-boek 459) — Meldplicht bij een datalek — `contracten.meldplicht` rekent uit of er op tijd gemeld is.
+- **Jaarlijkse evaluatie** (500-boek 460) — Jaarlijkse evaluatie — `contracten.jaarlijkse_evaluatie` rekent een gemiddelde en een score uit de punten per onderwerp.
+- **Noodstroom** (500-boek 464) — Noodstroom — `continuiteit.overbrugtijd` rekent de overbrugtijd uit gemeten verbruik en accucapaciteit, met het rendement erin, en meldt of de nodige tijd gehaald wordt.
+- **Back-up van instellingen** (500-boek 476) — Back-up van instellingen — `continuiteit.backup_instellingen` schrijft de instellingen als JSON weg, leest ze meteen terug en meldt of dat lukte; bestaat de map niet, dan weigert hij in plaats van ergens anders te schrijven.
+- **Back-up van het logboek** (500-boek 477) — Back-up van het logboek — `continuiteit.backup_logboek` doet hetzelfde voor de logboekregels.
+- **Hersteltest** (500-boek 478) — Hersteltest — `continuiteit.hersteltest` zet een back-up terug in een proefmap en vergelijkt wat er terugkwam met wat erin zat.
+- **Grotere volumes** (500-boek 485) — Grotere volumes — `continuiteit.toets_groot_volume` toetst of schijf en bestandssysteem een groter volume aankunnen, met de limieten erbij.
+- **Snellere netwerken** (500-boek 486) — Snellere netwerken — `continuiteit.toets_sneller_netwerk` toetst het netwerk en noemt de traagste schakel.
+- **8K-materiaal** (500-boek 487) — 8K-materiaal — `continuiteit.toets_8k` rekent door wat 8K aan bitdiepte en doorvoer vraagt en waar het misgaat.
+- **HDR-workflow** (500-boek 488) — HDR-workflow — `continuiteit.toets_hdr` toetst de keten op bitdiepte en kleurruimte.
+- **Automatische transcriptie** (500-boek 489) — Automatische transcriptie — `continuiteit.plan_transcriptie` geeft het plan en de grenzen, met `gebouwd=False` omdat de software het nog niet doet.
+- **Beeldherkenning** (500-boek 490) — Beeldherkenning — `continuiteit.plan_beeldherkenning`, dezelfde eerlijke opzet.
+- **Scènedetectie** (500-boek 491) — Scènedetectie — `continuiteit.plan_scenedetectie`, idem.
 - **Koppeling met facturatie** (500-boek 494) — koppeling met facturatie: het boekhoudbestand is één regel per post met vaste kolommen, dus te importeren zonder op te schonen; wat niet in het manifest staat (uren op locatie, voorrijkosten) wordt met zoveel woorden als handwerk gemeld
+- **Eigen koppelvlak** (500-boek 496) — Eigen koppelvlak — `continuiteit.koppelvlak_contract` leest de echte opdrachten van het programma (via `ast`) en levert ze met de vaste velden als contract.
 - **Webportaal** (500-boek 497) — webportaal: één zelfstandige pagina per oplevering die de klant zonder software opent — bestanden, groottes, controlewaarden, opnieuw nagekeken of niet, een uitleg om zelf te controleren en een akkoordblok om af te drukken; zonder internet, javascript of externe bestanden en met alle namen veilig overgenomen
+- **Mobiele app** (500-boek 498) — Mobiele app — `continuiteit.mobiel_toegang` geeft het plan, de gegevensstroom en de beveiligingseisen, met `gebouwd=False`.
+- **Status op afstand** (500-boek 499) — Status op afstand — `continuiteit.status_op_afstand`, idem.
 - **Buitenlandse uitbreiding** (500-boek 500) — buitenlandse uitbreiding: meerdere talen (nl/en/beide) en bedragen in euro én dollar — `--koers` of "usd_koers" in tarieven.json rekent de prijslijst, de kostenberekening en de CSV om; is er geen koers, dan zegt de software dat er geen koers is in plaats van er een te verzinnen
 
 ## Gedeeltelijk af
@@ -826,11 +900,11 @@ software zit staat op af; twijfel telt als open.
 | 178 | Melding bij gereed | af |
 | 179 | Melding bij een volle schijf | af |
 | 180 | Melding bij inactiviteit | af |
-| 181 | Afleverbewijs per draaidag | open |
-| 182 | Hashlijst als spreadsheet | open |
-| 183 | Hashlijst als PDF | open |
-| 184 | Leveringsnota | open |
-| 185 | Weekrapport | open |
+| 181 | Afleverbewijs per draaidag | af |
+| 182 | Hashlijst als spreadsheet | af |
+| 183 | Hashlijst als PDF | af |
+| 184 | Leveringsnota | af |
+| 185 | Weekrapport | af |
 | 186 | Maandrapport | af |
 | 187 | Jaarrapport | af |
 | 188 | Klantrapport | af |
@@ -838,14 +912,14 @@ software zit staat op af; twijfel telt als open.
 | 190 | Kaartrapport | af |
 | 191 | Uploadbewijs | af |
 | 192 | Verzendrapport | af |
-| 193 | Uitzonderingenrapport | open |
-| 194 | Fotorapport | open |
-| 195 | Schijflabel | open |
-| 196 | QR-label op de schijf | open |
-| 197 | Inventarislijst | open |
+| 193 | Uitzonderingenrapport | af |
+| 194 | Fotorapport | af |
+| 195 | Schijflabel | af |
+| 196 | QR-label op de schijf | af |
+| 197 | Inventarislijst | af |
 | 198 | Archiefindex | open |
-| 199 | Onderhoudsrapport | open |
-| 200 | Controlebewijs | open |
+| 199 | Onderhoudsrapport | af |
+| 200 | Controlebewijs | af |
 | 201 | SHA-256 | af |
 | 202 | SHA-512 | af |
 | 203 | BLAKE3 | gedeeltelijk |
@@ -1019,70 +1093,70 @@ software zit staat op af; twijfel telt als open.
 | 398 | Overdrachtsdocument | af |
 | 399 | Release notes | af |
 | 400 | Demonstratie voor klanten | af |
-| 401 | Unittests | open |
-| 402 | Integratietests | open |
-| 403 | Rooktest | open |
-| 404 | Acceptatietest | open |
-| 405 | Testset met echte media | open |
-| 406 | Stresstest | open |
-| 407 | Grote kaart | open |
-| 408 | Kleine bestanden | open |
-| 409 | Veel bestanden in één map | open |
-| 410 | Lange bestandsnamen | open |
-| 411 | Vreemde tekens | open |
-| 412 | Lege bestanden | open |
-| 413 | Beschadigde bestanden | open |
-| 414 | Langzame kaart | open |
-| 415 | Snelheidsmeting | open |
-| 416 | Terugleescontrole | open |
-| 417 | Foutinjectie | open |
-| 418 | Herstarttest | open |
-| 419 | Netwerktest | open |
-| 420 | Regressietest | open |
-| 422 | Cloudarchief | open |
-| 432 | Archieflabel | open |
-| 433 | Juridische bewaring | open |
-| 434 | Einde-project archivering | open |
-| 437 | Archiefrapport | open |
-| 438 | Archiefmelding | open |
-| 439 | Archiefruimte | open |
-| 440 | Archiefbeleid | open |
-| 441 | Leveringsafspraken | open |
-| 442 | Geheimhouding | open |
-| 443 | Gebruiksrecht | open |
-| 444 | Eigendom van materiaal | open |
-| 445 | Bewaarplicht | open |
-| 446 | Uitleverplichting | open |
-| 447 | Aansprakelijkheid | open |
-| 448 | Verzekering | open |
-| 449 | Garantie | open |
-| 450 | Klachtenprocedure | open |
-| 451 | Escalatiepad | open |
-| 452 | Contactpersonen | open |
-| 453 | Responstijden | open |
-| 454 | Onderhoudsvenster | open |
-| 455 | Wijzigingsbeheer | open |
-| 456 | Releasebeleid | open |
-| 457 | Bewaartermijnen per klant | open |
-| 458 | Verwijderafspraken | open |
-| 459 | Meldplicht bij een datalek | open |
-| 460 | Jaarlijkse evaluatie | open |
-| 464 | Noodstroom | open |
-| 476 | Back-up van instellingen | open |
-| 477 | Back-up van het logboek | open |
-| 478 | Hersteltest | open |
-| 485 | Grotere volumes | open |
-| 486 | Snellere netwerken | open |
-| 487 | 8K-materiaal | open |
-| 488 | HDR-workflow | open |
-| 489 | Automatische transcriptie | open |
-| 490 | Beeldherkenning | open |
-| 491 | Scènedetectie | open |
+| 401 | Unittests | af |
+| 402 | Integratietests | af |
+| 403 | Rooktest | af |
+| 404 | Acceptatietest | af |
+| 405 | Testset met echte media | af |
+| 406 | Stresstest | af |
+| 407 | Grote kaart | af |
+| 408 | Kleine bestanden | af |
+| 409 | Veel bestanden in één map | af |
+| 410 | Lange bestandsnamen | af |
+| 411 | Vreemde tekens | af |
+| 412 | Lege bestanden | af |
+| 413 | Beschadigde bestanden | af |
+| 414 | Langzame kaart | af |
+| 415 | Snelheidsmeting | af |
+| 416 | Terugleescontrole | af |
+| 417 | Foutinjectie | af |
+| 418 | Herstarttest | af |
+| 419 | Netwerktest | af |
+| 420 | Regressietest | af |
+| 422 | Cloudarchief | af |
+| 432 | Archieflabel | af |
+| 433 | Juridische bewaring | af |
+| 434 | Einde-project archivering | af |
+| 437 | Archiefrapport | af |
+| 438 | Archiefmelding | af |
+| 439 | Archiefruimte | af |
+| 440 | Archiefbeleid | af |
+| 441 | Leveringsafspraken | af |
+| 442 | Geheimhouding | af |
+| 443 | Gebruiksrecht | af |
+| 444 | Eigendom van materiaal | af |
+| 445 | Bewaarplicht | af |
+| 446 | Uitleverplichting | af |
+| 447 | Aansprakelijkheid | af |
+| 448 | Verzekering | af |
+| 449 | Garantie | af |
+| 450 | Klachtenprocedure | af |
+| 451 | Escalatiepad | af |
+| 452 | Contactpersonen | af |
+| 453 | Responstijden | af |
+| 454 | Onderhoudsvenster | af |
+| 455 | Wijzigingsbeheer | af |
+| 456 | Releasebeleid | af |
+| 457 | Bewaartermijnen per klant | af |
+| 458 | Verwijderafspraken | af |
+| 459 | Meldplicht bij een datalek | af |
+| 460 | Jaarlijkse evaluatie | af |
+| 464 | Noodstroom | af |
+| 476 | Back-up van instellingen | af |
+| 477 | Back-up van het logboek | af |
+| 478 | Hersteltest | af |
+| 485 | Grotere volumes | af |
+| 486 | Snellere netwerken | af |
+| 487 | 8K-materiaal | af |
+| 488 | HDR-workflow | af |
+| 489 | Automatische transcriptie | af |
+| 490 | Beeldherkenning | af |
+| 491 | Scènedetectie | af |
 | 494 | Koppeling met facturatie | af |
-| 496 | Eigen koppelvlak | open |
+| 496 | Eigen koppelvlak | af |
 | 497 | Webportaal | af |
-| 498 | Mobiele app | open |
-| 499 | Status op afstand | open |
+| 498 | Mobiele app | af |
+| 499 | Status op afstand | af |
 | 500 | Buitenlandse uitbreiding | af |
 
 ---

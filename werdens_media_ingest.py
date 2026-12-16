@@ -1019,6 +1019,43 @@ def main() -> None:
                         help="Doelbestand of doelmap voor --verificatie vergelijk")
     parser.add_argument("--verificatie-algoritme", default="sha256",
                         help="Controlesom voor --verificatie digest (sha256, sha512, crc32, ...)")
+    parser.add_argument("--kwaliteit", choices=("lijst", "rook", "testset", "meting"), metavar="WAT",
+                        help="Kwaliteit en testen (500-boek 401-420): de lijst, een rooktest op een map, "
+                             "een testset klaarzetten of de lees- en schrijfsnelheid meten")
+    parser.add_argument("--kwaliteit-pad", metavar="MAP",
+                        help="Map voor --kwaliteit rook, testset of meting")
+    parser.add_argument("--contracten", choices=("lijst", "responstijd"), metavar="WAT",
+                        help="Afspraken, regels en contracten (500-boek 441-460): de lijst, of toetsen "
+                             "of de reactie binnen de afgesproken tijd viel")
+    parser.add_argument("--contracten-uren", type=float, default=4.0, metavar="UREN",
+                        help="Afgesproken reactietijd in uren voor --contracten responstijd")
+    parser.add_argument("--bewijsstukken", choices=("lijst", "inventaris", "schijflabel"), metavar="WAT",
+                        help="Rapporten en bewijsstukken (500-boek 181-200): de lijst, een "
+                             "inventarislijst van een map, of een schijflabel")
+    parser.add_argument("--bewijsstukken-pad", metavar="MAP",
+                        help="Map voor --bewijsstukken inventaris")
+    parser.add_argument("--bewijsstukken-zoek", metavar="TEKST", default="",
+                        help="Tekst voor --bewijsstukken schijflabel")
+    parser.add_argument("--continuiteit", choices=("lijst", "backup", "overbrugtijd"), metavar="WAT",
+                        help="Bedrijfscontinuiteit en toekomst (groep X en Z): de lijst, een back-up van "
+                             "de instellingen, of de overbrugtijd van een noodstroomvoorziening")
+    parser.add_argument("--continuiteit-pad", metavar="MAP",
+                        help="Map voor --continuiteit backup")
+    parser.add_argument("--continuiteit-watt", type=float, default=450.0, metavar="WATT",
+                        help="Gemeten verbruik voor --continuiteit overbrugtijd")
+    parser.add_argument("--continuiteit-accu", type=float, default=900.0, metavar="WATTUUR",
+                        help="Accucapaciteit voor --continuiteit overbrugtijd")
+    parser.add_argument("--archief", choices=("lijst", "ruimte", "bewaarplicht"), metavar="WAT",
+                        help="Archivering en bewaring (500-boek 422-440): de lijst, de ruimte van het "
+                             "archief, of de wettelijke bewaartermijn van een soort materiaal")
+    parser.add_argument("--archief-gebruikt", type=int, default=0, metavar="BYTES",
+                        help="Gebruikte ruimte voor --archief ruimte")
+    parser.add_argument("--archief-capaciteit", type=int, default=0, metavar="BYTES",
+                        help="Totale ruimte voor --archief ruimte")
+    parser.add_argument("--archief-soort", metavar="SOORT", default="beeldmateriaal",
+                        help="Soort materiaal voor --archief bewaarplicht")
+    parser.add_argument("--archief-vanaf", metavar="DATUM", default="",
+                        help="Datum waarop de bewaartermijn inging voor --archief bewaarplicht")
     parser.add_argument("--herstel", choices=("lijst", "tussenstand"), metavar="WAT",
                         help="Foutscenario's en herstel (500-boek 322-340): de lijst of de "
                              "tussenstand van een ingest met het herstelplan")
@@ -1435,6 +1472,94 @@ def main() -> None:
         print(json.dumps({"stand": stand, "uren": urenteller(stand),
                           "temperatuur": temperatuur(stand),
                           "advies": advies, "reden": reden}, ensure_ascii=False, indent=2))
+        return 0
+    if args.kwaliteit:
+        from kwaliteit import beschrijf as kwaliteit_beschrijf
+        from kwaliteit import maak_testset, rooktest, snelheidsmeting
+
+        if args.kwaliteit == "lijst":
+            print(kwaliteit_beschrijf())
+            return 0
+        if not args.kwaliteit_pad:
+            parser.error("--kwaliteit rook, testset en meting hebben --kwaliteit-pad nodig")
+        try:
+            if args.kwaliteit == "rook":
+                uit = rooktest(args.kwaliteit_pad)
+            elif args.kwaliteit == "testset":
+                uit = maak_testset(args.kwaliteit_pad)
+            else:
+                uit = snelheidsmeting(args.kwaliteit_pad)
+        except Exception as fout:
+            parser.exit(2, f"FOUT: {fout}\n")
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
+        return 0
+    if args.contracten:
+        from contracten import beschrijf as contracten_beschrijf
+        from contracten import responstijden
+        from datetime import datetime
+
+        if args.contracten == "lijst":
+            print(contracten_beschrijf())
+            return 0
+        uit = responstijden(args.contracten_uren, datetime.now())
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
+        return 0
+    if args.bewijsstukken:
+        from bewijsstukken import beschrijf as bewijs_beschrijf
+        from bewijsstukken import inventarislijst, schijflabel
+
+        if args.bewijsstukken == "lijst":
+            print(bewijs_beschrijf())
+            return 0
+        if args.bewijsstukken == "inventaris":
+            if not args.bewijsstukken_pad:
+                parser.error("--bewijsstukken inventaris heeft --bewijsstukken-pad nodig")
+            uit = inventarislijst(args.bewijsstukken_pad)
+        else:
+            if not args.bewijsstukken_zoek:
+                parser.error("--bewijsstukken schijflabel heeft --bewijsstukken-zoek nodig")
+            print(schijflabel(args.bewijsstukken_zoek))
+            return 0
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
+        return 0
+    if args.continuiteit:
+        from continuiteit import beschrijf as continu_beschrijf
+        from continuiteit import backup_instellingen, overbrugtijd
+
+        if args.continuiteit == "lijst":
+            print(continu_beschrijf())
+            return 0
+        if args.continuiteit == "backup":
+            if not args.continuiteit_pad:
+                parser.error("--continuiteit backup heeft --continuiteit-pad nodig")
+            from app_settings import laad_instellingen
+            try:
+                uit = backup_instellingen(laad_instellingen(), args.continuiteit_pad)
+            except Exception as fout:
+                parser.exit(2, f"FOUT: {fout}\n")
+        else:
+            uit = overbrugtijd(args.continuiteit_watt, args.continuiteit_accu)
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
+        return 0
+    if args.archief:
+        from archief import beschrijf as archief_beschrijf
+        from archief import archiefruimte, juridische_bewaarplicht
+
+        if args.archief == "lijst":
+            print(archief_beschrijf())
+            return 0
+        if args.archief == "ruimte":
+            if not args.archief_capaciteit:
+                parser.error("--archief ruimte heeft --archief-capaciteit nodig")
+            uit = archiefruimte(args.archief_gebruikt, args.archief_capaciteit)
+        else:
+            if not args.archief_vanaf:
+                parser.error("--archief bewaarplicht heeft --archief-vanaf nodig")
+            try:
+                uit = juridische_bewaarplicht(args.archief_soort, vanaf=args.archief_vanaf)
+            except Exception as fout:
+                parser.exit(2, f"FOUT: {fout}\n")
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.herstel:
         from herstel import beschrijf as herstel_beschrijf
