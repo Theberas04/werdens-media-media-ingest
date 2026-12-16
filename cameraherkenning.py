@@ -355,8 +355,19 @@ def herken(bron: str | Path) -> dict:
         advies = list(VEILIG_ADVIES)
         zekerheid = "onbekend"
     ontbrekend = [ext for ext in ALTIJD_MEENEMEN if ext_telling.get(ext)]
+    # Welke formaten staan er werkelijk op de kaart? Dat blijkt uit de kop van de
+    # bestanden (fourcc, magic bytes) en uit de mappen, niet uit het merk.
+    try:
+        from formaten import formaten_op_kaart
+
+        formaten = formaten_op_kaart(map_)
+    except Exception as fout:  # pragma: no cover - mag de herkenning nooit laten vallen
+        formaten = [{"formaat": "", "aantal": 0, "zekerheid": "onbekend", "bewijs": [str(fout)],
+                     "advies": [], "nooit_overslaan": [], "bijzonderheid": "", "optie": 0,
+                     "bron": "", "voorbeeld": ""}]
     return {
         "map": str(map_),
+        "formaten": formaten,
         "zekerheid": zekerheid,
         "naam": beste["naam"] if beste else "",
         "soort": beste["soort"] if beste else "",

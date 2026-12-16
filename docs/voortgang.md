@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **71**.
-- Gedeeltelijk: **2**.
-- Open: **575**.
+- Af: **89**.
+- Gedeeltelijk: **4**.
+- Open: **555**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -71,6 +71,24 @@ software zit staat op af; twijfel telt als open.
 - **Insta360** (500-boek 12) — Insta360: herkent DCIM/Camera01 met .insv (X5/X4 in één bestand, X3 één per lens) en de .pb-bestanden in MISC/Camera01 met calibratie en sensorgegevens; zonder die .pb-bestanden is stabiliseren niet meer te doen
 - **Atomos-recorders** (500-boek 19) — Atomos-recorders: herkent de SCENE/SHOT/TAKE-mappen met ProRes-clips (000.mov en verder) en meldt dat de stukken in één TAKE-map bij elkaar horen en dat meerdere SCENE-mappen allemaal mee moeten
 - **Sound Devices** (500-boek 20) — Sound Devices: herkent de dagmappen (09Y10M15) met WAV-bestanden, de SOUNDDEV-map met SDINFO.TXT en de .SDA-bestanden van een nog niet afgesloten opname; die .SDA-bestanden blijven staan omdat ze te herstellen zijn
+- **ARRIRAW** (500-boek 21) — ARRIRAW: .ari en .arx worden herkend met het advies de hele clipmap mee te nemen en nooit losse beeldjes te kiezen; het formaat staat in `--formaten` en in de herkenning van de kaart
+- **R3D** (500-boek 22) — REDCODE: .r3d wordt herkend, met de waarschuwing dat de segmenten en de .RMD bij elkaar horen
+- **BRAW** (500-boek 23) — Blackmagic RAW: .braw wordt als één ondeelbaar bestand herkend, met de .sidecar ernaast
+- **ProRes 422** (500-boek 24) — ProRes 422: de fourcc's in de kop (apch/apcn/apcs/apco = HQ/422/LT/Proxy) worden gelezen, met het advies het bestand heel te laten en niet om te zetten
+- **ProRes 4444** (500-boek 25) — ProRes 4444: ap4h en ap4x worden herkend; het advies noemt het alfakanaal dat je met omzetten weggooit
+- **ProRes RAW** (500-boek 26) — ProRes RAW: aprn en aprh worden herkend als RAW in een .mov-container
+- **DNxHR** (500-boek 27) — DNxHR: de fourcc 'AVdn' in de kop wordt gelezen, met de specificatie van Avid als bron
+- **AVCHD** (500-boek 30) — AVCHD: .mts en .m2ts plus de map AVCHD/BDMV/STREAM worden herkend, met het advies de hele BDMV-map mee te nemen en de .CPI en .MPL te laten staan
+- **H.264** (500-boek 31) — H.264: de fourcc avc1/avc3 in de container wordt gelezen, met de long-GOP-waarschuwing: niet in stukken knippen
+- **H.265 en HEVC** (500-boek 32) — H.265/HEVC: hvc1 en hev1 worden gelezen, met dezelfde waarschuwing plus de opmerking over oudere software
+- **AV1** (500-boek 33) — AV1: av01 wordt gelezen, met de opmerking dat niet elk montageprogramma het kan lezen
+- **MXF OP1a** (500-boek 34) — MXF OP1a: de magic 0D0D0DFA en 060E2B34 worden gelezen; één bestand is de hele clip, met de XML en .bim ernaast
+- **MXF OP-Atom** (500-boek 35) — MXF OP-Atom: meerdere .mxf-bestanden met dezelfde naam in verschillende mappen worden als één opname gezien, met het advies nooit één bestand los te kopiëren
+- **MOV en MP4** (500-boek 36) — MOV en MP4: de container wordt herkend en de fourcc in de kop bepaalt welk beeld erin zit; noemt de kop niets, dan zegt de software dat in plaats van te gokken
+- **WAV en BWF** (500-boek 37) — WAV en Broadcast Wave: RIFF/WAVE wordt gelezen en het bext-blok wordt apart gemeld, met het advies de tijdcode niet weg te gooien en niet om te zetten
+- **AIFF** (500-boek 38) — AIFF: FORM/AIFF en AIFF-C worden herkend
+- **DPX en EXR** (500-boek 39) — DPX en OpenEXR: SDPX/XPDS en de OpenEXR-magic worden gelezen, met het advies de reeks aaneengesloten te houden
+- **TIFF- en JPEG-reeksen** (500-boek 40) — TIFF- en JPEG-reeksen: II*, MM* en FFD8FF worden gelezen, met hetzelfde advies plus de .xmp- en .dop-zijbestanden
 - **Maandrapport** (500-boek 186) — maandrapport: `--rapport maand --rapport-map MAP --maand jjjj-mm` telt per maand de opleveringen, bestanden, omvang, kaarten en klanten uit de manifesteren en zet ze in een tabel; naar het scherm of naar een bestand
 - **Jaarrapport** (500-boek 187) — jaarrapport: `--rapport jaar` groepeert per jaar en telt per jaar de opleveringen en de omvang
 - **Klantrapport** (500-boek 188) — klantrapport: `--rapport klant --rapport-waarde "Naam"` laat alleen de opleveringen van die klant zien, met de totalen van die klant; de klantnaam komt sinds deze versie uit het manifest (`--opdrachtgever`), en een manifest zonder klant blijft eerlijk onder "zonder klant" staan
@@ -92,6 +110,8 @@ software zit staat op af; twijfel telt als open.
 
 - **Eigen rollen samenstellen** (50-boek 25) — eigen werkruimtes per rol: een beheerder maakt in het scherm Gebruikers een werkruimte (naam, soort scherm, en bij innemen een bron- en bestemmingsmap), vinkt aan welke rollen hem mogen gebruiken en ziet het resultaat meteen in de navigatie; de vaste rechtensets van de vier rollen zelf zijn nog niet los samen te stellen
 - **Rechten per productie** (50-boek 31) — mappen per werkruimte worden afgedwongen: hoort er een bron- of bestemmingsmap bij een werkruimte van de rol, dan weigert het dashboard een ingest buiten die mappen (`Store.mag_pad`); de uploadbevoegdheid zelf is nog rolbreed en niet per productie te beperken
+- **X-OCN** (500-boek 28) — X-OCN: alleen te herkennen als MXF OP1a met de Sony-kaartstructuur; het codeclabel in de kop van het .mxf-bestand wordt nog niet gelezen
+- **XAVC** (500-boek 29) — XAVC: uit de mapstructuur (XDROOT, M4ROOT) te herkennen; de codec zelf is niet van gewone H.264 of H.265 te onderscheiden en dat zegt de software ook
 
 ## Als eerste aan de beurt
 
@@ -352,26 +372,26 @@ software zit staat op af; twijfel telt als open.
 | 18 | Aaton | open |
 | 19 | Atomos-recorders | af |
 | 20 | Sound Devices | af |
-| 21 | ARRIRAW | open |
-| 22 | R3D | open |
-| 23 | BRAW | open |
-| 24 | ProRes 422 | open |
-| 25 | ProRes 4444 | open |
-| 26 | ProRes RAW | open |
-| 27 | DNxHR | open |
-| 28 | X-OCN | open |
-| 29 | XAVC | open |
-| 30 | AVCHD | open |
-| 31 | H.264 | open |
-| 32 | H.265 en HEVC | open |
-| 33 | AV1 | open |
-| 34 | MXF OP1a | open |
-| 35 | MXF OP-Atom | open |
-| 36 | MOV en MP4 | open |
-| 37 | WAV en BWF | open |
-| 38 | AIFF | open |
-| 39 | DPX en EXR | open |
-| 40 | TIFF- en JPEG-reeksen | open |
+| 21 | ARRIRAW | af |
+| 22 | R3D | af |
+| 23 | BRAW | af |
+| 24 | ProRes 422 | af |
+| 25 | ProRes 4444 | af |
+| 26 | ProRes RAW | af |
+| 27 | DNxHR | af |
+| 28 | X-OCN | gedeeltelijk |
+| 29 | XAVC | gedeeltelijk |
+| 30 | AVCHD | af |
+| 31 | H.264 | af |
+| 32 | H.265 en HEVC | af |
+| 33 | AV1 | af |
+| 34 | MXF OP1a | af |
+| 35 | MXF OP-Atom | af |
+| 36 | MOV en MP4 | af |
+| 37 | WAV en BWF | af |
+| 38 | AIFF | af |
+| 39 | DPX en EXR | af |
+| 40 | TIFF- en JPEG-reeksen | af |
 | 41 | Microsoft OneDrive | open |
 | 42 | SharePoint | open |
 | 43 | Microsoft Teams | open |
