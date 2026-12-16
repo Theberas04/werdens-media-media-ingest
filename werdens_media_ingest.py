@@ -1019,6 +1019,12 @@ def main() -> None:
                         help="Doelbestand of doelmap voor --verificatie vergelijk")
     parser.add_argument("--verificatie-algoritme", default="sha256",
                         help="Controlesom voor --verificatie digest (sha256, sha512, crc32, ...)")
+    parser.add_argument("--onderhoud", choices=("lijst", "schijf", "test", "keuring"),
+                        metavar="WAT",
+                        help="Onderhoud en levensduur (500-boek 301-320): de lijst, de stand "
+                             "van een schijf, een echte schijftest, of de jaarlijkse keuring")
+    parser.add_argument("--onderhoud-pad", metavar="PAD",
+                        help="Schijfletter of map voor --onderhoud schijf/test")
     parser.add_argument("--hardware", action="store_true",
                         help="De hardware-uitbreidingen (500-boek 281-300) met aansluiting, "
                              "aandachtspunt en bron")
@@ -1382,6 +1388,33 @@ def main() -> None:
         uit["aantal"] = bestandsaantal_vergelijking(bron, args.verificatie_doel)
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0 if uit["gelijk"] else 1
+    if args.onderhoud:
+        from onderhoud import (beschrijf as onderhoud_beschrijf, jaarlijkse_keuring,
+                               schijftest, schijfstand, temperatuur, urenteller,
+                               vervangingsadvies)
+
+        wat = args.onderhoud
+        if wat == "lijst":
+            print(onderhoud_beschrijf())
+            return 0
+        if wat == "keuring":
+            uit = jaarlijkse_keuring()
+            print(json.dumps(uit, ensure_ascii=False, indent=2))
+            return 0 if uit["klaar"] else 1
+        if not args.onderhoud_pad:
+            parser.error(f"--onderhoud {wat} heeft --onderhoud-pad nodig")
+        if wat == "test":
+            try:
+                print(json.dumps(schijftest(args.onderhoud_pad), ensure_ascii=False, indent=2))
+            except (NotADirectoryError, OSError) as fout:
+                parser.exit(2, f"FOUT: {fout}\n")
+            return 0
+        stand = schijfstand(args.onderhoud_pad)
+        advies, reden = vervangingsadvies(stand)
+        print(json.dumps({"stand": stand, "uren": urenteller(stand),
+                          "temperatuur": temperatuur(stand),
+                          "advies": advies, "reden": reden}, ensure_ascii=False, indent=2))
+        return 0
     if args.hardware or args.hardware_controle:
         from hardware import aanbeveling, beschrijf, controleer, tabel
 

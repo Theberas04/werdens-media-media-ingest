@@ -118,6 +118,13 @@ MODULES: list[tuple[str, str, str]] = [
                  "monitorstaander, kastslot, rfid-lezer, toetsenbordverlichting en noodstop — met per stuk de "
                  "aansluiting, het aandachtspunt en de bron, plus een echte controle van wat er op de machine "
                  "hangt (`--hardware`, `--hardware-controle`).", "hardware.py"),
+    ("Onderhoud", "De negentien opties van groep P (500-boek 301-320): SMART-controle, temperatuurmeting, "
+                  "urenteller, schrijfvolume per schijf, vervangingsadvies, een echte schijftest met teruglezen, "
+                  "lees- en schrijfsnelheid, firmwareversie en updatevergelijking, terugroloptie, een "
+                  "onderhoudslog dat tegen een afgebroken schrijfactie kan, een herinnering, de reservelezer, "
+                  "een kabeltest, stofvrij houden, reiniging, de jaarlijkse keuring als afvinklijst en de "
+                  "afschrijving; te zien met `--onderhoud` en `--onderhoud schijf|test|keuring`.",
+     "onderhoud.py"),
 ]
 
 # (onderdeel, aantal, waarvoor, let op)

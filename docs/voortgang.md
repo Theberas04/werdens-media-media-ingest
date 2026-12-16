@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **290**.
-- Gedeeltelijk: **21**.
-- Open: **337**.
+- Af: **308**.
+- Gedeeltelijk: **22**.
+- Open: **318**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -297,6 +297,24 @@ software zit staat op af; twijfel telt als open.
 - **RFID-lezer** (500-boek 298) — RFID-lezer — in de tabel met dezelfde werkwijze als de barcode-scanner: toetsenbordmodus, geen eigen koppeling nodig.
 - **Toetsenbordverlichting** (500-boek 299) — Toetsenbordverlichting — in de tabel met het aandachtspunt dat verlichting op de hubvoeding bij een spanningsdip met de kaartlezer mee uitgaat.
 - **Noodstop** (500-boek 300) — Noodstop — in de tabel met de eerlijke grens dat een echte noodstop de machine afvalt en niet de software; een schakelaar in het netsnoer heet hier geen noodstop.
+- **SMART-controle** (500-boek 301) — SMART-controle — `onderhoud.schijfstand` leest de gezondheid, temperatuur, slijtage, draaiuren en lees- en schrijffouten van de schijf via het bestaande `drive_health.py`; `--onderhoud schijf` toont ze.
+- **Temperatuurmeting** (500-boek 302) — Temperatuurmeting — `onderhoud.temperatuur` met de grens van 60 °C uit `drive_health`; bij een te warme schijf staat er 'koeling nakijken' bij.
+- **Urenteller** (500-boek 303) — Urenteller — `onderhoud.urenteller` rekent de draaiuren van de schijf om naar de grens van 43.800 uur (vijf jaar continu) en zegt of vervangen aan de orde is.
+- **Schrijfvolume per schijf** (500-boek 304) — Schrijfvolume per schijf — `onderhoud.schrijfvolume` telt de geschreven bytes per schijf uit de geschiedenis, met een optie om pas vanaf een datum te tellen, in TB (1000⁴ én 1024⁴, zodat er geen verwarring over blijft).
+- **Vervangingsadvies** (500-boek 305) — Vervangingsadvies — doorgegeven uit `drive_health.vervangingsadvies`, zodat er één waarheid is en de ingest en het onderhoud hetzelfde zeggen.
+- **Schijftest** (500-boek 306) — Schijftest — `onderhoud.schijftest` schrijft een proefbestand van 64 MB, leest het terug en vergelijkt, en ruimt het daarna op; in een map die niet bestaat weigert hij in plaats van ergens anders te schrijven.
+- **Leessnelheidstest** (500-boek 307) — Leessnelheidstest — `onderhoud.leessnelheid` meet met de klok mee hoeveel MB/s een bestaand bestand oplevert.
+- **Schrijfsnelheidstest** (500-boek 308) — Schrijfsnelheidstest — `onderhoud.schrijfsnelheid` meet met een echte `fsync` erachteraan, dus inclusief het wachten op de schijf zelf.
+- **Firmwareversie** (500-boek 309) — Firmwareversie — `onderhoud.firmwareversie` leest `/sys/block/<schijf>/device/firmware_rev`; is dat er niet, dan zegt hij dat en verzint hij geen versienummer.
+- **Terugroloptie** (500-boek 311) — Terugroloptie — `onderhoud.terugroloptie` bewaart de vorige stand, benoemt precies wat er anders is en levert het plan om terug te gaan; hij draait niets vanzelf terug.
+- **Onderhoudslog** (500-boek 312) — Onderhoudslog — `onderhoud.Onderhoudslog` schrijft elke handeling met datum en naam als JSON-regel bij en slaat een half geschreven regel over in plaats van de rest onleesbaar te maken; een ontbrekende regeleinde wordt eerst hersteld, zodat twee records niet aan elkaar plakken.
+- **Onderhoudsherinnering** (500-boek 313) — Onderhoudsherinnering — `onderhoud.onderhoudsherinnering` kijkt naar de laatste regel in het log en rekent uit of het onderhoud weer aan de beurt is.
+- **Reservelezer** (500-boek 314) — Reservelezer — `onderhoud.reservelezer` houdt de kastlijst bij met de vijf reserveonderdelen, waarvan drie noodzakelijk, en noemt wat er ontbreekt.
+- **Kabeltest** (500-boek 316) — Kabeltest — `onderhoud.kabeltest` rekent de gemiddelde doorvoer per kabel uit de metingen uit en merkt een kabel aan die meer dan dertig procent onder het gemiddelde blijft.
+- **Stofvrij houden** (500-boek 317) — Stofvrij houden — de eisen staan in `onderhoud.RESERVE_ONDERDELEN` en in de keuringslijst (filters, ventilatoren, overdruk met filter), met de reden erbij.
+- **Reiniging** (500-boek 318) — Reiniging — `onderhoud.stofvrij` houdt de laatste schoonmaakdatum bij en zegt wanneer het weer nodig is (standaard elke zes maanden).
+- **Jaarlijkse keuring** (500-boek 319) — Jaarlijkse keuring — `onderhoud.jaarlijkse_keuring` is een afvinklijst van acht punten, van lezers doorblazen tot de afschrijving bijwerken; `--onderhoud keuring` toont wat er nog openstaat.
+- **Afschrijving** (500-boek 320) — Afschrijving — `onderhoud.afschrijving` rekent de afschrijving lineair uit over een aantal jaren met een restwaarde; de som van de jaarlijkse bedragen komt precies uit op aanschaf min restwaarde.
 - **Meertalig** (500-boek 346) — meertalig: `--taal nl|en|beide` op rapporten, het uploadbewijs en het verzendrapport; bij beide staan Nederlands en Engels naast elkaar ("Datum / Date"), alle teksten staan in taal.py en een test bewaakt dat geen enkele tekst maar in één taal bestaat
 - **Prijslijst per dienst** (500-boek 361) — prijslijst per dienst: innemen, archiveren en uploaden per terabyte, uren op locatie, voorrijkosten en de btw, met een eigen tarievenbestand naast de app
 - **Kostenberekening per draaidag** (500-boek 362) — kostenberekening per draaidag: --kosten --tb 2 --uren 4 --voorrijkosten geeft een indicatie met losse posten, korting, btw en totaal, en kan als CSV naar de boekhouding
@@ -330,6 +348,7 @@ software zit staat op af; twijfel telt als open.
 - **Automatische herstart** (500-boek 235) — Automatische herstart — `herstart_beleid` rekent de oplopende wachttijd uit en stopt na het maximum met de reden. De regel is gebouwd en getoetst, maar de wachtrij gebruikt hem nog niet bij het opnieuw proberen; daarom gedeeltelijk.
 - **Labelprinter** (500-boek 285) — Labelprinter — de eis staat in de tabel (een printer met een eigen opdrachttaal is zonder stuurprogramma te gebruiken), maar de software drukt nog geen label: daar is een koppeling per merk voor nodig.
 - **Statuslamp** (500-boek 286) — Statuslamp — de eis staat in de tabel, maar de software stuurt nog geen lamp aan: een lamp die zijn kleur niet onthoudt vraagt een eigen aansturing per merk.
+- **Updates** (500-boek 310) — Updates — `onderhoud.firmware_update` vergelijkt de huidige versie met een opgegeven laatste versie, met de bron erbij, en zegt eerlijk dat er iets opgegeven moet worden als dat niet is gebeurd. De software haalt zelf geen firmware op en installeert hem niet: dat gaat met het gereedschap van de fabrikant. Daarom gedeeltelijk.
 
 ## Als eerste aan de beurt
 
@@ -844,26 +863,26 @@ software zit staat op af; twijfel telt als open.
 | 298 | RFID-lezer | af |
 | 299 | Toetsenbordverlichting | af |
 | 300 | Noodstop | af |
-| 301 | SMART-controle | open |
-| 302 | Temperatuurmeting | open |
-| 303 | Urenteller | open |
-| 304 | Schrijfvolume per schijf | open |
-| 305 | Vervangingsadvies | open |
-| 306 | Schijftest | open |
-| 307 | Leessnelheidstest | open |
-| 308 | Schrijfsnelheidstest | open |
-| 309 | Firmwareversie | open |
-| 310 | Updates | open |
-| 311 | Terugroloptie | open |
-| 312 | Onderhoudslog | open |
-| 313 | Onderhoudsherinnering | open |
-| 314 | Reservelezer | open |
+| 301 | SMART-controle | af |
+| 302 | Temperatuurmeting | af |
+| 303 | Urenteller | af |
+| 304 | Schrijfvolume per schijf | af |
+| 305 | Vervangingsadvies | af |
+| 306 | Schijftest | af |
+| 307 | Leessnelheidstest | af |
+| 308 | Schrijfsnelheidstest | af |
+| 309 | Firmwareversie | af |
+| 310 | Updates | gedeeltelijk |
+| 311 | Terugroloptie | af |
+| 312 | Onderhoudslog | af |
+| 313 | Onderhoudsherinnering | af |
+| 314 | Reservelezer | af |
 | 315 | Reserveschijf | open |
-| 316 | Kabeltest | open |
-| 317 | Stofvrij houden | open |
-| 318 | Reiniging | open |
-| 319 | Jaarlijkse keuring | open |
-| 320 | Afschrijving | open |
+| 316 | Kabeltest | af |
+| 317 | Stofvrij houden | af |
+| 318 | Reiniging | af |
+| 319 | Jaarlijkse keuring | af |
+| 320 | Afschrijving | af |
 | 322 | Stroomuitval | open |
 | 323 | Kaart plots weg | open |
 | 324 | Schijf vol | open |
