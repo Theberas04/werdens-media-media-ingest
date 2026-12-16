@@ -68,6 +68,25 @@ MODULES: list[tuple[str, str, str]] = [
                  "voor de boekhouding.", "tarieven.py"),
     ("Meldingen", "Webhook of sms via CheapConnect bij een mislukte controle of ingest, bij "
                   "aanmeldingen en bij een geweigerde handeling.", "notifications.py"),
+    ("Formaten", "Leest de kop van de bestanden op een kaart en zegt welk beeld- of geluidsformaat "
+                 "er werkelijk staat (MXF, DPX, OpenEXR, ProRes, DNxHR, RAW-varianten), met de "
+                 "fourcc van het beeldspoor als bewijs in plaats van de extensie.", "formaten.py"),
+    ("Naslag", "De dragers, functietitels en branches met een bron per regel, plus de verwachte "
+               "leestijd per drager; een onbekende functietitel wordt geweigerd met een voorstel.",
+     "naslag.py"),
+    ("Cloud en opslag", "Twintig cloud- en opslagdiensten met per dienst de verbinding, de mapnaam "
+                        "en het advies; controleert of een bestemming echt synchroniseert en zet "
+                        "bestanden zelf in een S3-compatibele opslag (AWS Signature v4, zonder extra "
+                        "pakketten).", "cloud.py"),
+    ("Platformen", "De compatibiliteitsmatrix van twintig besturingssystemen en platforms met de "
+                   "eisen per platform, plus een zelfcontrole die de machine waarop je draait toetst "
+                   "(pythonversie, scherm, gegevensmap, hoofdlettergevoeligheid, ruimte) en eerlijk "
+                   "meldt wat niet te controleren viel.", "platformen.py"),
+    ("Postproductie", "Twintig programma's waar het materiaal naartoe gaat, met per programma de "
+                      "mapstructuur die het verwacht en het overdrachtsbestand (OpenTimelineIO, "
+                      "Avid Log Exchange, of een inventaris); zet de overdracht klaar vanuit het "
+                      "manifest, met een LEESMIJ waarin ook staat wat er bewust niet in zit.",
+     "postproductie.py"),
 ]
 
 # (onderdeel, aantal, waarvoor, let op)
