@@ -3,7 +3,7 @@
 Een compacte Werdens Media-pilot voor het gecontroleerd innemen van camerakaarten. Er zijn twee manieren om mee te werken: een **desktopdashboard** met kiesbare functies en een **opdrachtregelversie** voor scriptgebruik. Beide kopiëren een kaart naar twee onafhankelijke bestemmingen, vergelijken de inhoud met SHA-256 en bewaren per kopie een controleerbaar manifest. De bronkaart wordt niet gewist of gewijzigd.
 
 [![Build en tests](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml)
-[![Release v0.9.27](https://img.shields.io/badge/release-v0.9.27-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
+[![Release v0.9.27](https://img.shields.io/badge/release-v0.9.28-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
 [![Licentie: alle rechten voorbehouden](https://img.shields.io/badge/licentie-alle%20rechten%20voorbehouden-55657f)](#licentie)
 
 [![Aanmelden met een rol](docs/screenshots/dashboard-aanmelden.png)](docs/screenshots/dashboard-aanmelden.png)
@@ -450,7 +450,7 @@ De pijplijn bewijst het opstarten elke bouw: de schijf wordt in QEMU opgestart m
 - Bij een fout of stroomonderbreking: start dezelfde opdracht opnieuw. De ingest gaat verder bij het laatste gecontroleerde bestand; behandel de uitkomst pas als definitief bij `verified`. De eerste bestemming kan al afgerond zijn voordat de tweede klaar is.
 - Test eerst met niet-kritische bestanden. Deze pilot is nog niet gevalideerd met fysieke camera's, kaarten of kaartlezers en is niet bedoeld als bewezen productieworkflow.
 
-## Wat de software doet (v0.9.27)
+## Wat de software doet (v0.9.28)
 
 **Innemen.** Aanmelden met rollen en rechten (twee-persoonscontrole, rechten per machine en per
 tijdvenster, een gastaccount dat alleen mag lezen, sleutelhanger of pincode), de volledige
@@ -469,14 +469,29 @@ S3-compatibele diensten plus Azure Blob met een eigen uploader, het klantportaal
 afleverbewijs, rapporten per maand, jaar, klant, productie en kaart, het verzegelde logboek, en een
 schijf die zelf opstart.
 
-**Eerlijk over de grens.** Negentien opties staan op 'gedeeltelijk' en dat is per optie terug te
-lezen in `docs/voortgang.md` met de reden erbij. Het gaat om dingen die aan deze kant niet te maken
-zijn: de regels voor macOS, Docker en een Raspberry Pi moeten op die machines gemeten worden, SFTP,
-Vimeo, YouTube, Signal en WhatsApp vragen een account of een sleutel, de aansturing van een
-labelprinter en een statuslamp vraagt echte apparatuur, en Panavision en Ikegami hebben geen
-kaartstructuur om te herkennen (film, respectievelijk een FieldPak). Niets daarvan is als 'af'
-geteld. De OneDrive-API van Microsoft zelf (Graph) is nog niet gebouwd; nu loopt het via de map die
-de OneDrive-app synchroniseert.
+**Verzenden en seinen.** FTP met de eigen middelen van Python en SFTP via het programma van
+het systeem, uploaden naar Vimeo en YouTube met de sleutel uit de omgeving, een melding naar
+een meldingsdienst of webhook, het statuslampje op de kast over het netwerk, en de
+hartslag voor een lamp die zijn kleur zelf niet onthoudt. Daarnaast de controlesommen BLAKE3
+en XXH3 volledig in Python (ze werken ook zonder de pakketten), het codeclabel uit de kop van
+een .mxf-bestand, echte printeropdrachten voor een schijflabel in ZPL en ESC/POS, een
+updatemaniest dat alleen meldt en nooit stil installeert, en een herstartbeleid dat een
+herstart overleeft.
+
+**Eerlijk over de grens.** Zes opties staan op 'gedeeltelijk' en dat is per optie terug te
+lezen in `docs/voortgang.md` met de reden erbij. Het zijn er twee soorten. Panavision en
+Ikegami: daar valt geen kaartstructuur te herkennen (de DXL2 schrijft R3D via de RED-herkenning en
+de Millennium is film; Ikegami gebruikt een FieldPak in plaats van een kaart). En de regels voor
+macOS Intel, macOS Apple Silicon, Docker en een Raspberry Pi: die moeten op die machines gemeten
+worden, en die machines staan hier niet. De matrixregel met de grenzen staat er al; alleen de
+meting ontbreekt. Niets daarvan is als 'af' geteld.
+
+Bij FTP, het statuslampje, de labelprinter en de uploads naar Vimeo en YouTube staat in
+`docs/voortgang.md` precies wat wel en niet is nagegaan: de weg is gebouwd en getoetst tegen een
+eigen server of socket op deze machine, maar er hangt hier geen lamp en geen printer, en
+een echte upload vraagt een account van de klant. Dat staat er met zoveel woorden bij in plaats
+van dat het als bewezen doorgaat. De OneDrive-API van Microsoft zelf (Graph) is nog niet gebouwd;
+nu loopt het via de map die de OneDrive-app synchroniseert.
 
 ## Documenten
 

@@ -313,6 +313,21 @@ MODULES: list[tuple[str, str, str]] = [
                     "instellingen exporteren en een diagnosebundel (`--vijftig`, `--doelen`, "
                     "`--rechten`, `--setwerk`).",
      "vijftig_ingest.py, vijftig_netwerk.py, vijftig_rechten.py, vijftig_media.py"),
+    ("Verzenden",
+     "Verzenden van bestanden naar een eigen andere computer of naar een videodienst: FTP met de eigen middelen van Python, SFTP via het programma van het systeem (het wachtwoord gaat nooit mee op de opdrachtregel), en het uploaden naar Vimeo en YouTube met de sleutel uit de omgeving.",
+     "overdracht_diensten.py"),
+    ("Controlesommen",
+     "De controlesommen BLAKE3 en XXH3, allebei volledig in Python. Ze werken ook als de pakketten blake3 en xxhash niet op de machine staan; staan ze er wel, dan komt er hetzelfde uit.",
+     "controlesommen.py"),
+    ("Signalering",
+     "Meldingen zonder bureaublad (een bericht naar een meldingsdienst of een webhook), het statuslampje op de kast over het netwerk, en de hartslag voor een lamp die zijn kleur zelf niet onthoudt.",
+     "signalering.py"),
+    ("Apparatuur",
+     "De labelprinter (echte ZPL- en ESC/POS-opdrachten voor een schijflabel), het ophalen en vergelijken van een updatemaniest zonder ooit stil te installeren, en het herstartbeleid met oplopende wachttijd dat een herstart overleeft.",
+     "apparatuur.py"),
+    ("Sony-formaten",
+     "Het codeclabel uit de kop van een .mxf-bestand lezen (X-OCN en verwante codecs), bepalen of een set OP1a of OP-Atom is, en de eerlijke uitkomst bij XAVC: dat blijkt uit de kaartstructuur en niet uit de codec.",
+     "formaten_sony.py"),
 ]
 
 # (onderdeel, aantal, waarvoor, let op)
