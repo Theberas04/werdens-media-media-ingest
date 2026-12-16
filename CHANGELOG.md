@@ -1,3 +1,23 @@
+## 0.9.17 — de controles van groep K (500-boek 201-220)
+
+Er komt een nieuw bestand bij: `verificatie.py`, met de twintig controles uit groep K. Ze zijn
+stuk voor stuk aan te roepen met `--verificatie` en een van de woorden `lijst`, `digest`,
+`vergelijk` of `nummering`.
+
+* **Vijf controlesommen** (201-205): SHA-256 en SHA-512 uit de standaardbibliotheek, CRC32 via
+  `zlib`, en BLAKE3 en XXH3 zodra het pakket `blake3` respectievelijk `xxhash` op de machine staat.
+  Staat het pakket er niet, dan zegt de software dat met de reden en de bron in plaats van een
+  verkeerde uitkomst te geven. De getoetste waarden komen uit FIPS 180-4 (de bekende uitkomst van
+  `abc`), niet uit de functie zelf.
+* **Vergelijken en tellen** (206-216): grootte, tijdcode, aantal bestanden, bitvergelijk byte voor
+  byte, leesfouten per blok, onverwachte bestandstypes, gaten in de clipnummering, dubbele hashes en
+  een volledige mapvergelijking die elk verschil benoemt.
+* **Bewijs en administratie** (217-220): teruglezen na het kopiëren, een steekproef van de eerste en
+  de laatste bestanden, oude hashlijsten hergebruiken, en een periodieke hercontrole per kaart.
+* Alleen wat de software werkelijk leest komt in de uitslag: een tijdcode of cameranaam die niet in
+  de bestandskop staat heet "niet in dit bestand" en wordt niet verzonnen.
+* De teller in `docs/voortgang.md` gaat naar **af 253 · gedeeltelijk 18 · open 377**.
+
 ## 0.9.16 — het versienummer in de kop
 
 De kop van het dashboard meldde nog **v0.9.12** terwijl de releases al bij 0.9.15 waren. Dat is te
