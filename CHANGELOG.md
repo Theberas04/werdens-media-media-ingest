@@ -31,7 +31,15 @@ alle groepen van het 50-boek, het 250-boek én het 500-boek gebouwd.**
   Deze keer is vóór het toevoegen van de vlaggen eerst gecontroleerd dat geen van de twaalf nieuwe
   namen al bestond — dat misging in de vorige ronde met `--klant`, en dat kostte de hele
   opdrachtregel.
-* De teller in `docs/voortgang.md` gaat naar **af 624 · gedeeltelijk 20 · open 4**.
+* **De laatste vier open plekken zijn dichtgemaakt.** De teller stond op vier opties uit het
+  500-boek zonder statusregel: 198 Archiefindex, 268 Sessietimeout, 277 Noodtoegang en 315
+  Reserveschijf. Drie ervan bleken hetzelfde onderwerp te zijn als werk dat al af was — de
+  archiefindex, het sessiebeheer en de noodtoegang zitten in `opslag_archief.py` en
+  `accounts_sleutels.py` — en hebben nu een regel die eerlijk naar die functie verwijst.
+  `Reserveschijf` bestond nog niet en is gebouwd als `opslag_archief.reserveschijf`: hij kiest de
+  meest recent geteste reserve, meldt versleten of nooit geteste schijven, en weigert te adviseren
+  als er geen bruikbare reserve is — een reserve die je niet getest hebt is geen reserve.
+* De teller in `docs/voortgang.md` gaat naar **af 628 · gedeeltelijk 20 · open 0**.
 
 ## 0.9.25 — het 250-boek is af
 

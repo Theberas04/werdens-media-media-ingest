@@ -41,6 +41,10 @@ GROEPEN500 = ("A", "B", "C", "D", "E", "F", "G", "H", "J", "K", "L", "M", "O", "
               "T", "U", "W")
 
 STATUS: dict[tuple[str, int], tuple[str, str]] = {
+    ("500", 198): ("af", 'Archiefindex — waar staat welke productie. Gebouwd als `opslag_archief.Archiefindex` (250-boek groep C): een echte index met toevoegen, zoeken, tellen en inhoud. Dezelfde functie dient deze optie en 250-boek 44.'),
+    ("500", 268): ("af", 'Sessietimeout — automatisch afmelden bij inactiviteit. Gebouwd als `accounts_sleutels.Sessiebeheer` met `SESSIE_TIMEOUT_MINUTEN` en `vergrendeld` (250-boek 88, 89 en 94). Dezelfde functie dient deze optie en 250-boek 94.'),
+    ("500", 277): ("af", 'Noodtoegang — binnenkomen als de beheerder uitvalt. Gebouwd als `accounts_sleutels.genereer_noodtoegang` en `toets_noodtoegang`, met een sleutel van vaste lengte en een vervaltijd (250-boek 98).'),
+    ("500", 315): ("af", 'Reserveschijf — een geteste schijf op voorraad. Gebouwd als `opslag_archief.reserveschijf`: kiest de meest recent getestte reserve, meldt versleten of nooit getestte reserves en weigert te adviseren als er geen bruikbare reserve is.'),
     ("50", 1): ("af", 'Droogloop — `vijftig_ingest.Droogloop` Laat de volledige kopieerlijst zien zonder één byte te schrijven. Ideaal om een nieuwe kaart of camera te controleren voordat je echt begint.'),
     ("50", 3): ("af", 'Keuze van controlesom — `vijftig_ingest.Keuze van controlesom` SHA-256 blijft de norm; voor extreem grote volumes is er een snellere variant, met een duidelijke waarschuwing erbij.'),
     ("50", 5): ("af", 'Minimale bestandsgrootte — `vijftig_ingest.Minimale bestandsgrootte` Lege of verdacht kleine bestanden worden apart gemarkeerd zodat je ze kunt controleren.'),
