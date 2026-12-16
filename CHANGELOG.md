@@ -1,42 +1,18 @@
-## 0.9.19 — hardware-uitbreidingen (500-boek 281-300)
+## 0.9.19 — de controles, de tijd en de hardware (500-boek 201-300)
 
-`hardware.py` is nieuw: de twintig uitbreidingen van groep O, te zien met `--hardware`.
+Deze uitgave bundelt drie ronden werk: groep K (controles en verificatie, 201-220), groep L (tijd,
+planning en vensters, 221-240) en groep O (hardware-uitbreidingen, 281-300), samen zestig opties.
 
-* **Per stuk de aansluiting, het aandachtspunt en de bron.** Bijvoorbeeld: een barcode-scanner zet
-  je in de toetsenbordmodus en sluit je af met Enter, dan is er geen koppeling nodig; een muis in
-  een kast wordt een trackball of aanraakpad, want een muis heeft ruimte nodig.
-* **De software kijkt wat er echt hangt.** `--hardware-controle` leest de invoerapparaten
-  (`/dev/input`), de usb-apparaten, de voedingen, de warmtesensoren, de ventilatoren, de
-  beeldschermen (`drm`) en de schijven van de machine. Wat er niet is, heet "ontbreekt"; wat het
-  systeem niet aanbiedt, heet "niet te controleren" — nooit stil goedgekeurd.
-* **Eerlijk over wat de software niet doet.** Een labelprinter en een statuslamp vragen een eigen
-  aansturing per merk: die twee opties staan daarom op gedeeltelijk en niet op af.
-* De teller in `docs/voortgang.md` gaat naar **af 290 · gedeeltelijk 21 · open 337**.
+> De tussenliggende nummers 0.9.17 en 0.9.18 zijn nooit verschenen: het publiceren van een uitgave
+> viel in de pijplijn om met `HTTP 403: Resource not accessible by integration`. De software en de
+> proefopstelling waren daar niet de oorzaak van: de standaardrechten van het GitHub-token in deze
+> repo stonden op alleen-lezen en zijn hierna op schrijven gezet. Alles wat onder 0.9.17 en 0.9.18
+> stond zit in deze uitgave, plus de reparatie van de zomertijd hieronder.
 
-## 0.9.18 — tijd, planning en vensters (500-boek 221-240)
+### `verificatie.py` — de controles van groep K (201-220)
 
-`vensters.py` is nieuw: de twintig opties van groep L, aan te roepen met `--venster`.
-
-* **Vensters** (221-223, 233-234): een uploadvenster, een nachtvenster en een weekendvenster, met
-  een venster dat over middernacht loopt. Daarnaast stille uren en een meldingsstilte, zodat er
-  tijdens het draaien niets afgaat. Te zien met `--venster lijst` en `--venster nu`.
-* **Planning** (224-226, 236-238): de draaidag met een afvinklijst per kaart, de week van maandag
-  tot zondag en de maand met alleen de draaidagen. In- en uitvoer als CSV met puntkomma's, en een
-  echt agenda-bestand (RFC 5545) waarmee de innames in een agenda komen te staan.
-* **Klok** (227-231, 239-240): herinneringen voor taken die blijven liggen, deadlinebewaking,
-  aftellen, een schatting van de duur en van de wachttijd, de Nederlandse feestdagen (Pasen volgens
-  het algoritme van Meeus/Jones/Butcher, Koningsdag die naar de 26e wijkt als de 27e een zondag is)
-  en de zomertijd — die vraag gaat aan `zoneinfo` en wordt niet zelf uitgerekend.
-* **Onderbreken** (232, 235): pauzeren en hervatten zonder verlies, plus een herstartbeleid met een
-  oplopende wachttijd. Dat beleid is gebouwd en getoetst, maar de wachtrij gebruikt het nog niet bij
-  het opnieuw proberen: optie 235 staat daarom op gedeeltelijk.
-* De teller in `docs/voortgang.md` gaat naar **af 272 · gedeeltelijk 19 · open 357**.
-
-## 0.9.17 — de controles van groep K (500-boek 201-220)
-
-Er komt een nieuw bestand bij: `verificatie.py`, met de twintig controles uit groep K. Ze zijn
-stuk voor stuk aan te roepen met `--verificatie` en een van de woorden `lijst`, `digest`,
-`vergelijk` of `nummering`.
+Aan te roepen met `--verificatie` en een van de woorden `lijst`, `digest`, `vergelijk` of
+`nummering`.
 
 * **Vijf controlesommen** (201-205): SHA-256 en SHA-512 uit de standaardbibliotheek, CRC32 via
   `zlib`, en BLAKE3 en XXH3 zodra het pakket `blake3` respectievelijk `xxhash` op de machine staat.
@@ -50,7 +26,45 @@ stuk voor stuk aan te roepen met `--verificatie` en een van de woorden `lijst`, 
   de laatste bestanden, oude hashlijsten hergebruiken, en een periodieke hercontrole per kaart.
 * Alleen wat de software werkelijk leest komt in de uitslag: een tijdcode of cameranaam die niet in
   de bestandskop staat heet "niet in dit bestand" en wordt niet verzonnen.
-* De teller in `docs/voortgang.md` gaat naar **af 253 · gedeeltelijk 18 · open 377**.
+
+### `vensters.py` — tijd, planning en vensters (221-240)
+
+Aan te roepen met `--venster`.
+
+* **Vensters** (221-223, 233-234): een uploadvenster, een nachtvenster en een weekendvenster, met
+  een venster dat over middernacht loopt. Daarnaast stille uren en een meldingsstilte, zodat er
+  tijdens het draaien niets afgaat. Te zien met `--venster lijst` en `--venster nu`.
+* **Planning** (224-226, 236-238): de draaidag met een afvinklijst per kaart, de week van maandag
+  tot zondag en de maand met alleen de draaidagen. In- en uitvoer als CSV met puntkomma's, en een
+  echt agenda-bestand (RFC 5545) waarmee de innames in een agenda komen te staan.
+* **Klok** (227-231, 239-240): herinneringen voor taken die blijven liggen, deadlinebewaking,
+  aftellen, een schatting van de duur en van de wachttijd, de Nederlandse feestdagen (Pasen volgens
+  het algoritme van Meeus/Jones/Butcher, Koningsdag die naar de 26e wijkt als de 27e een zondag is)
+  en de zomertijd.
+* **Onderbreken** (232, 235): pauzeren en hervatten zonder verlies, plus een herstartbeleid met een
+  oplopende wachttijd. Dat beleid is gebouwd en getoetst, maar de wachtrij gebruikt het nog niet bij
+  het opnieuw proberen: optie 235 staat daarom op gedeeltelijk.
+* **De zomertijd valt terug op de EU-regel.** Op Windows zit er geen tijdzonedatabase bij Python,
+  waardoor `zoneinfo` het `Europe/Amsterdam` daar niet kan laden en drie tests in de pijplijn omvielen
+  met "de tijdzonebestanden ontbreken". `vensters.py` gebruikt nu de echte tijdzone als het kan en
+  anders de regel uit Richtlijn 2000/84/EG (laatste zondag van maart 01:00 UTC tot de laatste zondag
+  van oktober 01:00 UTC), met eigen tests op precies dezelfde overgangen.
+
+### `hardware.py` — hardware-uitbreidingen (281-300)
+
+Aan te roepen met `--hardware` en `--hardware-controle`.
+
+* **Per stuk de aansluiting, het aandachtspunt en de bron.** Bijvoorbeeld: een barcode-scanner zet
+  je in de toetsenbordmodus en sluit je af met Enter, dan is er geen koppeling nodig; een muis in
+  een kast wordt een trackball of aanraakpad, want een muis heeft ruimte nodig.
+* **De software kijkt wat er echt hangt.** `--hardware-controle` leest de invoerapparaten
+  (`/dev/input`), de usb-apparaten, de voedingen, de warmtesensoren, de ventilatoren, de
+  beeldschermen (`drm`) en de schijven van de machine. Wat er niet is, heet "ontbreekt"; wat het
+  systeem niet aanbiedt, heet "niet te controleren" — nooit stil goedgekeurd.
+* **Eerlijk over wat de software niet doet.** Een labelprinter en een statuslamp vragen een eigen
+  aansturing per merk: die twee opties staan daarom op gedeeltelijk en niet op af.
+
+De teller in `docs/voortgang.md` staat na deze uitgave op **af 290 · gedeeltelijk 21 · open 337**.
 
 ## 0.9.16 — het versienummer in de kop
 
