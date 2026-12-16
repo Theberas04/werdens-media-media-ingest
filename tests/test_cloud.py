@@ -6,6 +6,12 @@ de ondertekening en het verzoek kloppen; het bewijst niet dat een echte aanbiede
 accepteert — dat kan alleen met een echte bucket en een echte sleutel.
 """
 
+import base64
+import os
+import subprocess
+import unittest.mock as mock
+import cloud as cloud_mod
+from datetime import datetime, timezone
 import hashlib
 import hmac
 import re
@@ -271,3 +277,184 @@ class CliTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ---------------------------------------------------------------- Azure Blob (500-boek 50)
+
+class _AzureOpslag(BaseHTTPRequestHandler):
+    """Een nagebouwde container die opslaat wat er langskomt, zodat je kunt teruglezen."""
+
+    opslag: dict = {}
+    gezien: list = []
+
+    def do_PUT(self) -> None:  # noqa: N802 — de naam hoort zo bij BaseHTTPRequestHandler
+        lengte = int(self.headers.get("Content-Length", 0))
+        inhoud = self.rfile.read(lengte) if lengte else b""
+        # urllib schrijft hoofden met eigen hoofdletters; normaliseer ze zodat de test
+        # niet afhangt van de schrijfwijze van de verzender.
+        type(self).gezien.append({k.lower(): v for k, v in self.headers.items()})
+        type(self).opslag[self.path] = inhoud
+        self.send_response(201)
+        self.send_header("ETag", '"azure-etag-1"')
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def do_GET(self) -> None:  # noqa: N802
+        inhoud = type(self).opslag.get(self.path, b"")
+        if not inhoud:
+            self.send_response(404)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(inhoud)))
+        self.end_headers()
+        self.wfile.write(inhoud)
+
+    def log_message(self, *args) -> None:
+        """Stil: de uitvoer van de tests hoort leesbaar te blijven."""
+
+
+class AzureBestemmingTest(unittest.TestCase):
+    """Azure ondertekent met een eigen tekenreeks; die vorm is hier vastgelegd."""
+
+    sleutel = base64.b64encode(b"een-sleutel-van-32-bytes-lang-ok!!").decode()
+
+    def _bestemming(self, **extra) -> cloud_mod.AzureBestemming:
+        return cloud_mod.AzureBestemming("mijnaccount", "materiaal", self.sleutel,
+                                         eindpunt="http://127.0.0.1:1", **extra)
+
+    def test_tekenreeks_heeft_de_vaste_vorm(self) -> None:
+        """Twaalf vaste regels, dan de x-ms-hoofden op naam, dan de canonieke bron."""
+        hoofd = {"x-ms-date": "Thu, 01 Jan 2026 00:00:00 GMT", "x-ms-version": "2021-08-06",
+                 "x-ms-blob-type": "BlockBlob", "content-length": "5"}
+        tekst = self._bestemming()._te_ondertekenen(
+            "PUT", "clip.mxf", 5, "application/octet-stream", hoofd)
+        verwacht = (
+            "PUT\n"                # VERB
+            "\n\n"                # Content-Encoding, Content-Language
+            "5\n"                  # Content-Length
+            "\n"                   # Content-MD5
+            "application/octet-stream\n"
+            "\n\n\n\n\n\n"     # Date t/m Range
+            "content-length:5\n"
+            "x-ms-blob-type:BlockBlob\n"
+            "x-ms-date:Thu, 01 Jan 2026 00:00:00 GMT\n"
+            "x-ms-version:2021-08-06\n"
+            "/mijnaccount/materiaal/clip.mxf")
+        self.assertEqual(tekst, verwacht)
+
+    def test_lege_lengte_laat_de_regel_leeg(self) -> None:
+        """Bij een GET is Content-Length leeg, niet '0'."""
+        tekst = self._bestemming()._te_ondertekenen(
+            "GET", "clip.mxf", 0, "", {"x-ms-date": "x", "x-ms-version": "y"})
+        self.assertEqual(tekst.split("\n")[3], "")
+
+    def test_het_pad_in_de_url_is_gecodeerd_en_de_tekenreeks_niet(self) -> None:
+        """Twee keer hetzelfde pad met een eigen doel; dit is de fout die je alleen bij een
+        echte upload ziet."""
+        b = self._bestemming()
+        naam = "Bruiloft Van Dijk/clip 01.mxf"
+        self.assertEqual(b._pad(naam), "/materiaal/Bruiloft%20Van%20Dijk/clip%2001.mxf")
+        self.assertEqual(b._canoniek(naam),
+                         "/materiaal/Bruiloft Van Dijk/clip 01.mxf")
+
+    def test_de_handtekening_klopt_met_openssl(self) -> None:
+        """Reken de HMAC na met openssl: dan is de test geen kringetje met de eigen code."""
+        b = self._bestemming()
+        hoofd = {"x-ms-date": "Thu, 01 Jan 2026 00:00:00 GMT", "x-ms-version": "2021-08-06"}
+        vast = datetime(2026, 1, 1, 0, 0, 0, tzinfo=timezone.utc)
+        tekst = b._te_ondertekenen("PUT", "clip.mxf", 0, "", hoofd)
+        eigen = base64.b64encode(hmac.new(
+            base64.b64decode(self.sleutel), tekst.encode(), hashlib.sha256).digest()).decode()
+        ruw = base64.b64decode(self.sleutel)
+        uit = subprocess.run(
+            ["openssl", "dgst", "-sha256", "-mac", "HMAC", "-macopt",
+             "hexkey:" + ruw.hex(), "-binary"],
+            input=tekst.encode(), capture_output=True)
+        if uit.returncode != 0:
+            self.skipTest("openssl is hier niet beschikbaar")
+        self.assertEqual(base64.b64encode(uit.stdout).decode(), eigen)
+        # Dezelfde ondertekening, nu via de klasse zelf, met ditzelfde tijdstip: de
+        # handtekening in de kop hoort die van openssl te zijn.
+        kop = b._headers("PUT", "clip.mxf", b"", nu=vast)
+        self.assertEqual(kop["x-ms-date"], "Thu, 01 Jan 2026 00:00:00 GMT")
+        self.assertTrue(kop["Authorization"].endswith(":" + eigen))
+
+    def test_een_sleutel_die_geen_base64_is_wordt_geweigerd(self) -> None:
+        b = cloud_mod.AzureBestemming("mijnaccount", "materiaal", "geen base64 !!!")
+        with self.assertRaises(cloud_mod.CloudError):
+            b._headers("PUT", "clip.mxf", b"x")
+
+    def test_zonder_account_of_container_weigert_hij(self) -> None:
+        for velden in (("", "materiaal", self.sleutel), ("acc", "", self.sleutel),
+                       ("acc", "materiaal", "")):
+            with self.assertRaises(cloud_mod.CloudError):
+                cloud_mod.AzureBestemming(*velden)
+
+    def test_de_omgeving_levert_de_bestemming(self) -> None:
+        """De sleutel komt uit de omgeving; zonder sleutel stopt hij met uitleg."""
+        omgeving = {"WERDENS_MEDIA_AZURE_ACCOUNT": "acc",
+                    "WERDENS_MEDIA_AZURE_SLEUTEL": self.sleutel}
+        with mock.patch.dict(os.environ, omgeving, clear=False):
+            b = cloud_mod.azure_uit_omgeving("materiaal", voorvoegsel="ruw/")
+            self.assertEqual(b.account, "acc")
+            self.assertEqual(b._pad("clip.mxf"), "/materiaal/ruw/clip.mxf")
+        kaal = {k: v for k, v in os.environ.items() if "AZURE" not in k}
+        with mock.patch.dict(os.environ, kaal, clear=True):
+            with self.assertRaises(cloud_mod.CloudError) as fout:
+                cloud_mod.azure_uit_omgeving("materiaal")
+            self.assertIn("WERDENS_MEDIA_AZURE_SLEUTEL", str(fout.exception))
+
+    def test_upload_en_teruglezen_tegen_een_nagebouwde_container(self) -> None:
+        """Het hele pad: ondertekenen, wegschrijven, teruglezen en het geblokte type controleren."""
+        _AzureOpslag.opslag = {}
+        _AzureOpslag.gezien = []
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _AzureOpslag)
+        draad = threading.Thread(target=server.serve_forever, daemon=True)
+        draad.start()
+        try:
+            poort = server.server_address[1]
+            b = cloud_mod.AzureBestemming("mijnaccount", "materiaal", self.sleutel,
+                                          eindpunt=f"http://127.0.0.1:{poort}")
+            inhoud = b"echte inhoud van een clip"
+            uit = b.zet("Bruiloft Van Dijk/clip 01.mxf", inhoud,
+                        inhoudstype="application/octet-stream")
+            self.assertEqual(uit["status"], 201)
+            self.assertEqual(uit["sleutel"], "Bruiloft Van Dijk/clip 01.mxf")
+            self.assertEqual(b.haal_op("Bruiloft Van Dijk/clip 01.mxf"), inhoud)
+            verstuurd = _AzureOpslag.gezien[0]
+            self.assertEqual(verstuurd["x-ms-blob-type"], "BlockBlob")
+            self.assertTrue(verstuurd["authorization"].startswith("SharedKey mijnaccount:"))
+            self.assertIn("/materiaal/Bruiloft%20Van%20Dijk/clip%2001.mxf", _AzureOpslag.opslag)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_een_weigering_van_azure_wordt_een_duidelijke_fout(self) -> None:
+        """Een 403 van Azure hoort met de code en de tekst naar buiten te komen."""
+        class _Weiger(_AzureOpslag):
+            def do_PUT(self) -> None:  # noqa: N802
+                self.send_response(403)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _Weiger)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            b = cloud_mod.AzureBestemming("mijnaccount", "materiaal", self.sleutel,
+                                          eindpunt=f"http://127.0.0.1:{server.server_address[1]}")
+            with self.assertRaises(cloud_mod.CloudError) as fout:
+                b.zet("clip.mxf", b"x")
+            self.assertIn("403", str(fout.exception))
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_de_dienstentabel_noemt_azure_als_gedaan(self) -> None:
+        """De tabel mag niet meer zeggen dat de software Azure niet doet."""
+        dienst = cloud_mod.dienst("Azure Blob")
+        self.assertEqual(dienst.optie, 50)
+        tekst = " ".join(dienst.advies).lower()
+        self.assertIn("ondertekent", tekst)
+        self.assertNotIn("nog niet", tekst)

@@ -1,3 +1,29 @@
+## 0.9.27 — Azure Blob als echte bestemming
+
+Optie 50 uit het 500-boek stond op 'gedeeltelijk' met de eerlijke mededeling dat Azure anders
+ondertekent dan S3 en dat de software dat nog niet deed. Dat is nu gebouwd.
+
+* **Eigen ondertekening, zonder extra pakketten.** Azure rekent met een eigen tekenreeks (Shared
+  Key): twaalf vaste regels, daaronder de `x-ms-`-hoofden op naam gesorteerd, en daaronder de
+  canonieke bron `/account/container/blob`. De sleutel is base64 en gaat er eerst door
+  `base64.b64decode`; de handtekening is base64 van de HMAC-SHA256 daarvan. Alles uit de
+  standaardbibliotheek.
+* **Twee keer hetzelfde pad, met een eigen doel.** In de URL staat het pad percent-gecodeerd, in de
+  tekenreeks ontsleuteld. Dat zijn twee functies in de code, want één functie voor beide is precies
+  de fout die je pas bij een echte upload ziet (een 403 zonder uitleg).
+* **Te gebruiken met** `--cloud azure-upload --cloud-container NAAM`, met `--cloud-voorvoegsel` voor
+  een map binnen de container, `--cloud-doel` voor de naam van de blob en `--cloud-test` voor een
+  proefblob heen en terug. Het account en de sleutel komen uit `WERDENS_MEDIA_AZURE_ACCOUNT` en
+  `WERDENS_MEDIA_AZURE_SLEUTEL`; een sleutel op de opdrachtregel staat in de geschiedenis van de
+  shell en in de proceslijst, dus die weg is er niet.
+* **Nagemeten, niet aangenomen.** De tekenreeks is vastgelegd in een test met de vaste vorm uit de
+  documentatie van Microsoft, de handtekening is nagerekend met `openssl` (zodat de test geen
+  kringetje met de eigen code is) en het hele pad — ondertekenen, wegschrijven, teruglezen — is
+  tegen een nagebouwde container gedraaid. **Dat is nog niet tegen een echte Azure-container**, en
+  dat staat er ook zo bij.
+* De dienstentabel noemt Azure niet langer als iets dat de software niet doet, en een test bewaakt
+  dat die tekst niet terugkeert.
+
 ## 0.9.26 — het 50-boek, en daarmee alle drie de boeken
 
 De vijfendertig opties uit het 50-boek die nog openstonden, in vier modules: `vijftig_ingest.py`

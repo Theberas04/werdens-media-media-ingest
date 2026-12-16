@@ -6,8 +6,8 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **628**.
-- Gedeeltelijk: **20**.
+- Af: **629**.
+- Gedeeltelijk: **19**.
 - Open: **0**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
@@ -279,6 +279,7 @@ software zit staat op af; twijfel telt als open.
 - **Backblaze B2** (500-boek 47) — Backblaze B2: de software zet bestanden zelf in de opslag met een eigen S3-client die verzoeken ondertekent (AWS Signature v4, zonder extra pakketten); `--cloud s3-upload` verstuurt één bestand en `--cloud-test` schrijft een proefbestand heen en leest het terug. De ondertekening is tegen een nagebouwde server getest met de toetsingswaarde uit de AWS-documentatie. Voor archief: zet de levensregel in de bucket en gooi niets weg via de software.
 - **Wasabi** (500-boek 48) — Wasabi: de software zet bestanden zelf in de opslag met een eigen S3-client die verzoeken ondertekent (AWS Signature v4, zonder extra pakketten); `--cloud s3-upload` verstuurt één bestand en `--cloud-test` schrijft een proefbestand heen en leest het terug. De ondertekening is tegen een nagebouwde server getest met de toetsingswaarde uit de AWS-documentatie. Wasabi heeft een minimale bewaartermijn
 - **Amazon S3** (500-boek 49) — Amazon S3: de software zet bestanden zelf in de opslag met een eigen S3-client die verzoeken ondertekent (AWS Signature v4, zonder extra pakketten); `--cloud s3-upload` verstuurt één bestand en `--cloud-test` schrijft een proefbestand heen en leest het terug. De ondertekening is tegen een nagebouwde server getest met de toetsingswaarde uit de AWS-documentatie. De software ondertekent elk verzoek zelf
+- **Azure Blob** (500-boek 50) — Azure Blob: de software zet bestanden zelf in een Azure-container met de eigen ondertekening van Microsoft (Shared Key, HMAC-SHA256 en base64 uit de standaardbibliotheek); `--cloud azure-upload --cloud-container NAAM` verstuurt een bestand en `--cloud-test` schrijft een proefblob heen en leest hem terug. De sleutel komt uit WERDENS_MEDIA_AZURE_SLEUTEL, nooit van de opdrachtregel. Nagemeten tegen een nagebouwde container, met de handtekening ook nagerekend met openssl; nog niet tegen een echte Azure-container.
 - **Google Cloud Storage** (500-boek 51) — Google Cloud Storage: de software zet bestanden zelf in de opslag met een eigen S3-client die verzoeken ondertekent (AWS Signature v4, zonder extra pakketten); `--cloud s3-upload` verstuurt één bestand en `--cloud-test` schrijft een proefbestand heen en leest het terug. De ondertekening is tegen een nagebouwde server getest met de toetsingswaarde uit de AWS-documentatie. Voor het S3-koppelvlak van Google is een eigen toegangssleutel nodig (interoperabiliteit)
 - **iCloud Drive** (500-boek 52) — iCloud Drive: als synchronisatiemap in de naslag — de software weet hoe de map heet, waar je op moet letten en controleert met `--cloud controle` of de map echt schrijfbaar is en of er een synchronisatiespoor in staat; zonder zo'n spoor zegt hij dat de bestemming op een gewone map lijkt: Op Windows is iCloud Drive traag met grote bestanden
 - **Synology C2** (500-boek 53) — Synology C2: als synchronisatiemap in de naslag — de software weet hoe de map heet, waar je op moet letten en controleert met `--cloud controle` of de map echt schrijfbaar is en of er een synchronisatiespoor in staat; zonder zo'n spoor zegt hij dat de bestemming op een gewone map lijkt: Draait het beste naast een Synology-NAS
@@ -651,7 +652,6 @@ software zit staat op af; twijfel telt als open.
 - **Ikegami** (500-boek 17) — Ikegami: de software weet dat de Editcam-camera's op een FieldPak schrijven (een eigen verwijderbare schijf) en niet op een gewone kaart, en zegt dat de houder of de camera zelf nodig is; er is geen standaard kaartstructuur om automatisch te herkennen
 - **X-OCN** (500-boek 28) — X-OCN: alleen te herkennen als MXF OP1a met de Sony-kaartstructuur; het codeclabel in de kop van het .mxf-bestand wordt nog niet gelezen
 - **XAVC** (500-boek 29) — XAVC: uit de mapstructuur (XDROOT, M4ROOT) te herkennen; de codec zelf is niet van gewone H.264 of H.265 te onderscheiden en dat zegt de software ook
-- **Azure Blob** (500-boek 50) — Azure Blob: Azure ondertekent verzoeken anders dan S3 en dat koppelvlak is er nog niet; de software zegt dat eerlijk en verwijst naar een synchronisatiemap in dezelfde omgeving
 - **Eigen FTP- of SFTP-server** (500-boek 59) — Eigen FTP- of SFTP-server: FTP is onversleuteld en voor SFTP is een eigen bibliotheek nodig; de software heeft dat koppelvlak nog niet en zegt dat, met het advies de klant een synchronisatiemap of een S3-bucket te laten gebruiken
 - **Vimeo** (500-boek 74) — Vimeo: de map en de upload.json met titel, omschrijving, zichtbaarheid en bestandenlijst worden klaargezet (map 'Uploads'/'Previews'), maar het uploaden zelf doet de software niet — dat vraagt een account en een sleutel van Tom. Daarom staat deze optie op gedeeltelijk.
 - **YouTube** (500-boek 75) — YouTube: de map en de upload.json met titel, omschrijving, zichtbaarheid en bestandenlijst worden klaargezet (map 'Uploads'/'Previews'), maar het uploaden zelf doet de software niet — dat vraagt een account en een sleutel van Tom. Daarom staat deze optie op gedeeltelijk.
@@ -956,7 +956,7 @@ software zit staat op af; twijfel telt als open.
 | 47 | Backblaze B2 | af |
 | 48 | Wasabi | af |
 | 49 | Amazon S3 | af |
-| 50 | Azure Blob | gedeeltelijk |
+| 50 | Azure Blob | af |
 | 51 | Google Cloud Storage | af |
 | 52 | iCloud Drive | af |
 | 53 | Synology C2 | af |

@@ -15,12 +15,16 @@ daaraan houdt: Backblaze B2, Wasabi, MinIO, Google Cloud Storage) zit er een eig
 die met de sleutel van de klant praat. Die ondertekent verzoeken zelf (AWS Signature versie 4)
 en heeft daardoor geen extra pakketten nodig.
 
-Twee diensten blijven er met opzet buiten: **Azure Blob** (eigen ondertekening, geen S3) en
-**FTP of SFTP** (een eigen protocol met een eigen bibliotheek). Daarvan zegt de software eerlijk
-wat er nodig is in plaats van te doen alsof het werkt.
+Azure Blob zit er ook in, met de eigen ondertekening van Microsoft (Shared Key) in plaats van
+AWS Signature versie 4; de sleutel komt uit `WERDENS_MEDIA_AZURE_SLEUTEL`.
+
+Eén dienst blijft er met opzet buiten: **FTP of SFTP** (een eigen protocol met een eigen
+bibliotheek). Daarvan zegt de software eerlijk wat er nodig is in plaats van te doen alsof het
+werkt.
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import json
@@ -119,7 +123,7 @@ Wasabi|48|s3||Opslag zonder kosten voor uitgaand verkeer, met een S3-koppelvlak.
 MinIO|60|s3||Eigen S3-compatibele opslag op locatie, bijvoorbeeld in het eigen rack.|MinIO op locatie is een tweede kopie in hetzelfde gebouw: houd er een kopie buiten het pand bij.|https://min.io/
 Google Cloud Storage|51|s3||Buckets van Google met een S3-compatibel koppelvlak.|Voor het S3-koppelvlak van Google is een eigen toegangssleutel nodig (interoperabiliteit); die staat niet standaard aan.|https://cloud.google.com/storage
 # --- eigen koppelvlak, maar niet S3 ---
-Azure Blob|50|api||Opslag in het Microsoft-ecosysteem met een eigen ondertekening (geen S3).|Azure ondertekent anders dan S3; de software doet dit nog niet en zegt dat eerlijk. Gebruik voorlopig een synchronisatiemap (SharePoint of OneDrive).|https://learn.microsoft.com/azure/storage/blobs/
+Azure Blob|50|api||Opslag in het Microsoft-ecosysteem met een eigen ondertekening (geen S3).|De software ondertekent elk verzoek zelf volgens Shared Key; de sleutel staat in de omgeving (WERDENS_MEDIA_AZURE_SLEUTEL), niet op de opdrachtregel. Gebruik een sleutel met rechten op één container.|https://learn.microsoft.com/azure/storage/blobs/
 Eigen FTP- of SFTP-server|59|api||Een server van de klant, aangesproken met FTP of SFTP.|FTP is onversleuteld: gebruik SFTP. De software heeft hier nog geen eigen verbinding voor; laat de klant een synchronisatiemap of een S3-bucket gebruiken.|https://filezilla-project.org/
 """
 
@@ -355,3 +359,164 @@ class S3Bestemming:
 
 def als_json(lijst) -> str:
     return json.dumps(lijst, ensure_ascii=False, indent=2)
+
+
+class AzureBestemming:
+    """Een Azure Blob-container, met de eigen ondertekening van Microsoft (Shared Key).
+
+    Azure rekent met een eigen tekenreeks: twaalf vaste regels, daaronder de `x-ms-`-hoofden op
+    naam gesorteerd, en daaronder de canonieke bron ``/account/container/blob``. De sleutel is
+    base64 en gaat er dus eerst door `base64.b64decode`; de handtekening is base64 van de
+    HMAC-SHA256 daarvan.
+
+    Let op het verschil met S3 bij het pad: in de *URL* staat het pad percent-gecodeerd, in de
+    *tekenreeks* staat het ontsleuteld. Twee keer hetzelfde pad dus, met een eigen functie per doel;
+    één functie voor beide is precies de fout die je pas bij een echte upload ziet.
+    """
+
+    api_versie = "2021-08-06"
+
+    def __init__(self, account: str, container: str, sleutel: str, *,
+                 eindpunt: str = "", voorvoegsel: str = "", timeout: float = 60.0):
+        if not account or not container or not sleutel:
+            raise CloudError("Een Azure-bestemming vraagt een account, een container en een sleutel.")
+        self.account = account.strip()
+        self.container = container.strip("/")
+        self.sleutel = sleutel.strip()
+        self.eindpunt = (eindpunt or f"https://{self.account}.blob.core.windows.net").rstrip("/")
+        self.voorvoegsel = voorvoegsel.strip("/")
+        self.timeout = timeout
+
+    # ---- paden: één ontsleuteld voor de tekenreeks, één gecodeerd voor de URL ----
+    def _stukken(self, sleutel: str) -> list[str]:
+        return [deel for deel in (self.container, self.voorvoegsel, sleutel) if deel]
+
+    def _canoniek(self, sleutel: str) -> str:
+        """Het pad zoals Azure het in de tekenreeks wil: ontsleuteld, met de container vooraan."""
+        return "/" + "/".join(stuk for deel in self._stukken(sleutel)
+                              for stuk in deel.split("/") if stuk)
+
+    def _pad(self, sleutel: str) -> str:
+        """Hetzelfde pad, maar percent-gecodeerd voor in de URL."""
+        return "/" + "/".join(urllib.parse.quote(stuk, safe="")
+                              for deel in self._stukken(sleutel)
+                              for stuk in deel.split("/") if stuk)
+
+    # ---- ondertekening ----
+    def _te_ondertekenen(self, methode: str, sleutel: str, lengte: int, inhoudstype: str,
+                         ms_hoofden: dict) -> str:
+        """De twaalf vaste regels plus de canonieke hoofden en bron, precies zoals Microsoft het
+        voorschrijft. De lege regels horen er te staan; ze overslaan geeft een 403."""
+        regels = [
+            methode,                      # VERB
+            "",                           # Content-Encoding
+            "",                           # Content-Language
+            str(lengte) if lengte else "",  # Content-Length
+            "",                           # Content-MD5
+            inhoudstype,                  # Content-Type
+            "",                           # Date
+            "",                           # If-Modified-Since
+            "",                           # If-Match
+            "",                           # If-None-Match
+            "",                           # If-Unmodified-Since
+            "",                           # Range
+        ]
+        canonieke_hoofden = "".join(f"{naam}:{waarde}\n" for naam, waarde in sorted(ms_hoofden.items()))
+        return "\n".join(regels) + "\n" + canonieke_hoofden + f"/{self.account}{self._canoniek(sleutel)}"
+
+    def _headers(self, methode: str, sleutel: str, data: bytes, *,
+                 inhoudstype: str = "", blok: bool = False,
+                 nu: "datetime | None" = None) -> dict:
+        """De hoofden met de handtekening erbij.
+
+        ``nu`` is er om de handtekening na te kunnen rekenen met een vast tijdstip;
+        de datum hoort namelijk in de handtekening, dus zonder vast moment is er geen
+        tweede partij die hem kan controleren.
+        """
+        ms_hoofden = {
+            "x-ms-date": (nu or datetime.now(timezone.utc)).strftime("%a, %d %b %Y %H:%M:%S GMT"),
+            "x-ms-version": self.api_versie,
+        }
+        if blok:
+            ms_hoofden["x-ms-blob-type"] = "BlockBlob"
+        lengte = len(data)
+        if lengte:
+            ms_hoofden["content-length"] = str(lengte)
+        tekenreeks = self._te_ondertekenen(methode, sleutel, lengte, inhoudstype, ms_hoofden)
+        try:
+            ruwe_sleutel = base64.b64decode(self.sleutel, validate=True)
+        except Exception as fout:  # noqa: BLE001 — elke vorm van een onbruikbare sleutel
+            raise CloudError("De Azure-sleutel is geen geldige base64-sleutel uit het portaal.") from fout
+        handtekening = base64.b64encode(
+            hmac.new(ruwe_sleutel, tekenreeks.encode("utf-8"), hashlib.sha256).digest()).decode()
+        uit = dict(ms_hoofden)
+        if inhoudstype:
+            uit["Content-Type"] = inhoudstype
+        uit["Authorization"] = f"SharedKey {self.account}:{handtekening}"
+        return uit
+
+    # ---- praten met de container ----
+    def _url(self, sleutel: str) -> str:
+        return self.eindpunt + self._pad(sleutel)
+
+    def zet(self, sleutel: str, inhoud: bytes, *,
+            inhoudstype: str = "application/octet-stream") -> dict:
+        """Eén blok de container in. Klein genoeg voor één blok; grote bestanden gaan in blokken."""
+        request = urllib.request.Request(
+            self._url(sleutel), data=inhoud, method="PUT",
+            headers=self._headers("PUT", sleutel, inhoud, inhoudstype=inhoudstype, blok=True))
+        try:
+            with urllib.request.urlopen(request, timeout=self.timeout) as antwoord:
+                return {"status": antwoord.status, "sleutel": sleutel, "url": self._url(sleutel),
+                        "etag": antwoord.headers.get("ETag", "").strip('"')}
+        except urllib.error.HTTPError as fout:
+            detail = fout.read()[:400].decode("utf-8", "replace")
+            raise CloudError(f"Azure weigerde het bestand ({fout.code}): {detail}") from fout
+        except urllib.error.URLError as fout:
+            raise CloudError(f"Geen verbinding met {self.eindpunt}: {fout.reason}") from fout
+
+    def zet_bestand(self, pad: str | Path, sleutel: str = "") -> dict:
+        """Een bestand van de schijf naar de container."""
+        bron = Path(pad)
+        if not bron.is_file():
+            raise CloudError(f"Geen bestand om te versturen: {bron}")
+        return self.zet(sleutel or bron.name, bron.read_bytes())
+
+    def haal_op(self, sleutel: str) -> bytes:
+        """Een blob teruglezen, om te bewijzen dat er echt staat wat je stuurde."""
+        request = urllib.request.Request(
+            self._url(sleutel), headers=self._headers("GET", sleutel, b""))
+        try:
+            with urllib.request.urlopen(request, timeout=self.timeout) as antwoord:
+                return antwoord.read()
+        except urllib.error.HTTPError as fout:
+            raise CloudError(f"Ophalen uit Azure mislukt ({fout.code}): {sleutel}") from fout
+        except urllib.error.URLError as fout:
+            raise CloudError(f"Geen verbinding met {self.eindpunt}: {fout.reason}") from fout
+
+    def test_verbinding(self) -> dict:
+        """Eén klein blok heen en terug: bewijst schrijven én lezen, niet alleen bereikbaarheid."""
+        naam = ".werdens-test"
+        inhoud = f"Werdens Media test {datetime.now(timezone.utc).isoformat()}".encode()
+        gezet = self.zet(naam, inhoud, inhoudstype="text/plain")
+        terug = self.haal_op(naam)
+        return {"geschreven": gezet["status"] in (200, 201), "etag": gezet.get("etag", ""),
+                "teruggelezen": terug == inhoud, "sleutel": naam}
+
+
+def azure_uit_omgeving(container: str, *, account: str = "", voorvoegsel: str = "") -> "AzureBestemming":
+    """De Azure-bestemming opbouwen uit de omgeving, nooit uit de opdrachtregel.
+
+    Een sleutel op de opdrachtregel staat in de geschiedenis van de shell en in de proceslijst.
+    """
+    import os
+
+    echte_account = account or os.environ.get("WERDENS_MEDIA_AZURE_ACCOUNT", "")
+    sleutel = os.environ.get("WERDENS_MEDIA_AZURE_SLEUTEL", "")
+    if not echte_account or not sleutel:
+        raise CloudError("Zet WERDENS_MEDIA_AZURE_ACCOUNT en WERDENS_MEDIA_AZURE_SLEUTEL in de "
+                         "omgeving; een sleutel hoort niet op de opdrachtregel.")
+    return AzureBestemming(echte_account, container, sleutel,
+                           eindpunt=os.environ.get("WERDENS_MEDIA_AZURE_EINDPUNT", ""),
+                           voorvoegsel=voorvoegsel)
+
