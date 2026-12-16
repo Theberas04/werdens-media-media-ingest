@@ -255,13 +255,18 @@ class S3Tests(unittest.TestCase):
 
 class CliTests(unittest.TestCase):
     def test_de_opdrachtregel_kent_de_nieuwe_vlaggen(self):
+        """De vlaggen staan in de hulp van het programma dat Tom echt start."""
         import subprocess
+        import sys
 
-        tekst = subprocess.run(["python3", "werdens_media_ingest.py", "--help"], cwd="/home/hermes/deliverables/irisbox",
-                               capture_output=True, text=True).stdout
+        wortel = Path(__file__).resolve().parent.parent
+        tekst = subprocess.run([sys.executable, str(wortel / "werdens_media_ingest.py"), "--help"],
+                               cwd=wortel, capture_output=True, text=True).stdout
         for vlag in ("--cloud", "--cloud-map", "--cloud-eindpunt", "--cloud-emmer",
                      "--cloud-sleutel-id", "--cloud-test"):
             self.assertIn(vlag, tekst, vlag)
+        # En de hulp van het programma zelf moet ook werken.
+        self.assertIn("Cloud- en opslagdiensten", tekst)
 
 
 if __name__ == "__main__":
