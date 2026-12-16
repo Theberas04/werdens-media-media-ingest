@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **253**.
-- Gedeeltelijk: **18**.
-- Open: **377**.
+- Af: **272**.
+- Gedeeltelijk: **19**.
+- Open: **357**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -240,6 +240,25 @@ software zit staat op af; twijfel telt als open.
 - **Steekproefcontrole** (500-boek 218) — Steekproefcontrole — `steekproefcontrole` rekent de eerste en de laatste bestanden volledig door: het sterkste bewijs per seconde.
 - **Oude hashlijsten hergebruiken** (500-boek 219) — Oude hashlijsten hergebruiken — `oude_hashlijsten_hergebruiken` vergelijkt met een eerdere controle en splitst in ongewijzigd, gewijzigd, nieuw en verdwenen.
 - **Periodieke hercontrole** (500-boek 220) — Periodieke hercontrole — `periodieke_hercontrole` houdt per kaart de laatste controle en de termijn bij en zegt wat er nu aan de beurt is.
+- **Uploadvenster** (500-boek 221) — Uploadvenster — `vensters.Venster` met `in_venster('uploadvenster', moment)`; staat standaard op 19:00 tot 07:00 en loopt over middernacht, met een test die zowel de avond als de vroege ochtend afdekt.
+- **Nachtvenster** (500-boek 222) — Nachtvenster — hetzelfde mechanisme met 00:00 tot 06:00, als apart venster in `STANDAARD_VENSTERS` en met een test.
+- **Weekendvenster** (500-boek 223) — Weekendvenster — een venster dat alleen op zaterdag en zondag open is (`dagen=(5, 6)`), met een test op een vrijdag en een zaterdag.
+- **Draaidagplanning** (500-boek 224) — Draaidagplanning — `draaidagplanning` zet de kaarten van één dag op een rij met een afvinklijst per kaart en een 'klaar'-vlag.
+- **Weekplanning** (500-boek 225) — Weekplanning — `weekplanning` toont de hele week van maandag tot zondag met de kaarten per dag; te zien met `--venster week --planning BESTAND`.
+- **Maandplanning** (500-boek 226) — Maandplanning — `maandplanning` telt de draaidagen en kaarten van een maand en laat alleen de dagen met werk zien; `--venster maand`.
+- **Herinnering** (500-boek 227) — Herinnering — `herinneringen` meldt elke taak die langer dan de drempel op 'bezig' staat, met de minuten erbij.
+- **Deadlinebewaking** (500-boek 228) — Deadlinebewaking — `deadline_bewaking` splitst in te laat en op het randje (verwachte klaartijd na de deadline) en zegt wat er aan de hand is.
+- **Aftellen** (500-boek 229) — Aftellen — `aftellen` geeft de resterende tijd in dagen, uren en minuten en meldt ook 'te laat'.
+- **Verwachte duur** (500-boek 230) — Verwachte duur — `verwachte_duur` rekent uit bytes en gemeten doorvoer; weigert een schatting zonder doorvoer in plaats van nul te melden.
+- **Geschatte wachttijd** (500-boek 231) — Geschatte wachttijd — `geschatte_wachttijd` rekent uit wat er al klaar is en zegt tegen de set wanneer de kaart klaar is.
+- **Pauzeren** (500-boek 232) — Pauzeren — `pauzeren`/`hervatten` bewaren de tussenstand en het punt waar hervat wordt; de ingest heeft al een pauzepad waarlangs dit werkt.
+- **Stille uren** (500-boek 233) — Stille uren — `Stilte.toegestaan` laat meldingen alleen binnen de ingestelde uren toe, zodat er tijdens het draaien niets afgaat.
+- **Meldingsstilte** (500-boek 234) — Meldingsstilte — `Stilte.stil_tot` zet de meldingen tijdelijk uit en weigert dat nog eens te doen zonder eerst te hervatten.
+- **Planning importeren** (500-boek 236) — Planning importeren — `importeer_planning` leest de planning uit een spreadsheet of agenda via `planning.py`, met de reden per overgeslagen regel.
+- **Planning exporteren** (500-boek 237) — Planning exporteren — `exporteer_planning` schrijft de planning als CSV met puntkomma's (UTF-8 met BOM, zodat Excel het goed opent) en de ronde export→import is getoetst.
+- **Agenda-koppeling** (500-boek 238) — Agenda-koppeling — `naar_ics` maakt een echt agenda-bestand (RFC 5545) met per draaidag een afspraak en de kaarten in de beschrijving.
+- **Feestdagen** (500-boek 239) — Feestdagen — `feestdagen` rekent de Nederlandse niet-werkdagen uit, met Pasen volgens het algoritme van Meeus/Jones/Butcher (getoetst op 2024, 2025 en 2026) en Koningsdag die naar de 26e wijkt als de 27e een zondag is.
+- **Zomertijd** (500-boek 240) — Zomertijd — `naar_utc` en `is_zomertijd` vragen de overgang aan `zoneinfo` (Europe/Amsterdam) in plaats van hem zelf te berekenen, met een test op de laatste zondag van maart en van oktober.
 - **Omroep** (500-boek 241) — Omroep: branche in de naslag met wat er gevraagd wordt (beeldformaat, beeldverhouding en tijdcode volgens de zenderspecificatie; leveringsnota erbij); met `--branche "Omroep"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://www.npo.nl/
 - **Nieuws** (500-boek 242) — Nieuws: branche in de naslag met wat er gevraagd wordt (vandaag geleverd, vaak ruw materiaal); met `--branche "Nieuws"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Omroep
 - **Sport** (500-boek 243) — Sport: branche in de naslag met wat er gevraagd wordt (meerdere camera's, lange opnamen, tijdcode onderling gelijk); met `--branche "Sport"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Sportjournalistiek
@@ -290,6 +309,7 @@ software zit staat op af; twijfel telt als open.
 - **Statuslampje op de kast** (500-boek 170) — Statuslampje op de kast (kanaal 170): een seriële poort of een netwerkrelais met een eigen protocol, en een kast. een statuslampje vraagt een seriële poort of een netwerkrelais met een eigen protocol in een kast; dat staat hier niet en de software doet geen poging alsof. Het kanaal staat met zijn eisen, advies en grens in notifications.py en --melding kanalen toont het.
 - **BLAKE3** (500-boek 203) — BLAKE3 — de software rekent hem uit zodra het pakket `blake3` op de machine staat. Staat het er niet, dan weigert de opdrachtregel met de reden en de bron in plaats van een verkeerde uitkomst te geven. Daarom staat deze optie op gedeeltelijk.
 - **XXH3** (500-boek 204) — XXH3 — idem, via het pakket `xxhash`. Zonder dat pakket meldt de software dat het niet kan. Daarom gedeeltelijk.
+- **Automatische herstart** (500-boek 235) — Automatische herstart — `herstart_beleid` rekent de oplopende wachttijd uit en stopt na het maximum met de reden. De regel is gebouwd en getoetst, maar de wachtrij gebruikt hem nog niet bij het opnieuw proberen; daarom gedeeltelijk.
 
 ## Als eerste aan de beurt
 
@@ -742,26 +762,26 @@ software zit staat op af; twijfel telt als open.
 | 218 | Steekproefcontrole | af |
 | 219 | Oude hashlijsten hergebruiken | af |
 | 220 | Periodieke hercontrole | af |
-| 221 | Uploadvenster | open |
-| 222 | Nachtvenster | open |
-| 223 | Weekendvenster | open |
-| 224 | Draaidagplanning | open |
-| 225 | Weekplanning | open |
-| 226 | Maandplanning | open |
-| 227 | Herinnering | open |
-| 228 | Deadlinebewaking | open |
-| 229 | Aftellen | open |
-| 230 | Verwachte duur | open |
-| 231 | Geschatte wachttijd | open |
-| 232 | Pauzeren | open |
-| 233 | Stille uren | open |
-| 234 | Meldingsstilte | open |
-| 235 | Automatische herstart | open |
-| 236 | Planning importeren | open |
-| 237 | Planning exporteren | open |
-| 238 | Agenda-koppeling | open |
-| 239 | Feestdagen | open |
-| 240 | Zomertijd | open |
+| 221 | Uploadvenster | af |
+| 222 | Nachtvenster | af |
+| 223 | Weekendvenster | af |
+| 224 | Draaidagplanning | af |
+| 225 | Weekplanning | af |
+| 226 | Maandplanning | af |
+| 227 | Herinnering | af |
+| 228 | Deadlinebewaking | af |
+| 229 | Aftellen | af |
+| 230 | Verwachte duur | af |
+| 231 | Geschatte wachttijd | af |
+| 232 | Pauzeren | af |
+| 233 | Stille uren | af |
+| 234 | Meldingsstilte | af |
+| 235 | Automatische herstart | gedeeltelijk |
+| 236 | Planning importeren | af |
+| 237 | Planning exporteren | af |
+| 238 | Agenda-koppeling | af |
+| 239 | Feestdagen | af |
+| 240 | Zomertijd | af |
 | 241 | Omroep | af |
 | 242 | Nieuws | af |
 | 243 | Sport | af |
