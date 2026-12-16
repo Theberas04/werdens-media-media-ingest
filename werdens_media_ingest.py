@@ -903,6 +903,21 @@ def main() -> None:
     parser.add_argument("--naslag", metavar="SOORT", choices=("dragers", "rollen", "branches",
                                                              "alles"),
                         help="Toon de naslag: dragers, rollen (functietitels) of branches")
+    parser.add_argument("--cloud", choices=("lijst", "controle", "s3-upload"), metavar="WAT",
+                        help="Cloud- en opslagdiensten: 'lijst' toont de diensten, 'controle' "
+                             "kijkt of een bestemming echt synchroon loopt, 's3-upload' zet een "
+                             "bestand in een S3-compatibele opslag")
+    parser.add_argument("--cloud-map", help="De map om te controleren (bij --cloud controle)")
+    parser.add_argument("--cloud-dienst", help="Naam van de dienst, bijvoorbeeld Dropbox")
+    parser.add_argument("--cloud-eindpunt", help="Eindpunt van de S3-opslag (met https://)")
+    parser.add_argument("--cloud-emmer", help="Naam van de bucket of emmer")
+    parser.add_argument("--cloud-sleutel-id", help="Sleutel-id van de S3-opslag")
+    parser.add_argument("--cloud-doel", help="Naam van het object in de opslag")
+    parser.add_argument("--cloud-voorvoegsel", default="", help="Map binnen de bucket")
+    parser.add_argument("--cloud-regio", default="us-east-1", help="Regio van de S3-opslag")
+    parser.add_argument("--cloud-test", action="store_true",
+                        help="Schrijf een testbestand heen en lees het terug in plaats van te "
+                             "uploaden")
     parser.add_argument("--vertraging", type=float, default=0.0,
                         help="Seconden rust tussen twee bestanden (oudere of warme kaartlezers)")
     parser.add_argument("--plafond", type=float, default=None,
@@ -1052,6 +1067,51 @@ def main() -> None:
         else:
             print(inhoud)
         return
+    if args.cloud:
+        import os
+
+        from cloud import CloudError, S3Bestemming, controleer_map, dienst, tabel
+
+        if args.cloud == "lijst":
+            print("\n".join(tabel()))
+            return 0
+        if args.cloud == "controle":
+            if not args.cloud_map:
+                print("FOUT: geef met --cloud-map de map op die gecontroleerd moet worden.")
+                return 2
+            try:
+                uitslag = controleer_map(args.cloud_map, dienst_naam=args.cloud_dienst or "")
+            except CloudError as fout:
+                print(f"FOUT: {fout}")
+                return 2
+            print(json.dumps(uitslag, ensure_ascii=False, indent=2))
+            return 1 if uitslag["waarschuwingen"] else 0
+        # s3-upload: het geheim komt uit de omgeving, niet uit de opdrachtregel (die staat in de
+        # geschiedenis en in de proceslijst).
+        geheim = os.environ.get("WERDENS_MEDIA_CLOUD_SLEUTEL", "")
+        if not geheim:
+            print("FOUT: zet de sleutel in de omgevingsvariabele WERDENS_MEDIA_CLOUD_SLEUTEL; "
+                  "een geheim op de opdrachtregel is voor iedereen mee te lezen.")
+            return 2
+        if not (args.cloud_eindpunt and args.cloud_emmer and args.cloud_sleutel_id):
+            print("FOUT: --cloud-eindpunt, --cloud-emmer en --cloud-sleutel-id zijn verplicht.")
+            return 2
+        try:
+            bestemming = S3Bestemming(args.cloud_eindpunt, args.cloud_emmer, args.cloud_sleutel_id,
+                                      geheim, regio=args.cloud_regio,
+                                      voorvoegsel=args.cloud_voorvoegsel)
+            if args.cloud_test:
+                uitslag = bestemming.test_verbinding()
+            else:
+                if not args.bron:
+                    print("FOUT: geef met --bron het bestand op dat verstuurd moet worden.")
+                    return 2
+                uitslag = bestemming.zet_bestand(args.bron, args.cloud_doel or "")
+        except CloudError as fout:
+            print(f"FOUT: {fout}")
+            return 2
+        print(json.dumps(uitslag, ensure_ascii=False, indent=2))
+        return 0
     if args.naslag:
         from naslag import SOORTEN, NaslagError, alles
 

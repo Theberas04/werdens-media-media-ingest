@@ -116,6 +116,50 @@ class HerkenningTests(unittest.TestCase):
             tekst = " ".join(uitslag["advies"])
             self.assertIn("laatste map", tekst)
 
+    def test_z_cam_aan_de_profielfolder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bron = kaart(Path(tmp), ["DCIM/100MEDIA/ZCAM_0001.mov", "MISC/profile/profile.bin"])
+            uitslag = herken(bron)
+            self.assertIn("Z CAM", uitslag["naam"])
+            self.assertIn("MISC", " ".join(uitslag["advies"]))
+            # Zonder de merkeigen map blijft het een onbekende kaart: DCIM/100MEDIA heeft bijna
+            # elke camera, dus daar alleen mag geen merk uit komen.
+            kaal = kaart(Path(tmp) / "kaal", ["DCIM/100MEDIA/ZCAM_0001.mov"])
+            self.assertEqual(herken(kaal)["zekerheid"], "onbekend")
+
+    def test_kinefinity_aan_de_eigen_bestandsvorm(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bron = kaart(Path(tmp), ["KineMAG/clip/A001_0001.krw", "KineMAG/clip/A001_0002.krw"])
+            uitslag = herken(bron)
+            self.assertIn("Kinefinity", uitslag["naam"])
+            self.assertIn("LUT", " ".join(uitslag["advies"]))
+            self.assertIn(".krw", uitslag["nooit_overslaan"])
+
+    def test_vision_research_aan_cine_bestanden(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bron = kaart(Path(tmp), ["CineMag/Cine0001.cine"])
+            uitslag = herken(bron)
+            self.assertIn("Vision Research", uitslag["naam"])
+            self.assertIn("geheugen van de camera", " ".join(uitslag["advies"]))
+
+    def test_aaton_cantar_aan_de_bestandsnaam(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bron = kaart(Path(tmp), ["Docu/WD01/AB1234=SC1T1=_01.wav",
+                                     "Docu/WD01/AB1234=SC1T1=_02.wav"])
+            uitslag = herken(bron)
+            self.assertIn("Aaton", uitslag["naam"])
+            self.assertIn("hernoem", " ".join(uitslag["advies"]).lower())
+            # De Cantar kan het scheidingsteken ook als laag streepje schrijven.
+            ander = kaart(Path(tmp) / "laag", ["Project/WD01/AB1234_SC1T1__01.wav"])
+            self.assertIn("Aaton", herken(ander)["naam"])
+
+    def test_een_gewone_telefoonkaart_wordt_geen_merk(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bron = kaart(Path(tmp), ["DCIM/100MEDIA/IMG_0001.mp4", "DCIM/100MEDIA/IMG_0002.mov"])
+            uitslag = herken(bron)
+            self.assertEqual(uitslag["zekerheid"], "onbekend")
+            self.assertEqual(uitslag["advies"], list(VEILIG_ADVIES))
+
     def test_gopro_hoofdstukken(self):
         with tempfile.TemporaryDirectory() as tmp:
             bron = kaart(Path(tmp), ["DCIM/100GOPRO/GX010042.MP4", "DCIM/100GOPRO/GX020042.MP4",

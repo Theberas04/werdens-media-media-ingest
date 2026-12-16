@@ -28,6 +28,10 @@ class Structuur:
     soort: str
     mappen: tuple[str, ...] = ()
     extensies: tuple[str, ...] = ()
+    # Extensies die alleen dit merk gebruikt (KineRAW, Cine RAW, ARRI RAW, BRAW). Die zijn op
+    # zichzelf al bewijs: een .krw komt niet van een andere camera. Losse extensies als .mov en
+    # .wav zeggen niets en horen hier dus niet te staan.
+    eigen_extensies: tuple[str, ...] = ()
     naampatronen: tuple[str, ...] = ()
     bijzonderheid: str = ""
     advies: tuple[str, ...] = ()
@@ -175,9 +179,9 @@ STRUCTUREN: tuple[Structuur, ...] = (
         bron="https://pal2tech.com/guides/camera/fujifilm-camera-file-and-folder-naming-setup",
     ),
     Structuur(
-        naam="DJI (DCIM met 100MEDIA of DJI_001)",
+        naam="DJI (DJI_0001 in DCIM/100MEDIA)",
         soort="merk",
-        mappen=("100media", "101media", "dji_001", "dji_002"),
+        mappen=("dji_001", "dji_002"),
         extensies=(".mp4", ".srt", ".lrf", ".dng"),
         naampatronen=(r"^dji_\d{4}\.mp4$", r"^dji_\d{14}_\d{4}_[a-z]\.mp4$"),
         bijzonderheid="Bij de oudere naamgeving loopt de teller per map: na 0999 begint de "
@@ -267,6 +271,76 @@ STRUCTUREN: tuple[Structuur, ...] = (
         bron="https://sounddevices.com/wp-content/uploads/2019/01/552_en-UserGuide.pdf, "
              "https://cdn.sounddevices.com/wp-content/uploads/2019/01/970-UG-v233-web-1.pdf",
     ),
+
+    Structuur(
+        naam="Z CAM (E2-serie)",
+        soort="merk",
+        mappen=("misc/profile",),
+        extensies=(".mov", ".mp4"),
+        bijzonderheid="Z CAM schrijft het beeld in DCIM/<nummer>MEDIA (100MEDIA, 101MEDIA) en "
+                      "bewaart de camera-instellingen en profielen in /MISC/profile. De bestanden "
+                      "zijn MOV of MP4 met H.265 of H.264.",
+        advies=("Neem de hele kaart mee, ook de map MISC met de instellingen daarin.",
+                "De opname is MOV of MP4 (H.265): met dezelfde kopie is het bestand compleet, dus "
+                "niet omzetten.",
+                "Zonder de profielmap is de opname niet met dezelfde look opnieuw te maken."),
+        nooit_overslaan=(".mov", ".mp4", ".profile"),
+        bron="https://z-cam.com/wp-content/uploads/2019/10/Z-CAM-E2-User-Manual-draft-v0.6-FW0.89-.pdf, "
+             "https://raw.githubusercontent.com/imaginevision/Z-Camera-Doc/master/E1/http.md",
+    ),
+    Structuur(
+        naam="Kinefinity (MAVO, TERRA)",
+        soort="merk",
+        extensies=(".dng", ".mov"),
+        eigen_extensies=(".krw",),
+        bijzonderheid="Kinefinity schrijft KineRAW (.krw) of CinemaDNG (.dng) en kan ook ProRes "
+                      "422HQ of 4444 in de camera wegschrijven. De LUT die bij de opname hoort, "
+                      "wordt in de clipmap gezet.",
+        advies=("Geef de clipmap in zijn geheel mee: de LUT die bij die opname hoort staat erin.",
+                "KineRAW en CinemaDNG zijn de oorspronkelijke gegevens: niet omzetten naar ProRes, "
+                "dat kan altijd nog.",
+                "De KineStation-software zet de opname om; laat de oorspronkelijke bestanden "
+                "daarbij staan."),
+        nooit_overslaan=(".krw", ".dng"),
+        bron="https://kinefinity.com/faq-kinestation, https://kinefinity.com/en/firmware-kineos4",
+    ),
+    Structuur(
+        naam="Vision Research (Phantom)",
+        soort="merk",
+        extensies=(".cin",),
+        eigen_extensies=(".cine",),
+        bijzonderheid="Phantom-camera's van Vision Research schrijven Cine RAW (.cine) op een "
+                      "CineMag; naast Cine RAW kan er ook ProRes 422HQ op dezelfde magazijnschijf "
+                      "staan. De opnamen zijn kort en per seconde extreem groot.",
+        advies=("Reken op honderden gigabytes per opgenomen minuut: begin vroeg en neem de "
+                "CineMag-lezer mee.",
+                "Het materiaal staat in het geheugen van de camera: niets uitzetten of loskoppelen "
+                "voordat er gekopieerd is.",
+                "Herhaal de kopie en vergelijk de hashes, ook als dat lang duurt: aan dit materiaal "
+                "kun je niet opnieuw komen."),
+        nooit_overslaan=(".cine", ".cin"),
+        bron="https://phantomhighspeed.com/ (Vision Research, handleidingen Phantom Flex4K en "
+             "C-serie: Cine RAW en CineMag)",
+    ),
+    Structuur(
+        naam="Aaton (Cantar geluidsrecorder)",
+        soort="merk",
+        extensies=(".wav",),
+        naampatronen=(r"^[^=]{2,12}=[^=]{2,24}=_?\d{2}\.wav$",
+                      r"^[^_]{2,12}_[^_]{2,24}__\d{2}\.wav$"),
+        bijzonderheid="De Cantar sorteert niet op partities maar in een Project-map met per "
+                      "werkdag een map eronder; elke track wordt een eigen mono-iso WAV-BWF "
+                      "bestand met de naam XXnnnn==SSSSSSSStNN==_TT.wav: de FileTag, een "
+                      "scheidingsteken, de scene en take, en het tracknummer.",
+        advies=("De hele Project-map bewaren: het werkdagmateriaal van dezelfde dag hoort bij "
+                "elkaar.",
+                "De bestandsnaam is de administratie: hernoem niets, want de montage zoekt op de "
+                "scene, de take en het tracknummer.",
+                "De Cantar kan op vier dragers tegelijk opnemen (interne SSD, twee SD-kaarten en "
+                "USB); laat die reservekopie staan tot de ingest klaar is."),
+        nooit_overslaan=(".wav", ".txt", ".csv"),
+        bron="https://docs.visono.se/aaton_cantar_mini_man.pdf",
+    ),
 )
 
 # Wat altijd moet blijven staan, wat het merk ook is: dit zijn geen mediabestanden maar
@@ -331,6 +405,13 @@ def herken(bron: str | Path) -> dict:
             if ext_telling.get(ext):
                 punten += 2
                 bewijs.append(f"{ext_telling[ext]}× {ext}")
+        for ext in structuur.eigen_extensies:
+            if ext_telling.get(ext):
+                # Een eigen bestandsvorm is net zo sterk als een mapnaam: .krw komt alleen van
+                # Kinefinity, .cine alleen van een Phantom.
+                punten += 4
+                sterk = True
+                bewijs.append(f"{ext_telling[ext]}× {ext} (eigen bestandsvorm)")
         for patroon in structuur.naampatronen:
             if any(re.match(patroon, naam) for naam in namen):
                 punten += 2
