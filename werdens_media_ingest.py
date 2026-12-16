@@ -1019,6 +1019,27 @@ def main() -> None:
                         help="Doelbestand of doelmap voor --verificatie vergelijk")
     parser.add_argument("--verificatie-algoritme", default="sha256",
                         help="Controlesom voor --verificatie digest (sha256, sha512, crc32, ...)")
+    parser.add_argument("--herstel", choices=("lijst", "tussenstand"), metavar="WAT",
+                        help="Foutscenario's en herstel (500-boek 322-340): de lijst of de "
+                             "tussenstand van een ingest met het herstelplan")
+    parser.add_argument("--herstel-pad", metavar="BESTAND",
+                        help="Voortgangsjournaal van de ingest voor --herstel tussenstand")
+    parser.add_argument("--bediening", choices=("lijst", "thema", "fout"), metavar="WAT",
+                        help="Gebruiksgemak en bediening (500-boek 341-360): de lijst, de thema's "
+                             "met hun contrast, of een foutmelding in gewone taal")
+    parser.add_argument("--bediening-tekst", metavar="TEKST",
+                        help="De foutmelding voor --bediening fout")
+    parser.add_argument("--commercie", choices=("lijst", "licenties", "korting"), metavar="WAT",
+                        help="Commercieel en financieel (500-boek 364-380): de lijst, de drie "
+                             "licentievormen naast elkaar, of de staffelkorting bij een bedrag")
+    parser.add_argument("--commercie-bedrag", type=float, default=0.0, metavar="BEDRAG",
+                        help="Bedrag voor --commercie korting")
+    parser.add_argument("--opleiding", choices=("lijst", "spiekbriefje", "foutcode", "releasenotes"),
+                        metavar="WAT",
+                        help="Opleiding en documentatie (500-boek 381-400): de lijst, het "
+                             "spiekbriefje uit de echte opties, een foutcode of de release notes")
+    parser.add_argument("--opleiding-zoek", metavar="CODE", default="",
+                        help="Foutcode voor --opleiding foutcode")
     parser.add_argument("--onderhoud", choices=("lijst", "schijf", "test", "keuring"),
                         metavar="WAT",
                         help="Onderhoud en levensduur (500-boek 301-320): de lijst, de stand "
@@ -1414,6 +1435,68 @@ def main() -> None:
         print(json.dumps({"stand": stand, "uren": urenteller(stand),
                           "temperatuur": temperatuur(stand),
                           "advies": advies, "reden": reden}, ensure_ascii=False, indent=2))
+        return 0
+    if args.herstel:
+        from herstel import beschrijf as herstel_beschrijf
+        from herstel import herstelplan_stroomuitval, lees_tussenstand
+
+        if args.herstel == "lijst":
+            print(herstel_beschrijf())
+            return 0
+        if not args.herstel_pad:
+            parser.error("--herstel tussenstand heeft --herstel-pad nodig")
+        try:
+            uit = {"tussenstand": lees_tussenstand(args.herstel_pad),
+                   "plan": herstelplan_stroomuitval(args.herstel_pad)}
+        except Exception as fout:
+            parser.exit(2, f"FOUT: {fout}\n")
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
+        return 0
+    if args.bediening:
+        from bediening import beschrijf as bediening_beschrijf
+        from bediening import donkere_modus, gewone_taal, lichte_modus, thema_controleren
+
+        if args.bediening == "lijst":
+            print(bediening_beschrijf())
+            return 0
+        if args.bediening == "thema":
+            uit = {"donker": thema_controleren(donkere_modus()),
+                   "licht": thema_controleren(lichte_modus())}
+        else:
+            if not args.bediening_tekst:
+                parser.error("--bediening fout heeft --bediening-tekst nodig")
+            uit = gewone_taal(args.bediening_tekst)
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
+        return 0
+    if args.commercie:
+        from commercie import beschrijf as commercie_beschrijf
+        from commercie import licentievergelijking, volume_korting
+
+        if args.commercie == "lijst":
+            print(commercie_beschrijf())
+            return 0
+        if args.commercie == "licenties":
+            uit = licentievergelijking(49.0, 490.0, 1490.0, jaren=4, onderhoud_per_jaar=245.0)
+        else:
+            uit = volume_korting(args.commercie_bedrag)
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
+        return 0
+    if args.opleiding:
+        from opleiding import beschrijf as opleiding_beschrijf
+        from opleiding import foutcode, releasenotes, spiekbriefje
+
+        if args.opleiding == "lijst":
+            print(opleiding_beschrijf())
+            return 0
+        if args.opleiding == "spiekbriefje":
+            uit = spiekbriefje()
+        elif args.opleiding == "foutcode":
+            if not args.opleiding_zoek:
+                parser.error("--opleiding foutcode heeft --opleiding-zoek nodig")
+            uit = foutcode(args.opleiding_zoek)
+        else:
+            uit = releasenotes()
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0
     if args.hardware or args.hardware_controle:
         from hardware import aanbeveling, beschrijf, controleer, tabel

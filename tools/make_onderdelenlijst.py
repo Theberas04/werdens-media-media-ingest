@@ -125,6 +125,26 @@ MODULES: list[tuple[str, str, str]] = [
                   "een kabeltest, stofvrij houden, reiniging, de jaarlijkse keuring als afvinklijst en de "
                   "afschrijving; te zien met `--onderhoud` en `--onderhoud schijf|test|keuring`.",
      "onderhoud.py"),
+    ("Herstel", "De elf foutscenario's van groep Q (500-boek 322-340): stroomuitval, een kaart die "
+                "plots wegvalt, een volle schijf, leesfouten op de kaart, netwerk- en cloudstoringen, "
+                "een geblokkeerd account, een beschadigde administratie, een gedeeltelijke upload, een "
+                "antivirusblokkade en een losgeraakte schijf — elk met een herstelplan op grond van de "
+                "tussenstand van de ingest (`--herstel`).", "herstel.py"),
+    ("Bediening", "De negentien opties van groep R (500-boek 341-360): sneltoetsen, donkere en lichte "
+                  "modus met gemeten contrast, grote letters, kleurenblindvriendelijk, spraak-, aanraak-, "
+                  "muis- en toetsenbordbediening, voortgang, pictogrammen, uitleg in de app, "
+                  "foutmeldingen in gewone taal, ongedaan maken, bevestigingsvensters, schermafdruk en "
+                  "logboek exporteren (`--bediening`).", "bediening.py"),
+    ("Commercie", "De vijftien opties van groep S (500-boek 364-380): abonnement, jaarlicentie, eenmalige "
+                  "licentie met onderhoud, proefperiode, servicecontract en -afspraken, meerwerk, kosten "
+                  "per terabyte, tarief per upload en per draaidag, staffelkorting, offerte, "
+                  "winstberekening, groei- en investeringsplan (`--commercie`).", "commercie.py"),
+    ("Opleiding", "De twintig opties van groep T (500-boek 381-400): gebruikershandleiding, quickstart, "
+                  "video-instructie, spiekbriefje uit de echte opties van het programma, stickertekst met "
+                  "vaste regelbreedte, training, online cursus, oefenomgeving, testset, veelgestelde "
+                  "vragen, foutcode-uitleg, onderhouds-, installatie- en netwerkhandleiding, checklists "
+                  "voor draaidagen en storingen, rollen-uitleg, overdrachtsdocument, release notes uit het "
+                  "CHANGELOG en een demonstratie (`--opleiding`).", "opleiding.py"),
 ]
 
 # (onderdeel, aantal, waarvoor, let op)
