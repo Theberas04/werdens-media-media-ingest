@@ -1,3 +1,30 @@
+## 0.9.20 — onderhoud en levensduur (500-boek 301-320)
+
+`onderhoud.py` is nieuw: de negentien opties van groep P, te zien met `--onderhoud` en te gebruiken
+met `--onderhoud schijf|test|keuring`.
+
+* **Tellen en meten** (303, 304, 307, 308, 316). De draaiuren komen van de schijf zelf, met de grens
+  van 43.800 uur (vijf jaar continu) erbij. Het geschreven volume per schijf komt uit de
+  geschiedenis, in TB volgens beide maten (1000⁴ en 1024⁴) zodat daar geen verwarring over blijft.
+  De lees- en schrijfsnelheid worden echt gemeten, met een `fsync` erachteraan; een kabel die meer
+  dan dertig procent onder het gemiddelde blijft, wordt als verdacht aangemerkt.
+* **Een echte schijftest** (306): een proefbestand van 64 MB wegschrijven, teruglezen en vergelijken,
+  daarna opruimen. Bestaat de map niet, dan weigert de test in plaats van ergens anders te schrijven.
+* **Vastleggen en herinneren** (309-313): de firmwareversie van de schijf, de vergelijking met een
+  opgegeven laatste versie (met de bron erbij; zonder opgave zegt de software dat er niets te
+  vergelijken valt), een terugrolplan dat de vorige stand bewaart, een onderhoudslog als JSON-regels
+  dat een afgebroken schrijfactie overleeft, en een herinnering op grond van dat log.
+* **De jaarlijkse kant** (314, 317-320): de kastlijst met de vijf reserveonderdelen waarvan drie
+  noodzakelijk, stofvrij houden, de reinigingstermijn, de jaarlijkse keuring als afvinklijst van acht
+  punten, en de afschrijving — lineair met een restwaarde, waarbij de som van de jaarlijkse bedragen
+  precies uitkomt op aanschaf min restwaarde.
+* **Wat al goed was wordt niet overgedaan.** Opties 301, 302 en 305 leunen op het bestaande
+  `drive_health.py` in plaats van er een tweede waarheid naast te zetten.
+* **Eerlijk over de grens.** Optie 310 (firmware bijwerken) staat op gedeeltelijk: de vergelijking
+  werkt, maar de software haalt zelf geen firmware op en installeert hem niet — dat gaat met het
+  gereedschap van de fabrikant.
+* De teller in `docs/voortgang.md` gaat naar **af 308 · gedeeltelijk 22 · open 318**.
+
 ## 0.9.19 — de controles, de tijd en de hardware (500-boek 201-300)
 
 Deze uitgave bundelt drie ronden werk: groep K (controles en verificatie, 201-220), groep L (tijd,
