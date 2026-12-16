@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **235**.
-- Gedeeltelijk: **16**.
-- Open: **397**.
+- Af: **253**.
+- Gedeeltelijk: **18**.
+- Open: **377**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -222,6 +222,24 @@ software zit staat op af; twijfel telt als open.
 - **Kaartrapport** (500-boek 190) — kaartrapport: `--rapport kaart` laat per kaartnummer zien wat erop stond, wanneer het is ingenomen en waar het nu staat (het pad naar de gecontroleerde kopie)
 - **Uploadbewijs** (500-boek 191) — uploadbewijs: `--uploadbewijs WACHTRIJ` bevestigt per afgeronde upload waar de kopie in de cloud staat, hoeveel mediabestanden er zijn en of die kopie nu nog gelijk is aan het manifest; een ontbrekende of gewijzigde kopie wordt met zoveel woorden gemeld in plaats van stil goedgekeurd
 - **Verzendrapport** (500-boek 192) — verzendrapport: `--verzendrapport WACHTRIJ` zet elke upload op een rij met klant, productie, kaart, doelpad, omvang, tijdstip en de uitkomst van de controle, plus de mislukte taken met hun fout en het aantal pogingen
+- **SHA-256** (500-boek 201) — SHA-256 als controlesom — `--verificatie digest --verificatie-algoritme sha256` rekent hem uit over een echt bestand; de opstarttest toetst de uitkomst tegen de bekende waarde van 'abc' (ba7816bf…). Dit is de standaard die elke ingest al gebruikt.
+- **SHA-512** (500-boek 202) — SHA-512 — dezelfde opzet met `--verificatie-algoritme sha512`, narekend tegen de bekende waarde uit FIPS 180-4. Trager dan SHA-256 en daarom voor kritieke dagen.
+- **CRC32** (500-boek 205) — CRC32 — dezelfde controlesomfunctie die `zlib` gebruikt, met de uitkomst tegen `zlib.crc32` getoetst. Snel, maar zwak; de software noemt hem daarom een zeef en geen bewijs.
+- **Bestandsgrootte vergelijken** (500-boek 206) — Bestandsgrootte vergelijken — `bestandsgrootte_vergelijking` als goedkoopste zeef vóór het hashen, met een advies zodra de maten verschillen.
+- **Tijdcode vergelijken** (500-boek 207) — Tijdcode vergelijken — `metadatacontrole` leest de tijdcode en de camera uit de bestandskop. Staat het er niet in, dan zegt hij dat met zoveel woorden; de software verzint geen tijdcode.
+- **Aantal bestanden vergelijken** (500-boek 208) — Aantal bestanden vergelijken — `bestandsaantal_vergelijking` telt per map en noemt elk bestand dat ontbreekt of er juist te veel staat.
+- **Mediavergelijking** (500-boek 209) — Mediavergelijking — `mediavergelijking` legt bron en kopie naast elkaar op grootte, aantal en desgewenst een steekproef, en geeft één uitkomst.
+- **Bitvergelijk** (500-boek 210) — Bitvergelijk — `bitvergelijk` leest beide bestanden blok voor blok en noemt de byte waarop het misgaat, zonder controlesom.
+- **Leesfouten registreren** (500-boek 211) — Leesfouten registreren — `leesfouten_registreren` legt per blok vast wat niet leesbaar was en gaat door in plaats van de ingest te laten vallen.
+- **Bestandstype controleren** (500-boek 212) — Bestandstype controleren — `bestandstype_controleren` signaleert elk bestand op de kaart dat geen media, metadata of lookbestand is.
+- **Metadatacontrole** (500-boek 213) — Metadatacontrole — zie 207: de velden die de software werkelijk uitleest, met de eerlijke vermelding als een veld niet in het bestand staat.
+- **Gaten in de nummering** (500-boek 214) — Gaten in de nummering — `gaten_in_nummering` haalt de clipnummers uit de bestandsnamen en meldt welke nummers in de reeks ontbreken (`--verificatie nummering`).
+- **Dubbele hashes** (500-boek 215) — Dubbele hashes — `dubbele_hashes` groepeert op digest en laat zien welk materiaal dubbel op de kaart staat.
+- **Volledige mapvergelijking** (500-boek 216) — Volledige mapvergelijking — `volledige_mapvergelijking` vergelijkt structuur én inhoud en benoemt per bestand wat er afwijkt (`--verificatie vergelijk`).
+- **Teruglezen na kopiëren** (500-boek 217) — Teruglezen na kopiëren — `teruglezen` leest de kopie opnieuw van schijf in plaats van op de schrijfcache te vertrouwen.
+- **Steekproefcontrole** (500-boek 218) — Steekproefcontrole — `steekproefcontrole` rekent de eerste en de laatste bestanden volledig door: het sterkste bewijs per seconde.
+- **Oude hashlijsten hergebruiken** (500-boek 219) — Oude hashlijsten hergebruiken — `oude_hashlijsten_hergebruiken` vergelijkt met een eerdere controle en splitst in ongewijzigd, gewijzigd, nieuw en verdwenen.
+- **Periodieke hercontrole** (500-boek 220) — Periodieke hercontrole — `periodieke_hercontrole` houdt per kaart de laatste controle en de termijn bij en zegt wat er nu aan de beurt is.
 - **Omroep** (500-boek 241) — Omroep: branche in de naslag met wat er gevraagd wordt (beeldformaat, beeldverhouding en tijdcode volgens de zenderspecificatie; leveringsnota erbij); met `--branche "Omroep"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://www.npo.nl/
 - **Nieuws** (500-boek 242) — Nieuws: branche in de naslag met wat er gevraagd wordt (vandaag geleverd, vaak ruw materiaal); met `--branche "Nieuws"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Omroep
 - **Sport** (500-boek 243) — Sport: branche in de naslag met wat er gevraagd wordt (meerdere camera's, lange opnamen, tijdcode onderling gelijk); met `--branche "Sport"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Sportjournalistiek
@@ -270,6 +288,8 @@ software zit staat op af; twijfel telt als open.
 - **Raspberry Pi** (500-boek 137) — Raspberry Pi: de matrixregel staat er (rol, python, gegevensmap, kaartpad, padregels, scherm, advies en grens) maar deze machine is niet nagegaan. Op een Pi kun je materiaal laten hashen of een schijf laten leeghalen op een klein stroombudget; de opdrachtregel is zuivere Python. Er is geen arm-bouwsel van deze software: er moet een eigen Python met tkinter op. Het dashboard vraagt bovendien een scherm dat een Pi op een set zelden heeft.
 - **Pushmelding** (500-boek 168) — Pushmelding (kanaal 168): niets; het systeem waarop de software draait moet meldingen ondersteunen. de aanroep is er en de eerlijke foutafhandeling is getest, maar op deze machine (zonder bureaublad) is de melding zelf niet te zien: dat is niet nagegaan. Het kanaal staat met zijn eisen, advies en grens in notifications.py en --melding kanalen toont het.
 - **Statuslampje op de kast** (500-boek 170) — Statuslampje op de kast (kanaal 170): een seriële poort of een netwerkrelais met een eigen protocol, en een kast. een statuslampje vraagt een seriële poort of een netwerkrelais met een eigen protocol in een kast; dat staat hier niet en de software doet geen poging alsof. Het kanaal staat met zijn eisen, advies en grens in notifications.py en --melding kanalen toont het.
+- **BLAKE3** (500-boek 203) — BLAKE3 — de software rekent hem uit zodra het pakket `blake3` op de machine staat. Staat het er niet, dan weigert de opdrachtregel met de reden en de bron in plaats van een verkeerde uitkomst te geven. Daarom staat deze optie op gedeeltelijk.
+- **XXH3** (500-boek 204) — XXH3 — idem, via het pakket `xxhash`. Zonder dat pakket meldt de software dat het niet kan. Daarom gedeeltelijk.
 
 ## Als eerste aan de beurt
 
@@ -702,26 +722,26 @@ software zit staat op af; twijfel telt als open.
 | 198 | Archiefindex | open |
 | 199 | Onderhoudsrapport | open |
 | 200 | Controlebewijs | open |
-| 201 | SHA-256 | open |
-| 202 | SHA-512 | open |
-| 203 | BLAKE3 | open |
-| 204 | XXH3 | open |
-| 205 | CRC32 | open |
-| 206 | Bestandsgrootte vergelijken | open |
-| 207 | Tijdcode vergelijken | open |
-| 208 | Aantal bestanden vergelijken | open |
-| 209 | Mediavergelijking | open |
-| 210 | Bitvergelijk | open |
-| 211 | Leesfouten registreren | open |
-| 212 | Bestandstype controleren | open |
-| 213 | Metadatacontrole | open |
-| 214 | Gaten in de nummering | open |
-| 215 | Dubbele hashes | open |
-| 216 | Volledige mapvergelijking | open |
-| 217 | Teruglezen na kopiëren | open |
-| 218 | Steekproefcontrole | open |
-| 219 | Oude hashlijsten hergebruiken | open |
-| 220 | Periodieke hercontrole | open |
+| 201 | SHA-256 | af |
+| 202 | SHA-512 | af |
+| 203 | BLAKE3 | gedeeltelijk |
+| 204 | XXH3 | gedeeltelijk |
+| 205 | CRC32 | af |
+| 206 | Bestandsgrootte vergelijken | af |
+| 207 | Tijdcode vergelijken | af |
+| 208 | Aantal bestanden vergelijken | af |
+| 209 | Mediavergelijking | af |
+| 210 | Bitvergelijk | af |
+| 211 | Leesfouten registreren | af |
+| 212 | Bestandstype controleren | af |
+| 213 | Metadatacontrole | af |
+| 214 | Gaten in de nummering | af |
+| 215 | Dubbele hashes | af |
+| 216 | Volledige mapvergelijking | af |
+| 217 | Teruglezen na kopiëren | af |
+| 218 | Steekproefcontrole | af |
+| 219 | Oude hashlijsten hergebruiken | af |
+| 220 | Periodieke hercontrole | af |
 | 221 | Uploadvenster | open |
 | 222 | Nachtvenster | open |
 | 223 | Weekendvenster | open |

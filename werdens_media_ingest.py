@@ -1009,6 +1009,16 @@ def main() -> None:
                         help="Herken de kaartstructuur (merk en formaat) van een gemounte kaart")
     parser.add_argument("--formaten", metavar="BRON",
                         help="Welke beeld- en geluidsformaten staan er werkelijk op de kaart?")
+    parser.add_argument("--verificatie", choices=("lijst", "digest", "vergelijk", "nummering"),
+                        metavar="WAT",
+                        help="De controles van groep K: de lijst, een controlesom, een "
+                             "mapvergelijking of de gaten in de nummering")
+    parser.add_argument("--verificatie-bron", metavar="PAD",
+                        help="Bronbestand of bronmap voor --verificatie")
+    parser.add_argument("--verificatie-doel", metavar="PAD",
+                        help="Doelbestand of doelmap voor --verificatie vergelijk")
+    parser.add_argument("--verificatie-algoritme", default="sha256",
+                        help="Controlesom voor --verificatie digest (sha256, sha512, crc32, ...)")
     parser.add_argument("--kosten", action="store_true",
                         help="Reken een prijsindicatie uit voor een draaidag")
     parser.add_argument("--prijslijst", action="store_true", help="Toon de prijslijst en de pakketten")
@@ -1331,6 +1341,37 @@ def main() -> None:
                 print(f"  - {regel}")
             print(f"  Bron: {treffer['bron']}")
         return 0
+    if args.verificatie:
+        from verificatie import (beschrijf, bestandsaantal_vergelijking, digest_van,
+                                 gaten_in_nummering, volledige_mapvergelijking)
+
+        wat = args.verificatie
+        bron = args.verificatie_bron
+        if wat == "lijst":
+            print(beschrijf())
+            return 0
+        if not bron:
+            parser.error("--verificatie heeft --verificatie-bron nodig")
+        if wat == "digest":
+            try:
+                print(digest_van(bron, args.verificatie_algoritme))
+            except (ValueError, RuntimeError, OSError) as fout:
+                parser.exit(2, f"FOUT: {fout}\n")
+            return 0
+        if wat == "nummering":
+            from pathlib import Path as _Pad
+
+            namen = sorted(p.name for p in _Pad(bron).rglob("*") if p.is_file())
+            uit = gaten_in_nummering(namen)
+            print(json.dumps(uit, ensure_ascii=False, indent=2))
+            return 0 if uit["compleet"] else 1
+        if not args.verificatie_doel:
+            parser.error("--verificatie vergelijk heeft --verificatie-doel nodig")
+        uit = volledige_mapvergelijking(bron, args.verificatie_doel,
+                                        algoritme=args.verificatie_algoritme)
+        uit["aantal"] = bestandsaantal_vergelijking(bron, args.verificatie_doel)
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
+        return 0 if uit["gelijk"] else 1
     if args.herkenning:
         from cameraherkenning import herken
 

@@ -99,6 +99,12 @@ MODULES: list[tuple[str, str, str]] = [
                       "Avid Log Exchange, of een inventaris); zet de overdracht klaar vanuit het "
                       "manifest, met een LEESMIJ waarin ook staat wat er bewust niet in zit.",
      "postproductie.py"),
+    ("Controles", "De twintig controles van groep K (500-boek 201-220): vijf controlesommen "
+                  "(SHA-256, SHA-512, BLAKE3, XXH3, CRC32), grootte, tijdcode, aantal, bitvergelijk, "
+                  "leesfouten, bestandstype, notities, gaten in de nummering, dubbele hashes, "
+                  "volledige mapvergelijking, teruglezen, steekproef, oude hashlijsten en periodieke "
+                  "hercontrole; aan te roepen met `--verificatie` en een eigen controlesom per stuk.",
+     "verificatie.py"),
 ]
 
 # (onderdeel, aantal, waarvoor, let op)
