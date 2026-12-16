@@ -66,8 +66,20 @@ MODULES: list[tuple[str, str, str]] = [
                  "kaart-ID en productie voorstellen.", "planning.py"),
     ("Tarieven", "Prijslijst per dienst, vaste pakketten, kostenberekening per draaidag en een CSV "
                  "voor de boekhouding.", "tarieven.py"),
-    ("Meldingen", "Webhook of sms via CheapConnect bij een mislukte controle of ingest, bij "
-                  "aanmeldingen en bij een geweigerde handeling.", "notifications.py"),
+    ("Meldingen en kanalen", "Veertien kanalen (sms via CheapConnect, e-mail via SMTP, Slack, "
+                             "Teams, Telegram, Signal, WhatsApp, een bureaubladmelding, een "
+                             "geluidssignaal, een statuslampje, een webhook, een RSS-feed, een "
+                             "Windows-melding en een logboekregel) en zes gebeurtenissen (dag- en "
+                             "weeksamenvatting, bij een fout, bij gereed, bij een volle schijf en "
+                             "bij stilstand), met per gebeurtenis een eigen kanaal; een kanaal dat "
+                             "een sleutel of apparatuur vraagt zegt wat er mist in plaats van te "
+                             "doen alsof er iets verstuurd is.", "notifications.py"),
+    ("Netwerk en verbindingen", "Twintig doorvoersoorten en protocollen met de nominale én de "
+                                "praktijkdoorvoer en de versleuteling; rekent de overdrachtstijd "
+                                "uit, leest de netwerkkaarten van de machine waarop je draait en "
+                                "meet met een proefbestand wat er werkelijk naar een bestemming "
+                                "gaat (onder een derde van de verwachting heet dat 'let op').",
+     "netwerk.py"),
     ("Formaten", "Leest de kop van de bestanden op een kaart en zegt welk beeld- of geluidsformaat "
                  "er werkelijk staat (MXF, DPX, OpenEXR, ProRes, DNxHR, RAW-varianten), met de "
                  "fourcc van het beeldspoor als bewijs in plaats van de extensie.", "formaten.py"),
