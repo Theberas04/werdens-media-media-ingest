@@ -340,7 +340,7 @@ def oefenomgeving(map_: str | Path) -> dict:
         if doel.exists():
             continue  # een bestaand oefenbestand laten staan
         doel.write_bytes(inhoud)
-        gemaakt.append(str(doel.relative_to(kaart)))
+        gemaakt.append(doel.relative_to(kaart).as_posix())
     bytes_ = sum(len(inhoud) for _, _, inhoud in OEFENKAART)
     return {"kaart": str(kaart), "bestanden": gemaakt, "aantal": len(gemaakt),
             "bytes": bytes_,

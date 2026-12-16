@@ -118,10 +118,10 @@ def spiegel_structuur(bron_paden, cloud_wortel: str | Path) -> dict:
         delen = [deel for deel in Path(str(bron)).parts if deel not in ("/", "\\")]
         veilig = [_schoon(deel) for deel in delen]
         doel = wortel.joinpath(*veilig)
-        map_ = str(doel.parent)
+        map_ = doel.parent.as_posix()
         if map_ not in mappen:
             mappen.append(map_)
-    return {"cloud_wortel": str(wortel), "mappen": mappen,
+    return {"cloud_wortel": wortel.as_posix(), "mappen": mappen,
             "diepte": max((len(Path(m).relative_to(wortel).parts) for m in mappen), default=0),
             "tekst": f"{len(mappen)} map(pen) onder {wortel}."}
 

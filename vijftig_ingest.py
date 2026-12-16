@@ -317,15 +317,19 @@ def veilig_ontkoppelen(pad: str | Path, *, runner=subprocess.run) -> dict:
     pad = Path(pad)
     if not pad.exists():
         raise FileNotFoundError(f"{pad} bestaat niet; er valt niets te ontkoppelen")
-    os.sync()
+    # os.sync bestaat alleen op Linux en macOS. Op Windows schrijft het systeem de
+    # buffers zelf weg; dat wordt gemeld in plaats van stil aangenomen.
+    gesynct = hasattr(os, "sync")
+    if gesynct:
+        os.sync()
     umount = runner(["umount", str(pad)], capture_output=True, text=True)
     if getattr(umount, "returncode", 1) == 0:
-        return {"pad": str(pad), "gesynct": True, "ontkoppeld": True,
+        return {"pad": str(pad), "gesynct": gesynct, "ontkoppeld": True,
                 "opdracht": ["umount", str(pad)],
                 "tekst": f"{pad} is gesynchroniseerd en losgekoppeld."}
     eject = runner(["eject", str(pad)], capture_output=True, text=True)
     gelukt = getattr(eject, "returncode", 1) == 0
-    return {"pad": str(pad), "gesynct": True, "ontkoppeld": gelukt,
+    return {"pad": str(pad), "gesynct": gesynct, "ontkoppeld": gelukt,
             "opdracht": ["eject", str(pad)],
             "tekst": (f"{pad} is gesynchroniseerd en losgekoppeld via eject."
                       if gelukt else

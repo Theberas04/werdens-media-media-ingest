@@ -24,6 +24,17 @@ ondertekent dan S3 en dat de software dat nog niet deed. Dat is nu gebouwd.
 * De dienstentabel noemt Azure niet langer als iets dat de software niet doet, en een test bewaakt
   dat die tekst niet terugkeert.
 
+* **Het werk van 0.9.26 zit hier ook in.** Die versie is nooit apart uitgegeven: de pijplijn viel
+  erop om met negen fouten, alle negen alleen op Windows. Ze zijn alle negen gerepareerd en
+  nagemeten. Drie waren echte fouten in de software — `os.getpriority` (de prioriteit van het
+  proces), `os.sync` (de buffers wegschrijven) en `os.chmod` (de gegevensmap afschermen) bestaan
+  niet of werken niet op Windows, en de software viel daar om in plaats van het te melden.
+  De prioriteit en het wegschrijven melden nu eerlijk dat dit systeem dat niet kent; de
+  gegevensmap wordt op Windows met `icacls` afgeschermd in plaats van met rechten die daar niet
+  bestaan. De andere zes kwamen doordat een pad met een schuine streep naar buiten ging: op
+  Windows staan er dan backslashes in een manifest, een rapport of een lijst, en dan klopt geen
+  enkele vergelijking meer. Elk pad dat naar buiten gaat is nu met schuine streepjes.
+
 ## 0.9.26 — het 50-boek, en daarmee alle drie de boeken
 
 De vijfendertig opties uit het 50-boek die nog openstonden, in vier modules: `vijftig_ingest.py`

@@ -75,6 +75,8 @@ class ProcesprioriteitTest(unittest.TestCase):
         self.assertEqual(uit["nice_doel"], ingest_prestaties.PRIORITEITEN["hoog"])
         self.assertIn("ionice", uit["ioprio_opdracht"])
 
+    @unittest.skipUnless(hasattr(os, "getpriority"),
+                         "dit systeem kent geen nice-waarde (Windows)")
     def test_verlaagt_de_prioriteit_echt_als_dat_gevraagd_wordt(self) -> None:
         voor = os.getpriority(os.PRIO_PROCESS, 0)
         niveau = "laag" if voor < ingest_prestaties.PRIORITEITEN["laag"] else "zeerlaag"
@@ -88,6 +90,8 @@ class ProcesprioriteitTest(unittest.TestCase):
             except OSError:
                 pass
 
+    @unittest.skipUnless(hasattr(os, "getpriority"),
+                         "dit systeem kent geen nice-waarde (Windows)")
     def test_zonder_toepassen_verandert_er_niets(self) -> None:
         voor = os.getpriority(os.PRIO_PROCESS, 0)
         uit = ingest_prestaties.procesprioriteit("laag", toepassen=False)
