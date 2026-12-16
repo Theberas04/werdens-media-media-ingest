@@ -3,7 +3,7 @@
 Een compacte Werdens Media-pilot voor het gecontroleerd innemen van camerakaarten. Er zijn twee manieren om mee te werken: een **desktopdashboard** met kiesbare functies en een **opdrachtregelversie** voor scriptgebruik. Beide kopiëren een kaart naar twee onafhankelijke bestemmingen, vergelijken de inhoud met SHA-256 en bewaren per kopie een controleerbaar manifest. De bronkaart wordt niet gewist of gewijzigd.
 
 [![Build en tests](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml)
-[![Release v0.9.9](https://img.shields.io/badge/release-v0.9.9-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
+[![Release v0.9.10](https://img.shields.io/badge/release-v0.9.10-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
 [![Licentie: alle rechten voorbehouden](https://img.shields.io/badge/licentie-alle%20rechten%20voorbehouden-55657f)](#licentie)
 
 [![Aanmelden met een rol](docs/screenshots/dashboard-aanmelden.png)](docs/screenshots/dashboard-aanmelden.png)
@@ -35,6 +35,39 @@ Vóór het dashboard opent, kiest de gebruiker zijn naam en vult het wachtwoord 
 - Alle aanmeldingen en beheeracties komen in het logboek, inclusief geweigerde pogingen.
 
 ![Beheerdersscherm voor gebruikers en rechten](docs/screenshots/dashboard-gebruikers.png)
+
+## Naslag: dragers, functietitels en branches
+
+`--naslag dragers|rollen|branches|alles` toont de drie lijsten die de software moet kennen om
+advies te kunnen geven. Elke regel heeft een bron.
+
+```
+$ werdens_media_ingest --naslag dragers
+DRAGER                                    SOORT     NOMINAAL  BEWAARADVIES
+CFexpress Type A                          kaart     800 MB/s  Erg compact: raak de contacten niet aan en bewaar hem in he…
+CFexpress Type B                          kaart     1.5 GB/s  Deze kaart vraagt een lezer op USB 3.2 of sneller
+SD UHS-I                                  kaart     104 MB/s  104 MB/s is de bovengrens van de hele weg: gebruik een UHS-…
+SD UHS-II                                 kaart     312 MB/s  Alleen sneller met een UHS-II-lezer: kijk naar de tweede ri…
+SD Express                                kaart     985 MB/s  Nieuwe generatie: controleer of de lezer SD Express aankan,…
+…
+```
+
+De functietitels vertellen wie wat op de set doet en welke rol dat in het dashboard is:
+
+```
+$ werdens_media_ingest --naslag rollen
+FUNCTIETITEL                    ROL IN HET DASHBOARD  WAT DE TITEL DOET
+Producent                       kijker                Opdrachtgever of producent: keurt het geheel goed en hoeft …
+Productieleider                 beheerder             Regelt de draaidag en de mensen: planning, kaarten en afspr…
+Datawranger                     operator              Uitsluitend de gegevens: kaarten leeghalen, controleren en …
+Digital Imaging Technician      operator              De DIT bewaakt het beeldtechnische deel op de set en het ko…
+```
+
+Een gebruiker krijgt een **functietitel** naast zijn rol (te kiezen op het scherm Gebruikers, later
+te wijzigen, en terug te vinden in het logboek). De **branche** van een klant gaat mee met de
+ingest: `--branche "Bruiloft"` zet hem in het manifest en levert de eisen en het advies van die
+branche erbij. En `--kaartsoort "SD UHS-II"` rekent uit hoe lang een volle kaart ongeveer duurt en
+waarschuwt als er ver onder de specificatie van de drager wordt gelezen.
 
 ## Formaten op de kaart
 

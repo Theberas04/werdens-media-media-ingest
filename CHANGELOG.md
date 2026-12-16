@@ -1,5 +1,30 @@
 # Wijzigingen
 
+## 0.9.10 — de software kent de drager, de functietitel en de branche
+
+Drie groepen uit het 500-boek in één keer: de dragers (101–120), de rollen in een productiehuis
+(81–100) en de klanttypen (241–260). Zestig opties, elk met een bron die nagelopen is.
+
+- **`--naslag dragers|rollen|branches|alles`** toont de drie lijsten; dezelfde gegevens zitten in
+  `naslag.py` als `DRAGERS`, `ROLLEN` en `BRANCHES`.
+- **De drager zegt hoe lang het duurt en waar je op moet letten.** `--kaartsoort "SD UHS-II"` geeft
+  de nominale doorvoer (312 MB/s), het bewaaradvies en de verwachte leestijd voor deze kaart —
+  en waarschuwt als er ver onder de specificatie van de drager wordt gelezen (trage lezer, USB-2,
+  of een kaart die op zijn eind loopt). Van een kaart met een eigen formattering is geen doorvoer
+  bekend; dan meet de software de snelheid in plaats van te rekenen.
+- **Een gebruiker heeft een functietitel.** Kies uit de twintig titels uit het optieboek (DIT,
+  datawranger, kleurist, eindredacteur, …); de titel staat naast de rol op het scherm van de
+  gebruikers en in het logboek, is later te wijzigen en hoort bij een van de vier dashboardrollen.
+  Een verkeerd gespelde titel wordt geweigerd met een voorstel ("Bedoelde je: Kleurist").
+- **`--branche "Bruiloft"`** zet de branche in het manifest en levert de eisen en het advies van
+  die branche erbij: omroep "vraag de specificaties van de zender op vóór de draaidag", zorg "neem
+  alleen beeld mee, geen gegevens", bruiloft "altijd twee kopieën en de klant zelf laten
+  narekenen".
+- Elke regel in de drie lijsten heeft een `bron`: de CompactFlash Association, de SD Association,
+  NVM Express, LTO, USB-IF, SATA-IO en ARRI voor de dragers, Wikipedia en de NPO voor de rollen,
+  en de NPO, Rijksoverheid, de Autoriteit Persoonsgegevens en Wikipedia voor de branches.
+- 26 nieuwe tests (374 in totaal).
+
 ## 0.9.9 — de formaten op de kaart, niet alleen het merk
 
 - **`--formaten BRON` leest de bestandskoppen en zegt welk beeld- of geluidformaat er werkelijk staat.** Van de twintig formaten uit het 500-boek (21–40) worden er achttien met zekerheid herkend: ARRIRAW, REDCODE, Blackmagic RAW, ProRes 422, ProRes 4444, ProRes RAW, DNxHR, H.264, H.265, AV1, MXF OP1a, MXF OP-Atom, MOV/MP4, AVCHD, WAV/BWF, AIFF, DPX/OpenEXR en TIFF/JPEG-reeksen.

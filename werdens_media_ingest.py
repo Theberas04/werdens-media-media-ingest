@@ -288,6 +288,8 @@ def ingest_card(
     cancel_event=None,
     direct_write: bool = False,
     client: str = "",
+    branch: str = "",
+    medium: str = "",
 ) -> dict:
     """Kopieer alle bruikbare bestanden en controleer elke bestemming.
 
@@ -338,6 +340,23 @@ def ingest_card(
                                    skip_patterns=skip_patterns)
     files = sorteer_bestanden(files, order)
     total_bytes = sum(p.stat().st_size for p in files)
+    # Naslag: de branche van de klant en de drager waar de kaart uit komt. Allebei sturen ze het
+    # advies, en de branche komt in het manifest zodat later te zien is welke eisen golden.
+    from naslag import NaslagError, advies_voor_branche, advies_voor_drager
+    from naslag import branche as _branche, drager as _drager
+
+    branche_naam = ""
+    if str(branch).strip():
+        try:
+            branche_naam = _branche(branch).naam
+        except NaslagError as fout:
+            raise ValueError(str(fout)) from fout
+    medium_naam = ""
+    if str(medium).strip():
+        try:
+            medium_naam = _drager(medium).naam
+        except NaslagError as fout:
+            raise ValueError(str(fout)) from fout
     rels = [p.relative_to(src) for p in files]
     job_paths = [d / shoot_name / card for d in dests]
     if any(p.exists() for p in job_paths):
@@ -551,6 +570,8 @@ def ingest_card(
             "shoot": shoot_name,
             "shoot_label": str(shoot).strip(),
             "client": str(client).strip(),
+            "branch": branche_naam,
+            "medium": medium_naam,
             "camera": {
                 "naam": camera.get("naam", ""),
                 "soort": camera.get("soort", ""),
@@ -586,6 +607,16 @@ def ingest_card(
 
         duur = max(time.monotonic() - t0, 1e-6)
         doorvoer = round(total_bytes / 1024 / 1024 / duur, 1)
+        if medium_naam:
+            # Wat er uit een kaart komt hangt ook van de lezer af. Blijft de meting ver onder de
+            # nominale doorvoer van deze drager, dan is dat het vermelden waard; de gemeten
+            # snelheid is en blijft de echte.
+            nominaal = _drager(medium_naam).doorvoer_mb_s
+            if nominaal and doorvoer < 0.35 * nominaal:
+                waarschuwingen.append(
+                    f"{medium_naam} haalt nominaal {_drager(medium_naam).nominaal}, maar er is "
+                    f"met {doorvoer} MB/s gelezen. Controleer de kaartlezer of de poort "
+                    "(trage lezer, USB-2, of een kaart die op zijn eind loopt).")
         if leesfouten:
             waarschuwingen.append(
                 f"{len(leesfouten)} bestand(en) konden niet gelezen worden; de rest is wel "
@@ -606,6 +637,13 @@ def ingest_card(
             "status": "partial" if leesfouten else "verified",
             "card_id": card,
             "shoot": shoot_name,
+            "branch": branche_naam,
+            "medium": medium_naam,
+            "naslag": {
+                **({"branche": advies_voor_branche(branche_naam)} if branche_naam else {}),
+                **({"drager": advies_voor_drager(medium_naam, bytes_=total_bytes)}
+                   if medium_naam else {}),
+            },
             "camera": {"naam": camera.get("naam", ""), "soort": camera.get("soort", ""),
                        "zekerheid": camera.get("zekerheid", ""),
                        "bijzonderheid": camera.get("bijzonderheid", ""),
@@ -856,6 +894,15 @@ def main() -> None:
     parser.add_argument("--kaart", help="Unieke kaart-ID, bijvoorbeeld CAM-A-001")
     parser.add_argument("--productie", help="Naam van productie/draaidag")
     parser.add_argument("--opdrachtgever", default="", help="Naam van de klant; komt in het manifest, het klantportaal en de rapporten")
+    parser.add_argument("--branche", default="",
+                        help="Soort klant (omroep, bruiloft, zorg, ...): het advies en de eisen "
+                             "van die branche komen in het manifest en het resultaat")
+    parser.add_argument("--kaartsoort", default="", metavar="DRAGER",
+                        help="Waar de kaart uit komt (CFexpress Type B, SD UHS-II, ...): de "
+                             "verwachte leestijd en het bewaaradvies komen erbij")
+    parser.add_argument("--naslag", metavar="SOORT", choices=("dragers", "rollen", "branches",
+                                                             "alles"),
+                        help="Toon de naslag: dragers, rollen (functietitels) of branches")
     parser.add_argument("--vertraging", type=float, default=0.0,
                         help="Seconden rust tussen twee bestanden (oudere of warme kaartlezers)")
     parser.add_argument("--plafond", type=float, default=None,
@@ -1005,6 +1052,20 @@ def main() -> None:
         else:
             print(inhoud)
         return
+    if args.naslag:
+        from naslag import SOORTEN, NaslagError, alles
+
+        try:
+            soorten = SOORTEN if args.naslag == "alles" else (args.naslag,)
+            for soort in soorten:
+                print(f"== {soort} ==")
+                for regel in __import__("naslag").tabel(soort):
+                    print(regel)
+                print()
+        except NaslagError as fout:
+            print(f"FOUT: {fout}")
+            return 2
+        return 0
     if args.formaten:
         from formaten import formaat_tabel, formaten_op_kaart
 
@@ -1161,7 +1222,8 @@ def main() -> None:
             file_delay_seconds=args.vertraging, max_megabytes_per_second=args.plafond,
             streams=args.stromen, buffer_bytes=args.buffer or None, order=args.volgorde,
             health_check=not args.geen_schijfcontrole, direct_write=args.direct_schrijven,
-            resume=not args.geen_vervolg, client=args.opdrachtgever)
+            resume=not args.geen_vervolg, client=args.opdrachtgever,
+            branch=args.branche, medium=args.kaartsoort)
         if args.bewijs:
             from delivery_report import bewijs_bij_ingest
 

@@ -188,6 +188,24 @@ def role_label(role: str) -> str:
     return ROLES.get(role, {}).get("label", role)
 
 
+def _functietitel_controleren(naam: str) -> str:
+    """Een functietitel uit de naslag, of leeg. Een onbekende titel is een fout.
+
+    De titels staan in ``naslag.ROLLEN`` (500-boek 81–100). Ze zeggen iets over wie iemand is op
+    de set, naast de rol die hij in het dashboard heeft; een verkeerd gespelde titel zou later in
+    een leveringslijst opduiken en daarom weigeren we hem in plaats van hem stil op te slaan.
+    """
+    titel = (naam or "").strip()
+    if not titel:
+        return ""
+    from naslag import NaslagError, rol
+
+    try:
+        return rol(titel).naam
+    except NaslagError as fout:
+        raise ValueError(str(fout)) from fout
+
+
 def allowed_views(role: str) -> tuple[str, ...]:
     """De schermen die deze rol mag openen, in vaste volgorde."""
     return tuple(view for view, capability in VIEW_CAPABILITIES.items()
@@ -277,6 +295,7 @@ class AccountsStore:
             "display_name": user["display_name"],
             "role": user["role"],
             "role_label": role_label(user["role"]),
+            "functietitel": user.get("functietitel", ""),
             "active": user.get("active", True),
             "must_change_password": user.get("must_change_password", False),
             "reserve": bool(user.get("reserve", False)),
@@ -497,7 +516,8 @@ class AccountsStore:
     # ---------- gebruikers beheren ----------
 
     def create_user(self, display_name: str, role: str, password: str, *,
-                    actor: dict | None = None, must_change_password: bool = False) -> dict:
+                    actor: dict | None = None, must_change_password: bool = False,
+                    functietitel: str = "") -> dict:
         self._require_admin(actor, "gebruiker aanmaken")
         name = display_name.strip()
         if not name:
@@ -506,10 +526,12 @@ class AccountsStore:
             raise ValueError(f"Onbekende rol: {role}")
         if any(user["display_name"].casefold() == name.casefold() for user in self.data["users"]):
             raise ValueError("Er bestaat al een gebruiker met deze naam.")
+        titel = _functietitel_controleren(functietitel)
         user = {
             "id": secrets.token_hex(6),
             "display_name": name,
             "role": role,
+            "functietitel": titel,
             "password": hash_password(password),
             "active": True,
             "must_change_password": must_change_password,
@@ -520,7 +542,8 @@ class AccountsStore:
             "password_history": [],
         }
         self.data["users"].append(user)
-        self._log(actor["display_name"] if actor else name, "gebruiker aanmaken", f"{name} ({role})")
+        self._log(actor["display_name"] if actor else name, "gebruiker aanmaken",
+                  f"{name} ({role})" + (f" als {titel}" if titel else ""))
         self.save()
         return self.public(user)
 
@@ -533,6 +556,21 @@ class AccountsStore:
             raise ValueError("Er moet minimaal één actieve beheerder blijven.")
         user["role"] = role
         self._log(actor["display_name"], "rol wijzigen", f"{user['display_name']} → {role}")
+        self.save()
+        return self.public(user)
+
+    def set_functietitel(self, user_id: str, naam: str, *, actor: dict) -> dict:
+        """De functietitel van een gebruiker zetten; leeg mag (dan is er geen titel).
+
+        De titel is niet hetzelfde als de rol: hij staat op de leveringslijst en in het
+        logboek, terwijl de rol bepaalt wat iemand in het dashboard mag.
+        """
+        self._require_admin(actor, "functietitel wijzigen")
+        user = self.find(user_id)
+        titel = _functietitel_controleren(naam)
+        user["functietitel"] = titel
+        self._log(actor["display_name"], "functietitel wijzigen",
+                  f"{user['display_name']} → {titel or 'geen'}")
         self.save()
         return self.public(user)
 

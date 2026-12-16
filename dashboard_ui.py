@@ -35,7 +35,7 @@ VIEWS = (
     ("users", "Gebruikers"),
     ("audit", "Logboek"),
 )
-APP_VERSION = "0.9.9"
+APP_VERSION = "0.9.10"
 COLORS = {
     "background": "#f4f7fb",
     "surface": "#ffffff",
@@ -1563,7 +1563,9 @@ class MediaIngestDashboard:
         acties.pack(fill="x", pady=(12, 0))
         knoppen = (("Rol wijzigen", self._change_role), ("Account aan/uit", self._toggle_active),
                    ("Ontgrendelen", self._unlock_user), ("Wachtwoord opnieuw instellen", self._reset_password),
-                   ("Reserve aanwijzen", self._wijs_reserve_aan), ("Verwijderen", self._delete_user))
+                   ("Reserve aanwijzen", self._wijs_reserve_aan),
+                   ("Functietitel wijzigen", self._change_functietitel),
+                   ("Verwijderen", self._delete_user))
         for index, (tekst, opdracht) in enumerate(knoppen):
             self._secondary_button(acties, tekst, opdracht).grid(
                 row=index // 3, column=index % 3, sticky="w", padx=(0, 8), pady=(0, 6))
@@ -1576,6 +1578,7 @@ class MediaIngestDashboard:
             "display_name": tk.StringVar(master=self.root),
             "password": tk.StringVar(master=self.root),
             "role": tk.StringVar(master=self.root, value="operator"),
+            "functietitel": tk.StringVar(master=self.root),
         }
         self.new_user_must_change = tk.BooleanVar(master=self.root, value=True)
         self._text_row(nieuw, "Naam", self.new_user_vars["display_name"])
@@ -1588,6 +1591,15 @@ class MediaIngestDashboard:
                      font=("Segoe UI", 9)).pack(side="left")
         tk.Label(rij, text="(kies uit de lijst)", bg=COLORS["surface"], fg=COLORS["muted"],
                  font=("Segoe UI", 8)).pack(side="left", padx=(10, 0))
+        titelrij = tk.Frame(nieuw, bg=COLORS["surface"])
+        titelrij.pack(fill="x", pady=7)
+        tk.Label(titelrij, text="Functietitel", width=19, anchor="w", bg=COLORS["surface"],
+                 fg=COLORS["text"], font=("Segoe UI", 9, "bold")).pack(side="left")
+        ttk.Combobox(titelrij, state="readonly", width=30,
+                     textvariable=self.new_user_vars["functietitel"],
+                     values=self._functietitel_options(), font=("Segoe UI", 9)).pack(side="left")
+        tk.Label(titelrij, text="(wat iemand op de set doet; mag leeg blijven)", bg=COLORS["surface"],
+                 fg=COLORS["muted"], font=("Segoe UI", 8)).pack(side="left", padx=(10, 0))
         self._text_row(nieuw, "Wachtwoord", self.new_user_vars["password"])
         tk.Checkbutton(nieuw, text="Gebruiker moet het wachtwoord bij de eerste aanmelding wijzigen",
                        variable=self.new_user_must_change, bg=COLORS["surface"],
@@ -1668,6 +1680,13 @@ class MediaIngestDashboard:
         self.ruimte_melding.pack(anchor="w", pady=(10, 0))
         self._refresh_ruimtes()
         self._refresh_users()
+
+    @staticmethod
+    def _functietitel_options() -> list[str]:
+        """De functietitels uit de naslag (500-boek 81-100), met een lege keuze vooraan."""
+        from naslag import ROLLEN
+
+        return [""] + [r.naam for r in ROLLEN]
 
     @staticmethod
     def _role_options():
@@ -1842,6 +1861,7 @@ class MediaIngestDashboard:
         user = self.store.find(user_id)
         self.users_melding.configure(
             text=(f"Geselecteerd: {user['display_name']} · rol {role_label(user['role'])} · "
+                  f"functie {user.get('functietitel') or 'geen'} · "
                   f"pogingen {user.get('failed_attempts', 0)} · aangemaakt {user.get('created_utc', '?')}"
                   + (" · reservebeheerder" if user.get("reserve") else "")),
             fg=COLORS["muted"])
@@ -1849,10 +1869,11 @@ class MediaIngestDashboard:
     def _refresh_users(self):
         if not hasattr(self, "users_box"):
             return
-        regels = [f"{'NAAM':<24}{'ROL':<13}{'STATUS':<14}{'POGINGEN':<10}RESERVE"]
+        regels = [f"{'NAAM':<24}{'ROL':<13}{'FUNCTIE':<26}{'STATUS':<14}{'POGINGEN':<10}RESERVE"]
         for user, label in zip(self.store.users(), self._user_labels()):
             onderdelen = label.split(" — ")
             regels.append(f"{user['display_name'][:23]:<24}{role_label(user['role'])[:12]:<13}"
+                          f"{user.get('functietitel', '')[:25]:<26}"
                           f"{onderdelen[-1][:13]:<14}{user.get('failed_attempts', 0):<10}"
                           f"{'ja' if user.get('reserve') else '-'}")
         self._set_box_text(self.users_box, "\n".join(regels))
@@ -1875,13 +1896,37 @@ class MediaIngestDashboard:
         rol = self.new_user_vars["role"].get().split(" ")[0]
         resultaat = self._with_admin(self.store.create_user, self.new_user_vars["display_name"].get(), rol,
                                      self.new_user_vars["password"].get(),
-                                     must_change_password=self.new_user_must_change.get())
+                                     must_change_password=self.new_user_must_change.get(),
+                                     functietitel=self.new_user_vars["functietitel"].get())
         if resultaat is None:
             return
         self.users_melding.configure(text=f"{resultaat['display_name']} toegevoegd als {resultaat['role_label']}.",
                                      fg=COLORS["success"])
         self.new_user_vars["display_name"].set("")
         self.new_user_vars["password"].set("")
+
+    def _change_functietitel(self):
+        """De functietitel van de gekozen gebruiker zetten (leeg mag)."""
+        from tkinter import simpledialog
+
+        user_id = self._selected_user_id()
+        if user_id is None:
+            self.users_melding.configure(text="Kies eerst een gebruiker.", fg=COLORS["danger"])
+            return
+        user = self.store.find(user_id)
+        titel = simpledialog.askstring(
+            "Functietitel",
+            f"Functietitel van {user['display_name']} (leeg laten mag):\n\n"
+            + "\n".join(self._functietitel_options()[1:]),
+            initialvalue=user.get("functietitel", ""), parent=self.root)
+        if titel is None:
+            return
+        resultaat = self._with_admin(self.store.set_functietitel, user_id, titel)
+        if resultaat is None:
+            return
+        self.users_melding.configure(
+            text=f"Functietitel van {resultaat['display_name']} is nu "
+                 f"{resultaat['functietitel'] or 'geen'}.", fg=COLORS["success"])
 
     def _wijs_reserve_aan(self):
         """Wijs de gekozen gebruiker aan als reservebeheerder."""
