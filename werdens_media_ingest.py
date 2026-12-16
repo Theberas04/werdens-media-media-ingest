@@ -1019,6 +1019,31 @@ def main() -> None:
                         help="Doelbestand of doelmap voor --verificatie vergelijk")
     parser.add_argument("--verificatie-algoritme", default="sha256",
                         help="Controlesom voor --verificatie digest (sha256, sha512, crc32, ...)")
+    parser.add_argument("--kaarten", choices=("lijst", "type"), metavar="WAT",
+                        help="250-boek groep A (camera's en kaarten): de lijst, of het kaarttype en de "
+                             "camerastructuur bepalen uit een echte kaartmap")
+    parser.add_argument("--kaarten-pad", metavar="MAP", help="Kaartmap voor --kaarten type")
+    parser.add_argument("--prestaties", choices=("lijst", "prioriteit"), metavar="WAT",
+                        help="250-boek groep B (ingest-prestaties): de lijst, of de procesprioriteit "
+                             "van de ingest tonen en zetten")
+    parser.add_argument("--prestaties-niveau", metavar="NIVEAU", default="hoog",
+                        help="laag, gewoon, hoog of hoogst voor --prestaties prioriteit")
+    parser.add_argument("--opslag", choices=("lijst", "archieflaag"), metavar="WAT",
+                        help="250-boek groep C (opslag, RAID en archief): de lijst, of de archieflaag "
+                             "die bij een aantal dagen onbekeken past")
+    parser.add_argument("--opslag-dagen", type=int, default=0, metavar="DAGEN",
+                        help="Aantal dagen onbekeken voor --opslag archieflaag")
+    parser.add_argument("--verbindingen", choices=("lijst", "doorvoer", "wol"), metavar="WAT",
+                        help="250-boek groep D (netwerk en verbindingen): de lijst, de doorvoer van een "
+                             "bestemming echt meten, of een Wake-on-LAN-pakket opbouwen")
+    parser.add_argument("--verbindingen-pad", metavar="MAP", help="Bestemming voor --verbindingen doorvoer")
+    parser.add_argument("--verbindingen-mac", metavar="MAC", default="",
+                        help="Mac-adres voor --verbindingen wol")
+    parser.add_argument("--cloudsync", choices=("lijst", "link"), metavar="WAT",
+                        help="250-boek groep E (cloudplatformen en synchronisatie): de lijst, of een "
+                             "deelbare link voor een oplevering opbouwen")
+    parser.add_argument("--cloudsync-productie", metavar="NAAM", default="",
+                        help="Productienaam voor --cloudsync link")
     parser.add_argument("--kwaliteit", choices=("lijst", "rook", "testset", "meting"), metavar="WAT",
                         help="Kwaliteit en testen (500-boek 401-420): de lijst, een rooktest op een map, "
                              "een testset klaarzetten of de lees- en schrijfsnelheid meten")
@@ -1472,6 +1497,78 @@ def main() -> None:
         print(json.dumps({"stand": stand, "uren": urenteller(stand),
                           "temperatuur": temperatuur(stand),
                           "advies": advies, "reden": reden}, ensure_ascii=False, indent=2))
+        return 0
+    if args.kaarten:
+        from cameras_kaarten import beschrijf as kaarten_beschrijf
+        from cameras_kaarten import kaarttype_uit_map
+
+        if args.kaarten == "lijst":
+            print(kaarten_beschrijf())
+            return 0
+        if not args.kaarten_pad:
+            parser.error("--kaarten type heeft --kaarten-pad nodig")
+        try:
+            uit = kaarttype_uit_map(args.kaarten_pad)
+        except Exception as fout:
+            parser.exit(2, f"FOUT: {fout}\n")
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
+        return 0
+    if args.prestaties:
+        from ingest_prestaties import beschrijf as prestaties_beschrijf
+        from ingest_prestaties import procesprioriteit
+
+        if args.prestaties == "lijst":
+            print(prestaties_beschrijf())
+            return 0
+        try:
+            uit = procesprioriteit(args.prestaties_niveau, toepassen=False)
+        except Exception as fout:
+            parser.exit(2, f"FOUT: {fout}\n")
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
+        return 0
+    if args.opslag:
+        from opslag_archief import beschrijf as opslag_beschrijf
+        from opslag_archief import kies_archieflaag
+
+        if args.opslag == "lijst":
+            print(opslag_beschrijf())
+            return 0
+        uit = kies_archieflaag(args.opslag_dagen)
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
+        return 0
+    if args.verbindingen:
+        from netwerk_verbindingen import beschrijf as verbindingen_beschrijf
+        from netwerk_verbindingen import doorvoer_meten, wol_pakket
+
+        if args.verbindingen == "lijst":
+            print(verbindingen_beschrijf())
+            return 0
+        if args.verbindingen == "doorvoer":
+            if not args.verbindingen_pad:
+                parser.error("--verbindingen doorvoer heeft --verbindingen-pad nodig")
+            try:
+                uit = doorvoer_meten(args.verbindingen_pad)
+            except Exception as fout:
+                parser.exit(2, f"FOUT: {fout}\n")
+        else:
+            if not args.verbindingen_mac:
+                parser.error("--verbindingen wol heeft --verbindingen-mac nodig")
+            try:
+                uit = wol_pakket(args.verbindingen_mac)
+            except Exception as fout:
+                parser.exit(2, f"FOUT: {fout}\n")
+        print(json.dumps(uit, ensure_ascii=False, indent=2))
+        return 0
+    if args.cloudsync:
+        from cloud_synchronisatie import beschrijf as cloudsync_beschrijf
+        from cloud_synchronisatie import deelbare_link
+
+        if args.cloudsync == "lijst":
+            print(cloudsync_beschrijf())
+            return 0
+        if not args.cloudsync_productie:
+            parser.error("--cloudsync link heeft --cloudsync-productie nodig")
+        print(json.dumps(deelbare_link(args.cloudsync_productie), ensure_ascii=False, indent=2))
         return 0
     if args.kwaliteit:
         from kwaliteit import beschrijf as kwaliteit_beschrijf

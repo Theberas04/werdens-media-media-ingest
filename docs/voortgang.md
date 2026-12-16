@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **447**.
+- Af: **499**.
 - Gedeeltelijk: **22**.
-- Open: **179**.
+- Open: **127**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -31,21 +31,73 @@ software zit staat op af; twijfel telt als open.
 - **Doorzoekbaar logboek** (50-boek 35) — logboek met filters op gebruiker, actie, kaart of productie en op periode, met een teller van het aantal getoonde regels
 - **Melding bij een mislukte controle** (50-boek 36) — melding bij een mislukte controle of een ingest met leesfouten: via een webhook of per sms (CheapConnect), nooit stil
 - **Wekelijkse samenvatting** (50-boek 37) — weekoverzicht uit de ingestgeschiedenis: kaarten, bestanden, verwerkte terabytes, mislukte innames en mislukte uploads
+- **Cameraprofielen per merk** (250-boek 1) — Cameraprofielen per merk — `cameras_kaarten.cameraprofiel` geeft per merk en model de vaste instellingen en de verwachte mapstructuur; `toets_mapstructuur` legt een echte kaart ernaast.
+- **Kaarttype-herkenning** (250-boek 2) — Kaarttype-herkenning — `cameras_kaarten.kaarttype` en `kaarttype_uit_map` bepalen CFexpress, SD, CFast of SxS uit de mappen, bestanden en extensies, met het bewijs erbij en 'onbekend' als er niets sterk genoeg is.
+- **Meerdere kaarten per camera** (250-boek 3) — Meerdere kaarten per camera — `cameras_kaarten.kaartset` brengt de A- en B-kaart van één camera samen en toetst of er niets dubbel of zoek is.
+- **Kaartserienummers vastleggen** (250-boek 4) — Kaartserienummers vastleggen — `Kaartserienummers` houdt een echt register (JSONL) bij en waarschuwt als een nummer bij een andere productie opduikt.
+- **Formaatcontrole** (250-boek 5) — Formaatcontrole — `cameras_kaarten.formaatcontrole` kijkt naar de bestandskoppen en zegt wat afwijkt; wat niet te controleren viel heet 'ongecontroleerd' in plaats van 'in orde'.
+- **Verloren bestanden zoeken** (250-boek 7) — Verloren bestanden zoeken — `cameras_kaarten.verloren_bestanden` legt de gevonden paden naast het manifest en noemt wat er ontbreekt.
+- **Camera-klok afwijking** (250-boek 10) — Camera-klok afwijking — `cameras_kaarten.klokafwijking` rekent het verschil tussen de cameraklok en de echte tijd uit en zegt of het te groot is.
+- **RAW- en proxykaarten scheiden** (250-boek 11) — RAW- en proxykaarten scheiden — `cameras_kaarten.raw_en_proxy` groepeert de bestanden naar hun soort.
+- **Audio-apparaten** (250-boek 12) — Audio-apparaten — `cameras_kaarten.audiobronnen` zoekt de geluidsbestanden bij elkaar en meldt wat er los staat.
+- **Drone- en actioncam-profielen** (250-boek 13) — Drone- en actioncam-profielen — `cameras_kaarten.drone_actioncam_profiel` en `drone_actioncam_uit_map` herkennen de eigen mappen en bestandsnamen van die toestellen.
+- **Cameranaam in de structuur** (250-boek 16) — Cameranaam in de structuur — `cameras_kaarten.doelstructuur` bouwt het doelpad op met klant, productie, datum, camera, kaartnummer en rol.
+- **Opnamelocatie** (250-boek 18) — Opnamelocatie — `cameras_kaarten.opnamelocatie` leest de plaats uit de metagegevens en meldt het als die ontbreekt.
 - **Parallelle stromen** (250-boek 20) — parallelle stromen: een tot acht bestanden tegelijk, instelbaar per machine en met --stromen op de opdrachtregel
 - **Buffergrootte instellen** (250-boek 21) — buffergrootte instelbaar van 64 kB tot 64 MB (0 = automatisch), op de opdrachtregel met --buffer
+- **Netwerkopslag als eerste kopie** (250-boek 22) — Netwerkopslag als eerste kopie — `ingest_prestaties.netwerk_eerste_kopie` zet de kopieerroute op langs netwerk en SSD's en waarschuwt als de tweede kopie in hetzelfde gebouw blijft.
 - **Snelheidsmeting per schijf** (250-boek 23) — doorvoer over de hele ingest én per bestemming apart, met het aantal bestanden en de gemeten tijd per schijf; bij te weinig data blijft de snelheid leeg in plaats van verzonnen
 - **Temperatuurbewaking** (250-boek 24) — temperatuurbewaking tijdens de ingest met een instelbare grens en een melding per schijf
 - **Pauzeren en doorgaan** (250-boek 25) — pauzeren, doorgaan en stoppen; de tussenstand blijft bewaard
+- **Procesprioriteit** (250-boek 26) — Procesprioriteit — `ingest_prestaties.procesprioriteit` rekent de nice- en ionice-waarden uit voor laag, gewoon, hoog of hoogst en meldt wat er werkelijk staat; toepassen is een aparte keuze.
 - **Bestandsvolgorde per grootte** (250-boek 27) — bestandsvolgorde per machine instelbaar: klein-eerst, groot-eerst of de volgorde van de kaart
 - **Vooraf inventariseren** (250-boek 28) — vooraf inventariseren: bestandslijst, totale omvang en ruimteprognose voor het kopiëren
 - **Tussenstand bewaren** (250-boek 29) — tussenstand bewaren in een journaal per bestemming
+- **Leespatroon optimaliseren** (250-boek 31) — Leespatroon optimaliseren — `ingest_prestaties.leespatroon` zet de bestanden in de orde waarin de schijf ze het snelst leest en meet de blokgrootte echt met `meet_blokgrootte`.
 - **Schrijfcache uitzetten** (250-boek 32) — elke schrijfactie wordt geforceerd naar de schijf en met --direct-schrijven wordt de schrijfsysteemcache overgeslagen, zodat ook bij stroomuitval de tussenstand op de schijf staat
 - **Trage kaart melden** (250-boek 33) — waarschuwing als de overdracht onder de twintig MB/s blijft
 - **Doorvoerplafond** (250-boek 34) — doorvoerplafond in MB/s
 - **Bestandsteller** (250-boek 35) — tellers in het resultaat én een eigen tellerweergave tijdens de ingest: aantal bestanden, omvang gedaan van totaal, tempo in MB/s, verstreken tijd en het aantal leesfouten, elke 120 ms bijgewerkt zonder de werkdraad aan het venster te laten komen
 - **Herstel zonder dataverlies** (250-boek 36) — herstel zonder dataverlies: niets wordt overschreven en de tussenstand blijft staan
+- **Bewaarbeleid per productie** (250-boek 40) — Bewaarbeleid per productie — `opslag_archief.bewaarbeleid` rekent de vervaldatum uit en zegt of het materiaal weg mag.
 - **Schijfvervanging voorspellen** (250-boek 41) — vervangingsadvies op basis van slijtage, draaiuren, temperatuur en de gezondheidsmelding van het systeem
+- **Opslaglabel genereren** (250-boek 42) — Opslaglabel genereren — `opslag_archief.opslaglabel` maakt een kaderlabel met productie, datum en kaartnummers.
+- **Mapstructuur per klant** (250-boek 43) — Mapstructuur per klant — `opslag_archief.maak_klantstructuur` maakt de vaste mappen echt aan, alleen onder de opgegeven wortel.
+- **Archiefindex** (250-boek 44) — Archiefindex — `opslag_archief.Archiefindex` schrijft en leest een echte index met zoeken en tellen.
+- **Opslagrapport per maand** (250-boek 45) — Opslagrapport per maand — `opslag_archief.opslagrapport_per_maand` rekent de groei per klant en productie uit en schrijft het rapport weg.
+- **Schijfvergelijking** (250-boek 46) — Schijfvergelijking — `opslag_archief.vergelijk_schijven` vergelijkt twee schijven punt voor punt en wijst de eerst te vervangen schijf aan.
+- **Behuizingen monitoren** (250-boek 47) — Behuizingen monitoren — `opslag_archief.monitor_behuizingen` telt verbindingsfouten en herverbindingen bij elkaar op en noemt de verdachte behuizingen.
+- **Controle na een jaar** (250-boek 48) — Controle na een jaar — `opslag_archief.controle_na_een_jaar` rekent uit welke oudere kopieën aan hercontrole toe zijn.
+- **Quarantainemap** (250-boek 50) — Quarantainemap — `opslag_archief.verplaats_naar_quarantaine` verplaatst bestanden met een tijdstempel en gooit niets weg.
 - **Ruimte begroten per draaidag** (250-boek 51) — ruimte begroten per draaidag: nodig, vrij en welk deel van de schijf
+- **Meerdere archieflagen** (250-boek 52) — Meerdere archieflagen — `opslag_archief.kies_archieflaag` kiest warm, koud of offsite met het eigen medium, de termijn en de kosten per TB.
+- **Vaste stationsletters** (250-boek 53) — Vaste stationsletters — `opslag_archief.stationsletter_toewijzen` geeft elke schijf een vaste letter of label en weigert een dubbele.
+- **Netwerkcontrole vooraf** (250-boek 54) — Netwerkcontrole vooraf — `netwerk_verbindingen.netwerkcontrole` test een bestemming echt met een proefbestand voordat de ingest begint.
+- **SMB, NFS en SFTP** (250-boek 55) — SMB, NFS en SFTP — `netwerk_verbindingen.protocol_bestemming` geeft per protocol het pad en de eisen.
+- **Netwerkdoorvoer meten** (250-boek 56) — Netwerkdoorvoer meten — `netwerk_verbindingen.doorvoer_meten` schrijft en leest een proefbestand van 64 MB en zet de meting naast de verwachting (standaard 10 GbE).
+- **Verbindingsherstel** (250-boek 57) — Verbindingsherstel — `netwerk_verbindingen.herstelplan` rekent de oplopende wachttijd uit en stopt na het maximum.
+- **Meerdere netwerkpaden** (250-boek 58) — Meerdere netwerkpaden — `netwerk_verbindingen.kies_route` kiest het pad dat het beste past.
+- **Bandbreedteverdeling** (250-boek 59) — Bandbreedteverdeling — `netwerk_verbindingen.bandbreedteverdeling` verdeelt de beschikbare bandbreedte over de ingest en de rest.
+- **VPN-koppeling** (250-boek 60) — VPN-koppeling — `netwerk_verbindingen.vpn_koppeling` zet de eisen en de verwachte doorvoer op een rij.
+- **Netwerklogboek** (250-boek 61) — Netwerklogboek — `netwerk_verbindingen.Netwerklog` houdt een echt logboek bij en `netwerksamenvatting` telt het samen.
+- **Wifi afraden** (250-boek 62) — Wifi afraden — `netwerk_verbindingen.wifi_afraden` zet de verwachte doorvoer naast wat draadloos werkelijk haalt en raadt af waar dat moet.
+- **Wake-on-LAN** (250-boek 64) — Wake-on-LAN — `netwerk_verbindingen.wol_pakket` bouwt een echt magic packet (honderdtwee bytes) op voor een mac-adres.
+- **Netwerkschijf-status** (250-boek 65) — Netwerkschijf-status — `netwerk_verbindingen.netwerkschijf_status` waarschuwt vanaf de drempel (standaard negentig procent vol).
+- **Prioriteit op de server** (250-boek 66) — Prioriteit op de server — `netwerk_verbindingen.serverprioriteit` verdeelt de link tussen de ingest en het andere verkeer.
+- **Naar meerdere bestemmingen tegelijk** (250-boek 67) — Naar meerdere bestemmingen tegelijk — `netwerk_verbindingen.meerdere_bestemmingen` rekent de verdeling en de tijd per bestemming uit.
+- **Trage netwerklaag** (250-boek 68) — Trage netwerklaag — `netwerk_verbindingen.trage_netwerklaag` wijst elke laag onder de drempel aan als de traagste schakel.
+- **Verbindingskwaliteit loggen** (250-boek 69) — Verbindingskwaliteit — `netwerk_verbindingen.verbindingskwaliteit` vat de metingen samen tot een oordeel.
+- **Dropbox en Box** (250-boek 70) — Extra synchronisatiediensten — `cloud_synchronisatie.extra_synchronisatiediensten` zet de diensten naast elkaar met hun transport, mapnaam, advies en een bron per regel.
+- **Eigen S3-opslag** (250-boek 71) — S3-voorinstellingen — `cloud_synchronisatie.s3_voorinstellingen` geeft per dienst de instellingen en gebruikt de eigen S3-ondertekening uit `cloud.py`.
+- **Cloudstructuur spiegelen** (250-boek 72) — Mapstructuur spiegelen — `cloud_synchronisatie.spiegel_structuur` bouwt dezelfde mappen op in de cloud als op de schijf.
+- **Slimme uploadvolgorde** (250-boek 73) — Slimme uploadvolgorde — `cloud_synchronisatie.slimme_uploadvolgorde` zet de bestanden in de volgorde waarin ze het handigst binnenkomen.
+- **Uploadgeschiedenis** (250-boek 75) — Uploadgeschiedenis — `cloud_synchronisatie.uploadgeschiedenis` houdt bij wat er wanneer is geüpload.
+- **Opslaglimiet bewaken** (250-boek 77) — Opslaglimiet — `cloud_synchronisatie.opslaglimiet` waarschuwt voordat het account vol raakt.
+- **Uploadrapport per dag** (250-boek 81) — Uploadrapport per dag — `cloud_synchronisatie.uploadrapport_dag` telt de dag bij elkaar op.
+- **Herstart na internetstoring** (250-boek 82) — Hervatten na storing — `cloud_synchronisatie.hervat_na_storing` bepaalt waar een afgebroken upload verdergaat.
+- **Meerdere cloudaccounts** (250-boek 84) — Accounts per klant — `cloud_synchronisatie.accounts_per_klant` koppelt elke klant aan een eigen account en meldt wat er ontbreekt.
+- **Cloudcontrole** (250-boek 85) — Cloudcontrole — `cloud_synchronisatie.cloudcontrole` legt wat er in de cloud staat naast wat er verwacht werd.
+- **Spoedupload** (250-boek 86) — Spoedupload — `cloud_synchronisatie.spoedupload` zet het voorrang voor de bestanden die de klant nu nodig heeft.
 - **Wachtwoordbeleid** (250-boek 92) — PBKDF2-HMAC-SHA256 met eigen salt en blokkade na vijf pogingen, plus een wachtwoordbeleid: na 365 dagen moet het vervangen worden en de laatste vijf wachtwoorden mogen niet terugkomen
 - **Aanmeldmelding** (250-boek 93) — aanmeldingen staan in het logboek én gaan naar buiten: een mislukte aanmelding wordt altijd gemeld (met de reden en de machinenaam), een geslaagde aanmelding alleen als de beheerder dat zelf aanzet
 - **Geweigerde handeling melden** (250-boek 99) — een geweigerde handeling staat als 'geweigerd' in het logboek en gaat als bericht naar de beheerder, met wie het probeerde, zijn rol en wat hij wilde; uit te zetten in de instellingen
@@ -540,73 +592,73 @@ software zit staat op af; twijfel telt als open.
 
 | Nr | Optie | Status |
 | --- | --- | --- |
-| 1 | Cameraprofielen per merk | open |
-| 2 | Kaarttype-herkenning | open |
-| 3 | Meerdere kaarten per camera | open |
-| 4 | Kaartserienummers vastleggen | open |
-| 5 | Formaatcontrole | open |
-| 7 | Verloren bestanden zoeken | open |
-| 10 | Camera-klok afwijking | open |
-| 11 | RAW- en proxykaarten scheiden | open |
-| 12 | Audio-apparaten | open |
-| 13 | Drone- en actioncam-profielen | open |
-| 16 | Cameranaam in de structuur | open |
-| 18 | Opnamelocatie | open |
+| 1 | Cameraprofielen per merk | af |
+| 2 | Kaarttype-herkenning | af |
+| 3 | Meerdere kaarten per camera | af |
+| 4 | Kaartserienummers vastleggen | af |
+| 5 | Formaatcontrole | af |
+| 7 | Verloren bestanden zoeken | af |
+| 10 | Camera-klok afwijking | af |
+| 11 | RAW- en proxykaarten scheiden | af |
+| 12 | Audio-apparaten | af |
+| 13 | Drone- en actioncam-profielen | af |
+| 16 | Cameranaam in de structuur | af |
+| 18 | Opnamelocatie | af |
 | 20 | Parallelle stromen | af |
 | 21 | Buffergrootte instellen | af |
-| 22 | Netwerkopslag als eerste kopie | open |
+| 22 | Netwerkopslag als eerste kopie | af |
 | 23 | Snelheidsmeting per schijf | af |
 | 24 | Temperatuurbewaking | af |
 | 25 | Pauzeren en doorgaan | af |
-| 26 | Procesprioriteit | open |
+| 26 | Procesprioriteit | af |
 | 27 | Bestandsvolgorde per grootte | af |
 | 28 | Vooraf inventariseren | af |
 | 29 | Tussenstand bewaren | af |
-| 31 | Leespatroon optimaliseren | open |
+| 31 | Leespatroon optimaliseren | af |
 | 32 | Schrijfcache uitzetten | af |
 | 33 | Trage kaart melden | af |
 | 34 | Doorvoerplafond | af |
 | 35 | Bestandsteller | af |
 | 36 | Herstel zonder dataverlies | af |
-| 40 | Bewaarbeleid per productie | open |
+| 40 | Bewaarbeleid per productie | af |
 | 41 | Schijfvervanging voorspellen | af |
-| 42 | Opslaglabel genereren | open |
-| 43 | Mapstructuur per klant | open |
-| 44 | Archiefindex | open |
-| 45 | Opslagrapport per maand | open |
-| 46 | Schijfvergelijking | open |
-| 47 | Behuizingen monitoren | open |
-| 48 | Controle na een jaar | open |
-| 50 | Quarantainemap | open |
+| 42 | Opslaglabel genereren | af |
+| 43 | Mapstructuur per klant | af |
+| 44 | Archiefindex | af |
+| 45 | Opslagrapport per maand | af |
+| 46 | Schijfvergelijking | af |
+| 47 | Behuizingen monitoren | af |
+| 48 | Controle na een jaar | af |
+| 50 | Quarantainemap | af |
 | 51 | Ruimte begroten per draaidag | af |
-| 52 | Meerdere archieflagen | open |
-| 53 | Vaste stationsletters | open |
-| 54 | Netwerkcontrole vooraf | open |
-| 55 | SMB, NFS en SFTP | open |
-| 56 | Netwerkdoorvoer meten | open |
-| 57 | Verbindingsherstel | open |
-| 58 | Meerdere netwerkpaden | open |
-| 59 | Bandbreedteverdeling | open |
-| 60 | VPN-koppeling | open |
-| 61 | Netwerklogboek | open |
-| 62 | Wifi afraden | open |
-| 64 | Wake-on-LAN | open |
-| 65 | Netwerkschijf-status | open |
-| 66 | Prioriteit op de server | open |
-| 67 | Naar meerdere bestemmingen tegelijk | open |
-| 68 | Trage netwerklaag | open |
-| 69 | Verbindingskwaliteit loggen | open |
-| 70 | Dropbox en Box | open |
-| 71 | Eigen S3-opslag | open |
-| 72 | Cloudstructuur spiegelen | open |
-| 73 | Slimme uploadvolgorde | open |
-| 75 | Uploadgeschiedenis | open |
-| 77 | Opslaglimiet bewaken | open |
-| 81 | Uploadrapport per dag | open |
-| 82 | Herstart na internetstoring | open |
-| 84 | Meerdere cloudaccounts | open |
-| 85 | Cloudcontrole | open |
-| 86 | Spoedupload | open |
+| 52 | Meerdere archieflagen | af |
+| 53 | Vaste stationsletters | af |
+| 54 | Netwerkcontrole vooraf | af |
+| 55 | SMB, NFS en SFTP | af |
+| 56 | Netwerkdoorvoer meten | af |
+| 57 | Verbindingsherstel | af |
+| 58 | Meerdere netwerkpaden | af |
+| 59 | Bandbreedteverdeling | af |
+| 60 | VPN-koppeling | af |
+| 61 | Netwerklogboek | af |
+| 62 | Wifi afraden | af |
+| 64 | Wake-on-LAN | af |
+| 65 | Netwerkschijf-status | af |
+| 66 | Prioriteit op de server | af |
+| 67 | Naar meerdere bestemmingen tegelijk | af |
+| 68 | Trage netwerklaag | af |
+| 69 | Verbindingskwaliteit loggen | af |
+| 70 | Dropbox en Box | af |
+| 71 | Eigen S3-opslag | af |
+| 72 | Cloudstructuur spiegelen | af |
+| 73 | Slimme uploadvolgorde | af |
+| 75 | Uploadgeschiedenis | af |
+| 77 | Opslaglimiet bewaken | af |
+| 81 | Uploadrapport per dag | af |
+| 82 | Herstart na internetstoring | af |
+| 84 | Meerdere cloudaccounts | af |
+| 85 | Cloudcontrole | af |
+| 86 | Spoedupload | af |
 | 87 | Sleutelhanger of pincode | open |
 | 88 | Sessieoverzicht | open |
 | 89 | Sessie op afstand beëindigen | open |

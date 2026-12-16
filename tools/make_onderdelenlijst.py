@@ -179,6 +179,43 @@ MODULES: list[tuple[str, str, str]] = [
                 "archiefruimte met waarschuwing bij een vol raken, en een archiefbeleid dat de "
                 "termijnen per soort materiaal toetst (`--archief`).",
      "archief.py"),
+    ("Kaarten", "De negentien opties van 250-boek groep A (camera's en kaarten): cameraprofielen per "
+                "merk, kaarttype-herkenning uit de echte mapstructuur, meerdere kaarten per camera, "
+                "kaartserienummers, formaatcontrole op de bestandskoppen, kaartgeschiedenis, verloren "
+                "bestanden zoeken, dubbele opnamen, clipnummer-controle met de gaten erin, "
+                "klokafwijking tussen camera's, RAW en proxy scheiden, audiobronnen, drone- en "
+                "actioncam-profielen, twee lezers als controle, de uitsluitlijst per camera, de "
+                "doelstructuur, firmware uit de metagegevens, opnamelocatie en het wisselen van kaarten "
+                "(`--kaarten`).",
+     "cameras_kaarten.py"),
+    ("Prestaties", "De vier openstaande opties van 250-boek groep B (ingest-prestaties en schrijven): "
+                   "netwerkopslag als eerste kopie, procesprioriteit met nice en ionice, overnemen op "
+                   "een tweede machine en het leespatroon optimaliseren met een echte meting van de "
+                   "blokgrootte (`--prestaties`).",
+     "ingest_prestaties.py"),
+    ("Opslag en archief", "De vijftien opties van 250-boek groep C (opslag, RAID en archief): RAID-1 "
+                          "als bestemming met de bruikbare ruimte van de kleinste schijf, een "
+                          "archiefschijf na goedkeuring, een LTO-catalogus, bewaarbeleid per productie, "
+                          "opslaglabel, mapstructuur per klant, archiefindex, maandrapport, "
+                          "schijfvergelijking, het monitoren van behuizingen, hercontrole na een jaar, "
+                          "terugzetten uit het archief, een quarantainemap, meerdere archieflagen en "
+                          "vaste stationsletters (`--opslag`).",
+     "opslag_archief.py"),
+    ("Netwerk", "De zestien opties van 250-boek groep D (netwerk en verbindingen): netwerkcontrole "
+                "vooraf, SMB/NFS/SFTP, doorvoer echt meten met een proefbestand, verbindingsherstel met "
+                "oplopende wachttijd, routekeuze, bandbreedteverdeling, VPN, netwerklogboek, wifi "
+                "afraden, een tweede locatie, Wake-on-LAN, de status van een netwerkschijf, "
+                "serverprioriteit, meerdere bestemmingen tegelijk, een trage netwerklaag en de "
+                "verbindingskwaliteit (`--verbindingen`).",
+     "netwerk_verbindingen.py"),
+    ("Cloudsynchronisatie", "De zeventien opties van 250-boek groep E (cloudplatformen en "
+                            "synchronisatie): extra synchronisatiediensten naast wat er al is, "
+                            "S3-voorinstellingen, de mapstructuur spiegelen, slimme uploadvolgorde, "
+                            "uploaden na goedkeuring, uploadgeschiedenis, dubbele uploads opsporen, de "
+                            "opslaglimiet, versleuteld verzenden, cloudopruiming, deelbare links, een "
+                            "dagrapport, hervatten na een storing, een nachtvenster, accounts per "
+                            "klant, een cloudcontrole en een spoedupload (`--cloudsync`).",
+     "cloud_synchronisatie.py"),
 ]
 
 # (onderdeel, aantal, waarvoor, let op)

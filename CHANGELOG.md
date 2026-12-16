@@ -1,3 +1,40 @@
+## 0.9.23 — de eerste vijf groepen van het 250-boek
+
+Vijf modules erbij uit het 250-boek, samen zeventig opties: `cameras_kaarten.py` (groep A),
+`ingest_prestaties.py` (groep B), `opslag_archief.py` (groep C), `netwerk_verbindingen.py` (groep D)
+en `cloud_synchronisatie.py` (groep E). Ze zijn te zien met `--kaarten`, `--prestaties`, `--opslag`,
+`--verbindingen` en `--cloudsync`.
+
+* **Camera's en kaarten** (A). Cameraprofielen per merk met de verwachte mapstructuur, het kaarttype
+  uit de echte mappen en bestanden (met het bewijs erbij, en "onbekend" als er niets sterk genoeg is),
+  kaartsets per camera, een echt serienummerregister, formaatcontrole op de bestandskoppen,
+  kaartgeschiedenis, verloren bestanden tegen het manifest, dubbele opnamen, gaten in de
+  clipnummering, klokafwijking, RAW en proxy scheiden, audiobronnen, drone- en actioncam-profielen,
+  twee lezers als controle, de uitsluitlijst, de doelstructuur, firmware en opnamelocatie uit de
+  metagegevens, en het wisselen van kaarten op een draaidag.
+* **Ingest-prestaties** (B). Netwerkopslag als eerste kopie, procesprioriteit (nice en ionice, met
+  wat er werkelijk staat), overnemen op een tweede machine, en het leespatroon met een echte meting
+  van de blokgrootte.
+* **Opslag, RAID en archief** (C). RAID-1 met de bruikbare ruimte van de kleinste schijf, een
+  archiefschijf alleen na goedkeuring, een LTO-catalogus, bewaarbeleid per productie, opslaglabel,
+  mapstructuur per klant, een echte archiefindex, maandrapport, schijfvergelijking, het monitoren van
+  behuizingen, hercontrole na een jaar, terugzetten uit het archief, een quarantainemap, meerdere
+  archieflagen en vaste stationsletters.
+* **Netwerk en verbindingen** (D). Netwerkcontrole vooraf met een proefbestand, SMB/NFS/SFTP,
+  doorvoer echt gemeten en naast de verwachting gelegd, verbindingsherstel met oplopende wachttijd,
+  routekeuze, bandbreedteverdeling, VPN, een netwerklogboek, wifi afraden, een tweede locatie,
+  Wake-on-LAN (een echt magic packet van honderdtwee bytes), de status van een netwerkschijf,
+  serverprioriteit, meerdere bestemmingen, de traagste netwerklaag en de verbindingskwaliteit.
+* **Cloudplatformen en synchronisatie** (E). Zeventien opties over extra synchronisatiediensten,
+  S3-voorinstellingen, het spiegelen van de mapstructuur, de uploadvolgorde, uploaden na goedkeuring,
+  de uploadgeschiedenis, dubbele uploads, de opslaglimiet, versleuteld verzenden, cloudopruiming,
+  deelbare links, een dagrapport, hervatten na een storing, een nachtvenster, accounts per klant,
+  een cloudcontrole en een spoedupload.
+* **Bij de narekening bleek één bouwer optie 15 opnieuw te hebben gebouwd**, die al af was
+  (uitsluitlijst per camera). De functie staat er nu dubbel; aan de telling verandert niets en de
+  optie blijft eenmaal op af staan.
+* De teller in `docs/voortgang.md` gaat naar **af 499 · gedeeltelijk 22 · open 127**.
+
 ## 0.9.22 — kwaliteit, contracten, bewijsstukken, continuïteit en archief
 
 Vijf modules erbij, samen vierenzeventig opties: `kwaliteit.py` (groep U, 401-420),
