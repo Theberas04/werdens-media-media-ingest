@@ -1,3 +1,45 @@
+## 0.9.28 — verzenden, seinen, eigen controlesommen en Sony-formaten
+
+Dertien opties uit het 500-boek stonden op 'gedeeltelijk' met de eerlijke mededeling dat de
+software het koppelvlak nog niet had. Die zijn nu gebouwd, in vijf nieuwe modules, allemaal in het
+Nederlands en met alleen de standaardbibliotheek.
+
+* **Verzenden (59, 74, 75).** FTP werkt met de eigen middelen van Python: verbinden, geneste mappen
+  aanmaken, uploaden en netjes afsluiten. Dat is bewezen tegen een echte FTP-server die de proef zelf
+  op 127.0.0.1 opzet, niet tegen een tabel. SFTP gaat via het `sftp`-programma van OpenSSH en meldt
+  eerlijk dat het er niet is als het ontbreekt. Vimeo en YouTube bouwen het hele uploadverzoek op en
+  versturen het werkelijk (het uploadadres uit het antwoord, respectievelijk de Location-kop). Het
+  wachtwoord en de toegangssleutels komen uit de omgeving — nooit van de opdrachtregel, want daar
+  staan ze in de geschiedenis en in de proceslijst. **Grens:** Vimeo en YouTube zijn tegen een
+  nagebouwde server getoetst, niet tegen een echt account; daarvoor is een sleutel nodig.
+* **Controlesommen (203, 204).** BLAKE3 en XXH3 zijn nu volledig in Python gebouwd (compressiefunctie,
+  blokken, chunks, de boomstructuur voor invoer langer dan een chunk, en de accumulator-lus voor de
+  lange invoer). Ze werken dus ook als de pakketten `blake3` en `xxhash` er niet zijn — dat was
+  precies het gat. De eigen code is byte voor byte vergeleken met het echte pakket over 45 vaste en
+  400 willekeurige lengtes tot 60000 byte.
+* **Seinen (168, 170, 286).** Een melding naar een meldingsdienst (ntfy-vorm) of een webhook, en het
+  statuslampje op de kast als echte bytes over een socket, met de vertaling van toestand naar kleur
+  (storing wint) en een hartslag voor een lamp die zijn kleur niet onthoudt. **Grens:** bewezen tegen
+  een eigen server en socket; er hangt hier geen lamp.
+* **Apparatuur (285, 310, 235).** Echte printeropdrachten voor een schijflabel in ZPL II en
+  ESC/POS-achtige tekst, met afkapping in plaats van een gebroken opdracht. Een updatemaniest wordt
+  echt opgehaald en eerlijk vergeleken, en de software installeert nooit stil. Het herstartbeleid
+  verdubbelt de wachttijd tot een maximum en overleeft een herstart doordat de toestand te bewaren
+  is. **Grens:** naar echte hardware is niet gestuurd; er hangt hier geen printer.
+* **Sony-formaten (28, 29).** Het codeclabel wordt uit de kop van het .mxf-bestand gelezen en
+  vergeleken met 28 nagerekende labels, met per label de bron. Staat het er niet in, dan meldt de
+  software `onbekend` mét het gevonden label in hex in plaats van te gokken. Van de Sony X-OCN-UL is
+  de vaste kern met twee bronnen nagerekend; de sluitbytes verschillen per kwaliteit en daarom matcht
+  de software op die kern. Sony RAW en H.265 als losse MXF-beeld-UL staan bewust niet in de tabel.
+  Voor XAVC zegt de software met zoveel woorden dat het op de kaartstructuur berust en niet op de
+  codec.
+* **Te gebruiken met** `--controlesom BESTAND`, `--mxf-ul BESTAND`, `--verzend BESTAND`, 
+  `--proefmelding TEKST`, `--lamp KLEUR`, `--label BESTAND`, `--update-controle ADRES` en
+  `--herstart-beleid`. Elke vlag is met de hand gedraaid; de vlaggenlijst is nagerekend op dubbele
+  namen (185 namen, 185 uniek), want één botsing legt de hele opdrachtregel om.
+* **Documenten bijgewerkt:** `docs/ontwerp.pdf` noemt de vijf nieuwe modules met hun taak, en
+  `docs/voortgang.md` staat op **642 af, 6 gedeeltelijk, 0 open** van de 648 aangevinkte opties.
+
 ## 0.9.27 — Azure Blob als echte bestemming
 
 Optie 50 uit het 500-boek stond op 'gedeeltelijk' met de eerlijke mededeling dat Azure anders

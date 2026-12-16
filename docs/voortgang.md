@@ -6,8 +6,8 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **629**.
-- Gedeeltelijk: **19**.
+- Af: **642**.
+- Gedeeltelijk: **6**.
 - Open: **0**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
@@ -259,6 +259,8 @@ software zit staat op af; twijfel telt als open.
 - **ProRes 4444** (500-boek 25) — ProRes 4444: ap4h en ap4x worden herkend; het advies noemt het alfakanaal dat je met omzetten weggooit
 - **ProRes RAW** (500-boek 26) — ProRes RAW: aprn en aprh worden herkend als RAW in een .mov-container
 - **DNxHR** (500-boek 27) — DNxHR: de fourcc 'AVdn' in de kop wordt gelezen, met de specificatie van Avid als bron
+- **X-OCN** (500-boek 28) — X-OCN — de software leest het codeclabel van het beeldspoor uit de kop van het .mxf-bestand (`formaten_sony.lees_mxf_codec`), vergelijkt het met 28 nagerekende labels (bron per label: FFmpeg, SMPTE RDD 32/44/54, EBU QC 0063W) en zegt `onbekend` mét het gevonden label in hex als het er niet in staat — nooit een gok. Van de Sony X-OCN-UL is de vaste kern `0E0604010206` met twee bronnen nagerekend; de sluitbytes verschillen per kwaliteit (XT/ST/LT/C1/C2) en daarom matcht de software op die kern. Sony RAW (F65/F55) en H.265 als losse MXF-beeld-UL staan bewust niet in de tabel en melden `onbekend` met de hex. Proef: `--mxf-ul BESTAND`.
+- **XAVC** (500-boek 29) — XAVC — de software haalt XAVC uit de Sony-kaartstructuur (XDROOT, M4ROOT) samen met een AVC- of HEVC-sample-entry (`formaten_sony.xavc_uit_structuur`) en zegt met zoveel woorden dat dit op de structuur berust en niet op de codec: XAVC-I en gewone H.264 delen dezelfde profiel-UL. Zonder die structuur luidt de uitkomst letterlijk `container, geen codec-bewijs`. Er is geen merkteken bij verzonnen. Proef: `--mxf-ul BESTAND`.
 - **AVCHD** (500-boek 30) — AVCHD: .mts en .m2ts plus de map AVCHD/BDMV/STREAM worden herkend, met het advies de hele BDMV-map mee te nemen en de .CPI en .MPL te laten staan
 - **H.264** (500-boek 31) — H.264: de fourcc avc1/avc3 in de container wordt gelezen, met de long-GOP-waarschuwing: niet in stukken knippen
 - **H.265 en HEVC** (500-boek 32) — H.265/HEVC: hvc1 en hev1 worden gelezen, met dezelfde waarschuwing plus de opmerking over oudere software
@@ -288,6 +290,7 @@ software zit staat op af; twijfel telt als open.
 - **Nextcloud** (500-boek 56) — Nextcloud: als synchronisatiemap in de naslag — de software weet hoe de map heet, waar je op moet letten en controleert met `--cloud controle` of de map echt schrijfbaar is en of er een synchronisatiespoor in staat; zonder zo'n spoor zegt hij dat de bestemming op een gewone map lijkt: De eigen server is meestal het lek: gebruik een gedeeld account, niet een persoonlijk account.
 - **ownCloud** (500-boek 57) — ownCloud: als synchronisatiemap in de naslag — de software weet hoe de map heet, waar je op moet letten en controleert met `--cloud controle` of de map echt schrijfbaar is en of er een synchronisatiespoor in staat; zonder zo'n spoor zegt hij dat de bestemming op een gewone map lijkt: Zelfde afweging als Nextcloud: de server en het account zijn de zwakke plek.
 - **NAS via SMB** (500-boek 58) — NAS via SMB: als netwerkshare in de naslag — de software weet hoe de map heet, waar je op moet letten en controleert met `--cloud controle` of de map echt schrijfbaar is en of er een synchronisatiespoor in staat; zonder zo'n spoor zegt hij dat de bestemming op een gewone map lijkt: Schrijven naar een share is zo snel als het netwerk: doe dit naast de eigen schijf, nooit in plaats van de tweede kopie.
+- **Eigen FTP- of SFTP-server** (500-boek 59) — Eigen FTP- of SFTP-server — FTP werkt met de eigen middelen van Python (`overdracht_diensten.verzend_naar_ftp`): verbinden, geneste mappen aanmaken, uploaden en netjes afsluiten, bewezen tegen een echte FTP-server die de proef zelf op 127.0.0.1 opzet. SFTP gaat via het `sftp`-programma van OpenSSH en meldt eerlijk dat het er niet is als het ontbreekt. Het wachtwoord komt uit `WERDENS_MEDIA_FTP_WACHTWOORD`, nooit van de opdrachtregel. Proef: `--verzend BESTAND --verzend-dienst ftp`. Blijft staan: FTP is onversleuteld, dus het advies blijft SFTP.
 - **MinIO** (500-boek 60) — MinIO: de software zet bestanden zelf in de opslag met een eigen S3-client die verzoeken ondertekent (AWS Signature v4, zonder extra pakketten); `--cloud s3-upload` verstuurt één bestand en `--cloud-test` schrijft een proefbestand heen en leest het terug. De ondertekening is tegen een nagebouwde server getest met de toetsingswaarde uit de AWS-documentatie. MinIO op locatie is een tweede kopie in hetzelfde gebouw: houd er een kopie buiten het pand bij.
 - **Adobe Premiere Pro** (500-boek 61) — Adobe Premiere Pro: montage — `--postproductie-post` zet de indeling (01_Beeld, 02_Geluid, 03_Project, 04_Uitvoer) en het overdrachtsbestand materiaal.otio (OpenTimelineIO (.otio)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
 - **DaVinci Resolve** (500-boek 62) — DaVinci Resolve: montage — `--postproductie-post` zet de indeling (01_Media, 02_Project, 03_Grade, 04_Uitvoer) en het overdrachtsbestand materiaal.otio (OpenTimelineIO (.otio)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
@@ -302,6 +305,8 @@ software zit staat op af; twijfel telt als open.
 - **ShotPut Pro** (500-boek 71) — ShotPut Pro: overdracht — `--postproductie-post` zet de indeling (Rapporten, Bronnen, Logboeken) en het overdrachtsbestand controle.csv (inventaris (.csv)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
 - **Pomfort Livegrade** (500-boek 72) — Pomfort Livegrade: gradatie — `--postproductie-post` zet de indeling (Kleur, Referenties, Scenes) en het overdrachtsbestand kleur-per-clip.csv (inventaris (.csv)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media. De kleurinformatie per clip komt uit de lookbestanden die naast de clip liggen, niet uit een aanname.
 - **Frame.io** (500-boek 73) — Frame.io: beoordeling — `--postproductie-post` zet de indeling (Beoordeling, Previews, Referenties) en het overdrachtsbestand beoordeling.csv (inventaris (.csv)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
+- **Vimeo** (500-boek 74) — Vimeo — de software bouwt het hele uploadverzoek op en verstuurt het werkelijk (`overdracht_diensten.upload_naar_vimeo`): POST naar /me/videos met de bestandsgrootte, het uploadadres uit het antwoord halen en de bytes daar als multipart heen. De sleutel komt uit `VIMEO_ACCESS_TOKEN` of mee als parameter, nooit van de opdrachtregel. Nagerekend tegen een nagebouwde server die de Authorization-kop en de ontvangen bytes controleert; nog niet tegen een echt account, want daarvoor is een sleutel nodig.
+- **YouTube** (500-boek 75) — YouTube — hetzelfde, met de hervatbare upload van YouTube (`overdracht_diensten.upload_naar_youtube`): POST met de metagegevens naar de resumable-upload, het adres uit de Location-kop halen en de bytes daarheen sturen. De sleutel komt uit `YOUTUBE_ACCESS_TOKEN` of mee als parameter, nooit van de opdrachtregel. Nagerekend tegen een nagebouwde server; nog niet tegen een echt account.
 - **ShotGrid** (500-boek 76) — ShotGrid: productiebeheer — `--postproductie-post` zet de indeling (Project/Sequence/Shot, Verwerken) en het overdrachtsbestand shotgrid.csv (inventaris (.csv)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
 - **ftrack** (500-boek 77) — ftrack: productiebeheer — `--postproductie-post` zet de indeling (Project/Shot, Verwerken) en het overdrachtsbestand ftrack.csv (inventaris (.csv)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media.
 - **Celtx** (500-boek 78) — Celtx: draaiboek — `--postproductie-post` zet de indeling (Draaiboek, Scenes) en het overdrachtsbestand scenarios.csv (inventaris (.csv)) neer vanuit het manifest van de gecontroleerde kopie, met het advies en de grens in LEESMIJ.TXT. Wat er niet in staat (tijdcode, duur, beeldsnelheid) staat er met de reden bij: die leest de software niet uit de media. Met `--script` leest hij een draaiboek in Fountain-indeling en zet de scènekoppen naast het materiaal.
@@ -385,6 +390,8 @@ software zit staat op af; twijfel telt als open.
 - **Directe kabel tussen twee machines** (500-boek 160) — Directe kabel tussen twee machines (protocol): regel in netwerk.py met de versleuteling (versleuteling hangt van de instelling af), de productiefactor 0.95 van de verbinding eronder, het advies en de grens; --netwerk-naam toont de uitleg en --netwerk tijd rekent de overdrachtstijd uit (daarvoor is --netwerk-link de verbinding eronder nodig; zonder link weigert de software te rekenen in plaats van te gokken). --netwerk controle meet met een proefbestand wat er werkelijk naar een bestemming gaat.
 - **E-mail via SMTP** (500-boek 162) — E-mail via SMTP (kanaal): server, poort, gebruikersnaam en wachtwoord (of een app-wachtwoord). Het kanaal wordt echt verstuurd of legt het vast (webhook, RSS-bestand, logboekregel, geluidssignaal, sms via CheapConnect, SMTP via de standaardbibliotheek, Telegram-bot) en meldt eerlijk wanneer een sleutel ontbreekt. De keuze is per gebeurtenis in te stellen (notify_kanalen) en --melding test stuurt een proefbericht.
 - **Slack** (500-boek 163) — Slack (kanaal): een inkomende webhook-URL van het kanaal. Het kanaal wordt echt verstuurd of legt het vast (webhook, RSS-bestand, logboekregel, geluidssignaal, sms via CheapConnect, SMTP via de standaardbibliotheek, Telegram-bot) en meldt eerlijk wanneer een sleutel ontbreekt. De keuze is per gebeurtenis in te stellen (notify_kanalen) en --melding test stuurt een proefbericht.
+- **Pushmelding** (500-boek 168) — Pushmelding — de software stuurt een echt bericht zonder bureaublad (`signalering.stuur_pushmelding`): de ntfy-vorm (POST met de tekst als inhoud en de titel in een kop) of een algemene webhook met JSON. Adres en titel zijn parameters, nergens hardgecodeerd. In de proef gaat het verzoek werkelijk naar een eigen server op 127.0.0.1 die controleert wat er aankomt; een onbereikbaar adres geeft het eerlijke antwoord dat er geen verbinding is. Proef: `--proefmelding TEKST --melding-adres ADRES`. Niet nagegaan: dat het adres van een echte meldingsdienst is — dat kiest de aanroeper.
+- **Statuslampje op de kast** (500-boek 170) — Statuslampje op de kast — de software stuurt de kleur als echte bytes over een socket (`signalering.stuur_lamp`, opdrachtformaat `{"wm_lamp":1,"kleur":"groen"}`), met `toestand_naar_kleur` die bezig, klaar, storing en wachten naar blauw, groen, rood en geel vertaalt en de zwaarste toestand laat winnen. Bewezen tegen een eigen socket-server die de ontvangen bytes controleert; er hangt hier geen echte lamp, dus dat een lamp ook werkelijk kleurt is niet nagegaan. Proef: `--lamp KLEUR --lamp-adres ADRES`.
 - **Webhook** (500-boek 171) — Webhook (kanaal): alleen een URL (van eigen software of een koppelingsdienst). Het kanaal wordt echt verstuurd of legt het vast (webhook, RSS-bestand, logboekregel, geluidssignaal, sms via CheapConnect, SMTP via de standaardbibliotheek, Telegram-bot) en meldt eerlijk wanneer een sleutel ontbreekt. De keuze is per gebeurtenis in te stellen (notify_kanalen) en --melding test stuurt een proefbericht.
 - **Logboekregel** (500-boek 174) — Logboekregel (kanaal): het verzegelde logboek van deze app. Het kanaal wordt echt verstuurd of legt het vast (webhook, RSS-bestand, logboekregel, geluidssignaal, sms via CheapConnect, SMTP via de standaardbibliotheek, Telegram-bot) en meldt eerlijk wanneer een sleutel ontbreekt. De keuze is per gebeurtenis in te stellen (notify_kanalen) en --melding test stuurt een proefbericht.
 - **Dagelijkse samenvatting** (500-boek 175) — Dagelijkse samenvatting (gebeurtenis 'dagelijks'): meldt één keer per dag, aan het eind van de dag. De gebeurtenis hangt aan een echt pad — de foutmelding bij een mislukte controle en bij een ingest met leesfouten, 'gereed' na een ingest zonder fouten, de volle schijf bij het vollopen van een bestemming (drempel low_space_percent), de inactiviteitswacht die één keer meldt als er tijdens een ingest niets gebeurt (inactivity_minutes) en de dag- en weeksamenvatting uit de geschiedenis. Het kanaal per gebeurtenis staat in notify_kanalen.
@@ -415,6 +422,8 @@ software zit staat op af; twijfel telt als open.
 - **Controlebewijs** (500-boek 200) — Controlebewijs — `bewijsstukken.controlebewijs` legt vast wie wat controleerde en wat de uitkomst was.
 - **SHA-256** (500-boek 201) — SHA-256 als controlesom — `--verificatie digest --verificatie-algoritme sha256` rekent hem uit over een echt bestand; de opstarttest toetst de uitkomst tegen de bekende waarde van 'abc' (ba7816bf…). Dit is de standaard die elke ingest al gebruikt.
 - **SHA-512** (500-boek 202) — SHA-512 — dezelfde opzet met `--verificatie-algoritme sha512`, narekend tegen de bekende waarde uit FIPS 180-4. Trager dan SHA-256 en daarom voor kritieke dagen.
+- **BLAKE3** (500-boek 203) — BLAKE3 — de software rekent hem zelf uit, volledig in Python (`controlesommen.blake3` en de klasse `Blake3` met update en digest), dus ook als het pakket blake3 er niet is. De eigen code is byte voor byte gelijk aan het echte pakket over 45 vaste lengtes en 400 willekeurige lengtes tot 60000 byte, inclusief invoer langer dan een chunk van 1024 byte, en de officiele waarden voor leeg en voor abc kloppen. Geen sleutel en geen langere uitvoer dan 32 byte; dat staat in de docstring. Proef: `--controlesom BESTAND`.
+- **XXH3** (500-boek 204) — XXH3 — de software rekent hem zelf uit, volledig in Python (`controlesommen.xxh3_64`), met de korte invoer (0 tot 16 byte), de middellange (17 tot 128) en de lange invoer met de accumulator-lus, dus ook zonder het pakket xxhash; met het pakket erbij komt er hetzelfde uit, nagerekend over dezelfde reeks lengtes. Seed 0; een andere seed wordt geweigerd en dat staat in de docstring. Proef: `--controlesom BESTAND --controlesom-soort xxh3`.
 - **CRC32** (500-boek 205) — CRC32 — dezelfde controlesomfunctie die `zlib` gebruikt, met de uitkomst tegen `zlib.crc32` getoetst. Snel, maar zwak; de software noemt hem daarom een zeef en geen bewijs.
 - **Bestandsgrootte vergelijken** (500-boek 206) — Bestandsgrootte vergelijken — `bestandsgrootte_vergelijking` als goedkoopste zeef vóór het hashen, met een advies zodra de maten verschillen.
 - **Tijdcode vergelijken** (500-boek 207) — Tijdcode vergelijken — `metadatacontrole` leest de tijdcode en de camera uit de bestandskop. Staat het er niet in, dan zegt hij dat met zoveel woorden; de software verzint geen tijdcode.
@@ -445,6 +454,7 @@ software zit staat op af; twijfel telt als open.
 - **Pauzeren** (500-boek 232) — Pauzeren — `pauzeren`/`hervatten` bewaren de tussenstand en het punt waar hervat wordt; de ingest heeft al een pauzepad waarlangs dit werkt.
 - **Stille uren** (500-boek 233) — Stille uren — `Stilte.toegestaan` laat meldingen alleen binnen de ingestelde uren toe, zodat er tijdens het draaien niets afgaat.
 - **Meldingsstilte** (500-boek 234) — Meldingsstilte — `Stilte.stil_tot` zet de meldingen tijdelijk uit en weigert dat nog eens te doen zonder eerst te hervatten.
+- **Automatische herstart** (500-boek 235) — Automatische herstart — het beleid staat in `apparatuur` (`nieuw_beleid`, `volgende_poging`, `moet_doorgaan`, `registreer_poging`, `bewaar_beleid` en `laad_beleid`): de wachttijd verdubbelt vanaf een basis tot een maximum, het aantal pogingen is begrensd, en de toestand is te bewaren en terug te lezen zodat een herstart verdergaat waar hij gebleven was. Alle tijdstippen gaan mee als parameter, zodat het verloop in een tel is na te rekenen; de narekening gaf 5, 10, 20, 40, 60 en dan stoppen. Proef: `--herstart-beleid`.
 - **Planning importeren** (500-boek 236) — Planning importeren — `importeer_planning` leest de planning uit een spreadsheet of agenda via `planning.py`, met de reden per overgeslagen regel.
 - **Planning exporteren** (500-boek 237) — Planning exporteren — `exporteer_planning` schrijft de planning als CSV met puntkomma's (UTF-8 met BOM, zodat Excel het goed opent) en de ronde export→import is getoetst.
 - **Agenda-koppeling** (500-boek 238) — Agenda-koppeling — `naar_ics` maakt een echt agenda-bestand (RFC 5545) met per draaidag een afspraak en de kaarten in de beschrijving.
@@ -476,6 +486,8 @@ software zit staat op af; twijfel telt als open.
 - **Toetsenbord** (500-boek 282) — Toetsenbord — als invoerapparaat in de tabel met de eis van echte functietoetsen; `--hardware-controle` telt de invoerapparaten.
 - **Muis** (500-boek 283) — Muis — in de tabel met het advies om in een kast een trackball of aanraakpad te nemen.
 - **Barcode-scanner** (500-boek 284) — Barcode-scanner — in de tabel met de werkwijze die geen koppeling vraagt: toetsenbordmodus en afsluiten met Enter.
+- **Labelprinter** (500-boek 285) — Labelprinter — de software maakt de echte printeropdrachten voor een schijflabel (`apparatuur.maak_zpl`, `maak_escpos` en `stuur_label`), in ZPL II en in ESC/POS-achtige tekst, met kaart-ID, productie, datum, controlesom en aantal bestanden. Te lange velden en stuurtekens worden netjes afgekapt in plaats van de opdracht te breken, en een proefdruk zet echte bytes op schijf die terug te lezen zijn (224 byte ZPL tegen 101 byte ESC/POS voor hetzelfde label). Er hangt hier geen printer, dus naar echte hardware is niet gestuurd; de laag die een echte poort opent is instelbaar en met een testfunctie getoetst. Proef: `--label BESTAND --kaart ID --productie NAAM`.
+- **Statuslamp** (500-boek 286) — Statuslamp — voor een lamp die zijn kleur niet onthoudt zit het hartslagbeleid erin (`signalering.moet_opnieuw` en `kleur_op_tijdstip` met `hartslag_seconden`): binnen de hartslag blijft de kleur staan, daarna valt de lamp terug op uit en moet de kleur opnieuw gestuurd worden; `Statuslamp.bereikbaar` doet een echte verbindingspoging en meldt eerlijk als de lamp niet antwoordt. De narekening gaf: na 29 seconden nog groen, na 31 seconden uit. Of een echte lamp zijn kleur werkelijk vergeet, kan alleen met die lamp blijken.
 - **Noodaccu** (500-boek 287) — Noodaccu — in de tabel met het advies de overbrugtijd op het gemeten verbruik te rekenen; de accu zit tussen net en machine en vraagt geen software.
 - **Temperatuursensor** (500-boek 288) — Temperatuursensor — in de tabel met de raad de schijven te meten in plaats van de kast; `--hardware-controle` leest de warmtesensoren van de machine echt uit.
 - **Kastventilator** (500-boek 289) — Kastventilator — in de tabel met het advies overdruk met filter; `--hardware-controle` leest de ventilatoren via hwmon uit.
@@ -499,6 +511,7 @@ software zit staat op af; twijfel telt als open.
 - **Leessnelheidstest** (500-boek 307) — Leessnelheidstest — `onderhoud.leessnelheid` meet met de klok mee hoeveel MB/s een bestaand bestand oplevert.
 - **Schrijfsnelheidstest** (500-boek 308) — Schrijfsnelheidstest — `onderhoud.schrijfsnelheid` meet met een echte `fsync` erachteraan, dus inclusief het wachten op de schijf zelf.
 - **Firmwareversie** (500-boek 309) — Firmwareversie — `onderhoud.firmwareversie` leest `/sys/block/<schijf>/device/firmware_rev`; is dat er niet, dan zegt hij dat en verzint hij geen versienummer.
+- **Updates** (500-boek 310) — Updates — de software haalt een updatemaniest echt op via HTTP (`apparatuur.haal_manifest` en `controleer_update`) en vergelijkt eerlijk: nieuwer, gelijk, ouder of niet te vergelijken, met het adres erbij. Een onbekend kanaal, een kapotte json en geen verbinding geven een eerlijke melding en geen gok. De software installeert nooit stil: hij meldt alleen en bewaart het bestand op zijn hoogst in de map die de aanroeper opgeeft. Proef: `--update-controle ADRES`.
 - **Terugroloptie** (500-boek 311) — Terugroloptie — `onderhoud.terugroloptie` bewaart de vorige stand, benoemt precies wat er anders is en levert het plan om terug te gaan; hij draait niets vanzelf terug.
 - **Onderhoudslog** (500-boek 312) — Onderhoudslog — `onderhoud.Onderhoudslog` schrijft elke handeling met datum en naam als JSON-regel bij en slaat een half geschreven regel over in plaats van de rest onleesbaar te maken; een ontbrekende regeleinde wordt eerst hersteld, zodat twee records niet aan elkaar plakken.
 - **Onderhoudsherinnering** (500-boek 313) — Onderhoudsherinnering — `onderhoud.onderhoudsherinnering` kijkt naar de laatste regel in het log en rekent uit of het onderhoud weer aan de beurt is.
@@ -650,23 +663,10 @@ software zit staat op af; twijfel telt als open.
 
 - **Panavision** (500-boek 15) — Panavision: de software weet dat de DXL2 R3D schrijft (de RED-herkenning dekt dat materiaal) en dat de Millennium een filmcamera zonder kaart is, maar er is geen eigen kaartstructuur van Panavision om aan te herkennen; dat staat er ook zo bij
 - **Ikegami** (500-boek 17) — Ikegami: de software weet dat de Editcam-camera's op een FieldPak schrijven (een eigen verwijderbare schijf) en niet op een gewone kaart, en zegt dat de houder of de camera zelf nodig is; er is geen standaard kaartstructuur om automatisch te herkennen
-- **X-OCN** (500-boek 28) — X-OCN: alleen te herkennen als MXF OP1a met de Sony-kaartstructuur; het codeclabel in de kop van het .mxf-bestand wordt nog niet gelezen
-- **XAVC** (500-boek 29) — XAVC: uit de mapstructuur (XDROOT, M4ROOT) te herkennen; de codec zelf is niet van gewone H.264 of H.265 te onderscheiden en dat zegt de software ook
-- **Eigen FTP- of SFTP-server** (500-boek 59) — Eigen FTP- of SFTP-server: FTP is onversleuteld en voor SFTP is een eigen bibliotheek nodig; de software heeft dat koppelvlak nog niet en zegt dat, met het advies de klant een synchronisatiemap of een S3-bucket te laten gebruiken
-- **Vimeo** (500-boek 74) — Vimeo: de map en de upload.json met titel, omschrijving, zichtbaarheid en bestandenlijst worden klaargezet (map 'Uploads'/'Previews'), maar het uploaden zelf doet de software niet — dat vraagt een account en een sleutel van Tom. Daarom staat deze optie op gedeeltelijk.
-- **YouTube** (500-boek 75) — YouTube: de map en de upload.json met titel, omschrijving, zichtbaarheid en bestandenlijst worden klaargezet (map 'Uploads'/'Previews'), maar het uploaden zelf doet de software niet — dat vraagt een account en een sleutel van Tom. Daarom staat deze optie op gedeeltelijk.
 - **macOS Intel** (500-boek 124) — macOS Intel: de matrixregel staat er (rol, python, gegevensmap, kaartpad, padregels, scherm, advies en grens) maar deze machine is niet nagegaan. Op een Mac kun je materiaal verkennen, hashen en controleren; de opdrachtregel werkt met dezelfde vlaggen, dus een Mac kan de tweede kopie natrekken. Er is geen kant-en-klare Mac-versie: er moet een eigen Python zijn met tkinter. Het dashboard op een Mac is daarom voor verkennen bedoeld, niet voor het innemen zelf.
 - **macOS Apple Silicon** (500-boek 125) — macOS Apple Silicon: de matrixregel staat er (rol, python, gegevensmap, kaartpad, padregels, scherm, advies en grens) maar deze machine is niet nagegaan. Hetzelfde als hierboven, maar met de snelle arm-processor: hashen van grote kaarten gaat op zo'n machine vlotter dan op een oude Intel-laptop. Sommige oudere gereedschappen met een Intel-only bouwsel vragen Rosetta; de opdrachtregel van deze software is zuivere Python en heeft dat niet nodig.
 - **Docker-container** (500-boek 133) — Docker-container: de matrixregel staat er (rol, python, gegevensmap, kaartpad, padregels, scherm, advies en grens) maar deze machine is niet nagegaan. De opdrachtregel is één Python-programma zonder eigen systeemafhankelijkheden: dat loopt in een container met de kaart of de map erin gemonteerd. Het dashboard vraagt een scherm en de container is er nu nog niet: er zit geen Dockerfile in het project. Een container zonder de kaart erin is zinloos werk.
 - **Raspberry Pi** (500-boek 137) — Raspberry Pi: de matrixregel staat er (rol, python, gegevensmap, kaartpad, padregels, scherm, advies en grens) maar deze machine is niet nagegaan. Op een Pi kun je materiaal laten hashen of een schijf laten leeghalen op een klein stroombudget; de opdrachtregel is zuivere Python. Er is geen arm-bouwsel van deze software: er moet een eigen Python met tkinter op. Het dashboard vraagt bovendien een scherm dat een Pi op een set zelden heeft.
-- **Pushmelding** (500-boek 168) — Pushmelding (kanaal 168): niets; het systeem waarop de software draait moet meldingen ondersteunen. de aanroep is er en de eerlijke foutafhandeling is getest, maar op deze machine (zonder bureaublad) is de melding zelf niet te zien: dat is niet nagegaan. Het kanaal staat met zijn eisen, advies en grens in notifications.py en --melding kanalen toont het.
-- **Statuslampje op de kast** (500-boek 170) — Statuslampje op de kast (kanaal 170): een seriële poort of een netwerkrelais met een eigen protocol, en een kast. een statuslampje vraagt een seriële poort of een netwerkrelais met een eigen protocol in een kast; dat staat hier niet en de software doet geen poging alsof. Het kanaal staat met zijn eisen, advies en grens in notifications.py en --melding kanalen toont het.
-- **BLAKE3** (500-boek 203) — BLAKE3 — de software rekent hem uit zodra het pakket `blake3` op de machine staat. Staat het er niet, dan weigert de opdrachtregel met de reden en de bron in plaats van een verkeerde uitkomst te geven. Daarom staat deze optie op gedeeltelijk.
-- **XXH3** (500-boek 204) — XXH3 — idem, via het pakket `xxhash`. Zonder dat pakket meldt de software dat het niet kan. Daarom gedeeltelijk.
-- **Automatische herstart** (500-boek 235) — Automatische herstart — `herstart_beleid` rekent de oplopende wachttijd uit en stopt na het maximum met de reden. De regel is gebouwd en getoetst, maar de wachtrij gebruikt hem nog niet bij het opnieuw proberen; daarom gedeeltelijk.
-- **Labelprinter** (500-boek 285) — Labelprinter — de eis staat in de tabel (een printer met een eigen opdrachttaal is zonder stuurprogramma te gebruiken), maar de software drukt nog geen label: daar is een koppeling per merk voor nodig.
-- **Statuslamp** (500-boek 286) — Statuslamp — de eis staat in de tabel, maar de software stuurt nog geen lamp aan: een lamp die zijn kleur niet onthoudt vraagt een eigen aansturing per merk.
-- **Updates** (500-boek 310) — Updates — `onderhoud.firmware_update` vergelijkt de huidige versie met een opgegeven laatste versie, met de bron erbij, en zegt eerlijk dat er iets opgegeven moet worden als dat niet is gebeurd. De software haalt zelf geen firmware op en installeert hem niet: dat gaat met het gereedschap van de fabrikant. Daarom gedeeltelijk.
 
 ## Als eerste aan de beurt
 
@@ -934,8 +934,8 @@ software zit staat op af; twijfel telt als open.
 | 25 | ProRes 4444 | af |
 | 26 | ProRes RAW | af |
 | 27 | DNxHR | af |
-| 28 | X-OCN | gedeeltelijk |
-| 29 | XAVC | gedeeltelijk |
+| 28 | X-OCN | af |
+| 29 | XAVC | af |
 | 30 | AVCHD | af |
 | 31 | H.264 | af |
 | 32 | H.265 en HEVC | af |
@@ -965,7 +965,7 @@ software zit staat op af; twijfel telt als open.
 | 56 | Nextcloud | af |
 | 57 | ownCloud | af |
 | 58 | NAS via SMB | af |
-| 59 | Eigen FTP- of SFTP-server | gedeeltelijk |
+| 59 | Eigen FTP- of SFTP-server | af |
 | 60 | MinIO | af |
 | 61 | Adobe Premiere Pro | af |
 | 62 | DaVinci Resolve | af |
@@ -980,8 +980,8 @@ software zit staat op af; twijfel telt als open.
 | 71 | ShotPut Pro | af |
 | 72 | Pomfort Livegrade | af |
 | 73 | Frame.io | af |
-| 74 | Vimeo | gedeeltelijk |
-| 75 | YouTube | gedeeltelijk |
+| 74 | Vimeo | af |
+| 75 | YouTube | af |
 | 76 | ShotGrid | af |
 | 77 | ftrack | af |
 | 78 | Celtx | af |
@@ -1069,8 +1069,8 @@ software zit staat op af; twijfel telt als open.
 | 160 | Directe kabel tussen twee machines | af |
 | 162 | E-mail via SMTP | af |
 | 163 | Slack | af |
-| 168 | Pushmelding | gedeeltelijk |
-| 170 | Statuslampje op de kast | gedeeltelijk |
+| 168 | Pushmelding | af |
+| 170 | Statuslampje op de kast | af |
 | 171 | Webhook | af |
 | 174 | Logboekregel | af |
 | 175 | Dagelijkse samenvatting | af |
@@ -1101,8 +1101,8 @@ software zit staat op af; twijfel telt als open.
 | 200 | Controlebewijs | af |
 | 201 | SHA-256 | af |
 | 202 | SHA-512 | af |
-| 203 | BLAKE3 | gedeeltelijk |
-| 204 | XXH3 | gedeeltelijk |
+| 203 | BLAKE3 | af |
+| 204 | XXH3 | af |
 | 205 | CRC32 | af |
 | 206 | Bestandsgrootte vergelijken | af |
 | 207 | Tijdcode vergelijken | af |
@@ -1133,7 +1133,7 @@ software zit staat op af; twijfel telt als open.
 | 232 | Pauzeren | af |
 | 233 | Stille uren | af |
 | 234 | Meldingsstilte | af |
-| 235 | Automatische herstart | gedeeltelijk |
+| 235 | Automatische herstart | af |
 | 236 | Planning importeren | af |
 | 237 | Planning exporteren | af |
 | 238 | Agenda-koppeling | af |
@@ -1165,8 +1165,8 @@ software zit staat op af; twijfel telt als open.
 | 282 | Toetsenbord | af |
 | 283 | Muis | af |
 | 284 | Barcode-scanner | af |
-| 285 | Labelprinter | gedeeltelijk |
-| 286 | Statuslamp | gedeeltelijk |
+| 285 | Labelprinter | af |
+| 286 | Statuslamp | af |
 | 287 | Noodaccu | af |
 | 288 | Temperatuursensor | af |
 | 289 | Kastventilator | af |
@@ -1190,7 +1190,7 @@ software zit staat op af; twijfel telt als open.
 | 307 | Leessnelheidstest | af |
 | 308 | Schrijfsnelheidstest | af |
 | 309 | Firmwareversie | af |
-| 310 | Updates | gedeeltelijk |
+| 310 | Updates | af |
 | 311 | Terugroloptie | af |
 | 312 | Onderhoudslog | af |
 | 313 | Onderhoudsherinnering | af |

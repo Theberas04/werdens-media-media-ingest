@@ -1247,7 +1247,198 @@ def main() -> None:
                         help="Taal van rapporten en documenten: nl, en of beide naast elkaar")
     parser.add_argument("--koers", type=float, default=None, metavar="DOLLAR",
                         help="Dollarkoers voor het omrekenen van bedragen (anders uit tarieven.json)")
+
+    parser.add_argument("--controlesom", metavar="BESTAND",
+                        help="Reken de controlesom van een bestand uit (eigen BLAKE3 en XXH3, "
+                             "zonder pakketten)")
+    parser.add_argument("--controlesom-soort", choices=("blake3", "xxh3"), default="blake3",
+                        help="Welke controlesom als hoofdwaarde geldt (standaard blake3)")
+    parser.add_argument("--mxf-ul", metavar="BESTAND",
+                        help="Lees de codec uit de kop van een .mxf-bestand, met OP1a of OP-Atom")
+    parser.add_argument("--verzend", metavar="BESTAND",
+                        help="Verzend een bestand naar de eigen FTP- of SFTP-server, Vimeo of YouTube")
+    parser.add_argument("--verzend-dienst", choices=("ftp", "sftp", "vimeo", "youtube"),
+                        default="ftp", help="Naar welke dienst het bestand gaat")
+    parser.add_argument("--verzend-adres", default="", metavar="HOST",
+                        help="Host of adres van de dienst (bij Vimeo en YouTube alleen het eindpunt)")
+    parser.add_argument("--verzend-gebruiker", default="", metavar="NAAM",
+                        help="Gebruikersnaam voor FTP of SFTP")
+    parser.add_argument("--verzend-doel", default="", metavar="MAP",
+                        help="Doelmap op de FTP- of SFTP-server")
+    parser.add_argument("--proefmelding", metavar="TEKST",
+                        help="Stuur één melding naar een meldingsdienst (ntfy of webhook)")
+    parser.add_argument("--melding-adres", default="", metavar="ADRES",
+                        help="Adres voor de proefmelding")
+    parser.add_argument("--lamp", metavar="KLEUR",
+                        help="Stuur een kleur naar het statuslampje op de kast")
+    parser.add_argument("--lamp-adres", default="", metavar="ADRES", help="Adres van het lampje")
+    parser.add_argument("--lamp-poort", type=int, default=8080, metavar="POORT",
+                        help="Poort van het lampje (standaard 8080)")
+    parser.add_argument("--label", metavar="BESTAND",
+                        help="Schrijf een schijflabel als printeropdracht naar dit bestand")
+    parser.add_argument("--label-soort", choices=("zpl", "escpos"), default="zpl",
+                        help="Printertaal van het label (standaard zpl)")
+    parser.add_argument("--label-manifest", metavar="MANIFEST",
+                        help="Haal de labelgegevens uit dit manifest in plaats van losse velden")
+    parser.add_argument("--update-controle", metavar="ADRES",
+                        help="Haal een updatemaniest op en vergelijk het met deze versie")
+    parser.add_argument("--herstart-beleid", action="store_true",
+                        help="Toon het herstartbeleid: de oplopende wachttijden en het maximum")
     args = parser.parse_args()
+
+    if args.controlesom:
+        from controlesommen import blake3_hexdigest, xxh3_64_hexdigest
+
+        pad = Path(args.controlesom)
+        if not pad.is_file():
+            parser.exit(2, f"FOUT: {pad} is geen bestand\n")
+        ruw = pad.read_bytes()
+        blake, xxh = blake3_hexdigest(ruw), xxh3_64_hexdigest(ruw)
+        print(json.dumps({
+            "bestand": str(pad),
+            "bytes": len(ruw),
+            "blake3": blake,
+            "xxh3_64": xxh,
+            "gekozen": args.controlesom_soort,
+            "waarde": blake if args.controlesom_soort == "blake3" else xxh,
+            "eigen_code": True,
+            "uitleg": "De eigen BLAKE3 en XXH3 uit de standaardbibliotheek; met het pakket "
+                      "blake3 of xxhash op de machine komt daar hetzelfde uit.",
+        }, ensure_ascii=False, indent=2))
+        return
+    if args.mxf_ul:
+        from formaten_sony import bepaal_operationeel_patroon, lees_mxf_codec, xavc_uit_structuur
+
+        pad = Path(args.mxf_ul)
+        if not pad.is_file():
+            parser.exit(2, f"FOUT: {pad} is geen bestand\n")
+        uitkomst = {"bestand": str(pad)}
+        try:
+            uitkomst["codec"] = lees_mxf_codec(pad)
+            uitkomst["patroon"] = bepaal_operationeel_patroon(pad)
+        except Exception as exc:
+            parser.exit(2, f"FOUT: {exc}\n")
+        uitkomst["xavc"] = xavc_uit_structuur(pad.parent)
+        print(json.dumps(uitkomst, ensure_ascii=False, indent=2))
+        return
+    if args.verzend:
+        pad = Path(args.verzend)
+        if not pad.is_file():
+            parser.exit(2, f"FOUT: {pad} is geen bestand\n")
+        if not args.verzend_adres:
+            parser.error("--verzend heeft --verzend-adres nodig")
+        try:
+            if args.verzend_dienst in ("ftp", "sftp"):
+                # Het wachtwoord komt uit de omgeving, nooit van de opdrachtregel: daar staat
+                # het in de geschiedenis en in de proceslijst. (NB: `os` is binnen deze functie
+                # al een lokale naam, dus niet `os.environ` — dat geeft een UnboundLocalError.)
+                from os import environ as _omgeving
+
+                wachtwoord = _omgeving.get("WERDENS_MEDIA_FTP_WACHTWOORD", "")
+                if not wachtwoord:
+                    parser.exit(2, "FOUT: zet WERDENS_MEDIA_FTP_WACHTWOORD in de omgeving; "
+                                   "een wachtwoord op de opdrachtregel is onveilig.\n")
+                if args.verzend_dienst == "ftp":
+                    from overdracht_diensten import verzend_naar_ftp
+
+                    uitslag = verzend_naar_ftp(args.verzend_adres, args.verzend_gebruiker,
+                                               wachtwoord, args.verzend_doel,
+                                               {pad.name: pad})
+                else:
+                    from overdracht_diensten import verzend_naar_sftp
+
+                    uitslag = verzend_naar_sftp(args.verzend_adres, args.verzend_gebruiker,
+                                                wachtwoord, args.verzend_doel,
+                                                {pad.name: pad})
+            elif args.verzend_dienst == "vimeo":
+                from overdracht_diensten import upload_naar_vimeo
+
+                uitslag = upload_naar_vimeo(pad, eindpunt=args.verzend_adres, naam=pad.stem)
+            else:
+                from overdracht_diensten import upload_naar_youtube
+
+                uitslag = upload_naar_youtube(pad, eindpunt=args.verzend_adres, titel=pad.stem)
+        except Exception as exc:
+            parser.exit(2, f"FOUT: {exc}\n")
+        print(json.dumps(uitslag, ensure_ascii=False, indent=2))
+        return
+    if args.proefmelding:
+        from signalering import stuur_pushmelding
+
+        if not args.melding_adres:
+            parser.error("--proefmelding heeft --melding-adres nodig")
+        try:
+            uitslag = stuur_pushmelding(args.melding_adres, args.proefmelding)
+        except Exception as exc:
+            parser.exit(2, f"FOUT: {exc}\n")
+        print(json.dumps(uitslag, ensure_ascii=False, indent=2))
+        return
+    if args.lamp:
+        from signalering import stuur_lamp
+
+        if not args.lamp_adres:
+            parser.error("--lamp heeft --lamp-adres nodig")
+        try:
+            uitslag = stuur_lamp(args.lamp, adres=args.lamp_adres, poort=args.lamp_poort)
+        except Exception as exc:
+            parser.exit(2, f"FOUT: {exc}\n")
+        # De opdracht zelf is een reeks bytes; die is niet als json weer te geven maar wel
+        # als leesbare tekst.
+        leesbaar = {sleutel: (waarde.decode("utf-8", "replace") if isinstance(waarde, bytes)
+                              else waarde)
+                    for sleutel, waarde in uitslag.items()}
+        print(json.dumps(leesbaar, ensure_ascii=False, indent=2))
+        return
+    if args.label:
+        from apparatuur import stuur_label
+
+        gegevens = {
+            "kaart_id": args.kaart or "",
+            "productie": args.productie or "",
+            "datum": time.strftime("%Y-%m-%d"),
+            "controlesom": "",
+            "aantal_bestanden": 0,
+        }
+        if args.label_manifest:
+            manifest_pad = Path(args.label_manifest)
+            if not manifest_pad.is_file():
+                parser.exit(2, f"FOUT: {manifest_pad} is geen bestand\n")
+            manifest = json.loads(manifest_pad.read_text(encoding="utf-8"))
+            gegevens.update({
+                "kaart_id": manifest.get("card") or manifest.get("kaart") or gegevens["kaart_id"],
+                "productie": manifest.get("shoot_label") or manifest.get("shoot")
+                              or gegevens["productie"],
+                "datum": (manifest.get("created") or gegevens["datum"])[:10],
+                "controlesom": (manifest.get("checksum_manifest") or "")[:16],
+                "aantal_bestanden": len(manifest.get("files") or []),
+            })
+        if not gegevens["kaart_id"] or not gegevens["productie"]:
+            parser.error("--label heeft --kaart en --productie nodig, of --label-manifest")
+        try:
+            uitslag = stuur_label(gegevens, Path(args.label), taal=args.label_soort)
+        except Exception as exc:
+            parser.exit(2, f"FOUT: {exc}\n")
+        print(json.dumps({"label": uitslag, "gegevens": gegevens}, ensure_ascii=False, indent=2))
+        return
+    if args.update_controle:
+        from apparatuur import controleer_update
+        from dashboard_ui import APP_VERSION
+
+        try:
+            uitslag = controleer_update(args.update_controle, APP_VERSION)
+        except Exception as exc:
+            parser.exit(2, f"FOUT: {exc}\n")
+        print(json.dumps(uitslag, ensure_ascii=False, indent=2))
+        return
+    if args.herstart_beleid:
+        from apparatuur import nieuw_beleid, wachttijd
+
+        beleid = nieuw_beleid()
+        print(json.dumps({"beleid": beleid, "eerste_wachttijd": wachttijd(beleid),
+                          "uitleg": "De wachttijd verdubbelt per poging tot het maximum; "
+                                    "met `bewaar_beleid` en `laad_beleid` gaat een herstart "
+                                    "verder waar hij gebleven was."}, ensure_ascii=False, indent=2))
+        return
     if args.controleer:
         if any((args.bron, args.doel, args.kaart, args.productie)):
             parser.error("--controleer gaat niet samen met ingest-opties.")
