@@ -8,6 +8,24 @@ Een compacte Werdens Media-pilot voor het gecontroleerd innemen van camerakaarte
 
 [![Aanmelden met een rol](docs/screenshots/dashboard-aanmelden.png)](docs/screenshots/dashboard-aanmelden.png)
 
+## Rondleiding
+
+Alles in het Nederlands en zonder externe pakketten. De video hieronder loopt in ruim anderhalve
+minuut langs de echte schermen; de beelden komen uit de pijplijn, die ze bij elke bouw opnieuw
+vastlegt — dus niet nagetekend.
+
+**Videorondleiding · 1 minuut 23 · 1920×1080 · H.264:** [Bekijk de rondleiding](docs/video/media-ingest-dashboard-rondleiding.mp4)
+
+| Overzicht van de werkruimte | Een ingest starten | Een gevonden afwijking |
+|---|---|---|
+| ![Overzicht met de werkruimte en de twee stappen](docs/screenshots/dashboard-overzicht.png) | ![Ingestformulier met bronkaart, twee SSD-doelen en de veiligheidsbevestiging](docs/screenshots/dashboard-ingest.png) | ![Controlescherm met een gewijzigd bestand en een bestand dat niet in het manifest staat](docs/screenshots/dashboard-afwijking.png) |
+
+En de schijf start echt op, in BIOS én in UEFI:
+
+| BIOS | UEFI |
+|---|---|
+| ![Opstartmenu van de schijf in BIOS-modus](docs/screenshots/opstart-bios.png) | ![Opstartmenu van de schijf in UEFI-modus](docs/screenshots/opstart-uefi.png) |
+
 ## Klantportaal en afleverbewijs
 
 Wat de klant in handen krijgt, komt altijd uit een gecontroleerde kopie — nooit uit de kaart.
@@ -432,11 +450,33 @@ De pijplijn bewijst het opstarten elke bouw: de schijf wordt in QEMU opgestart m
 - Bij een fout of stroomonderbreking: start dezelfde opdracht opnieuw. De ingest gaat verder bij het laatste gecontroleerde bestand; behandel de uitkomst pas als definitief bij `verified`. De eerste bestemming kan al afgerond zijn voordat de tweede klaar is.
 - Test eerst met niet-kritische bestanden. Deze pilot is nog niet gevalideerd met fysieke camera's, kaarten of kaartlezers en is niet bedoeld als bewezen productieworkflow.
 
-## Wat v0.4 wel en niet doet
+## Wat de software doet (v0.9.27)
 
-**Wel:** aanmelden met rollen en rechten, gebruikersbeheer door de beheerder, een logboek, instellingen per machine, dashboard met kiesbare functies, volledige directorystructuur kopiëren naar twee doelen, SHA-256-hashes vergelijken, manifest schrijven, een bestaande kopie opnieuw controleren, uploaden naar OneDrive via de gesynchroniseerde map (ook uitgesteld als er geen internet is), bron ongemoeid laten, bestaande kaart/productie-mappen niet overschrijven, **hervatten na een onderbreking, pauzeren en stoppen, een leesfoutenrapport per bestand, bestandsfilters, ruimteprognose vooraf, rust en doorvoerplafond, en een melding bij een trage kaart**.
+**Innemen.** Aanmelden met rollen en rechten (twee-persoonscontrole, rechten per machine en per
+tijdvenster, een gastaccount dat alleen mag lezen, sleutelhanger of pincode), de volledige
+directorystructuur naar twee onafhankelijke bestemmingen, SHA-256-controle met teruglezen, een
+manifest per kopie, hervatten na een onderbreking, pauzeren en stoppen, een leesfoutenrapport per
+bestand, bestandsfilters met een waarschuwing zodra een filter metadata raakt, ruimteprognose
+vooraf, rust en een doorvoerplafond, een NAS of netwerkshare als bestemming, twee kaarten tegelijk
+naar aparte mappen, en een kioskmodus met grote knoppen, statuslampje en noodaccu.
 
-**Nog niet:** automatische kaartdetectie, camera-profielen, voortgangspercentage per bestand in beeld, SMART-controle van de schijven, twee kaarten tegelijk, NAS- of netwerkshare als bestemming, parallelle stromen, proxies of contactsheets, rapportage per draaidag, meldingen per sms of chat, automatisch bijwerken en een kioskmodus met aanraakbediening. De OneDrive-API van Microsoft zelf (Graph) is nog niet gebouwd; nu loopt het via de map die de OneDrive-app synchroniseert.
+**Weten wat er op de kaart staat.** Cameraherkenning per merk met een bron per regel, formaten uit
+de bestandskop (magic bytes, fourcc en mapstructuur), en een eerlijk antwoord als iets niet vast te
+stellen is in plaats van een gok.
+
+**Verder.** De uploadwachtrij naar OneDrive (ook uitgesteld als er geen internet is), vijf
+S3-compatibele diensten plus Azure Blob met een eigen uploader, het klantportaal en het
+afleverbewijs, rapporten per maand, jaar, klant, productie en kaart, het verzegelde logboek, en een
+schijf die zelf opstart.
+
+**Eerlijk over de grens.** Negentien opties staan op 'gedeeltelijk' en dat is per optie terug te
+lezen in `docs/voortgang.md` met de reden erbij. Het gaat om dingen die aan deze kant niet te maken
+zijn: de regels voor macOS, Docker en een Raspberry Pi moeten op die machines gemeten worden, SFTP,
+Vimeo, YouTube, Signal en WhatsApp vragen een account of een sleutel, de aansturing van een
+labelprinter en een statuslamp vraagt echte apparatuur, en Panavision en Ikegami hebben geen
+kaartstructuur om te herkennen (film, respectievelijk een FieldPak). Niets daarvan is als 'af'
+geteld. De OneDrive-API van Microsoft zelf (Graph) is nog niet gebouwd; nu loopt het via de map die
+de OneDrive-app synchroniseert.
 
 ## Documenten
 
@@ -452,7 +492,7 @@ python -m unittest discover -v
 python werdens_media_ingest.py --help
 ```
 
-De synthetische voorbeeldpagina's kunnen opnieuw worden opgebouwd met `python tools/build_visual_demo.py`; die voert de echte CLI uit op tijdelijke testbestanden. De 15-secondenvideo kan opnieuw worden gerenderd met `python tools/make_visual_video.py` (vereist FFmpeg en FFprobe). De optieboeken worden gemaakt met `python tools/make_opties_pdf.py` (50 opties), `python tools/make_250_opties_pdf.py` (250), `python tools/make_500_opties_pdf.py` (500, genummerd 1–500) en `python tools/make_1000_opties_pdf.py` (500 nieuwe opties, genummerd 501–1000). De voortgangslijst komt uit `python tools/maak_voortgang.py`.
+De synthetische voorbeeldpagina's kunnen opnieuw worden opgebouwd met `python tools/build_visual_demo.py`; die voert de echte CLI uit op tijdelijke testbestanden. De 15-secondenvideo kan opnieuw worden gerenderd met `python tools/make_visual_video.py` en de rondleiding met `python tools/make_dashboard_video.py` (beide vereisen FFmpeg en FFprobe). De optieboeken worden gemaakt met `python tools/make_opties_pdf.py` (50 opties), `python tools/make_250_opties_pdf.py` (250), `python tools/make_500_opties_pdf.py` (500, genummerd 1–500) en `python tools/make_1000_opties_pdf.py` (500 nieuwe opties, genummerd 501–1000). De voortgangslijst komt uit `python tools/maak_voortgang.py`.
 
 Het dashboard heeft `python main_gui.py --selftest rapport.json`: dat zet een tijdelijke omgeving op, maakt een beheerder en een operator, controleert dat de beheerder de beheerderschermen ziet en de operator niet, en voert een volledige synthetische ingest, controle én upload uit. `python main_gui.py --screenshot map` legt daarna elk scherm vast als PNG.
 
