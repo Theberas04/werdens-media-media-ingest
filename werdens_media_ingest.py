@@ -1019,6 +1019,12 @@ def main() -> None:
                         help="Doelbestand of doelmap voor --verificatie vergelijk")
     parser.add_argument("--verificatie-algoritme", default="sha256",
                         help="Controlesom voor --verificatie digest (sha256, sha512, crc32, ...)")
+    parser.add_argument("--hardware", action="store_true",
+                        help="De hardware-uitbreidingen (500-boek 281-300) met aansluiting, "
+                             "aandachtspunt en bron")
+    parser.add_argument("--hardware-controle", action="store_true",
+                        help="Kijk wat er op deze machine werkelijk hangt (beeldschermen, "
+                             "invoer, schijven, accu, temperatuur, ventilatoren)")
     parser.add_argument("--venster", choices=("lijst", "nu", "feestdagen", "week", "maand"),
                         metavar="WAT",
                         help="Tijdvensters en planning: de vensters, de stand van nu, de "
@@ -1376,6 +1382,16 @@ def main() -> None:
         uit["aantal"] = bestandsaantal_vergelijking(bron, args.verificatie_doel)
         print(json.dumps(uit, ensure_ascii=False, indent=2))
         return 0 if uit["gelijk"] else 1
+    if args.hardware or args.hardware_controle:
+        from hardware import aanbeveling, beschrijf, controleer, tabel
+
+        if args.hardware:
+            print(beschrijf())
+            return 0
+        uitslag = controleer()
+        print(json.dumps({"gevonden": uitslag, "advies": aanbeveling(uitslag)},
+                         ensure_ascii=False, indent=2))
+        return 0
     if args.venster:
         from datetime import datetime as _nu
 

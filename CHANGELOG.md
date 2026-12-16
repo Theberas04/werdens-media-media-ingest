@@ -1,3 +1,18 @@
+## 0.9.19 — hardware-uitbreidingen (500-boek 281-300)
+
+`hardware.py` is nieuw: de twintig uitbreidingen van groep O, te zien met `--hardware`.
+
+* **Per stuk de aansluiting, het aandachtspunt en de bron.** Bijvoorbeeld: een barcode-scanner zet
+  je in de toetsenbordmodus en sluit je af met Enter, dan is er geen koppeling nodig; een muis in
+  een kast wordt een trackball of aanraakpad, want een muis heeft ruimte nodig.
+* **De software kijkt wat er echt hangt.** `--hardware-controle` leest de invoerapparaten
+  (`/dev/input`), de usb-apparaten, de voedingen, de warmtesensoren, de ventilatoren, de
+  beeldschermen (`drm`) en de schijven van de machine. Wat er niet is, heet "ontbreekt"; wat het
+  systeem niet aanbiedt, heet "niet te controleren" — nooit stil goedgekeurd.
+* **Eerlijk over wat de software niet doet.** Een labelprinter en een statuslamp vragen een eigen
+  aansturing per merk: die twee opties staan daarom op gedeeltelijk en niet op af.
+* De teller in `docs/voortgang.md` gaat naar **af 290 · gedeeltelijk 21 · open 337**.
+
 ## 0.9.18 — tijd, planning en vensters (500-boek 221-240)
 
 `vensters.py` is nieuw: de twintig opties van groep L, aan te roepen met `--venster`.

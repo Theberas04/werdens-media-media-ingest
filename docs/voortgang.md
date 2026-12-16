@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **272**.
-- Gedeeltelijk: **19**.
-- Open: **357**.
+- Af: **290**.
+- Gedeeltelijk: **21**.
+- Open: **337**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -279,6 +279,24 @@ software zit staat op af; twijfel telt als open.
 - **Kerkgenootschap** (500-boek 258) — Kerkgenootschap: branche in de naslag met wat er gevraagd wordt (opname en uitzending tegelijk, vaste tijden); met `--branche "Kerkgenootschap"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Kerkdienst
 - **Evenement** (500-boek 259) — Evenement: branche in de naslag met wat er gevraagd wordt (dezelfde dag veiligstellen, oplevering 's ochtends); met `--branche "Evenement"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Evenement
 - **Livestream** (500-boek 260) — Livestream: branche in de naslag met wat er gevraagd wordt (opname lokaal, tijdcode voor het terugzoeken); met `--branche "Livestream"` komen de eisen en het advies in het resultaat en de branche in het manifest, met de bron https://nl.wikipedia.org/wiki/Livestream
+- **Aanraakscherm** (500-boek 281) — Aanraakscherm — de eis (capacitief, twee aanraakpunten, geen weerstandsaanraking met handschoenen) staat in de tabel van `hardware.py`, de aansluiting en het aandachtspunt erbij, en `--hardware-controle` telt de invoerapparaten van de machine; het scherm zelf is een aanschaf.
+- **Toetsenbord** (500-boek 282) — Toetsenbord — als invoerapparaat in de tabel met de eis van echte functietoetsen; `--hardware-controle` telt de invoerapparaten.
+- **Muis** (500-boek 283) — Muis — in de tabel met het advies om in een kast een trackball of aanraakpad te nemen.
+- **Barcode-scanner** (500-boek 284) — Barcode-scanner — in de tabel met de werkwijze die geen koppeling vraagt: toetsenbordmodus en afsluiten met Enter.
+- **Noodaccu** (500-boek 287) — Noodaccu — in de tabel met het advies de overbrugtijd op het gemeten verbruik te rekenen; de accu zit tussen net en machine en vraagt geen software.
+- **Temperatuursensor** (500-boek 288) — Temperatuursensor — in de tabel met de raad de schijven te meten in plaats van de kast; `--hardware-controle` leest de warmtesensoren van de machine echt uit.
+- **Kastventilator** (500-boek 289) — Kastventilator — in de tabel met het advies overdruk met filter; `--hardware-controle` leest de ventilatoren via hwmon uit.
+- **Montagebeugel** (500-boek 290) — Montagebeugel — in de tabel als mechanische keuze; een beugel is niet uit te lezen en de reden staat erbij.
+- **Kabelgoot** (500-boek 291) — Kabelgoot — in de tabel als mechanische keuze, met de reden om de lezerkabel apart van de netkabel te leggen.
+- **USB-hub** (500-boek 292) — USB-hub — in de tabel met de eis van een hub met eigen voeding; `--hardware-controle` leest de usb-apparaten.
+- **Tweede kaartlezer** (500-boek 293) — Tweede kaartlezer — in de tabel met het advies de lezers over verschillende controllers te spreiden; `--hardware-controle` telt de schijven van de machine.
+- **Dockingstation** (500-boek 294) — Dockingstation — in de tabel met het aandachtspunt van de gedeelde controller; de usb-informatie is uit te lezen.
+- **Tweede monitor** (500-boek 295) — Tweede monitor — in de tabel met de eerlijke grens dat de software zijn vensters niet zelf over twee schermen verdeelt; `--hardware-controle` leest de beeldschermen via drm uit.
+- **Monitorstaander** (500-boek 296) — Monitorstaander — in de tabel als mechanische keuze met de vesa-maat als aandachtspunt.
+- **Kastslot** (500-boek 297) — Kastslot — in de tabel als mechanische keuze, met de grens dat een slot de SSD's binnenhoudt maar een kaart niet tegenhoudt.
+- **RFID-lezer** (500-boek 298) — RFID-lezer — in de tabel met dezelfde werkwijze als de barcode-scanner: toetsenbordmodus, geen eigen koppeling nodig.
+- **Toetsenbordverlichting** (500-boek 299) — Toetsenbordverlichting — in de tabel met het aandachtspunt dat verlichting op de hubvoeding bij een spanningsdip met de kaartlezer mee uitgaat.
+- **Noodstop** (500-boek 300) — Noodstop — in de tabel met de eerlijke grens dat een echte noodstop de machine afvalt en niet de software; een schakelaar in het netsnoer heet hier geen noodstop.
 - **Meertalig** (500-boek 346) — meertalig: `--taal nl|en|beide` op rapporten, het uploadbewijs en het verzendrapport; bij beide staan Nederlands en Engels naast elkaar ("Datum / Date"), alle teksten staan in taal.py en een test bewaakt dat geen enkele tekst maar in één taal bestaat
 - **Prijslijst per dienst** (500-boek 361) — prijslijst per dienst: innemen, archiveren en uploaden per terabyte, uren op locatie, voorrijkosten en de btw, met een eigen tarievenbestand naast de app
 - **Kostenberekening per draaidag** (500-boek 362) — kostenberekening per draaidag: --kosten --tb 2 --uren 4 --voorrijkosten geeft een indicatie met losse posten, korting, btw en totaal, en kan als CSV naar de boekhouding
@@ -310,6 +328,8 @@ software zit staat op af; twijfel telt als open.
 - **BLAKE3** (500-boek 203) — BLAKE3 — de software rekent hem uit zodra het pakket `blake3` op de machine staat. Staat het er niet, dan weigert de opdrachtregel met de reden en de bron in plaats van een verkeerde uitkomst te geven. Daarom staat deze optie op gedeeltelijk.
 - **XXH3** (500-boek 204) — XXH3 — idem, via het pakket `xxhash`. Zonder dat pakket meldt de software dat het niet kan. Daarom gedeeltelijk.
 - **Automatische herstart** (500-boek 235) — Automatische herstart — `herstart_beleid` rekent de oplopende wachttijd uit en stopt na het maximum met de reden. De regel is gebouwd en getoetst, maar de wachtrij gebruikt hem nog niet bij het opnieuw proberen; daarom gedeeltelijk.
+- **Labelprinter** (500-boek 285) — Labelprinter — de eis staat in de tabel (een printer met een eigen opdrachttaal is zonder stuurprogramma te gebruiken), maar de software drukt nog geen label: daar is een koppeling per merk voor nodig.
+- **Statuslamp** (500-boek 286) — Statuslamp — de eis staat in de tabel, maar de software stuurt nog geen lamp aan: een lamp die zijn kleur niet onthoudt vraagt een eigen aansturing per merk.
 
 ## Als eerste aan de beurt
 
@@ -804,26 +824,26 @@ software zit staat op af; twijfel telt als open.
 | 260 | Livestream | af |
 | 268 | Sessietimeout | open |
 | 277 | Noodtoegang | open |
-| 281 | Aanraakscherm | open |
-| 282 | Toetsenbord | open |
-| 283 | Muis | open |
-| 284 | Barcode-scanner | open |
-| 285 | Labelprinter | open |
-| 286 | Statuslamp | open |
-| 287 | Noodaccu | open |
-| 288 | Temperatuursensor | open |
-| 289 | Kastventilator | open |
-| 290 | Montagebeugel | open |
-| 291 | Kabelgoot | open |
-| 292 | USB-hub | open |
-| 293 | Tweede kaartlezer | open |
-| 294 | Dockingstation | open |
-| 295 | Tweede monitor | open |
-| 296 | Monitorstaander | open |
-| 297 | Kastslot | open |
-| 298 | RFID-lezer | open |
-| 299 | Toetsenbordverlichting | open |
-| 300 | Noodstop | open |
+| 281 | Aanraakscherm | af |
+| 282 | Toetsenbord | af |
+| 283 | Muis | af |
+| 284 | Barcode-scanner | af |
+| 285 | Labelprinter | gedeeltelijk |
+| 286 | Statuslamp | gedeeltelijk |
+| 287 | Noodaccu | af |
+| 288 | Temperatuursensor | af |
+| 289 | Kastventilator | af |
+| 290 | Montagebeugel | af |
+| 291 | Kabelgoot | af |
+| 292 | USB-hub | af |
+| 293 | Tweede kaartlezer | af |
+| 294 | Dockingstation | af |
+| 295 | Tweede monitor | af |
+| 296 | Monitorstaander | af |
+| 297 | Kastslot | af |
+| 298 | RFID-lezer | af |
+| 299 | Toetsenbordverlichting | af |
+| 300 | Noodstop | af |
 | 301 | SMART-controle | open |
 | 302 | Temperatuurmeting | open |
 | 303 | Urenteller | open |
