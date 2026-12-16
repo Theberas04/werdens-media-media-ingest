@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **499**.
+- Af: **558**.
 - Gedeeltelijk: **22**.
-- Open: **127**.
+- Open: **68**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -98,14 +98,73 @@ software zit staat op af; twijfel telt als open.
 - **Meerdere cloudaccounts** (250-boek 84) — Accounts per klant — `cloud_synchronisatie.accounts_per_klant` koppelt elke klant aan een eigen account en meldt wat er ontbreekt.
 - **Cloudcontrole** (250-boek 85) — Cloudcontrole — `cloud_synchronisatie.cloudcontrole` legt wat er in de cloud staat naast wat er verwacht werd.
 - **Spoedupload** (250-boek 86) — Spoedupload — `cloud_synchronisatie.spoedupload` zet het voorrang voor de bestanden die de klant nu nodig heeft.
+- **Sleutelhanger of pincode** (250-boek 87) — Sleutelhanger of pincode — `accounts_sleutels.Sleutelhanger of pincode` Aanmelden met een apparaatje of een korte code.
+- **Sessieoverzicht** (250-boek 88) — Sessieoverzicht — `accounts_sleutels.Sessieoverzicht` Zien wie nu is aangemeld en op welke machine.
+- **Sessie op afstand beëindigen** (250-boek 89) — Sessie op afstand beëindigen — `accounts_sleutels.Sessie op afstand beëindigen` Iemand direct uitloggen bij verdachte activiteit.
+- **Rechten op tijdvenster** (250-boek 90) — Rechten op tijdvenster — `accounts_sleutels.Rechten op tijdvenster` Toegang alleen tijdens draaidagen of kantooruren.
+- **Rechten per machine** (250-boek 91) — Rechten per machine — `accounts_sleutels.Rechten per machine` Dezelfde gebruiker mag op de ene machine meer dan op de andere.
 - **Wachtwoordbeleid** (250-boek 92) — PBKDF2-HMAC-SHA256 met eigen salt en blokkade na vijf pogingen, plus een wachtwoordbeleid: na 365 dagen moet het vervangen worden en de laatste vijf wachtwoorden mogen niet terugkomen
 - **Aanmeldmelding** (250-boek 93) — aanmeldingen staan in het logboek én gaan naar buiten: een mislukte aanmelding wordt altijd gemeld (met de reden en de machinenaam), een geslaagde aanmelding alleen als de beheerder dat zelf aanzet
+- **Vergrendeling bij inactiviteit** (250-boek 94) — Vergrendeling bij inactiviteit — `accounts_sleutels.Vergrendeling bij inactiviteit` Het scherm sluiten na een instelbare tijd.
+- **Sleutelbeheer** (250-boek 95) — Sleutelbeheer — `accounts_sleutels.Sleutelbeheer` Licentiesleutels per werkstation uitgeven en intrekken.
+- **Beveiligde gegevensmap** (250-boek 96) — Beveiligde gegevensmap — `accounts_sleutels.Beveiligde gegevensmap` Accounts en instellingen extra afschermen op de machine.
+- **Back-up van accounts** (250-boek 97) — Back-up van accounts — `accounts_sleutels.Back-up van accounts` Gebruikers en rechten veilig opslaan en terugzetten.
+- **Noodtoegang** (250-boek 98) — Noodtoegang — `accounts_sleutels.Noodtoegang` Een speciale sleutel om binnen te komen als de beheerder uitvalt.
 - **Geweigerde handeling melden** (250-boek 99) — een geweigerde handeling staat als 'geweigerd' in het logboek en gaat als bericht naar de beheerder, met wie het probeerde, zijn rol en wat hij wilde; uit te zetten in de instellingen
+- **Rolgeschiedenis** (250-boek 100) — Rolgeschiedenis — `accounts_sleutels.Rolgeschiedenis` Zien wie iemands rol heeft gewijzigd en wanneer.
 - **Reserve-beheerder** (250-boek 101) — meerdere beheerders kunnen bestaan, de laatste beheerder is beschermd en er kan één reservebeheerder worden aangewezen die de taak kan overnemen; die is tegen verwijderen en uitzetten beschermd
+- **Machinegebonden licentie** (250-boek 102) — Machinegebonden licentie — `accounts_sleutels.Machinegebonden licentie` De software aan één machine binden.
+- **Licentie overdragen** (250-boek 103) — Licentie overdragen — `accounts_sleutels.Licentie overdragen` Licenties verplaatsen bij vervanging van een werkstation.
 - **Onveranderlijk logboek** (250-boek 104) — elke logregel krijgt een eigen zegel in een ketting (SHA-256 over de regel plus het zegel ervoor, met plaatsnummer); het dashboard toont of de ketting klopt en bij welke regel het misgaat
+- **Logboek ondertekend** (250-boek 105) — Logboek ondertekend — `controle_naleving.<function dagzegel_logboek at 0x79ff7bf0a480>` Per dag een controlesom over het logboek.
+- **Naar een centrale logserver** (250-boek 106) — Naar een centrale logserver — `controle_naleving.<function naar_centrale_logserver at 0x79ff7bf0a520>` Gebeurtenissen doorsturen naar één centrale plek.
+- **Bewaarplicht instellen** (250-boek 107) — Bewaarplicht instellen — `controle_naleving.<function bewaarplicht at 0x79ff7bf0a5c0>` Hoe lang logboeken bewaard blijven.
+- **Verklaring van herkomst** (250-boek 108) — Verklaring van herkomst — `controle_naleving.<function verklaring_van_herkomst at 0x79ff7bf0a660>` Vastleggen dat materiaal van een bepaalde kaart komt.
+- **Register van persoonsgegevens** (250-boek 109) — Register van persoonsgegevens — `controle_naleving.<function persoonsgegevensregister at 0x79ff7bf0a700>` Bijhouden welk materiaal gevoelig kan zijn.
+- **Toegangsrapport** (250-boek 110) — Toegangsrapport — `controle_naleving.<function toegangsrapport at 0x79ff7bf0a8e0>` Wie had toegang tot welke productie.
+- **Wijzigingsrapport** (250-boek 111) — Wijzigingsrapport — `controle_naleving.<function wijzigingsrapport at 0x79ff7bf0a980>` Alle instellingenwijzigingen met wie en wanneer.
+- **Bestandshistorie** (250-boek 112) — Bestandshistorie — `controle_naleving.<function bestandshistorie at 0x79ff7bf0a7a0>` Per bestand zien wanneer het is ingenomen en gecontroleerd.
+- **Regels per land** (250-boek 116) — Regels per land — `controle_naleving.<function beoordeel_land at 0x79ff7bf0ade0>` Instellingen voor landen met strengere eisen.
+- **Bewijs voor de verzekering** (250-boek 117) — Bewijs voor de verzekering — `controle_naleving.<function verzekeringsbewijs at 0x79ff7bf0ae80>` Aantonen dat materiaal veilig is opgeslagen.
+- **Doorzoekbaar logboek** (250-boek 118) — Doorzoekbaar logboek — `controle_naleving.<function zoek_in_logboek at 0x79ff7bf0af20>` Filteren op gebruiker, kaart, datum en resultaat.
+- **Foutmeldingen bundelen** (250-boek 119) — Foutmeldingen bundelen — `controle_naleving.<function bundel_foutmeldingen at 0x79ff7bf0afc0>` Dezelfde fout één keer samengevat in plaats van tien keer.
 - **Periodieke hercontrole** (250-boek 120) — verify_manifest rekent een kopie na en de software zoekt zelf uit welke kopieën aan hercontrole toe zijn (--verificatieplanning MAP --dagen N, oudste eerst)
+- **Rapport in eigen huisstijl** (250-boek 121) — Rapport in eigen huisstijl — `opleverrapport.Rapport in eigen huisstijl` Het rapport in de stijl van Werdens Media met logo en kleuren.
+- **Rapport in klantstijl** (250-boek 122) — Rapport in klantstijl — `opleverrapport.Rapport in klantstijl` Een rapport in de stijl van de klant als dat gevraagd wordt.
+- **Samenvatting van één pagina** (250-boek 123) — Samenvatting van één pagina — `opleverrapport.Samenvatting van één pagina` Alleen de kern voor de productie.
 - **Meertalig rapport** (250-boek 124) — meertalig rapport: het rapport van de klant, de maand, het jaar, de productie en de kaart kan in het Nederlands, in het Engels of in beide talen naast elkaar; ook de opsomming, de tabelkoppen en de waarschuwingen zijn dan tweetalig
+- **Leveringsnota** (250-boek 125) — Leveringsnota — `opleverrapport.Leveringsnota` Een formulier om samen met de schijf af te tekenen.
+- **Schijflabel-generator** (250-boek 126) — Schijflabel-generator — `opleverrapport.Schijflabel-generator` Labels met productie, datum en inhoud.
+- **Maandoverzicht** (250-boek 128) — Maandoverzicht — `opleverrapport.Maandoverzicht` Wat is er verwerkt en afgeleverd.
 - **Klantoverzicht** (250-boek 129) — klantoverzicht: `--klantoverzicht --rapport-map MAP` laat per klant per maand zien wat er is geleverd (opleveringen, kaarten, terabytes) en wat het kost, met subtotaal, btw en totaal; met `--koers` er ook in dollars
+- **Bewijs van upload** (250-boek 130) — Bewijs van upload — `opleverrapport.Bewijs van upload` Een document dat de cloudkopie bevestigt.
+- **Verzendrapport** (250-boek 131) — Verzendrapport — `opleverrapport.Verzendrapport` Wat is waarheen gegaan en met welke controlesom.
+- **Fotorapport** (250-boek 132) — Fotorapport — `opleverrapport.Fotorapport` Afbeeldingen van de ingest bij het rapport.
+- **PDF en spreadsheet** (250-boek 133) — PDF en spreadsheet — `opleverrapport.PDF en spreadsheet` Beide formaten in één handeling.
+- **Automatisch versturen** (250-boek 134) — Automatisch versturen — `opleverrapport.Automatisch versturen` Het rapport direct naar de klant of de productie.
+- **Jaaroverzicht** (250-boek 135) — Jaaroverzicht — `opleverrapport.Jaaroverzicht` Een overzicht van alles wat is opgeslagen.
+- **Uitzonderingenrapport** (250-boek 136) — Uitzonderingenrapport — `opleverrapport.Uitzonderingenrapport` Alleen de afwijkingen, voor snelle controle.
+- **Voorblad met samenvatting** (250-boek 137) — Voorblad met samenvatting — `opleverrapport.Voorblad met samenvatting` Eén vel dat de hele draaidag samenvat.
+- **Proxies op specificatie** (250-boek 138) — Proxies op specificatie — `media_preview.Proxies op specificatie` Resolutie, bitrate en codec per klant instellen.
+- **Tijdcode in het beeld** (250-boek 139) — Tijdcode in het beeld — `media_preview.Tijdcode in het beeld` Tijdcode en clipnaam zichtbaar in het beeld van de preview.
+- **Audio-normalisatie** (250-boek 140) — Audio-normalisatie — `media_preview.Audio-normalisatie` Geluid op een vast niveau zetten voor previews.
+- **Contactsheet per clip** (250-boek 141) — Contactsheet per clip — `media_preview.Contactsheet per clip` Meerdere frames uit één clip naast elkaar.
+- **Posterframe kiezen** (250-boek 142) — Posterframe kiezen — `media_preview.Posterframe kiezen` Automatisch een representatief beeld per clip.
+- **Kleurmetagegevens** (250-boek 143) — Kleurmetagegevens — `media_preview.Kleurmetagegevens` Waarschuwen bij clips zonder correcte kleurgegevens.
+- **HDR-detectie** (250-boek 144) — HDR-detectie — `media_preview.HDR-detectie` HDR- en SDR-materiaal scheiden in het overzicht.
+- **Framerate-controle** (250-boek 145) — Framerate-controle — `media_preview.Framerate-controle` Afwijkende framerates binnen één productie melden.
+- **Resolutiemix** (250-boek 146) — Resolutiemix — `media_preview.Resolutiemix` Verschillende resoluties binnen één kaart signaleren.
+- **Lengtecontrole** (250-boek 147) — Lengtecontrole — `media_preview.Lengtecontrole` Extreem korte of lange clips markeren.
+- **Geluid koppelen** (250-boek 148) — Geluid koppelen — `media_preview.Geluid koppelen` Externe audio aan de juiste clip koppelen.
+- **Transcriptie** (250-boek 149) — Transcriptie — `media_preview.Transcriptie` Automatisch een tekstversie van het geluid maken.
+- **Watermerk op previews** (250-boek 151) — Watermerk op previews — `media_preview.Watermerk op previews` Een zichtbaar merkteken op reviewmateriaal.
+- **Inventarisatie** (250-boek 152) — Inventarisatie — `media_preview.Inventarisatie` Een lijst met alle clips, duur en grootte.
+- **Slimme thumbnails** (250-boek 153) — Slimme thumbnails — `media_preview.Slimme thumbnails` Thumbnails per scène in plaats van per clip.
+- **Statusbord** (250-boek 158) — Statusbord — `werkproces_planning.Statusbord` Een scherm dat toont wat binnen is en wat nog onderweg is.
+- **Terugkoppeling naar de set** (250-boek 159) — Terugkoppeling naar de set — `werkproces_planning.Terugkoppeling naar de set` Een melding zodra een kaart veilig staat.
+- **Wachttijd voorspellen** (250-boek 160) — Wachttijd voorspellen — `werkproces_planning.Wachttijd voorspellen` Hoe lang duurt deze kaart nog.
+- **Defect melden** (250-boek 165) — Defect melden — `werkproces_planning.Defect melden` Een kapotte kaart of camera melden bij de set.
+- **Sjabloon voor terugkerende klant** (250-boek 171) — Sjabloon voor terugkerende klant — `werkproces_planning.Sjabloon voor terugkerende klant` Vaste instellingen per klant.
 - **Klaarzetten voor facturatie** (250-boek 180) — klaarzetten voor facturatie: `--facturatie-csv BESTAND` schrijft de regels per klant per maand weg als CSV (puntkomma, UTF-8 met BOM) zodat de administratie ze direct kan inlezen
 - **Boekhouding** (250-boek 228) — boekhouding: `--boekhouding BESTAND` levert één regel per factuurpost met klant, periode, omschrijving, aantal, eenheid, tarief, bedrag, btw-tarief, btw-bedrag, totaal en betaaltermijn, plus een totaalregel per klant en maand
 - **Facturatie-overzicht** (250-boek 246) — facturatie-overzicht: wat er per maand aan wie is geleverd staat in het klantoverzicht en in de CSV; de bedragen komen uit het tarievenbestand, niet uit een aparte lijst
@@ -659,73 +718,73 @@ software zit staat op af; twijfel telt als open.
 | 84 | Meerdere cloudaccounts | af |
 | 85 | Cloudcontrole | af |
 | 86 | Spoedupload | af |
-| 87 | Sleutelhanger of pincode | open |
-| 88 | Sessieoverzicht | open |
-| 89 | Sessie op afstand beëindigen | open |
-| 90 | Rechten op tijdvenster | open |
-| 91 | Rechten per machine | open |
+| 87 | Sleutelhanger of pincode | af |
+| 88 | Sessieoverzicht | af |
+| 89 | Sessie op afstand beëindigen | af |
+| 90 | Rechten op tijdvenster | af |
+| 91 | Rechten per machine | af |
 | 92 | Wachtwoordbeleid | af |
 | 93 | Aanmeldmelding | af |
-| 94 | Vergrendeling bij inactiviteit | open |
-| 95 | Sleutelbeheer | open |
-| 96 | Beveiligde gegevensmap | open |
-| 97 | Back-up van accounts | open |
-| 98 | Noodtoegang | open |
+| 94 | Vergrendeling bij inactiviteit | af |
+| 95 | Sleutelbeheer | af |
+| 96 | Beveiligde gegevensmap | af |
+| 97 | Back-up van accounts | af |
+| 98 | Noodtoegang | af |
 | 99 | Geweigerde handeling melden | af |
-| 100 | Rolgeschiedenis | open |
+| 100 | Rolgeschiedenis | af |
 | 101 | Reserve-beheerder | af |
-| 102 | Machinegebonden licentie | open |
-| 103 | Licentie overdragen | open |
+| 102 | Machinegebonden licentie | af |
+| 103 | Licentie overdragen | af |
 | 104 | Onveranderlijk logboek | af |
-| 105 | Logboek ondertekend | open |
-| 106 | Naar een centrale logserver | open |
-| 107 | Bewaarplicht instellen | open |
-| 108 | Verklaring van herkomst | open |
-| 109 | Register van persoonsgegevens | open |
-| 110 | Toegangsrapport | open |
-| 111 | Wijzigingsrapport | open |
-| 112 | Bestandshistorie | open |
-| 116 | Regels per land | open |
-| 117 | Bewijs voor de verzekering | open |
-| 118 | Doorzoekbaar logboek | open |
-| 119 | Foutmeldingen bundelen | open |
+| 105 | Logboek ondertekend | af |
+| 106 | Naar een centrale logserver | af |
+| 107 | Bewaarplicht instellen | af |
+| 108 | Verklaring van herkomst | af |
+| 109 | Register van persoonsgegevens | af |
+| 110 | Toegangsrapport | af |
+| 111 | Wijzigingsrapport | af |
+| 112 | Bestandshistorie | af |
+| 116 | Regels per land | af |
+| 117 | Bewijs voor de verzekering | af |
+| 118 | Doorzoekbaar logboek | af |
+| 119 | Foutmeldingen bundelen | af |
 | 120 | Periodieke hercontrole | af |
-| 121 | Rapport in eigen huisstijl | open |
-| 122 | Rapport in klantstijl | open |
-| 123 | Samenvatting van één pagina | open |
+| 121 | Rapport in eigen huisstijl | af |
+| 122 | Rapport in klantstijl | af |
+| 123 | Samenvatting van één pagina | af |
 | 124 | Meertalig rapport | af |
-| 125 | Leveringsnota | open |
-| 126 | Schijflabel-generator | open |
-| 128 | Maandoverzicht | open |
+| 125 | Leveringsnota | af |
+| 126 | Schijflabel-generator | af |
+| 128 | Maandoverzicht | af |
 | 129 | Klantoverzicht | af |
-| 130 | Bewijs van upload | open |
-| 131 | Verzendrapport | open |
-| 132 | Fotorapport | open |
-| 133 | PDF en spreadsheet | open |
-| 134 | Automatisch versturen | open |
-| 135 | Jaaroverzicht | open |
-| 136 | Uitzonderingenrapport | open |
-| 137 | Voorblad met samenvatting | open |
-| 138 | Proxies op specificatie | open |
-| 139 | Tijdcode in het beeld | open |
-| 140 | Audio-normalisatie | open |
-| 141 | Contactsheet per clip | open |
-| 142 | Posterframe kiezen | open |
-| 143 | Kleurmetagegevens | open |
-| 144 | HDR-detectie | open |
-| 145 | Framerate-controle | open |
-| 146 | Resolutiemix | open |
-| 147 | Lengtecontrole | open |
-| 148 | Geluid koppelen | open |
-| 149 | Transcriptie | open |
-| 151 | Watermerk op previews | open |
-| 152 | Inventarisatie | open |
-| 153 | Slimme thumbnails | open |
-| 158 | Statusbord | open |
-| 159 | Terugkoppeling naar de set | open |
-| 160 | Wachttijd voorspellen | open |
-| 165 | Defect melden | open |
-| 171 | Sjabloon voor terugkerende klant | open |
+| 130 | Bewijs van upload | af |
+| 131 | Verzendrapport | af |
+| 132 | Fotorapport | af |
+| 133 | PDF en spreadsheet | af |
+| 134 | Automatisch versturen | af |
+| 135 | Jaaroverzicht | af |
+| 136 | Uitzonderingenrapport | af |
+| 137 | Voorblad met samenvatting | af |
+| 138 | Proxies op specificatie | af |
+| 139 | Tijdcode in het beeld | af |
+| 140 | Audio-normalisatie | af |
+| 141 | Contactsheet per clip | af |
+| 142 | Posterframe kiezen | af |
+| 143 | Kleurmetagegevens | af |
+| 144 | HDR-detectie | af |
+| 145 | Framerate-controle | af |
+| 146 | Resolutiemix | af |
+| 147 | Lengtecontrole | af |
+| 148 | Geluid koppelen | af |
+| 149 | Transcriptie | af |
+| 151 | Watermerk op previews | af |
+| 152 | Inventarisatie | af |
+| 153 | Slimme thumbnails | af |
+| 158 | Statusbord | af |
+| 159 | Terugkoppeling naar de set | af |
+| 160 | Wachttijd voorspellen | af |
+| 165 | Defect melden | af |
+| 171 | Sjabloon voor terugkerende klant | af |
 | 176 | Voorrang per klant | open |
 | 177 | Klantgeschiedenis | open |
 | 178 | Contactpersonen | open |

@@ -1,3 +1,40 @@
+## 0.9.24 — 250-boek groepen F tot en met J
+
+Vijf modules erbij, samen zevenenzeventig opties: `accounts_sleutels.py` (groep F),
+`controle_naleving.py` (groep G), `opleverrapport.py` (groep H), `media_preview.py` (groep I) en
+`werkproces_planning.py` (groep J). Ze zijn te zien met `--sleutels`, `--naleving`,
+`--opleverrapport`, `--media` en `--werkproces`.
+
+* **Sleutels en beveiliging** (F). Een sleutelhanger of pincode uitgeven en aanmelden, sessies tonen
+  en op afstand beeindigen, rechten op een tijdvenster en per machine, vergrendeling bij
+  inactiviteit, een sleutelregister met intrekken, een beveiligde gegevensmap, een back-up van
+  accounts, noodtoegang, roigeschiedenis, en een machinegebonden licentie met overdracht. Gebruikt de
+  bestaande rollen en rechten uit `accounts.py` in plaats van ze opnieuw te verzinnen.
+* **Naleving** (G). Een dagzegel op het logboek, doorsturen naar een centrale logserver,
+  bewaarplicht, een verklaring van herkomst, een persoonsgegevensregister, toegangs- en
+  wijzigingsrapporten, bestandshistorie, hercontrole op verzoek, een digitale handtekening, een
+  productie verzegelen, het beoordelen van een land, een verzekeringsbewijs, zoeken in het logboek en
+  het bundelen van foutmeldingen.
+* **Opleverrapport** (H). Rapporten in eigen huisstijl en in klantstijl, een samenvatting van een
+  pagina, leveringsnota, schijflabel, QR-label, maand- en jaaroverzicht, bewijs van upload,
+  verzendrapport, fotorapport, PDF en spreadsheet, automatisch versturen, uitzonderingenrapport en
+  een voorblad met samenvatting. De bestanden worden echt weggeschreven.
+* **Media en preview** (I). Proxy's volgens specificatie, tijdcode-overlay, audio-normalisatie,
+  contactsheets, posterframes, kleurmetagegevens, HDR-scheiding, framerate-controle, resolutiemix,
+  lengtecontrole, geluid koppelen, transcriptietaken, reviewversies, watermerken, inventarisatie,
+  slimme thumbnails en formaat omzetten. **De software leest geen videobeeld uit**: wat niet vast te
+  stellen is heet "onbekend" — bij HDR-scheiding staat er letterlijk bij dat een ontbrekend signaal
+  geen bewijs is.
+* **Werkproces** (J). Draaidagplanning, setformulier, kaartnummers uitgeven, statusbord,
+  terugkoppeling naar de set, wachttijd voorspellen, draaiboek koppelen, verdelen over machines,
+  takenlijst, verantwoordelijke per kaart, defectlogboek, notities, proefdraaien, inwerkmodus, een
+  productie afsluiten en heropenen met reden, en een sjabloon per klant.
+* **Narekening.** Van elke module zijn de optienummers tegen het kaartbestand van de optieboeken
+  gelegd: alle vijf klopten ze precies, zonder ontbrekende of te veel gebouwde opties. De functies
+  zijn daarnaast met de hand aangeroepen; die gaven echte uitkomsten (een machinegebonden licentie,
+  een echte sleutel, een framerate-afwijking, een bundeling van meldingen).
+* De teller in `docs/voortgang.md` gaat naar **af 558 · gedeeltelijk 22 · open 68**.
+
 ## 0.9.23 — de eerste vijf groepen van het 250-boek
 
 Vijf modules erbij uit het 250-boek, samen zeventig opties: `cameras_kaarten.py` (groep A),
