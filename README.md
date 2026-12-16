@@ -3,7 +3,7 @@
 Een compacte Werdens Media-pilot voor het gecontroleerd innemen van camerakaarten. Er zijn twee manieren om mee te werken: een **desktopdashboard** met kiesbare functies en een **opdrachtregelversie** voor scriptgebruik. Beide kopiëren een kaart naar twee onafhankelijke bestemmingen, vergelijken de inhoud met SHA-256 en bewaren per kopie een controleerbaar manifest. De bronkaart wordt niet gewist of gewijzigd.
 
 [![Build en tests](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml)
-[![Release v0.9.16](https://img.shields.io/badge/release-v0.9.18-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
+[![Release v0.9.16](https://img.shields.io/badge/release-v0.9.19-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
 [![Licentie: alle rechten voorbehouden](https://img.shields.io/badge/licentie-alle%20rechten%20voorbehouden-55657f)](#licentie)
 
 [![Aanmelden met een rol](docs/screenshots/dashboard-aanmelden.png)](docs/screenshots/dashboard-aanmelden.png)

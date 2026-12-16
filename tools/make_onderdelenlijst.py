@@ -112,6 +112,12 @@ MODULES: list[tuple[str, str, str]] = [
                          "planning in- en uitvoer met agendakoppeling, de Nederlandse feestdagen en de "
                          "zomertijd via de tijdzone van de machine; te zien met `--venster`.",
      "vensters.py"),
+    ("Hardware", "De twintig uitbreidingen van groep O (500-boek 281-300): aanraakscherm, toetsenbord, "
+                 "muis, barcode-scanner, labelprinter, statuslamp, noodaccu, temperatuursensor, kastventilator, "
+                 "montagebeugel, kabelgoot, usb-hub, tweede kaartlezer, dockingstation, tweede monitor, "
+                 "monitorstaander, kastslot, rfid-lezer, toetsenbordverlichting en noodstop — met per stuk de "
+                 "aansluiting, het aandachtspunt en de bron, plus een echte controle van wat er op de machine "
+                 "hangt (`--hardware`, `--hardware-controle`).", "hardware.py"),
 ]
 
 # (onderdeel, aantal, waarvoor, let op)
