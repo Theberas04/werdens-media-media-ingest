@@ -340,6 +340,27 @@ def run_screenshots(out_dir: str | Path) -> int:
         gemaakt.append(naam)
         return str(pad)
 
+    def capture_veld(naam: str, veld) -> str:
+        """Leg een scherm vast met dit veld bovenaan in beeld.
+
+        De fractie wordt berekend uit de echte plaats van het veld (eerst naar boven rollen, dan
+        meten) in plaats van geraden: een scherm dat langer wordt mag de afbeelding niet langs het
+        onderwerp laten schuiven.
+        """
+        fractie = None
+        try:
+            canvas = dashboard.canvas
+            canvas.yview_moveto(0.0)
+            canvas.update_idletasks()
+            canvas.configure(scrollregion=canvas.bbox("all"))
+            inhoud = canvas.bbox("all")
+            hoogte = max(1, inhoud[3] - inhoud[1])
+            y = veld.winfo_rooty() - canvas.winfo_rooty()
+            fractie = max(0.0, min(1.0, (y - 10) / hoogte))
+        except Exception as fout:  # noqa: BLE001 - een uitsnede mag de ronde niet laten vallen
+            print(f"LET OP: uitsnede voor {naam} niet te berekenen: {fout}", flush=True)
+        return capture(naam, scroll_fractie=fractie)
+
     app.start()
     root.update()
     capture("aanmelden")
@@ -428,7 +449,8 @@ def run_screenshots(out_dir: str | Path) -> int:
     if checks is not None and "notify_on_ready" in checks:
         checks["notify_on_ready"].set(True)
     capture("instellingen")
-    capture("instellingen-kanalen", scroll_bottom=True)
+    capture_veld("instellingen-kanalen", getattr(dashboard, "kanalen_kader", None)
+                 if getattr(dashboard, "kanalen_kader", None) is not None else dashboard.canvas)
     dashboard.show_view("audit")
     capture("logboek")
 
