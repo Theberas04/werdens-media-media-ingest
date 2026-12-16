@@ -513,7 +513,7 @@ def beveilig_map(pad: str | Path, *, runner=subprocess.run) -> dict:
         if not gebruiker:
             return {"pad": str(pad), "modus": "icacls", "beveiligd": False,
                     "tekst": "De gebruikersnaam is niet te bepalen; de map is niet afgeschermd."}
-        opdracht = ["icacls", str(pad), "/inheritance:r", "/grant:r", f"{gebruiker}:(OI)(CI)F"]
+        opdracht = _icacls_opdracht(pad, gebruiker)
         uit = runner(opdracht, capture_output=True, text=True)
         gelukt = getattr(uit, "returncode", 1) == 0
         dicht = map_is_beveiligd(pad, runner=runner) if gelukt else False
@@ -531,6 +531,25 @@ def beveilig_map(pad: str | Path, *, runner=subprocess.run) -> dict:
                       else "De rechten konden niet volledig worden afgeschermd.")}
 
 
+def _icacls_opdracht(pad: Path, gebruiker: str) -> list[str]:
+    """De opdracht die op Windows de erfenis uitzet en alleen de eigen gebruiker toelaat.
+
+    Apart gehouden zodat een test hem kan controleren zonder dit systeem in Windows te
+    veranderen: pathlib kiest zijn soort op grond van os.name, dus een pad dat je binnen zo'n
+    omzetting aanmaakt, mislukt op een Linux-machine.
+    """
+    return ["icacls", str(pad), "/inheritance:r", "/grant:r", f"{gebruiker}:(OI)(CI)F"]
+
+
+def _rechten_zijn_dicht(tekst: str) -> bool:
+    """Zolang een groep als Iedereen of Gebruikers er nog bij kan, is de map niet dicht.
+
+    Administrators laat de functie met rust: die naam bevat de reeks 'Users' niet, dus dat
+    geeft geen valse treffer.
+    """
+    return not any(naam in tekst for naam in ("Everyone", "Iedereen", "BUILTIN\\Users"))
+
+
 def map_is_beveiligd(pad: str | Path, *, runner=subprocess.run) -> bool:
     """96 — Is deze map voor anderen afgeschermd?
 
@@ -545,7 +564,7 @@ def map_is_beveiligd(pad: str | Path, *, runner=subprocess.run) -> bool:
         if getattr(uit, "returncode", 1) != 0:
             return False
         tekst = (getattr(uit, "stdout", "") or "") + (getattr(uit, "stderr", "") or "")
-        return not any(naam in tekst for naam in ("Everyone", "Iedereen", "BUILTIN\\Users"))
+        return _rechten_zijn_dicht(tekst)
     return (stat.S_IMODE(pad.stat().st_mode) & 0o077) == 0
 
 
