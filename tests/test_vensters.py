@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import tempfile
 import unittest
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import vensters
@@ -220,6 +220,39 @@ class ZomertijdTest(unittest.TestCase):
         # en eindigt op de laatste zondag van oktober (03:00 -> 02:00)
         self.assertTrue(vensters.is_zomertijd(datetime(2026, 10, 25, 1, 30)))
         self.assertFalse(vensters.is_zomertijd(datetime(2026, 10, 25, 3, 30)))
+
+
+class ZomertijdTerugvalTest(unittest.TestCase):
+    """De EU-regel die geldt als de tijdzonebestanden ontbreken (Windows zonder tzdata)."""
+
+    def setUp(self) -> None:
+        self.zone = vensters._EuZomertijd()
+
+    def test_dezelfde_overgangen_als_de_echte_tijdzone(self) -> None:
+        for moment, verwacht in ((datetime(2026, 1, 15, 12, 0), False),
+                                 (datetime(2026, 6, 15, 12, 0), True),
+                                 (datetime(2026, 3, 29, 1, 30), False),
+                                 (datetime(2026, 3, 29, 3, 30), True),
+                                 (datetime(2026, 10, 25, 1, 30), True),
+                                 (datetime(2026, 10, 25, 3, 30), False),
+                                 (datetime(2026, 12, 14, 12, 0), False)):
+            with self.subTest(moment=moment):
+                self.assertEqual(bool(self.zone.dst(moment)), verwacht)
+
+    def test_het_verschil_is_een_of_twee_uur(self) -> None:
+        self.assertEqual(self.zone.utcoffset(datetime(2026, 1, 15, 12, 0)), timedelta(hours=1))
+        self.assertEqual(self.zone.utcoffset(datetime(2026, 6, 15, 12, 0)), timedelta(hours=2))
+        self.assertEqual(self.zone.tzname(datetime(2026, 1, 15, 12, 0)), "CET")
+        self.assertEqual(self.zone.tzname(datetime(2026, 6, 15, 12, 0)), "CEST")
+
+    def test_naar_utc_werkt_ook_met_de_terugval(self) -> None:
+        bewaard, vensters.AMSTERDAM = vensters.AMSTERDAM, self.zone
+        try:
+            self.assertEqual(vensters.naar_utc(datetime(2026, 6, 15, 12, 0)),
+                             datetime(2026, 6, 15, 10, 0, tzinfo=timezone.utc))
+            self.assertTrue(vensters.is_zomertijd(datetime(2026, 6, 15, 12, 0)))
+        finally:
+            vensters.AMSTERDAM = bewaard
 
 
 class BeschrijvingTest(unittest.TestCase):
