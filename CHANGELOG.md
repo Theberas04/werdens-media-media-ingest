@@ -1,3 +1,41 @@
+## 0.9.25 — het 250-boek is af
+
+De laatste vijf groepen van het 250-boek, samen zesenzeventig opties: `klant_samenwerking.py`
+(groep K), `kiosk_behuizing.py` (groep L), `beheer_support.py` (groep M),
+`koppelingen_software.py` (groep N) en `bedrijfsvoering.py` (groep O). Ze zijn te zien met `--samenwerking`,
+`--kiosk`, `--beheer`, `--koppeling` en `--bedrijf`. **Daarmee zijn alle vijftien groepen van het
+250-boek gebouwd.**
+
+* **Klant en goedkeuring** (K). Klantportaal, goedkeuring met een echt goedkeuringsbewijs,
+  klantopmerkingen per tijdcode, leverings- en serviceafspraken per klant, voorrang, geschiedenis,
+  contactpersonen, kosten per productie, feedback, een statuspagina, meldingen, vertrouwelijkheid,
+  een geheimhoudingsbevestiging en klantspecifieke naamgeving.
+* **Kiosk, behuizing en stroom** (L). Kioskmodus met een onderhoudsuitweg, knoppen die groot genoeg
+  zijn voor handschoenen (omgerekend naar millimeters), een statuslampje dat de zwaarste toestand
+  volgt, een geluidssignaal als echt WAV-bestand, voedingscontrole met overbrugtijd, nette afsluiting
+  voordat de stroom valt, temperatuur en luchtstroom, een behuizingsplan, kabelcontrole, autostart
+  als echte systemd-dienst, onderhoudsmodus met vervaltijd, staand scherm, aanraakkalibratie,
+  bediening zonder toetsenbord, nachtmodus en het stroomverbruik in kWh en kosten.
+* **Beheer en support** (M). Bijwerken met terugrol, een updatekanaal, bijwerken buiten draaidagen,
+  een zelftest, een diagnosebundel, een foutcode verklaren, hulp zoeken, sneltoetsen,
+  vervangingsadvies, instellingen terugzetten, een proefomgeving, serviceverzoeken, herstel van
+  instellingen, machinegebeurtenissen, een lezer overschakelen en een werkstation keuren tegen echte
+  eisen. `onderhoud.py` is met rust gelaten en waar het kon hergebruikt.
+* **Koppelingen** (N). Een montagemap met geldige FCP7-XML, een asset-import met MAM-kolommen,
+  montagebins, tijdcode met echte frames-omrekening, een leeg project, een 3D-LUT als echt
+  .cube-bestand, ondertiteling als SRT, een planningstool inlezen, een weekrapport als
+  RFC822-bestand, een statuskaart, een melding voor een teamkanaal, een agenda als iCalendar, een
+  backuptaak, een wachtwoordkluis en een cameratools-rapport.
+* **Bedrijfsvoering** (O). Prijslijst per dienst, kosten per draaidag, pakketten met het echte
+  voordeel, een maandabonnement, een licentiemodel, een proefperiode, een servicecontract,
+  storingafspraken op urgentie, een verzekeringsbewijs, oplevering aan de eindklant,
+  capaciteitsplanning met het jaar waarin een tweede machine nodig is, onderscheidend vermogen, een
+  opleidingsplan en een demonstratiemodus. Bedragen komen uit de invoer of uit `tarieven.py` en
+  `commercie.py`; de module verzint ze niet.
+* **Narekening.** Van alle vijf de groepen klopten de optienummers precies tegen het kaartbestand
+  van de optieboeken. De functies zijn daarnaast met de hand aangeroepen.
+* De teller in `docs/voortgang.md` gaat naar **af 604 · gedeeltelijk 22 · open 22**.
+
 ## 0.9.24 — 250-boek groepen F tot en met J
 
 Vijf modules erbij, samen zevenenzeventig opties: `accounts_sleutels.py` (groep F),

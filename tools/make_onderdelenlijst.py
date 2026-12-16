@@ -255,6 +255,49 @@ MODULES: list[tuple[str, str, str]] = [
                    "defectlogboek, notities, proefdraaien, een inwerkmodus, een productie afsluiten "
                    "en heropenen met reden, en een sjabloon per klant (`--werkproces`).",
      "werkproces_planning.py"),
+    ("Klant en goedkeuring", "De vijftien opties van 250-boek groep K (klant, samenwerking en "
+                             "goedkeuring): een klantportaal, goedkeuring met een echt "
+                             "goedkeuringsbewijs, klantopmerkingen per tijdcode, leverings- en "
+                             "serviceafspraken per klant, voorrang per klant, klantgeschiedenis, "
+                             "contactpersonen, kosten per productie, klantfeedback, een statuspagina, "
+                             "meldingen naar de klant, vertrouwelijkheid, een "
+                             "geheimhoudingsbevestiging en klantspecifieke naamgeving (`--samenwerking`).",
+     "klant_samenwerking.py"),
+    ("Kiosk en stroom", "De zestien opties van 250-boek groep L (kiosk, behuizing en stroom): "
+                        "kioskmodus met een onderhoudsuitweg, grote knoppen voor handschoenen, een "
+                        "statuslampje, een geluidssignaal als echt WAV-bestand, voedingscontrole met "
+                        "overbrugtijd, nette afsluiting voor de stroom valt, temperatuur en "
+                        "luchtstroom, een behuizings- en vergrendelingsplan, kabelcontrole, autostart "
+                        "als systemd-dienst, onderhoudsmodus, staand scherm, aanraakkalibratie, "
+                        "bediening zonder toetsenbord, nachtmodus en stroomverbruik in kWh en kosten "
+                        "(`--kiosk`).",
+     "kiosk_behuizing.py"),
+    ("Beheer en support", "De zestien opties van 250-boek groep M (onderhoud, updates en support): "
+                          "bijwerken met terugrol, een updatekanaal, bijwerken buiten draaidagen, een "
+                          "zelftest, een diagnosebundel, een foutcode verklaren, hulp zoeken, "
+                          "sneltoetsen, vervangingsadvies per machine, instellingen terugzetten, een "
+                          "proefomgeving, een serviceverzoek, herstel van instellingen, "
+                          "machinegebeurtenissen, een lezer overschakelen en een werkstation keuren "
+                          "tegen echte eisen (800 MB/s lezen, 700 schrijven, 100 netwerk, geen "
+                          "leesfouten) (`--beheer`).",
+     "beheer_support.py"),
+    ("Koppelingen", "De vijftien opties van 250-boek groep N (koppelingen met andere software): een "
+                    "montagemap met geldige FCP7-XML, een asset-import met MAM-kolommen, montagebins, "
+                    "een tijdcode-overzicht met echte frames-omrekening, een leeg project, een "
+                    "3D-LUT als echt .cube-bestand, ondertiteling als SRT, een planningstool inlezen, "
+                    "een weekrapport als RFC822-bestand, een statuskaart voor een dashboard, een "
+                    "melding voor een teamkanaal, een agenda als iCalendar, een backuptaak, een "
+                    "wachtwoordkluis en een cameratools-rapport (`--koppeling`).",
+     "koppelingen_software.py"),
+    ("Bedrijfsvoering", "De veertien openstaande opties van 250-boek groep O (bedrijfsvoering en "
+                        "dienstverlening): een prijslijst per dienst, kosten per draaidag, pakketten "
+                        "met het echte voordeel, een maandabonnement, een licentiemodel, een "
+                        "proefperiode, een servicecontract, storingafspraken op urgentie, een "
+                        "verzekeringsbewijs, oplevering aan de eindklant, capaciteitsplanning met het "
+                        "jaar van een tweede machine, onderscheidend vermogen, een opleidingsplan en "
+                        "een demonstratiemodus. Bedragen komen uit de invoer of uit `tarieven.py` en "
+                        "`commercie.py`, niet uit de lucht (`--bedrijf`).",
+     "bedrijfsvoering.py"),
 ]
 
 # (onderdeel, aantal, waarvoor, let op)
