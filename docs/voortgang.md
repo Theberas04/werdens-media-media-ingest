@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **870** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen) en 222 uit het vierde boek 501-1000 (losse nummers plus 11 hele groepen).
-- Af: **699**.
-- Gedeeltelijk: **31**.
-- Open: **140**.
+- Af: **760**.
+- Gedeeltelijk: **50**.
+- Open: **60**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -715,6 +715,67 @@ software zit staat op af; twijfel telt als open.
 - **Blackmagic archiefprofiel** (1000-boek 758) — Blackmagic archiefprofiel — een vast archiefprofiel met bewaartermijn. Gebouwd als `ecosysteem_blackmagic.archiefprofiel`, met de termijn als invoer.
 - **RAW naar eindformaat** (1000-boek 759) — RAW naar eindformaat — van RAW naar het eindformaat van de klant. Gebouwd als `ecosysteem_blackmagic.raw_naar_eindformaat`: de keuze en de stappen per eindformaat, zonder zelf te transcoderen.
 - **Kleurruimte bewaken** (1000-boek 760) — Kleurruimte bewaken — de kleurruimte van het materiaal bewaken. Gebouwd als `ecosysteem_blackmagic.kleurruimte_bewaken`, met de gebruikte kleurruimtes en hun omvang.
+- **Meerdere actiecamera's** (1000-boek 761) — Meerdere actiecamera's — beelden van meerdere actiecamera's uit elkaar houden. Gebouwd als `ecosysteem_gopro.meerdere_actiecamera`: groepeert per toestelnummer uit de bestandsnaam en de dozen in het MP4-bestand.
+- **Sterke beweging stabiliseren** (1000-boek 762) — Sterke beweging stabiliseren — sterk bewegende beelden herkennen en markeren. Gebouwd als `ecosysteem_gopro.sterke_beweging`, op de beweging in de GPMF-sensorgegevens.
+- **Opnames met hoge snelheid** (1000-boek 766) — Opnames met hoge snelheid — opnames in hoge beeldfrequentie herkennen en apart houden. Gebouwd als `ecosysteem_gopro.hoge_snelheid` op de beeldfrequentie en de tijdlijn in de MP4.
+- **Geluid vervangen** (1000-boek 767) — Geluid vervangen — het eigen geluid van actiecamera's herkennen zodat het vervangen kan worden. Gebouwd als `ecosysteem_gopro.geluid_vervangen`.
+- **Datum en tijd gelijk** (1000-boek 769) — Datum en tijd gelijk — datum en tijd van de opnames gelijktrekken bij de inname. Gebouwd als `ecosysteem_gopro.datum_en_tijd_gelijk`.
+- **Snelle clip voor social media** (1000-boek 770) — Snelle clip voor social media — een korte clip voor sociale media voorbereiden. Gebouwd als `ecosysteem_gopro.snelle_clips`.
+- **Kleurcorrectie actie** (1000-boek 771) — Kleurcorrectie actie — actiebeelden op kleur voorbereiden. Gebouwd als `ecosysteem_gopro.kleurcorrectie` op de kleurinformatie uit de colr-doos van het bestand.
+- **Meerdere resoluties** (1000-boek 773) — Meerdere resoluties — meerdere resoluties binnen één productie scheiden. Gebouwd als `ecosysteem_gopro.meerdere_resoluties`.
+- **Snel knippen** (1000-boek 775) — Snel knippen — snel een ruwe selectie uit actiemateriaal maken. Gebouwd als `ecosysteem_gopro.snel_knippen`.
+- **Bestandsgrootte bewaken** (1000-boek 776) — Bestandsgrootte bewaken — de bestandsgrootte in de gaten houden, ook bij opgesplitste opnames. Gebouwd als `ecosysteem_gopro.bestandsgrootte_bewaken`.
+- **Waterdicht controleren** (1000-boek 777) — Waterdicht controleren — controleren of de behuizing waterdicht is voordat er gedoken wordt. Gebouwd als `ecosysteem_gopro.waterdicht_controleren`.
+- **GoPro uitleesprofiel** (1000-boek 778) — GoPro uitleesprofiel — een vast uitleesprofiel voor GoPro-materiaal. Gebouwd als `ecosysteem_gopro.uitleesprofiel`.
+- **Actiebeelden naar montage** (1000-boek 779) — Actiebeelden naar montage — actiebeelden voor de montage klaarzetten. Gebouwd als `ecosysteem_gopro.naar_montage`.
+- **Actiearchief** (1000-boek 780) — Actiearchief — actiemateriaal krijgt een vast archiefprofiel. Gebouwd als `ecosysteem_gopro.archiefprofiel`.
+- **Vluchtgegevens koppelen** (1000-boek 781) — Vluchtgegevens koppelen — de vluchtgegevens aan de beelden koppelen. Gebouwd als `ecosysteem_drone.vluchtgegevens_koppelen`, op het vluchtlogboek naast de clips.
+- **Beweging van de drone** (1000-boek 782) — Beweging van de drone — de beweging van het toestel vastleggen en markeren. Gebouwd als `ecosysteem_drone.beweging_markeren`.
+- **Vluchtlogboek bewaren** (1000-boek 783) — Vluchtlogboek bewaren — het vluchtlogboek bij het materiaal bewaren. Gebouwd als `ecosysteem_drone.vluchtlogboek_bewaren`.
+- **Meerdere batterijen** (1000-boek 784) — Meerdere batterijen — de opnames per batterij scheiden. Gebouwd als `ecosysteem_drone.per_batterij_scheiden`.
+- **Beelden van hoogte** (1000-boek 785) — Beelden van hoogte — beelden naar vlieghoogte groeperen. Gebouwd als `ecosysteem_drone.per_hoogte_groeperen`.
+- **Kleurcorrectie lucht** (1000-boek 787) — Kleurcorrectie lucht — luchtbeelden op kleur voorbereiden. Gebouwd als `ecosysteem_drone.kleurcorrectie_lucht`.
+- **Vluchtgebieden noteren** (1000-boek 788) — Vluchtgebieden noteren — het vluchtgebied bij de opname vastleggen. Gebouwd als `ecosysteem_drone.vluchtgebied_noteren`.
+- **Toestemming vastleggen** (1000-boek 789) — Toestemming vastleggen — de toestemming voor de vlucht bij het materiaal vastleggen. Gebouwd als `ecosysteem_drone.toestemming_vastleggen`.
+- **Snel hoogtepunt** (1000-boek 790) — Snel hoogtepunt — snel het hoogtepunt uit een vlucht halen. Gebouwd als `ecosysteem_drone.snel_hoogtepunt`.
+- **Stabiele overgangen** (1000-boek 791) — Stabiele overgangen — stabiele overgangen tussen luchtopnames maken. Gebouwd als `ecosysteem_drone.stabiele_overgangen`.
+- **Beeldstabilisatie vooraf** (1000-boek 792) — Beeldstabilisatie vooraf — de stabilisatie voor de montage voorbereiden. Gebouwd als `ecosysteem_drone.stabilisatie_markeren`.
+- **Hoogte uit bestanden lezen** (1000-boek 793) — Hoogte uit bestanden lezen — hoogte en snelheid uit de bestanden lezen. Gebouwd als `ecosysteem_drone.hoogte_snelheid_lezen`.
+- **Resolutie bewaken** (1000-boek 794) — Resolutie bewaken — de resolutie van luchtopnames bewaken. Gebouwd als `ecosysteem_drone.resolutie_bewaken`.
+- **Drone lensgegevens** (1000-boek 795) — Drone lensgegevens — de lensgegevens van het luchttuig vastleggen. Gebouwd als `ecosysteem_drone.lensgegevens`.
+- **Luchtbeelden naar montage** (1000-boek 798) — Luchtbeelden naar montage — luchtopnames voor de montage klaarzetten. Gebouwd als `ecosysteem_drone.naar_montage`.
+- **Luchtarchief** (1000-boek 799) — Luchtarchief — luchtopnames krijgen een vast archiefprofiel. Gebouwd als `ecosysteem_drone.archiefprofiel`.
+- **Wisselwerking met de klant** (1000-boek 800) — Wisselwerking met de klant — de klant laten meekijken op wat er binnenkomt. Gebouwd als `ecosysteem_drone.klantafstemming`.
+- **Beeldbol samenvoegen** (1000-boek 801) — Beeldbol samenvoegen — het beeld van alle lenzen tot één bol samenvoegen. Gebouwd als `ecosysteem_360.voeg_beeldbol_samen`, op de projectie in het bestand (de sv3d-, proj- en equi-dozen).
+- **Beeldstand van kijker** (1000-boek 803) — Beeldstand van kijker — de kijkrichting bewaren. Gebouwd als `ecosysteem_360.bewaar_kijkrichting`.
+- **Boven en onder** (1000-boek 804) — Boven en onder — het bovenste en onderste deel van de bol beoordelen. Gebouwd als `ecosysteem_360.beoordeel_boven_onder`.
+- **Geluid ruimtelijk** (1000-boek 805) — Geluid ruimtelijk — ruimtelijk geluid aan het beeld koppelen. Gebouwd als `ecosysteem_360.koppel_ruimtelijk_geluid`.
+- **Kleine schermversies** (1000-boek 810) — Kleine schermversies — kleine versies voor schermen maken. Gebouwd als `ecosysteem_360.maak_kleine_schermversies`.
+- **Overgangen in de bol** (1000-boek 814) — Overgangen in de bol — overgangen in de bol voorbereiden. Gebouwd als `ecosysteem_360.bereid_bolovergangen_voor`.
+- **Meerdere standpunten** (1000-boek 815) — Meerdere standpunten — meerdere standpunten in één bol koppelen. Gebouwd als `ecosysteem_360.koppel_standpunten`.
+- **Bolcamera uitleesprofiel** (1000-boek 816) — Bolcamera uitleesprofiel — een vast uitleesprofiel voor bolcamera's. Gebouwd als `ecosysteem_360.bolcamera_uitleesprofiel`.
+- **Bolbeelden naar montage** (1000-boek 817) — Bolbeelden naar montage — bolbeelden voor de montage klaarzetten. Gebouwd als `ecosysteem_360.bolbeelden_naar_montage`.
+- **Kleine bestandsversies** (1000-boek 818) — Kleine bestandsversies — kleine bestandsversies naast de originelen bewaren. Gebouwd als `ecosysteem_360.bewaar_kleine_bestandsversie`.
+- **Bolarchief** (1000-boek 819) — Bolarchief — bolbeelden krijgen een vast archiefprofiel. Gebouwd als `ecosysteem_360.bol_archiefprofiel`.
+- **Toegankelijkheid** (1000-boek 820) — Toegankelijkheid — een toegankelijke versie van het bolbeeld voorbereiden. Gebouwd als `ecosysteem_360.bereid_toegankelijke_versie_voor`.
+- **Snelle kaartuitlezing** (1000-boek 821) — Snelle kaartuitlezing — de kaart zo snel mogelijk uitlezen. Gebouwd als `doorvoer_snelheid.snelle_kaartuitlezing`.
+- **Kopieren met controle** (1000-boek 822) — Kopieren met controle — kopiëren met controle van het resultaat. Gebouwd als `doorvoer_snelheid.kopieer_met_controle`.
+- **Voorrang aan spoed** (1000-boek 823) — Voorrang aan spoed — spoedmateriaal voorrang geven. Gebouwd als `doorvoer_snelheid.voorrang_aan_spoed`.
+- **Achtergrond kopieren** (1000-boek 824) — Achtergrond kopieren — op de achtergrond kopiëren zonder de bediening te blokkeren. Gebouwd als `doorvoer_snelheid.achtergrond_kopieren`.
+- **Herstart na onderbreking** (1000-boek 825) — Herstart na onderbreking — na een onderbreking verdergaan waar je gebleven was. Gebouwd als `doorvoer_snelheid.herstart_na_onderbreking`.
+- **Snelheid bewaken** (1000-boek 827) — Snelheid bewaken — de doorvoersnelheid bewaken tijdens het innemen. Gebouwd als `doorvoer_snelheid.snelheid_bewaken`.
+- **Meerdere doelen** (1000-boek 828) — Meerdere doelen — naar meerdere bestemmingen tegelijk wegschrijven. Gebouwd als `doorvoer_snelheid.meerdere_doelen`.
+- **Vooraf scannen** (1000-boek 829) — Vooraf scannen — de kaart vooraf scannen zodat je weet wat er komt. Gebouwd als `doorvoer_snelheid.vooraf_scannen`.
+- **Ruimte reserveren** (1000-boek 830) — Ruimte reserveren — ruimte reserveren op de bestemming. Gebouwd als `doorvoer_snelheid.ruimte_reserveren`.
+- **Wachtrij** (1000-boek 831) — Wachtrij — een wachtrij van innames op volgorde afwerken. Gebouwd als `doorvoer_snelheid.wachtrij`.
+- **Netwerkversnelling** (1000-boek 832) — Netwerkversnelling — het netwerk sneller benutten bij het wegschrijven. Gebouwd als `doorvoer_snelheid.netwerkversnelling`.
+- **Tussenopslag** (1000-boek 834) — Tussenopslag — een tussenopslag gebruiken om sneller te werken. Gebouwd als `doorvoer_snelheid.tussenopslag`.
+- **Doorvoer met prioriteit** (1000-boek 835) — Doorvoer met prioriteit — doorvoer met prioriteit per productie. Gebouwd als `doorvoer_snelheid.doorvoer_met_prioriteit`.
+- **Automatische naamgeving** (1000-boek 836) — Automatische naamgeving — de bestemming automatisch netjes benoemen. Gebouwd als `doorvoer_snelheid.automatische_naamgeving`.
+- **Voortgang op afstand** (1000-boek 837) — Voortgang op afstand — de voortgang op afstand kunnen volgen. Gebouwd als `doorvoer_snelheid.voortgang_op_afstand`.
+- **Herstel van netwerkval** (1000-boek 838) — Herstel van netwerkval — herstellen als het netwerk wegvalt. Gebouwd als `doorvoer_snelheid.herstel_van_netwerkval`.
+- **Voorbereiden voor montage** (1000-boek 839) — Voorbereiden voor montage — het materiaal voor de montage klaarzetten. Gebouwd als `doorvoer_snelheid.voorbereiden_voor_montage`.
+- **Rapport van doorvoer** (1000-boek 840) — Rapport van doorvoer — een rapport van de doorvoer maken. Gebouwd als `doorvoer_snelheid.rapport_van_doorvoer`.
 
 ## Gedeeltelijk af
 
@@ -749,13 +810,31 @@ software zit staat op af; twijfel telt als open.
 - **Blackmagic audiosporen** (1000-boek 746) — Blackmagic audiosporen — de audiosporen aan de scène koppelen. Gebouwd als `ecosysteem_blackmagic.audiosporen`: het aantal sporen staat in de BRAW-SDK-metadata en niet op een gepubliceerde plek in de losse kop, dus een kaartmap wordt als `niet uit de kop te halen` gemeld.
 - **Blackmagic firmware noteren** (1000-boek 749) — Blackmagic firmware noteren — de firmwareversie vastleggen. Gebouwd als `ecosysteem_blackmagic.firmware_noteren`: er is geen gepubliceerde plek in de .braw-kop voor de firmwarestring, dus de versie komt uit aangeleverde metadata of een sidecar en anders staat er dat het niet vast te stellen is.
 - **Blackmagic firmware melden** (1000-boek 755) — Blackmagic firmware melden — beschikbare updates melden. Gebouwd als `ecosysteem_blackmagic.firmware_melding`: er is geen openbare dienst die de module zelf kan bevragen, dus de functie vergelijkt een aangeleverde lijst en meldt geen valse update zonder huidige versie.
+- **Onderwateropnames** (1000-boek 763) — Onderwateropnames — onderwateropnames herkennen en apart houden. Gebouwd als `ecosysteem_gopro.onderwateropnames`: een onderwatervlag staat niet op de kaart, dus de functie neemt de markering van de gebruiker over en zegt dat.
+- **Groothoek vervorming** (1000-boek 764) — Groothoek vervorming — de groothoekvervorming voorbereiden voor correctie. Gebouwd als `ecosysteem_gopro.groothoek_vervorming`: meet de beeldafmeting, maar de beeldhoek (Wide, Medium, Narrow, SuperView) staat niet als leesbaar veld in de MP4 en wordt niet geraden.
+- **Accu en opnamestatus** (1000-boek 765) — Accu en opnamestatus — accu en opnamestatus bij de clip vastleggen. Gebouwd als `ecosysteem_gopro.accu_en_status`: de opnamestatus wordt echt uit het bestand gelezen (is de afsluitende doos compleet), het accupercentage staat niet op de kaart en komt alleen van de gebruiker.
+- **Bevestigingsstand** (1000-boek 768) — Bevestigingsstand — de montagestand van de camera vastleggen. Gebouwd als `ecosysteem_gopro.bevestigingsstand`: GoPro schrijft de stand niet in de MP4, dus de functie groepeert op een meegegeven stand per clip.
+- **Waterdruppels markeren** (1000-boek 772) — Waterdruppels markeren — natte plekken op het objectief markeren. Gebouwd als `ecosysteem_gopro.waterdruppels`: waterdruppels zijn niet uit het bestand af te leiden, dus de functie verwerkt de markeringen die de gebruiker zet.
+- **Meta gegevens lezen** (1000-boek 774) — Meta gegevens lezen — de sensormetadata van actiecamera's lezen. Gebouwd als `ecosysteem_gopro.meta_gegevens`: de GPMF-sleutels (GPS5, GPSU, STMP, ACCL, GYRO) worden gevonden, maar de binaire waarden van snelheid en hoogte volledig ontleden vraagt de GPMF-ontleder; die waarden worden alleen overgenomen als ze worden aangeleverd.
+- **Lensvervorming drone** (1000-boek 786) — Lensvervorming drone — de lensvervorming van het luchttuig voorbereiden op correctie. Gebouwd als `ecosysteem_drone.lensvervorming_voorbereiden`: de vervormingscoëfficiënten staan niet op de kaart, dus de functie meldt dat en levert geen getallen.
+- **Windinvloed markeren** (1000-boek 796) — Windinvloed markeren — windinvloed op de opname markeren. Gebouwd als `ecosysteem_drone.windinvloed_markeren`: de windsterkte staat niet op de kaart, dus de functie meldt dat en gaat met reden naar NOG_NA_TE_GAAN in plaats van een waarde te verzinnen.
+- **Drone uitleesprofiel** (1000-boek 797) — Drone uitleesprofiel — een vast uitleesprofiel per drone-model. Gebouwd als `ecosysteem_drone.uitleesprofiel`: de bestandsvormen per modelreeks zijn aantoonbaar, maar de koppeling van de modelcode op de kaart aan de commerciële modelnaam is niet verifieerbaar en staat in NOG_NA_TE_GAAN.
+- **Naden verbergen** (1000-boek 802) — Naden verbergen — de naad tussen de lenzen beoordelen. Gebouwd als `ecosysteem_360.beoordeel_naden`: de functie leest de projectie, maar waar de naad valt en of hij zichtbaar is volgt uit de lensopstelling en staat niet in het bestand; dat wordt gemeld en niet verzonnen.
+- **Vertoning op bril** (1000-boek 806) — Vertoning op bril — de vertoning op een bril voorbereiden. Gebouwd als `ecosysteem_360.bereid_bril_export_voor`: de toestelinstellingen voor een bril staan niet in het bolbestand, dus de functie werkt met meegegeven instellingen en meldt het ontbreken daarvan.
+- **Nabijheid van objecten** (1000-boek 807) — Nabijheid van objecten — objecten dichtbij de camera markeren. Gebouwd als `ecosysteem_360.markeer_nabije_objecten`: alleen aan de beeldpixels te zien; de functie wijst het aandachtsgebied in de bol aan en meldt dat de objecten zelf niet vast te stellen zijn.
+- **Stabilisatie in de bol** (1000-boek 808) — Stabilisatie in de bol — de stabilisatie in de bol voorbereiden. Gebouwd als `ecosysteem_360.stabiliseer_in_bol`: of de opname al in de camera gestabiliseerd is staat niet als vast veld in het bestand; de functie vindt alleen een sensor- of gyrospoor als grond voor latere stabilisatie.
+- **Statiefafdruk** (1000-boek 809) — Statiefafdruk — de afdruk van het statief in beeld aanpakken. Gebouwd als `ecosysteem_360.markeer_statiefafdruk`: de functie wijst de onderste strook aan, maar of het statief daar werkelijk staat is visueel en niet uit de metagegevens vast te stellen.
+- **Kleurcorrectie rondom** (1000-boek 811) — Kleurcorrectie rondom — de kleur van de lenzen op elkaar afstemmen. Gebouwd als `ecosysteem_360.trek_kleur_gelijk`: het kleur- en helderheidsverschil tussen de lenzen is alleen aan de pixels te meten; de functie meldt welke kleurinformatie er is (onder meer de colr-doos) en niet meer dan dat.
+- **Meelezen van kijker** (1000-boek 812) — Meelezen van kijker — het kijkgedrag van kijkers vastleggen. Gebouwd als `ecosysteem_360.registreer_kijkgedrag`: de kijktelemetrie staat niet in het bolbestand, dus de functie werkt met meegegeven metingen en meldt het ontbreken daarvan.
+- **Bolresolutie bewaken** (1000-boek 813) — Bolresolutie bewaken — de bolresolutie bewaken. Gebouwd als `ecosysteem_360.bewaak_bolresolutie`: pixels per graad worden wel uitgerekend, maar de vereiste per toestel is niet uit het materiaal af te leiden; zonder meegegeven eis meldt de functie dat de geschiktheid niet vast te stellen is.
+- **Snelle proxy maken** (1000-boek 826) — Snelle proxy maken — een snelle lichte versie maken. Gebouwd als `doorvoer_snelheid.snelle_proxy`: een speelbare proxy vraagt een videolengte die pure Python niet heeft, dus de functie legt de opdracht met maten vast (schaal, doelbytes, tijd) en schrijft een opdrachtbestand; er wordt bewust geen nepbestand gemaakt.
+- **Snelheid op afstand** (1000-boek 833) — Snelheid op afstand — de snelheid naar een bestemming op afstand bewaken. Gebouwd als `doorvoer_snelheid.snelheid_op_afstand`: de functie vergelijkt naam en grootte van bron en spiegel, maar of de inhoud echt gelijk is kan alleen met een controlesom en een afgesproken protocol; dat is niet aangenomen en staat in NOG_NA_TE_GAAN.
 
 ## Als eerste aan de beurt
 
-1. De vier camerasystemen uit het vierde boek zijn gebouwd (AJ tot en met AM, 681–760, tachtig opties): Sony, Canon, Panasonic en Blackmagic hebben elk een eigen module `inname/ecosysteem_<merk>.py` met twintig functies. Van die tachtig staan er zesenvijftig op af en vierentwintig op gedeeltelijk, omdat de optie om een feit vraagt dat niet in het materiaal staat (menustand, firmwareversie, updatelijst, fysieke sensormaat, gemeten ruis of een bewaartermijn).
-2. Daarna de rest van de aangewezen groepen: GoPro en actiecamera's (AN, 761–780), drone en luchtopnames (AO, 781–800), 360 graden en immersieve opnames (AP, 801–820), en de snelle overdracht en doorvoer (AQ, 821–840).
-3. Dan de drie groepen die nog overblijven uit de aangewezen reeks: bediening en detailfuncties (AV), opdrachtgevers en brancheprofielen (AW) en remote en mobiele work (AX), samen zestig opties.
-4. Twee kaartlezers tegelijk: echt meten op de hardware van Tom voordat dit als af geldt (50-boek 12).
+1. De acht groepen die Tom heeft aangewezen zijn gebouwd: de vier camerasystemen (AJ tot en met AM, 681–760) en de actiecamera's, drone, 360 graden en snelle overdracht en doorvoer (AN tot en met AQ, 761–840). Samen 160 van de 220 opties, elk met een echte functie en tests.
+2. Daarna de drie groepen die nog overblijven uit de aangewezen reeks: bediening en detailfuncties (AV), opdrachtgevers en brancheprofielen (AW) en remote en mobiele work (AX), samen zestig opties.
+3. Twee kaartlezers tegelijk: echt meten op de hardware van Tom voordat dit als af geldt (50-boek 12).
 
 ## 50-boek
 
@@ -1506,86 +1585,86 @@ software zit staat op af; twijfel telt als open.
 | 758 | Blackmagic archiefprofiel | af |
 | 759 | RAW naar eindformaat | af |
 | 760 | Kleurruimte bewaken | af |
-| 761 | Meerdere actiecamera's | open |
-| 762 | Sterke beweging stabiliseren | open |
-| 763 | Onderwateropnames | open |
-| 764 | Groothoek vervorming | open |
-| 765 | Accu en opnamestatus | open |
-| 766 | Opnames met hoge snelheid | open |
-| 767 | Geluid vervangen | open |
-| 768 | Bevestigingsstand | open |
-| 769 | Datum en tijd gelijk | open |
-| 770 | Snelle clip voor social media | open |
-| 771 | Kleurcorrectie actie | open |
-| 772 | Waterdruppels markeren | open |
-| 773 | Meerdere resoluties | open |
-| 774 | Meta gegevens lezen | open |
-| 775 | Snel knippen | open |
-| 776 | Bestandsgrootte bewaken | open |
-| 777 | Waterdicht controleren | open |
-| 778 | GoPro uitleesprofiel | open |
-| 779 | Actiebeelden naar montage | open |
-| 780 | Actiearchief | open |
-| 781 | Vluchtgegevens koppelen | open |
-| 782 | Beweging van de drone | open |
-| 783 | Vluchtlogboek bewaren | open |
-| 784 | Meerdere batterijen | open |
-| 785 | Beelden van hoogte | open |
-| 786 | Lensvervorming drone | open |
-| 787 | Kleurcorrectie lucht | open |
-| 788 | Vluchtgebieden noteren | open |
-| 789 | Toestemming vastleggen | open |
-| 790 | Snel hoogtepunt | open |
-| 791 | Stabiele overgangen | open |
-| 792 | Beeldstabilisatie vooraf | open |
-| 793 | Hoogte uit bestanden lezen | open |
-| 794 | Resolutie bewaken | open |
-| 795 | Drone lensgegevens | open |
-| 796 | Windinvloed markeren | open |
-| 797 | Drone uitleesprofiel | open |
-| 798 | Luchtbeelden naar montage | open |
-| 799 | Luchtarchief | open |
-| 800 | Wisselwerking met de klant | open |
-| 801 | Beeldbol samenvoegen | open |
-| 802 | Naden verbergen | open |
-| 803 | Beeldstand van kijker | open |
-| 804 | Boven en onder | open |
-| 805 | Geluid ruimtelijk | open |
-| 806 | Vertoning op bril | open |
-| 807 | Nabijheid van objecten | open |
-| 808 | Stabilisatie in de bol | open |
-| 809 | Statiefafdruk | open |
-| 810 | Kleine schermversies | open |
-| 811 | Kleurcorrectie rondom | open |
-| 812 | Meelezen van kijker | open |
-| 813 | Bolresolutie bewaken | open |
-| 814 | Overgangen in de bol | open |
-| 815 | Meerdere standpunten | open |
-| 816 | Bolcamera uitleesprofiel | open |
-| 817 | Bolbeelden naar montage | open |
-| 818 | Kleine bestandsversies | open |
-| 819 | Bolarchief | open |
-| 820 | Toegankelijkheid | open |
-| 821 | Snelle kaartuitlezing | open |
-| 822 | Kopieren met controle | open |
-| 823 | Voorrang aan spoed | open |
-| 824 | Achtergrond kopieren | open |
-| 825 | Herstart na onderbreking | open |
-| 826 | Snelle proxy maken | open |
-| 827 | Snelheid bewaken | open |
-| 828 | Meerdere doelen | open |
-| 829 | Vooraf scannen | open |
-| 830 | Ruimte reserveren | open |
-| 831 | Wachtrij | open |
-| 832 | Netwerkversnelling | open |
-| 833 | Snelheid op afstand | open |
-| 834 | Tussenopslag | open |
-| 835 | Doorvoer met prioriteit | open |
-| 836 | Automatische naamgeving | open |
-| 837 | Voortgang op afstand | open |
-| 838 | Herstel van netwerkval | open |
-| 839 | Voorbereiden voor montage | open |
-| 840 | Rapport van doorvoer | open |
+| 761 | Meerdere actiecamera's | af |
+| 762 | Sterke beweging stabiliseren | af |
+| 763 | Onderwateropnames | gedeeltelijk |
+| 764 | Groothoek vervorming | gedeeltelijk |
+| 765 | Accu en opnamestatus | gedeeltelijk |
+| 766 | Opnames met hoge snelheid | af |
+| 767 | Geluid vervangen | af |
+| 768 | Bevestigingsstand | gedeeltelijk |
+| 769 | Datum en tijd gelijk | af |
+| 770 | Snelle clip voor social media | af |
+| 771 | Kleurcorrectie actie | af |
+| 772 | Waterdruppels markeren | gedeeltelijk |
+| 773 | Meerdere resoluties | af |
+| 774 | Meta gegevens lezen | gedeeltelijk |
+| 775 | Snel knippen | af |
+| 776 | Bestandsgrootte bewaken | af |
+| 777 | Waterdicht controleren | af |
+| 778 | GoPro uitleesprofiel | af |
+| 779 | Actiebeelden naar montage | af |
+| 780 | Actiearchief | af |
+| 781 | Vluchtgegevens koppelen | af |
+| 782 | Beweging van de drone | af |
+| 783 | Vluchtlogboek bewaren | af |
+| 784 | Meerdere batterijen | af |
+| 785 | Beelden van hoogte | af |
+| 786 | Lensvervorming drone | gedeeltelijk |
+| 787 | Kleurcorrectie lucht | af |
+| 788 | Vluchtgebieden noteren | af |
+| 789 | Toestemming vastleggen | af |
+| 790 | Snel hoogtepunt | af |
+| 791 | Stabiele overgangen | af |
+| 792 | Beeldstabilisatie vooraf | af |
+| 793 | Hoogte uit bestanden lezen | af |
+| 794 | Resolutie bewaken | af |
+| 795 | Drone lensgegevens | af |
+| 796 | Windinvloed markeren | gedeeltelijk |
+| 797 | Drone uitleesprofiel | gedeeltelijk |
+| 798 | Luchtbeelden naar montage | af |
+| 799 | Luchtarchief | af |
+| 800 | Wisselwerking met de klant | af |
+| 801 | Beeldbol samenvoegen | af |
+| 802 | Naden verbergen | gedeeltelijk |
+| 803 | Beeldstand van kijker | af |
+| 804 | Boven en onder | af |
+| 805 | Geluid ruimtelijk | af |
+| 806 | Vertoning op bril | gedeeltelijk |
+| 807 | Nabijheid van objecten | gedeeltelijk |
+| 808 | Stabilisatie in de bol | gedeeltelijk |
+| 809 | Statiefafdruk | gedeeltelijk |
+| 810 | Kleine schermversies | af |
+| 811 | Kleurcorrectie rondom | gedeeltelijk |
+| 812 | Meelezen van kijker | gedeeltelijk |
+| 813 | Bolresolutie bewaken | gedeeltelijk |
+| 814 | Overgangen in de bol | af |
+| 815 | Meerdere standpunten | af |
+| 816 | Bolcamera uitleesprofiel | af |
+| 817 | Bolbeelden naar montage | af |
+| 818 | Kleine bestandsversies | af |
+| 819 | Bolarchief | af |
+| 820 | Toegankelijkheid | af |
+| 821 | Snelle kaartuitlezing | af |
+| 822 | Kopieren met controle | af |
+| 823 | Voorrang aan spoed | af |
+| 824 | Achtergrond kopieren | af |
+| 825 | Herstart na onderbreking | af |
+| 826 | Snelle proxy maken | gedeeltelijk |
+| 827 | Snelheid bewaken | af |
+| 828 | Meerdere doelen | af |
+| 829 | Vooraf scannen | af |
+| 830 | Ruimte reserveren | af |
+| 831 | Wachtrij | af |
+| 832 | Netwerkversnelling | af |
+| 833 | Snelheid op afstand | gedeeltelijk |
+| 834 | Tussenopslag | af |
+| 835 | Doorvoer met prioriteit | af |
+| 836 | Automatische naamgeving | af |
+| 837 | Voortgang op afstand | af |
+| 838 | Herstel van netwerkval | af |
+| 839 | Voorbereiden voor montage | af |
+| 840 | Rapport van doorvoer | af |
 | 921 | Sneltoetsen | open |
 | 922 | Donkere bediening | open |
 | 923 | Voortgang in stappen | open |
