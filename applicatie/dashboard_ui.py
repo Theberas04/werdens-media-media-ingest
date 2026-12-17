@@ -17,11 +17,16 @@ except ImportError:  # Keep the ingest core and contract tests importable withou
     tk = None
     filedialog = messagebox = ttk = None
 
-from applicatie.accounts import allowed_views, can, role_label
+from applicatie.accounts import allowed_views, app_data_dir, can, role_label
 from applicatie.app_settings import SettingsStore
 from klant.delivery_report import bewijs_bij_ingest
 from applicatie.history import bewaar_ingest, week_samenvatting
+from applicatie.kofferstatus import (
+    Hartslag, haal_status_op, koffers_uit_instelling, lees_status, schijven_van, statushaam,
+    statusregel,
+)
 from applicatie.notifications import Melder, machine_naam
+from applicatie.statusserver import STANDAARD_POORT, StatusServer
 from doorgifte.onedrive import STATUS_MISLUKT, STATUS_VOLTOOID, STATUS_WACHTEND, UploadError, UploadQueue
 from werdens_media_ingest import ingest_card, ruimte_prognose_opdracht, verify_manifest
 
@@ -30,12 +35,13 @@ VIEWS = (
     ("ingest", "Nieuwe ingest"),
     ("verify", "Kopie controleren"),
     ("onedrive", "OneDrive"),
+    ("koffer", "Koffers"),
     ("documents", "Documenten"),
     ("settings", "Instellingen"),
     ("users", "Gebruikers"),
     ("audit", "Logboek"),
 )
-APP_VERSION = "0.9.33"
+APP_VERSION = "0.9.34"
 COLORS = {
     "background": "#f4f7fb",
     "surface": "#ffffff",
@@ -289,6 +295,7 @@ class MediaIngestDashboard:
             "ingest": self._render_ingest,
             "verify": self._render_verify,
             "onedrive": self._render_onedrive,
+            "koffer": self._render_koffer,
             "documents": self._render_documents,
             "settings": self._render_settings,
             "users": self._render_users,
@@ -518,6 +525,306 @@ class MediaIngestDashboard:
         self.verify_result.pack(fill="x", padx=38, pady=(0, 24))
         self._apply_busy_state()
 
+    # --------------------------------------------------------------------------------------------
+    # De flightcase: waar staat hij, wat doet hij, en hoe vers is dat bericht
+    # --------------------------------------------------------------------------------------------
+
+    def _koffer_pad(self) -> Path:
+        """Waar de status van deze machine staat: de instelling, anders naast de gegevensmap."""
+        ingesteld = str(self.settings.get("koffer_status_pad") or "").strip()
+        if ingesteld:
+            return Path(ingesteld).expanduser()
+        return app_data_dir() / "kofferstatus.json"
+
+    def _koffer_doel(self) -> Path | None:
+        """Waar de status naartoe gaat zodat hij ook buiten het eigen netwerk te zien is."""
+        doel = str(self.settings.get("koffer_publiceer_doel") or "").strip()
+        return Path(doel).expanduser() if doel else None
+
+    def _koffer_hartslag(self) -> Hartslag:
+        """De hartslag van deze machine; hij wordt bij het eerste gebruik aangemaakt.
+
+        De hartslag schrijft de status weg zolang het dashboard openstaat, ook als er niets gebeurt:
+        juist een koffer die "niets doet" moet je van een koffer die uitgevallen is kunnen
+        onderscheiden.
+        """
+        hartslag = getattr(self, "_hartslag", None)
+        if hartslag is None:
+            hartslag = Hartslag(self._koffer_pad(), machine=machine_naam(), versie=APP_VERSION,
+                                doel=self._koffer_doel())
+            self._hartslag = hartslag
+            try:
+                # Meteen een eerste bericht, zodat het scherm niet "geen bericht" toont terwijl de
+                # koffer gewoon aanstaat; lukt het niet, dan meldt de hartslag dat zelf.
+                hartslag.tik()
+            except OSError:
+                pass
+            hartslag.start()
+        return hartslag
+
+    def _koffer_afgerond(self, kind: str, payload) -> None:
+        """Na een ingest: zet de kofferstatus op rust en leg de uitkomst erin vast."""
+        hartslag = getattr(self, "_hartslag", None)
+        if hartslag is None:
+            return
+        gelukt = kind == "ok" and isinstance(payload, dict)
+        hartslag.bijwerken(
+            activiteit="rust" if gelukt else "fout",
+            voortgang={},
+            laatste_controle=(
+                {"uitkomst": "geslaagd", "bestanden": payload.get("files_copied")}
+                if gelukt else {"uitkomst": "mislukt", "reden": str(payload)[:200]}
+            ),
+        )
+        try:
+            # De uitkomst meteen wegschrijven; een kijker op afstand hoeft niet te wachten tot de
+            # volgende hartslagronde.
+            hartslag.tik()
+        except OSError as fout:
+            hartslag.fouten.append(f"status na de ingest wegschrijven mislukt: {fout}")
+
+    def _koffer_stand(self, koffer: dict) -> dict:
+        """De stand van één koffer: rechtstreeks als het kan, anders de laatst gepubliceerde.
+
+        De koffer reist mee en hangt aan een vreemd netwerk; rechtstreeks vragen lukt dan niet. Is er
+        een publiceerdoel ingesteld, dan leest het dashboard daar de laatst weggeschreven stand en
+        zegt erbij hoe oud die is. Zonder dat doel is "geen antwoord" het eerlijke antwoord.
+        """
+        gelezen = haal_status_op(koffer["url"], timeout=2.0)
+        if gelezen["gevonden"]:
+            gelezen["naam"] = koffer["naam"]
+            return gelezen
+        doel = self._koffer_doel()
+        if doel is not None:
+            terugval = lees_status(doel / statushaam(koffer["naam"]))
+            if terugval["gevonden"]:
+                terugval["naam"] = koffer["naam"]
+                terugval["reden"] = (f"niet rechtstreeks bereikbaar ({gelezen['reden']}); "
+                                     "de laatst gepubliceerde stand wordt getoond")
+                return terugval
+        gelezen["naam"] = koffer["naam"]
+        return gelezen
+
+    def _render_koffer(self):
+        self._section("Koffers",
+                      "De flightcase met de kaartlezers en de SSD's verhuist met de productie mee. "
+                      "Dit scherm laat zien wat deze machine doet en hoe vers dat bericht is, en "
+                      "volgt de andere koffers rechtstreeks of via de laatst gepubliceerde stand.")
+        hartslag = self._koffer_hartslag()
+
+        eigen = self._card(self.page, padx=22, pady=20)
+        eigen.pack(fill="x", padx=38, pady=(0, 12))
+        tk.Label(eigen, text="DEZE KOFFER", bg=COLORS["surface"], fg=COLORS["accent_dark"],
+                 font=("Segoe UI", 8, "bold")).pack(anchor="w")
+        self.koffer_eigen_label = tk.Label(eigen, text=statusregel(lees_status(hartslag.pad)),
+                                           bg=COLORS["surface"], fg=COLORS["text"],
+                                           font=("Segoe UI", 13, "bold"), wraplength=660,
+                                           justify="left")
+        self.koffer_eigen_label.pack(anchor="w", pady=(10, 4))
+        self.koffer_eigen_detail = tk.Label(eigen, text="", bg=COLORS["surface"], fg=COLORS["muted"],
+                                            font=("Segoe UI", 9), wraplength=660, justify="left")
+        self.koffer_eigen_detail.pack(anchor="w", pady=(0, 12))
+        knoppen = tk.Frame(eigen, bg=COLORS["surface"])
+        knoppen.pack(anchor="w")
+        self._secondary_button(knoppen, "Verversen", self._ververs_koffers).pack(side="left")
+        self._secondary_button(knoppen, "Schijven meten", self._meet_schijven).pack(side="left", padx=8)
+        self._secondary_button(knoppen, "Publiceren", self._publiceer_kofferstatus).pack(side="left")
+        dienst = getattr(self, "_koffer_dienst", None)
+        if dienst is None:
+            self._secondary_button(knoppen, "Statusdienst starten",
+                                   self._start_statusdienst).pack(side="left", padx=8)
+        else:
+            self._secondary_button(knoppen, "Statusdienst stoppen",
+                                   self._stop_statusdienst).pack(side="left", padx=8)
+        self.koffer_dienst_label = tk.Label(eigen, text=self._koffer_dienst_tekst(),
+                                            bg=COLORS["surface"], fg=COLORS["muted"],
+                                            font=("Segoe UI", 9), wraplength=660, justify="left")
+        self.koffer_dienst_label.pack(anchor="w", pady=(10, 0))
+
+        self.koffer_lijst = tk.Frame(self.page, bg=COLORS["background"])
+        self.koffer_lijst.pack(fill="x", padx=0, pady=(0, 24))
+        self._ververs_koffers()
+
+    def _koffer_dienst_tekst(self) -> str:
+        """Wat er te zien is voor een scherm op de set: het adres van de statusdienst."""
+        dienst = getattr(self, "_koffer_dienst", None)
+        if dienst is None:
+            poort = int(self.settings.get("koffer_poort") or STANDAARD_POORT)
+            return (f"De statusdienst staat uit. Start hem om deze koffer op poort {poort} bereikbaar "
+                    "te maken voor een scherm op de set of een telefoon in hetzelfde netwerk.")
+        return (f"De statusdienst luistert op poort {dienst.poort}. Een scherm op de set opent "
+                f"http://{machine_naam()}:{dienst.poort}/ en ziet de status zichzelf elke twintig "
+                f"seconden verversen; het bestand staat op {dienst.url}")
+
+    def _start_statusdienst(self):
+        if getattr(self, "_koffer_dienst", None) is not None:
+            self._show_warning("De statusdienst loopt al.")
+            return
+        poort = int(self.settings.get("koffer_poort") or STANDAARD_POORT)
+        try:
+            self._koffer_dienst = StatusServer(self._koffer_pad(), poort=poort, host="0.0.0.0").start()
+        except OSError as fout:
+            self._show_warning(f"De statusdienst kon niet starten op poort {poort}: {fout}")
+            return
+        self.status_var.set(f"Statusdienst luistert op poort {self._koffer_dienst.poort}.")
+        self.status_label.configure(bg=COLORS["success_pale"], fg=COLORS["success"])
+        self._render_koffer()
+
+    def _stop_statusdienst(self):
+        dienst = getattr(self, "_koffer_dienst", None)
+        if dienst is None:
+            return
+        dienst.stop()
+        self._koffer_dienst = None
+        self.status_var.set("Statusdienst gestopt.")
+        self.status_label.configure(bg=COLORS["accent_pale"], fg=COLORS["accent_dark"])
+        self._render_koffer()
+
+    def _publiceer_kofferstatus(self):
+        """Zet de status van deze machine één keer op het publiceerdoel (share of cloudmap)."""
+        doel = self._koffer_doel()
+        if doel is None:
+            self._show_warning("Stel eerst een publiceerdoel in bij de instellingen: een "
+                               "netwerkshare of de map die naar de cloud synchroniseert.")
+            return
+        hartslag = self._koffer_hartslag()
+        try:
+            uitkomst = hartslag.tik()
+        except OSError as fout:
+            self._show_warning(f"De status kon niet worden weggeschreven: {fout}")
+            return
+        gepubliceerd = uitkomst.get("gepubliceerd")
+        if gepubliceerd:
+            self.status_var.set(f"Status gepubliceerd naar {gepubliceerd['pad']}.")
+            self.status_label.configure(bg=COLORS["success_pale"], fg=COLORS["success"])
+        else:
+            self._show_warning("De status is lokaal weggeschreven, maar publiceren lukte niet: "
+                               + "; ".join(hartslag.fouten[-1:]) if hartslag.fouten else
+                               "De status is lokaal weggeschreven.")
+        self._ververs_koffers()
+
+    def _meet_schijven(self):
+        """Meet de ruimte op de bestemmingen uit het innamescherm en zet die in de status."""
+        paden = [self.ingest_vars["ssd_a"].get().strip(), self.ingest_vars["ssd_b"].get().strip()]
+        paden = [pad for pad in paden if pad]
+        if not paden:
+            self._show_warning("Vul eerst de bestemmingen in op het scherm Nieuwe ingest.")
+            return
+        hartslag = self._koffer_hartslag()
+        schijven = schijven_van(paden)
+        hartslag.bijwerken(schijven=schijven)
+        try:
+            hartslag.tik()
+        except OSError as fout:
+            self._show_warning(f"De status kon niet worden weggeschreven: {fout}")
+            return
+        krap = [schijf["naam"] for schijf in schijven if schijf.get("oordeel") in ("krap", "let op")]
+        self.status_var.set("Schijfruimte gemeten." + (f" Let op: {', '.join(krap)}." if krap else ""))
+        self.status_label.configure(
+            bg=COLORS["warning_pale"] if krap else COLORS["success_pale"],
+            fg=COLORS["warning"] if krap else COLORS["success"])
+        self._ververs_koffers()
+
+    def _ververs_koffers(self):
+        """Haal de stand van elke koffer op en teken de kaarten opnieuw."""
+        hartslag = getattr(self, "_hartslag", None)
+        if hartslag is not None and hasattr(self, "koffer_eigen_label"):
+            gelezen = lees_status(hartslag.pad)
+            self.koffer_eigen_label.configure(text=statusregel(gelezen),
+                                              fg=COLORS["danger"] if gelezen["verouderd"] else COLORS["text"])
+            self.koffer_eigen_detail.configure(text=self._koffer_detail(gelezen["status"]))
+            self.koffer_dienst_label.configure(text=self._koffer_dienst_tekst())
+        houder = getattr(self, "koffer_lijst", None)
+        if houder is None:
+            return
+        koffers = [k for k in koffers_uit_instelling(self.settings.get("koffers")) if "fout" not in k]
+        fouten = [k["fout"] for k in koffers_uit_instelling(self.settings.get("koffers")) if "fout" in k]
+        if self.test_mode or not koffers:
+            # In proefmodus (en zonder kofferlijst) meteen tekenen: geen draad, geen wachttijd.
+            self._teken_koffers(koffers, [self._koffer_stand(k) for k in koffers], fouten)
+            return
+
+        def werk():
+            uitkomsten = [self._koffer_stand(koffer) for koffer in koffers]
+            # Het ophalen gebeurt in een werkdraad; het tekenen gaat terug naar de hoofddraad,
+            # zodat er nooit vanuit een tweede draad aan het venster wordt geraakt.
+            try:
+                self.root.after(0, lambda: self._teken_koffers(koffers, uitkomsten, fouten))
+            except (RuntimeError, AttributeError):
+                pass
+
+        threading.Thread(target=werk, name="kofferstatus", daemon=True).start()
+
+    def _koffer_detail(self, status) -> str:
+        """De regels onder een kofferregel: versie, voortgang, tempo, schijven en waarschuwingen."""
+        if not status:
+            return "Nog geen bericht ontvangen van deze koffer."
+        stukken = []
+        if status.get("versie"):
+            stukken.append(f"versie {status['versie']}")
+        voortgang = status.get("voortgang") or {}
+        if voortgang.get("percent") is not None:
+            stukken.append(f"{voortgang['percent']}% van {voortgang.get('files_total', '?')} bestanden")
+        if voortgang.get("mbps"):
+            stukken.append(f"{voortgang['mbps']} MB/s")
+        if status.get("temperatuur"):
+            stukken.append(f"{status['temperatuur']} °C")
+        if status.get("bezig_seconden"):
+            stukken.append(f"bezig sinds {round(status['bezig_seconden'])} s")
+        schijven = status.get("schijven") or []
+        for schijf in schijven[:4]:
+            if schijf.get("meetbaar"):
+                stukken.append(f"{schijf['naam']}: {schijf['vrij_procent']}% vrij ({schijf['oordeel']})")
+            else:
+                stukken.append(f"{schijf['naam']}: {schijf.get('reden', 'niet te meten')}")
+        laatste = status.get("laatste_controle") or {}
+        if laatste.get("uitkomst"):
+            stukken.append(f"laatste ingest: {laatste['uitkomst']}")
+        waarschuwingen = status.get("waarschuwingen") or []
+        stukken.extend(f"let op: {melding}" for melding in waarschuwingen[:3])
+        return "  ·  ".join(stukken) if stukken else "Geen bijzonderheden in het bericht."
+
+    def _teken_koffers(self, koffers, uitkomsten, fouten=()):
+        houder = getattr(self, "koffer_lijst", None)
+        if houder is None:
+            return
+        for kind in houder.winfo_children():
+            kind.destroy()
+        for fout in fouten:
+            tk.Label(houder, text=f"Let op: {fout}", bg=COLORS["warning_pale"], fg=COLORS["warning"],
+                     font=("Segoe UI", 9), wraplength=660, justify="left",
+                     padx=12, pady=8).pack(fill="x", padx=38, pady=(0, 8))
+        if not koffers:
+            kaart = self._card(houder, padx=22, pady=20)
+            kaart.pack(fill="x", padx=38)
+            tk.Label(kaart, text="ANDERE KOFFERS", bg=COLORS["surface"], fg=COLORS["accent_dark"],
+                     font=("Segoe UI", 8, "bold")).pack(anchor="w")
+            tk.Label(kaart, text="Er zijn nog geen koffers ingesteld. Vul ze in bij de instellingen "
+                                'als "naam=adres", bijvoorbeeld "set=192.168.1.40". Met een '
+                                "publiceerdoel blijft de laatst bekende stand zichtbaar als een "
+                                "koffer op een ander netwerk zit.",
+                     bg=COLORS["surface"], fg=COLORS["muted"], font=("Segoe UI", 9),
+                     wraplength=660, justify="left").pack(anchor="w", pady=(10, 0))
+            return
+        for koffer, gelezen in zip(koffers, uitkomsten):
+            kaart = self._card(houder, padx=22, pady=18)
+            kaart.pack(fill="x", padx=38, pady=(0, 12))
+            kop = tk.Frame(kaart, bg=COLORS["surface"])
+            kop.pack(fill="x")
+            tk.Label(kop, text=koffer["naam"].upper(), bg=COLORS["surface"], fg=COLORS["accent_dark"],
+                     font=("Segoe UI", 8, "bold")).pack(side="left")
+            bron = "rechtstreeks" if gelezen.get("bron") == "netwerk" else "laatst gepubliceerde stand"
+            tk.Label(kop, text=bron, bg=COLORS["surface"], fg=COLORS["muted"],
+                     font=("Segoe UI", 8)).pack(side="right")
+            kleur = COLORS["danger"] if (not gelezen.get("gevonden") or gelezen.get("verouderd")) \
+                else COLORS["text"]
+            tk.Label(kaart, text=statusregel(gelezen), bg=COLORS["surface"], fg=kleur,
+                     font=("Segoe UI", 12, "bold"), wraplength=660, justify="left").pack(anchor="w",
+                                                                                          pady=(8, 4))
+            tk.Label(kaart, text=self._koffer_detail(gelezen.get("status")), bg=COLORS["surface"],
+                     fg=COLORS["muted"], font=("Segoe UI", 9), wraplength=660,
+                     justify="left").pack(anchor="w")
+
     def _render_documents(self):
         self._section("Documenten", "Handleiding en onderdelenplan voor de huidige Werdens Media-pilot.")
         for filename, title, description, relative in (
@@ -621,6 +928,13 @@ class MediaIngestDashboard:
         hervatten = bool(self.settings.get("resume_incomplete"))
         pause_event, cancel_event = self.pause_event, self.cancel_event
 
+        # Vanaf hier is de koffer te volgen: de hartslag meldt wat er loopt en hoe ver het is.
+        hartslag = self._koffer_hartslag()
+        hartslag.bijwerken(activiteit="inname", kaart=values["card_id"],
+                           productie=values["production"],
+                           schijven=schijven_van([values["ssd_a"], values["ssd_b"]]),
+                           waarschuwingen=[], voortgang={})
+
         melder = self._melder()
         minuten = int(self.settings.get("inactivity_minutes") or 0)
         wacht = None
@@ -636,6 +950,7 @@ class MediaIngestDashboard:
         def zet_voortgang(stand: dict) -> None:
             """Bewaar alleen de tellers; deze functie loopt in een werkdraad."""
             self._voortgang = dict(stand)
+            hartslag.bijwerken(voortgang=dict(stand))
             if wacht is not None:
                 wacht.tik(stand)
 
@@ -1041,6 +1356,8 @@ class MediaIngestDashboard:
             self._apply_result(kind, payload, job_type)
 
     def _apply_result(self, kind: str, payload, job_type: str):
+        if job_type == "ingest":
+            self._koffer_afgerond(kind, payload)
         if kind == "error":
             self.status_var.set("Taak niet voltooid")
             self.status_label.configure(bg=COLORS["danger_pale"], fg=COLORS["danger"])

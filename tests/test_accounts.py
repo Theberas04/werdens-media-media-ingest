@@ -60,11 +60,11 @@ class PermissionTests(unittest.TestCase):
         self.assertFalse(can("controleur", ONEDRIVE_UPLOAD))
 
     def test_kijker_only_reads_documents(self):
-        self.assertEqual(allowed_views("kijker"), ("overview", "documents"))
+        self.assertEqual(allowed_views("kijker"), ("overview", "koffer", "documents"))
         self.assertEqual(can("kijker", VERIFY_RUN), False)
 
     def test_beheerder_sees_every_view(self):
-        self.assertEqual(len(allowed_views("beheerder")), 8)
+        self.assertEqual(len(allowed_views("beheerder")), 9)
         self.assertIn("users", allowed_views("beheerder"))
         self.assertNotIn("users", allowed_views("operator"))
 

@@ -58,6 +58,14 @@ DEFAULTS: dict = {
     "low_space_percent": 10,
     "inactivity_minutes": 10,
     "resume_incomplete": True,
+    # --- De flightcase: waar de status staat, waar hij naartoe gaat en welke koffers het dashboard
+    # volgt. Zonder doel blijft de status lokaal; met een doel (een netwerkshare of de map die naar
+    # de cloud synchroniseert) is de koffer ook buiten het eigen netwerk te volgen.
+    "koffer_status_pad": "",
+    "koffer_publiceer_doel": "",
+    "koffer_poort": 8080,
+    "koffer_dienst": False,
+    "koffers": "",
 }
 
 LIMITS = {
@@ -94,6 +102,10 @@ LIMITS = {
     "notify_kanalen": (0, 400),
     "low_space_percent": (1, 50),
     "inactivity_minutes": (0, 240),
+    "koffer_status_pad": (0, 260),
+    "koffer_publiceer_doel": (0, 260),
+    "koffer_poort": (1, 65535),
+    "koffers": (0, 2000),
 }
 
 
@@ -176,6 +188,15 @@ class SettingsStore:
             if not isinstance(keuze, dict):
                 raise ValueError("De kanaalkeuze per gebeurtenis moet een JSON-object zijn, "
                                  'bijvoorbeeld {"gereed": "push", "fout": "sms"}.')
+        if key == "koffers" and tekst:
+            from applicatie.kofferstatus import koffers_uit_instelling
+
+            fouten = [k["fout"] for k in koffers_uit_instelling(tekst) if "fout" in k]
+            if fouten:
+                raise ValueError(
+                    "In de kofferlijst klopt iets niet: " + "; ".join(fouten)
+                    + '. Vul in als "naam=adres", bijvoorbeeld '
+                      '"set=192.168.1.40, montage=192.168.1.41:8080".')
         return tekst
 
     def set(self, key: str, value) -> None:

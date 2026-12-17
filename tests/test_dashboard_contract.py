@@ -49,11 +49,12 @@ class DashboardContractTests(unittest.TestCase):
 
     def test_dashboard_exposes_alle_schermen(self):
         names = dict(VIEWS)
-        self.assertEqual(set(names), {"overview", "ingest", "verify", "onedrive",
+        self.assertEqual(set(names), {"overview", "ingest", "verify", "onedrive", "koffer",
                                       "documents", "settings", "users", "audit"})
         self.assertEqual(names["ingest"], "Nieuwe ingest")
         self.assertEqual(names["verify"], "Kopie controleren")
         self.assertEqual(names["onedrive"], "OneDrive")
+        self.assertEqual(names["koffer"], "Koffers")
         self.assertEqual(names["users"], "Gebruikers")
         self.assertEqual(names["settings"], "Instellingen")
         self.assertEqual(names["audit"], "Logboek")
@@ -63,9 +64,10 @@ class DashboardContractTests(unittest.TestCase):
         zichtbaar = {rol: [view for view, _ in VIEWS if view in allowed_views(rol)]
                      for rol in ("beheerder", "operator", "controleur", "kijker")}
         self.assertEqual(len(zichtbaar["beheerder"]), len(VIEWS))
-        self.assertEqual(zichtbaar["operator"], ["overview", "ingest", "verify", "onedrive", "documents"])
-        self.assertEqual(zichtbaar["controleur"], ["overview", "verify", "documents"])
-        self.assertEqual(zichtbaar["kijker"], ["overview", "documents"])
+        self.assertEqual(zichtbaar["operator"],
+                         ["overview", "ingest", "verify", "onedrive", "koffer", "documents"])
+        self.assertEqual(zichtbaar["controleur"], ["overview", "verify", "koffer", "documents"])
+        self.assertEqual(zichtbaar["kijker"], ["overview", "koffer", "documents"])
         for rol in ("operator", "controleur", "kijker"):
             self.assertNotIn("users", zichtbaar[rol])
             self.assertNotIn("settings", zichtbaar[rol])

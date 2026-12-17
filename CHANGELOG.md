@@ -1,3 +1,38 @@
+## 0.9.34 — de flightcase op afstand volgen
+
+Tom bouwt de innamesoftware in een flightcase in: een pc met kaartlezers en SSD-lezers eraan, die met
+de productie meeverhuist. Zijn vraag: kan ik vanaf mijn dashboard altijd de status van die koffer
+zien? Dat kan nu, langs twee wegen die elkaar aanvullen.
+
+* **Rechtstreeks op hetzelfde netwerk.** `applicatie/statusserver.py` zet een klein adres op de
+  koffer: `/status.json` geeft het statusbericht en `/` een rustige pagina die zichzelf elke twintig
+  seconden ververst, voor een scherm op de set of een telefoon. Er valt niets te bedienen; het is
+  alleen lezen.
+* **Buiten het eigen netwerk.** `applicatie/kofferstatus.py` schrijft de status weg als klein
+  JSON-bestand en kan hem met dezelfde hartslag naar een publiceerdoel zetten: een netwerkshare of de
+  map die naar de cloud synchroniseert. Het dashboard leest dan de laatst weggeschreven stand en zegt
+  erbij hoe oud die is.
+* **Een nieuw scherm Koffers** in het dashboard: de eigen status met voortgang, tempo, schijven en
+  waarschuwingen, plus een kaart per andere koffer met de bron erbij ("rechtstreeks" of "laatst
+  gepubliceerde stand"). Knoppen voor verversen, schijven meten, publiceren en het starten van de
+  statusdienst. De hartslag loopt zolang het dashboard openstaat en meldt tijdens een ingest de
+  kaart, de productie en de voortgang; na afloop gaat de status op rust met de uitkomst erbij.
+* **Op de opdrachtregel:** `--koffer status`, `--koffer dienst`, `--koffer publiceer` en
+  `--koffer lees`, met `--koffer-pad`, `--koffer-doel`, `--koffer-bron`, `--koffer-poort`,
+  `--koffer-machine` en `--koffer-schijf`.
+* **Instellingen:** `koffer_status_pad`, `koffer_publiceer_doel`, `koffer_poort`, `koffer_dienst` en
+  `koffers` (als "naam=adres"); een kapotte kofferlijst wordt geweigerd met de reden erbij.
+* **De eerlijke grens:** zonder publiceerdoel is "geen antwoord van de koffer" het antwoord, en met
+  een doel zie je de laatste stand met de leeftijd. Een status zonder leeftijd is een gok, dus de
+  leeftijd zit in elk bericht en alles ouder dan vijf minuten heet verouderd.
+* **Een echte fout onderweg gevonden en hersteld:** de hartslag en een handmatige tik schreven
+  tegelijk naar hetzelfde tijdelijke bestand, waardoor een bericht kon wegvallen en er soms een half
+  bestand bleef liggen. Het tijdelijke bestand heeft nu een unieke naam per schrijver en de hartslag
+  zet een slot om het schrijven; een nieuwe test laat twee schrijvers naast elkaar lopen en eist dat
+  het resultaat leesbaar is en er geen resten blijven.
+* 35 nieuwe tests (`tests/test_kofferstatus.py` en `tests/test_kofferscherm.py`), waaronder een
+  echte HTTP-ronde naar de statusdienst en het terugvallen op de laatst gepubliceerde stand.
+
 ## 0.9.33 — zesde optieboek: duizend opties over de software zelf
 
 Tom vroeg "het boek met de 1000 opties maar dan het eerste boek": duizend nieuwe opties over
