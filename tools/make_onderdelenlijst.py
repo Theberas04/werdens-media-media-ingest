@@ -18,6 +18,9 @@ sys.path.insert(0, str(ROOT))
 from naslag.simple_pdf import PdfDocument  # noqa: E402
 
 DOCS = ROOT / "docs"
+#: Waar de sfeerbeelden staan. Bewust niet onder DOCS: de tests verzetten DOCS naar een tijdelijke
+#: map om de uitvoer te controleren, en dan zouden de beelden daar niet liggen.
+BEELDEN = ROOT / "docs" / "ontwerpbeelden"
 
 # (onderdeel, wat het doet, bestand) — voor het ontwerpdocument.
 MODULES: list[tuple[str, str, str]] = [
@@ -416,6 +419,26 @@ ONDERDELEN: list[tuple[str, list[tuple[str, str, str, str]]]] = [
 ]
 
 
+#: Sfeerbeelden bij het ontwerp: een impressie van de werkplek en de weg die het materiaal gaat.
+#: Het zijn geen schermafdrukken van de software (die maakt de software zelf); ze laten de opzet
+#: in één blik zien. De bestanden staan in docs/ontwerpbeelden/ als JPEG, zodat de PDF-printer ze
+#: zonder hulppakketten kan insluiten.
+ONTWERPBEELDEN: list[tuple[str, str]] = [
+    ("01-werkplek.jpg",
+     "Op de set: de kaarten in de lezer, twee schijven ernaast, en op het scherm de voortgang van "
+     "beide kopieën met de controle erachter."),
+    ("02-bureau.jpg",
+     "Op kantoor: hetzelfde scherm, met een lijst van wat er die dag is ingenomen en wat er nog "
+     "gecontroleerd moet worden."),
+    ("03-gegevensstroom.jpg",
+     "De weg die elk bestand gaat: van de kaart naar twee onafhankelijke kopieën, elk met een eigen "
+     "controle, en pas daarna naar de wolk. Het verzegelde document onderaan is het bewijs."),
+    ("04-oplevering.jpg",
+     "Wat de klant in handen krijgt: twee schijven met dezelfde inhoud, een schijf met de "
+     "documentatie en het opstartbare hulpmiddel, en een ondertekend afleverbewijs."),
+]
+
+
 def maak_onderdelenlijst() -> Path:
     pdf = PdfDocument("Onderdelenlijst")
     pdf.kop("Onderdelenlijst media-inname")
@@ -487,6 +510,18 @@ def maak_ontwerp() -> Path:
         "geschreven en de ingest komt in de geschiedenis.",
     ):
         pdf.regel(stap, grootte=10, inspring=6)
+
+    pdf.kop("Zo kan het eruitzien", grootte=13)
+    pdf.alinea(
+        "Een impressie van de werkplek en van de weg die het materiaal gaat. Dit zijn sfeerbeelden en "
+        "geen schermafdrukken van de software: het echte scherm staat in de afbeeldingen die de "
+        "software zelf maakt, en die staan bij het dashboard in het archief van de broncode.",
+        grootte=9.5)
+    for bestand, onderschrift in ONTWERPBEELDEN:
+        pad = BEELDEN / bestand
+        if not pdf.afbeelding(pad, breedte=430):
+            raise SystemExit(f"Beeld ontbreekt of is geen JPEG: {pad}")
+        pdf.regel(onderschrift, grootte=8.5, ruimte_na=10.0)
 
     pdf.kop("Rollen en rechten", grootte=13)
     pdf.tabel(["Rol", "Mag"],

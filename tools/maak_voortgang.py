@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from make_250_opties_pdf import GROUPS as G250  # noqa: E402
 from make_500_opties_pdf import groepen as groepen500  # noqa: E402
+from make_1000_opties_pdf import groepen as groepen1000  # noqa: E402
 from make_opties_pdf import GROUPS as G50  # noqa: E402
 
 UIT = ROOT / "docs" / "voortgang.md"
@@ -39,8 +40,14 @@ KEUZE500 = [162, 163, 168, 170, 171, 174, 175, 176, 177, 178, 179, 180, 268, 277
             464, 476, 477, 478, 485, 486, 487, 488, 489, 490, 491, 494, 496, 497, 498, 499, 500]
 GROEPEN500 = ("A", "B", "C", "D", "E", "F", "G", "H", "J", "K", "L", "M", "O", "P", "R", "S",
               "T", "U", "W")
+# Tom koos in de chat uit het vierde boek (501-1000): twee losse opties en elf hele groepen. De
+# losse nummers vallen in groep AB (bedrijfsfilm) en staan hier dus naast de groepen.
+KEUZE1000 = [523, 530]
+GROEPEN1000 = ("AJ", "AK", "AL", "AM", "AN", "AO", "AP", "AQ", "AV", "AW", "AX")
 
 STATUS: dict[tuple[str, int], tuple[str, str]] = {
+    ("1000", 530): ("af", 'Klantnaam in metadata — de opdrachtgever in het manifest. Gebouwd: `ingest_card(..., client=...)` zet `client` in het manifest en de opdrachtregel heeft `--opdrachtgever`. Elk klant-, jaar- en productierapport en het klantportaal lezen die sleutel.'),
+    ("1000", 523): ("gedeeltelijk", 'Logo en huisstijl koppelen — het beeldmerk van de klant bij het project. Het opleverrapport kent al een rapport in klantstijl mét eigen logo (`klant/opleverrapport.rapport_klantstijl`, 250-boek 122), maar het koppelen van de huisstijl aan het project bij de inname zelf en het gebruik in titels is nog niet gebouwd.'),
     ("500", 198): ("af", 'Archiefindex — waar staat welke productie. Gebouwd als `opslag_archief.Archiefindex` (250-boek groep C): een echte index met toevoegen, zoeken, tellen en inhoud. Dezelfde functie dient deze optie en 250-boek 44.'),
     ("500", 268): ("af", 'Sessietimeout — automatisch afmelden bij inactiviteit. Gebouwd als `accounts_sleutels.Sessiebeheer` met `SESSIE_TIMEOUT_MINUTEN` en `vergrendeld` (250-boek 88, 89 en 94). Dezelfde functie dient deze optie en 250-boek 94.'),
     ("500", 277): ("af", 'Noodtoegang — binnenkomen als de beheerder uitvalt. Gebouwd als `accounts_sleutels.genereer_noodtoegang` en `toets_noodtoegang`, met een sleutel van vaste lengte en een vervaltijd (250-boek 98).'),
@@ -782,17 +789,17 @@ STATUS: dict[tuple[str, int], tuple[str, str]] = {
 }
 
 VOLGENDE_BLOK = [
-    "Formaten herkennen: ARRIRAW, R3D, BRAW, ProRes, DNxHR, X-OCN, XAVC, AVCHD, H.264/265, MXF en beeldreeksen (500-boek 21–40), elk met de bron erbij in `cameraherkenning.py`.",
-    "De groepen van het 250-boek die nog openstaan — eerst de controle- en rapportagegroepen (250-boek 41–60).",
-    "De rest van het 500-boek in groepen van twintig, te beginnen bij de opslag- en schijfopties.",
+    "De groepen uit het vierde boek die Tom heeft aangewezen (AJ tot en met AX, 220 opties), te beginnen bij de camerasystemen: Sony (AJ, 681–700) en Canon (AK, 701–720).",
+    "Daarna de systemen van Panasonic, Blackmagic, GoPro, drone, 360 graden en de snelle overdracht en doorvoer (AL tot en met AQ).",
     "Twee kaartlezers tegelijk: echt meten op de hardware van Tom voordat dit als af geldt (50-boek 12).",
 ]
 
 
 def titel_per_boek() -> dict[tuple[str, int], tuple[str, str]]:
     uit: dict[tuple[str, int], tuple[str, str]] = {}
-    for boek, groepen in (("50", G50), ("250", G250), ("500", groepen500())):
-        nummer = 0
+    for boek, groepen, begin in (("50", G50, 0), ("250", G250, 0), ("500", groepen500(), 0),
+                                 ("1000", groepen1000(), 500)):
+        nummer = begin
         for _letter, _titel, items in groepen:
             for naam, uitleg in items:
                 nummer += 1
@@ -801,8 +808,12 @@ def titel_per_boek() -> dict[tuple[str, int], tuple[str, str]]:
 
 
 def groepsnummers(boek_letter: str, boek: str = "250") -> list[int]:
-    groepen = G250 if boek == "250" else groepen500() if boek == "500" else G50
-    nummer = 0
+    if boek == "1000":
+        # Het vierde boek loopt van 501 tot en met 1000, dus de telling begint daar bij 500.
+        groepen, nummer = groepen1000(), 500
+    else:
+        groepen = G250 if boek == "250" else groepen500() if boek == "500" else G50
+        nummer = 0
     uit = []
     for letter, _titel, items in groepen:
         for _naam, _uitleg in items:
@@ -819,7 +830,10 @@ def bouw() -> str:
     keuze += [("250", n) for letter in GROEPEN250 for n in groepsnummers(letter, "250")]
     keuze += [("500", n) for n in KEUZE500]
     keuze += [("500", n) for letter in GROEPEN500 for n in groepsnummers(letter, "500")]
-    keuze = sorted(set(keuze), key=lambda p: ({"50": 0, "250": 1, "500": 2}[p[0]], p[1]))
+    keuze += [("1000", n) for n in KEUZE1000]
+    keuze += [("1000", n) for letter in GROEPEN1000 for n in groepsnummers(letter, "1000")]
+    keuze = sorted(set(keuze),
+                   key=lambda p: ({"50": 0, "250": 1, "500": 2, "1000": 3}[p[0]], p[1]))
 
     af = [k for k in keuze if STATUS.get(k, ("open", ""))[0] == "af"]
     deel = [k for k in keuze if STATUS.get(k, ("open", ""))[0] == "gedeeltelijk"]
@@ -837,7 +851,9 @@ def bouw() -> str:
         f"{len(set(KEUZE250) | {n for letter in GROEPEN250 for n in groepsnummers(letter, '250')})} "
         f"uit het 250-boek (losse nummers plus de groepen {' en '.join(GROEPEN250)}), en "
         f"{len(set(KEUZE500) | {n for letter in GROEPEN500 for n in groepsnummers(letter, '500')})} "
-        f"uit het 500-boek (losse nummers plus {len(GROEPEN500)} hele groepen).",
+        f"uit het 500-boek (losse nummers plus {len(GROEPEN500)} hele groepen) en "
+        f"{len(set(KEUZE1000) | {n for letter in GROEPEN1000 for n in groepsnummers(letter, '1000')})} "
+        f"uit het vierde boek 501-1000 (losse nummers plus {len(GROEPEN1000)} hele groepen).",
         f"- Af: **{len(af)}**.",
         f"- Gedeeltelijk: **{len(deel)}**.",
         f"- Open: **{len(open_)}**.",
@@ -867,7 +883,8 @@ def bouw() -> str:
     regels += ["", "## Als eerste aan de beurt", ""]
     regels += [f"{i}. {punt}" for i, punt in enumerate(VOLGENDE_BLOK, start=1)]
 
-    for boek, kop in (("50", "50-boek"), ("250", "250-boek"), ("500", "500-boek")):
+    for boek, kop in (("50", "50-boek"), ("250", "250-boek"), ("500", "500-boek"),
+                      ("1000", "1000-boek (het vierde boek, 501 tot en met 1000)")):
         regels += ["", f"## {kop}", "", "| Nr | Optie | Status |", "| --- | --- | --- |"]
         for sleutel in [k for k in keuze if k[0] == boek]:
             naam, _uitleg = titels[sleutel]

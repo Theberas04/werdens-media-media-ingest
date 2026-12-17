@@ -5,10 +5,10 @@ software zit staat op af; twijfel telt als open.
 
 ## Stand van zaken
 
-- Aangevinkt: **648** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen).
-- Af: **642**.
-- Gedeeltelijk: **6**.
-- Open: **0**.
+- Aangevinkt: **870** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen) en 222 uit het vierde boek 501-1000 (losse nummers plus 11 hele groepen).
+- Af: **643**.
+- Gedeeltelijk: **7**.
+- Open: **220**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -658,6 +658,7 @@ software zit staat op af; twijfel telt als open.
 - **Mobiele app** (500-boek 498) — Mobiele app — `continuiteit.mobiel_toegang` geeft het plan, de gegevensstroom en de beveiligingseisen, met `gebouwd=False`.
 - **Status op afstand** (500-boek 499) — Status op afstand — `continuiteit.status_op_afstand`, idem.
 - **Buitenlandse uitbreiding** (500-boek 500) — buitenlandse uitbreiding: meerdere talen (nl/en/beide) en bedragen in euro én dollar — `--koers` of "usd_koers" in tarieven.json rekent de prijslijst, de kostenberekening en de CSV om; is er geen koers, dan zegt de software dat er geen koers is in plaats van er een te verzinnen
+- **Klantnaam in metadata** (1000-boek 530) — Klantnaam in metadata — de opdrachtgever in het manifest. Gebouwd: `ingest_card(..., client=...)` zet `client` in het manifest en de opdrachtregel heeft `--opdrachtgever`. Elk klant-, jaar- en productierapport en het klantportaal lezen die sleutel.
 
 ## Gedeeltelijk af
 
@@ -667,13 +668,13 @@ software zit staat op af; twijfel telt als open.
 - **macOS Apple Silicon** (500-boek 125) — macOS Apple Silicon: de matrixregel staat er (rol, python, gegevensmap, kaartpad, padregels, scherm, advies en grens) maar deze machine is niet nagegaan. Hetzelfde als hierboven, maar met de snelle arm-processor: hashen van grote kaarten gaat op zo'n machine vlotter dan op een oude Intel-laptop. Sommige oudere gereedschappen met een Intel-only bouwsel vragen Rosetta; de opdrachtregel van deze software is zuivere Python en heeft dat niet nodig.
 - **Docker-container** (500-boek 133) — Docker-container: de matrixregel staat er (rol, python, gegevensmap, kaartpad, padregels, scherm, advies en grens) maar deze machine is niet nagegaan. De opdrachtregel is één Python-programma zonder eigen systeemafhankelijkheden: dat loopt in een container met de kaart of de map erin gemonteerd. Het dashboard vraagt een scherm en de container is er nu nog niet: er zit geen Dockerfile in het project. Een container zonder de kaart erin is zinloos werk.
 - **Raspberry Pi** (500-boek 137) — Raspberry Pi: de matrixregel staat er (rol, python, gegevensmap, kaartpad, padregels, scherm, advies en grens) maar deze machine is niet nagegaan. Op een Pi kun je materiaal laten hashen of een schijf laten leeghalen op een klein stroombudget; de opdrachtregel is zuivere Python. Er is geen arm-bouwsel van deze software: er moet een eigen Python met tkinter op. Het dashboard vraagt bovendien een scherm dat een Pi op een set zelden heeft.
+- **Logo en huisstijl koppelen** (1000-boek 523) — Logo en huisstijl koppelen — het beeldmerk van de klant bij het project. Het opleverrapport kent al een rapport in klantstijl mét eigen logo (`klant/opleverrapport.rapport_klantstijl`, 250-boek 122), maar het koppelen van de huisstijl aan het project bij de inname zelf en het gebruik in titels is nog niet gebouwd.
 
 ## Als eerste aan de beurt
 
-1. Formaten herkennen: ARRIRAW, R3D, BRAW, ProRes, DNxHR, X-OCN, XAVC, AVCHD, H.264/265, MXF en beeldreeksen (500-boek 21–40), elk met de bron erbij in `cameraherkenning.py`.
-2. De groepen van het 250-boek die nog openstaan — eerst de controle- en rapportagegroepen (250-boek 41–60).
-3. De rest van het 500-boek in groepen van twintig, te beginnen bij de opslag- en schijfopties.
-4. Twee kaartlezers tegelijk: echt meten op de hardware van Tom voordat dit als af geldt (50-boek 12).
+1. De groepen uit het vierde boek die Tom heeft aangewezen (AJ tot en met AX, 220 opties), te beginnen bij de camerasystemen: Sony (AJ, 681–700) en Canon (AK, 701–720).
+2. Daarna de systemen van Panasonic, Blackmagic, GoPro, drone, 360 graden en de snelle overdracht en doorvoer (AL tot en met AQ).
+3. Twee kaartlezers tegelijk: echt meten op de hardware van Tom voordat dit als af geldt (50-boek 12).
 
 ## 50-boek
 
@@ -1337,6 +1338,233 @@ software zit staat op af; twijfel telt als open.
 | 498 | Mobiele app | af |
 | 499 | Status op afstand | af |
 | 500 | Buitenlandse uitbreiding | af |
+
+## 1000-boek (het vierde boek, 501 tot en met 1000)
+
+| Nr | Optie | Status |
+| --- | --- | --- |
+| 523 | Logo en huisstijl koppelen | gedeeltelijk |
+| 530 | Klantnaam in metadata | af |
+| 681 | Sony-profielen herkennen | open |
+| 682 | XAVC-formaten splitsen | open |
+| 683 | Twee kaartslots uitlezen | open |
+| 684 | Sony-tijdcode bewaren | open |
+| 685 | Objectiefgegevens uitlezen | open |
+| 686 | Sony-menu instellingen | open |
+| 687 | Log-opnames herkennen | open |
+| 688 | Sony-audiosporen koppelen | open |
+| 689 | Proxy bij inname | open |
+| 690 | Sony-firmware noteren | open |
+| 691 | Sony-sensorformaat labelen | open |
+| 692 | Sony-beeldstijlen | open |
+| 693 | Meerdere Sony-body's | open |
+| 694 | Sony-snelheid herkennen | open |
+| 695 | Sony-ruisbeoordeling | open |
+| 696 | Sony-glasgegevens | open |
+| 697 | Sony-updates signaleren | open |
+| 698 | Sony-sleepprofiel | open |
+| 699 | Sony naar montage | open |
+| 700 | Sony-archief | open |
+| 701 | Canon-profielen herkennen | open |
+| 702 | Cinema RAW herkennen | open |
+| 703 | Canon-tijdcode bewaren | open |
+| 704 | Dubbele kaarten uitlezen | open |
+| 705 | Canon-menu profiel | open |
+| 706 | Clog-opnames markeren | open |
+| 707 | Canon-audiosporen | open |
+| 708 | Canon-lichtmeting uitlezen | open |
+| 709 | Objectiefgegevens | open |
+| 710 | Canon-firmware noteren | open |
+| 711 | Dual Gain herkennen | open |
+| 712 | Canon-sensorformaat | open |
+| 713 | Meerdere Canon-body's | open |
+| 714 | Snelheid herkennen | open |
+| 715 | Ruisbeoordeling | open |
+| 716 | Canon-beeldstijlen | open |
+| 717 | Updates signaleren | open |
+| 718 | Uitleesprofiel | open |
+| 719 | Canon naar montage | open |
+| 720 | Canon-archief | open |
+| 721 | Panasonic-profielen herkennen | open |
+| 722 | V-log herkennen | open |
+| 723 | Tijdcode bewaren | open |
+| 724 | Panasonic kaarten spiegelen | open |
+| 725 | Menuprofiel bewaren | open |
+| 726 | Audiosporen koppelen | open |
+| 727 | Panasonic lichte versies | open |
+| 728 | Panasonic lensgegevens | open |
+| 729 | Firmware noteren | open |
+| 730 | Panasonic vertraagde beelden | open |
+| 731 | Sensorformaat labelen | open |
+| 732 | Meerdere body's | open |
+| 733 | Panasonic ruisbeoordeling | open |
+| 734 | Beeldstijlen herkennen | open |
+| 735 | Panasonic firmware melden | open |
+| 736 | Panasonic uitleesprofiel | open |
+| 737 | Naar montage | open |
+| 738 | Archiefprofiel | open |
+| 739 | Speciale opnamestanden | open |
+| 740 | Wisselwerking met lenzen | open |
+| 741 | Blackmagic-profielen herkennen | open |
+| 742 | BRAW herkennen | open |
+| 743 | Blackmagic-tijdstip vastleggen | open |
+| 744 | Blackmagic kaarten spiegelen | open |
+| 745 | Blackmagic menuprofiel | open |
+| 746 | Blackmagic audiosporen | open |
+| 747 | Blackmagic lichte versies | open |
+| 748 | Blackmagic lensgegevens | open |
+| 749 | Blackmagic firmware noteren | open |
+| 750 | Blackmagic vertraagde beelden | open |
+| 751 | Blackmagic sensorformaat | open |
+| 752 | Blackmagic body's scheiden | open |
+| 753 | Blackmagic ruisbeoordeling | open |
+| 754 | Blackmagic beeldstijlen | open |
+| 755 | Blackmagic firmware melden | open |
+| 756 | Blackmagic uitleesprofiel | open |
+| 757 | Blackmagic naar montage | open |
+| 758 | Blackmagic archiefprofiel | open |
+| 759 | RAW naar eindformaat | open |
+| 760 | Kleurruimte bewaken | open |
+| 761 | Meerdere actiecamera's | open |
+| 762 | Sterke beweging stabiliseren | open |
+| 763 | Onderwateropnames | open |
+| 764 | Groothoek vervorming | open |
+| 765 | Accu en opnamestatus | open |
+| 766 | Opnames met hoge snelheid | open |
+| 767 | Geluid vervangen | open |
+| 768 | Bevestigingsstand | open |
+| 769 | Datum en tijd gelijk | open |
+| 770 | Snelle clip voor social media | open |
+| 771 | Kleurcorrectie actie | open |
+| 772 | Waterdruppels markeren | open |
+| 773 | Meerdere resoluties | open |
+| 774 | Meta gegevens lezen | open |
+| 775 | Snel knippen | open |
+| 776 | Bestandsgrootte bewaken | open |
+| 777 | Waterdicht controleren | open |
+| 778 | GoPro uitleesprofiel | open |
+| 779 | Actiebeelden naar montage | open |
+| 780 | Actiearchief | open |
+| 781 | Vluchtgegevens koppelen | open |
+| 782 | Beweging van de drone | open |
+| 783 | Vluchtlogboek bewaren | open |
+| 784 | Meerdere batterijen | open |
+| 785 | Beelden van hoogte | open |
+| 786 | Lensvervorming drone | open |
+| 787 | Kleurcorrectie lucht | open |
+| 788 | Vluchtgebieden noteren | open |
+| 789 | Toestemming vastleggen | open |
+| 790 | Snel hoogtepunt | open |
+| 791 | Stabiele overgangen | open |
+| 792 | Beeldstabilisatie vooraf | open |
+| 793 | Hoogte uit bestanden lezen | open |
+| 794 | Resolutie bewaken | open |
+| 795 | Drone lensgegevens | open |
+| 796 | Windinvloed markeren | open |
+| 797 | Drone uitleesprofiel | open |
+| 798 | Luchtbeelden naar montage | open |
+| 799 | Luchtarchief | open |
+| 800 | Wisselwerking met de klant | open |
+| 801 | Beeldbol samenvoegen | open |
+| 802 | Naden verbergen | open |
+| 803 | Beeldstand van kijker | open |
+| 804 | Boven en onder | open |
+| 805 | Geluid ruimtelijk | open |
+| 806 | Vertoning op bril | open |
+| 807 | Nabijheid van objecten | open |
+| 808 | Stabilisatie in de bol | open |
+| 809 | Statiefafdruk | open |
+| 810 | Kleine schermversies | open |
+| 811 | Kleurcorrectie rondom | open |
+| 812 | Meelezen van kijker | open |
+| 813 | Bolresolutie bewaken | open |
+| 814 | Overgangen in de bol | open |
+| 815 | Meerdere standpunten | open |
+| 816 | Bolcamera uitleesprofiel | open |
+| 817 | Bolbeelden naar montage | open |
+| 818 | Kleine bestandsversies | open |
+| 819 | Bolarchief | open |
+| 820 | Toegankelijkheid | open |
+| 821 | Snelle kaartuitlezing | open |
+| 822 | Kopieren met controle | open |
+| 823 | Voorrang aan spoed | open |
+| 824 | Achtergrond kopieren | open |
+| 825 | Herstart na onderbreking | open |
+| 826 | Snelle proxy maken | open |
+| 827 | Snelheid bewaken | open |
+| 828 | Meerdere doelen | open |
+| 829 | Vooraf scannen | open |
+| 830 | Ruimte reserveren | open |
+| 831 | Wachtrij | open |
+| 832 | Netwerkversnelling | open |
+| 833 | Snelheid op afstand | open |
+| 834 | Tussenopslag | open |
+| 835 | Doorvoer met prioriteit | open |
+| 836 | Automatische naamgeving | open |
+| 837 | Voortgang op afstand | open |
+| 838 | Herstel van netwerkval | open |
+| 839 | Voorbereiden voor montage | open |
+| 840 | Rapport van doorvoer | open |
+| 921 | Sneltoetsen | open |
+| 922 | Donkere bediening | open |
+| 923 | Voortgang in stappen | open |
+| 924 | Herstart veilig | open |
+| 925 | Vooraf gekozen voorkeuren | open |
+| 926 | Werkbalk aanpasbaar | open |
+| 927 | Taal instellen | open |
+| 928 | Grote letters | open |
+| 929 | Waarschuwing bij ruimte | open |
+| 930 | Onklaar maken ongedaan | open |
+| 931 | Werk in stappen | open |
+| 932 | Automatisch opslaan | open |
+| 933 | Snel zoeken | open |
+| 934 | Overzicht van taken | open |
+| 935 | Melding zonder geluid | open |
+| 936 | Koppeling met agenda | open |
+| 937 | Werkbestanden scheiden | open |
+| 938 | Nazorg bij fouten | open |
+| 939 | Controle voor afsluiten | open |
+| 940 | Vaste beginstaat | open |
+| 941 | Vast profiel per klant | open |
+| 942 | Brancheprofiel | open |
+| 943 | Vaste leveringsafspraken | open |
+| 944 | Overleg door werk | open |
+| 945 | Branche-eisen bewaken | open |
+| 946 | Planning per klant | open |
+| 947 | Vaste contactpersonen | open |
+| 948 | Koppeling met klantsysteem | open |
+| 949 | Afgesproken veiligheid | open |
+| 950 | Rapport voor de klant | open |
+| 951 | Meerdere projecten per klant | open |
+| 952 | Vaste huistijl | open |
+| 953 | Vaste mappenstructuur | open |
+| 954 | Toegang per rol | open |
+| 955 | Overdracht bij wissel | open |
+| 956 | Vaste tarieven | open |
+| 957 | Overzicht per klant | open |
+| 958 | Feedback verwerken | open |
+| 959 | Bewaartermijn per klant | open |
+| 960 | Snelle herstart | open |
+| 961 | Overdracht op afstand | open |
+| 962 | Doorvoer met lichte bestanden | open |
+| 963 | Hervatten bij storing | open |
+| 964 | Werk zonder verbinding | open |
+| 965 | Nabijheid van vaste stroom | open |
+| 966 | Beveiligde verbinding | open |
+| 967 | Voortgang vanaf de set | open |
+| 968 | Montage op afstand | open |
+| 969 | Meerdere locaties | open |
+| 970 | Mobiele controle | open |
+| 971 | Lichte voorvertoning | open |
+| 972 | Vaste standaardmappen | open |
+| 973 | Wisselende verbinding | open |
+| 974 | Klank en beeld testen | open |
+| 975 | Veilig op afstand | open |
+| 976 | Snelle hulp op afstand | open |
+| 977 | Terugkoppeling naar basis | open |
+| 978 | Vaste overdrachtstijden | open |
+| 979 | Voorbereiding van een reis | open |
+| 980 | Controle na binnenkomst | open |
 
 ---
 
