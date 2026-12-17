@@ -419,23 +419,24 @@ ONDERDELEN: list[tuple[str, list[tuple[str, str, str, str]]]] = [
 ]
 
 
-#: Sfeerbeelden bij het ontwerp: een impressie van de werkplek en de weg die het materiaal gaat.
-#: Het zijn geen schermafdrukken van de software (die maakt de software zelf); ze laten de opzet
-#: in één blik zien. De bestanden staan in docs/ontwerpbeelden/ als JPEG, zodat de PDF-printer ze
-#: zonder hulppakketten kan insluiten.
+#: Sfeerbeelden bij het ontwerp: een impressie van de set en de weg die het materiaal gaat, in de
+#: eigen huisstijl van Werdens Media (licht met veel wit, accent #2ea3f2, diep blauw #1e73be en de
+#: merkgradient). Het zijn geen schermafdrukken van de software en er staat geen logo, merknaam of
+#: letter in: de echte schermen maakt de software zelf. De bestanden staan in docs/ontwerpbeelden/
+#: als JPEG, zodat de PDF-printer ze zonder hulppakketten kan insluiten.
 ONTWERPBEELDEN: list[tuple[str, str]] = [
-    ("01-werkplek.jpg",
-     "Op de set: de kaarten in de lezer, twee schijven ernaast, en op het scherm de voortgang van "
-     "beide kopieën met de controle erachter."),
-    ("02-bureau.jpg",
-     "Op kantoor: hetzelfde scherm, met een lijst van wat er die dag is ingenomen en wat er nog "
-     "gecontroleerd moet worden."),
+    ("01-innameset.jpg",
+     "Het hart van de set: één kist met een scherm en sleuven voor de kaarten. Het scherm laat zien "
+     "wat er op dat moment wordt ingelezen, gekopieerd en gecontroleerd."),
+    ("02-werkplek.jpg",
+     "Op kantoor, in de truck of op afstand: hetzelfde overzicht op een groot scherm, met de "
+     "voortgang van beide kopieën en de controles erachter."),
     ("03-gegevensstroom.jpg",
      "De weg die elk bestand gaat: van de kaart naar twee onafhankelijke kopieën, elk met een eigen "
      "controle, en pas daarna naar de wolk. Het verzegelde document onderaan is het bewijs."),
     ("04-oplevering.jpg",
-     "Wat de klant in handen krijgt: twee schijven met dezelfde inhoud, een schijf met de "
-     "documentatie en het opstartbare hulpmiddel, en een ondertekend afleverbewijs."),
+     "Wat de klant in handen krijgt: de kist met de twee schijven met dezelfde inhoud, een schijf met "
+     "de documentatie en het opstartbare hulpmiddel, en het afleverbewijs."),
 ]
 
 
@@ -513,10 +514,11 @@ def maak_ontwerp() -> Path:
 
     pdf.kop("Zo kan het eruitzien", grootte=13)
     pdf.alinea(
-        "Een impressie van de werkplek en van de weg die het materiaal gaat. Dit zijn sfeerbeelden en "
-        "geen schermafdrukken van de software: het echte scherm staat in de afbeeldingen die de "
-        "software zelf maakt, en die staan bij het dashboard in het archief van de broncode.",
-        grootte=9.5)
+        "Een impressie van de set en van de weg die het materiaal gaat, in de eigen huisstijl van "
+        "Werdens Media. Dit zijn sfeerbeelden en geen schermafdrukken van de software: het echte "
+        "scherm staat in de afbeeldingen die de software zelf maakt, en die staan bij het dashboard "
+        "in het archief van de broncode. Er staat geen logo, geen merknaam en geen letter in deze "
+        "beelden; dit is eigen pilotsoftware en geen Gravity Media-product.", grootte=9.5)
     for bestand, onderschrift in ONTWERPBEELDEN:
         pad = BEELDEN / bestand
         if not pdf.afbeelding(pad, breedte=430):
