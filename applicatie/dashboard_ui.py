@@ -21,6 +21,7 @@ from applicatie.accounts import allowed_views, app_data_dir, can, role_label
 from applicatie.app_settings import SettingsStore
 from klant.delivery_report import bewijs_bij_ingest
 from applicatie.history import bewaar_ingest, week_samenvatting
+from applicatie.koffermeldpunt import MELDPUNT_POORT, Meldpunt, lees_meldpunt
 from applicatie.kofferstatus import (
     Hartslag, haal_status_op, koffers_uit_instelling, lees_status, schijven_van, statushaam,
     statusregel,
@@ -41,7 +42,7 @@ VIEWS = (
     ("users", "Gebruikers"),
     ("audit", "Logboek"),
 )
-APP_VERSION = "0.9.34"
+APP_VERSION = "0.9.35"
 COLORS = {
     "background": "#f4f7fb",
     "surface": "#ffffff",
@@ -541,6 +542,30 @@ class MediaIngestDashboard:
         doel = str(self.settings.get("koffer_publiceer_doel") or "").strip()
         return Path(doel).expanduser() if doel else None
 
+    def _koffer_meld_adres(self) -> str:
+        """Het meldpunt in de studio waar deze koffer zijn status naartoe stuurt (leeg = niet)."""
+        return str(self.settings.get("koffer_meld_adres") or "").strip()
+
+    def _koffer_meld_sleutel(self) -> str:
+        """De gedeelde sleutel van het meldpunt; leeg betekent dat het meldpunt openstaat."""
+        return str(self.settings.get("koffer_meld_sleutel") or "")
+
+    def _meldpunt_pad(self) -> Path:
+        """Waar de standen van alle koffers staan: de instelling, anders naast de gegevensmap.
+
+        Dit is de map die het meldpunt vult en die het dashboard leest. Staat er niets ingesteld, dan
+        gebruikt deze machine zijn eigen gegevensmap; op de studiomachine zet Tom hier het liefst een
+        map op een share neer, zodat een tweede scherm of een telefoon dezelfde standen ziet.
+        """
+        ingesteld = str(self.settings.get("koffer_meldpunt_pad") or "").strip()
+        if ingesteld:
+            return Path(ingesteld).expanduser()
+        return app_data_dir() / "meldpunt"
+
+    def _meldpunt_poort(self) -> int:
+        """De poort waarop het meldpunt in de studio luistert."""
+        return int(self.settings.get("koffer_meldpunt_poort") or MELDPUNT_POORT)
+
     def _koffer_hartslag(self) -> Hartslag:
         """De hartslag van deze machine; hij wordt bij het eerste gebruik aangemaakt.
 
@@ -551,7 +576,8 @@ class MediaIngestDashboard:
         hartslag = getattr(self, "_hartslag", None)
         if hartslag is None:
             hartslag = Hartslag(self._koffer_pad(), machine=machine_naam(), versie=APP_VERSION,
-                                doel=self._koffer_doel())
+                                doel=self._koffer_doel(), meld_adres=self._koffer_meld_adres(),
+                                meld_sleutel=self._koffer_meld_sleutel())
             self._hartslag = hartslag
             try:
                 # Meteen een eerste bericht, zodat het scherm niet "geen bericht" toont terwijl de
@@ -609,7 +635,8 @@ class MediaIngestDashboard:
         self._section("Koffers",
                       "De flightcase met de kaartlezers en de SSD's verhuist met de productie mee. "
                       "Dit scherm laat zien wat deze machine doet en hoe vers dat bericht is, en "
-                      "volgt de andere koffers rechtstreeks of via de laatst gepubliceerde stand.")
+                      "volgt de andere koffers rechtstreeks, via het meldpunt of via de laatst "
+                      "gepubliceerde stand.")
         hartslag = self._koffer_hartslag()
 
         eigen = self._card(self.page, padx=22, pady=20)
@@ -641,8 +668,140 @@ class MediaIngestDashboard:
                                             font=("Segoe UI", 9), wraplength=660, justify="left")
         self.koffer_dienst_label.pack(anchor="w", pady=(10, 0))
 
+        # --- Het meldpunt: hier komen de standen binnen van koffers die op een vreemd netwerk staan.
+        meldpunt_kaart = self._card(self.page, padx=22, pady=20)
+        meldpunt_kaart.pack(fill="x", padx=38, pady=(0, 12))
+        tk.Label(meldpunt_kaart, text="VANUIT DE STUDIO (MELDPUNT)",
+                 bg=COLORS["surface"], fg=COLORS["accent_dark"],
+                 font=("Segoe UI", 8, "bold")).pack(anchor="w")
+        tk.Label(meldpunt_kaart,
+                 text=("Een koffer op een vreemd netwerk kan dit dashboard niet bereiken; daarom "
+                       "stuurt elke koffer zijn status naar het meldpunt en leest dit scherm dat "
+                       "meldpunt. De tijd tussen haakjes is de tijd sinds het meldpunt het bericht "
+                       "aannam, niet het uur van de koffer zelf."),
+                 bg=COLORS["surface"], fg=COLORS["muted"], font=("Segoe UI", 9), wraplength=660,
+                 justify="left").pack(anchor="w", pady=(10, 4))
+        self.meldpunt_lijst = tk.Frame(meldpunt_kaart, bg=COLORS["surface"])
+        self.meldpunt_lijst.pack(fill="x", pady=(6, 0))
+        self.meldpunt_knoppen = tk.Frame(meldpunt_kaart, bg=COLORS["surface"])
+        self.meldpunt_knoppen.pack(anchor="w", pady=(12, 0))
+        self._teken_meldpuntknoppen()
+        self.meldpunt_label = tk.Label(meldpunt_kaart, text=self._meldpunt_tekst(),
+                                       bg=COLORS["surface"], fg=COLORS["muted"],
+                                       font=("Segoe UI", 9), wraplength=660, justify="left")
+        self.meldpunt_label.pack(anchor="w", pady=(10, 0))
+
         self.koffer_lijst = tk.Frame(self.page, bg=COLORS["background"])
         self.koffer_lijst.pack(fill="x", padx=0, pady=(0, 24))
+        self._ververs_koffers()
+
+    def _meldpunt_tekst(self) -> str:
+        """Wat het meldpunt doet, waar het staat en hoeveel koffers het volgt."""
+        dienst = getattr(self, "_meldpunt_dienst", None)
+        regels = lees_meldpunt(self._meldpunt_pad())
+        vers = [r for r in regels if not r.get("verouderd")]
+        if dienst is None:
+            kop = (f"Het meldpunt staat uit. Start het om standen van koffers op een vreemd netwerk "
+                   f"binnen te halen op poort {self._meldpunt_poort()}.")
+        else:
+            kop = (f"Het meldpunt luistert op poort {dienst.poort}. Een koffer buiten het netwerk "
+                   f"meldt zich op {dienst.url}")
+        return (f"{kop} De standen staan in {self._meldpunt_pad()}: {len(regels)} koffer(s), "
+                f"waarvan {len(vers)} met een vers bericht.")
+
+    def _teken_meldpunt(self):
+        """Teken de standen die via het meldpunt binnenkwamen, met de leeftijd erbij."""
+        houder = getattr(self, "meldpunt_lijst", None)
+        if houder is None:
+            return
+        for kind in houder.winfo_children():
+            kind.destroy()
+        regels = lees_meldpunt(self._meldpunt_pad())
+        if not regels:
+            tk.Label(houder, text="Nog geen enkele koffer heeft zich bij dit meldpunt gemeld.",
+                     bg=COLORS["surface"], fg=COLORS["muted"], font=("Segoe UI", 9),
+                     wraplength=660, justify="left").pack(anchor="w")
+            return
+        for regel in regels:
+            kleur = COLORS["danger"] if (not regel.get("gevonden") or regel.get("verouderd")) \
+                else COLORS["text"]
+            tk.Label(houder, text=statusregel(regel), bg=COLORS["surface"], fg=kleur,
+                     font=("Segoe UI", 11, "bold"), wraplength=660,
+                     justify="left").pack(anchor="w", pady=(6, 0))
+            tk.Label(houder, text=self._koffer_detail(regel.get("status")), bg=COLORS["surface"],
+                     fg=COLORS["muted"], font=("Segoe UI", 9), wraplength=660,
+                     justify="left").pack(anchor="w")
+
+    def _teken_meldpuntknoppen(self):
+        """Zet de juiste knop neer: starten als het meldpunt uit staat, stoppen als het loopt.
+
+        Alleen deze knoppenrij wordt opnieuw opgebouwd en niet het hele scherm, zodat het scherm
+        niet verspringt als het meldpunt aan of uit gaat.
+        """
+        houder = getattr(self, "meldpunt_knoppen", None)
+        if houder is None:
+            return
+        for kind in houder.winfo_children():
+            kind.destroy()
+        if getattr(self, "_meldpunt_dienst", None) is None:
+            self._secondary_button(houder, "Meldpunt starten",
+                                   self._start_meldpunt).pack(side="left")
+        else:
+            self._secondary_button(houder, "Meldpunt stoppen",
+                                   self._stop_meldpunt).pack(side="left")
+        self._secondary_button(houder, "Melden nu", self._meld_nu).pack(side="left", padx=8)
+
+    def _start_meldpunt(self):
+        """Zet het meldpunt aan, zodat koffers buiten het netwerk hier hun stand kwijt kunnen."""
+        if getattr(self, "_meldpunt_dienst", None) is not None:
+            self._show_warning("Het meldpunt loopt al.")
+            return
+        poort = self._meldpunt_poort()
+        try:
+            self._meldpunt_dienst = Meldpunt(self._meldpunt_pad(), poort=poort, host="0.0.0.0").start()
+        except OSError as fout:
+            self._show_warning(f"Het meldpunt kon niet starten op poort {poort}: {fout}")
+            return
+        self.status_var.set(f"Meldpunt luistert op poort {self._meldpunt_dienst.poort}.")
+        self.status_label.configure(bg=COLORS["success_pale"], fg=COLORS["success"])
+        self._teken_meldpuntknoppen()
+        self._ververs_koffers()
+
+    def _stop_meldpunt(self):
+        dienst = getattr(self, "_meldpunt_dienst", None)
+        if dienst is None:
+            return
+        dienst.stop()
+        self._meldpunt_dienst = None
+        self.status_var.set("Meldpunt gestopt.")
+        self.status_label.configure(bg=COLORS["accent_pale"], fg=COLORS["accent_dark"])
+        self._teken_meldpuntknoppen()
+        self._ververs_koffers()
+
+    def _meld_nu(self):
+        """Stuur de status van deze machine één keer naar het meldpunt (of zeg dat het adres mist)."""
+        adres = self._koffer_meld_adres()
+        if not adres:
+            self._show_warning("Stel eerst het meldadres in bij de instellingen: het adres van het "
+                               "meldpunt in de studio, bijvoorbeeld \"192.168.1.100\".")
+            return
+        hartslag = self._koffer_hartslag()
+        if not hartslag.meld_adres:
+            # Het adres is net ingesteld terwijl de hartslag al liep; neem het over in plaats van
+            # een tweede hartslag te beginnen.
+            hartslag.meld_adres = adres
+            hartslag.meld_sleutel = self._koffer_meld_sleutel()
+        try:
+            uitkomst = hartslag.tik()
+        except OSError as fout:
+            self._show_warning(f"De status kon niet worden weggeschreven: {fout}")
+            return
+        gemeld = uitkomst.get("gemeld") or {}
+        if gemeld.get("gemeld"):
+            self.status_var.set(f"Status gemeld aan het meldpunt ({gemeld['url']}).")
+            self.status_label.configure(bg=COLORS["success_pale"], fg=COLORS["success"])
+        else:
+            self._show_warning("Melden lukte niet: " + str(gemeld.get("reden") or "onbekende reden"))
         self._ververs_koffers()
 
     def _koffer_dienst_tekst(self) -> str:
@@ -734,6 +893,9 @@ class MediaIngestDashboard:
                                               fg=COLORS["danger"] if gelezen["verouderd"] else COLORS["text"])
             self.koffer_eigen_detail.configure(text=self._koffer_detail(gelezen["status"]))
             self.koffer_dienst_label.configure(text=self._koffer_dienst_tekst())
+        if hasattr(self, "meldpunt_label"):
+            self.meldpunt_label.configure(text=self._meldpunt_tekst())
+            self._teken_meldpunt()
         houder = getattr(self, "koffer_lijst", None)
         if houder is None:
             return
@@ -1751,6 +1913,21 @@ class MediaIngestDashboard:
                                            value=int(self.settings.get("low_space_percent"))),
             "inactivity_minutes": tk.IntVar(
                 master=self.root, value=int(self.settings.get("inactivity_minutes"))),
+            "koffer_status_pad": tk.StringVar(
+                master=self.root, value=str(self.settings.get("koffer_status_pad"))),
+            "koffer_publiceer_doel": tk.StringVar(
+                master=self.root, value=str(self.settings.get("koffer_publiceer_doel"))),
+            "koffer_poort": tk.IntVar(
+                master=self.root, value=int(self.settings.get("koffer_poort") or STANDAARD_POORT)),
+            "koffer_meld_adres": tk.StringVar(
+                master=self.root, value=str(self.settings.get("koffer_meld_adres"))),
+            "koffer_meld_sleutel": tk.StringVar(
+                master=self.root, value=str(self.settings.get("koffer_meld_sleutel"))),
+            "koffer_meldpunt_pad": tk.StringVar(
+                master=self.root, value=str(self.settings.get("koffer_meldpunt_pad"))),
+            "koffer_meldpunt_poort": tk.IntVar(
+                master=self.root, value=int(self.settings.get("koffer_meldpunt_poort") or MELDPUNT_POORT)),
+            "koffers": tk.StringVar(master=self.root, value=str(self.settings.get("koffers"))),
         }
         tk.Entry(rij, textvariable=self.instelling_vars["onedrive_root"], relief="solid", bd=1,
                  bg=COLORS["surface"], fg=COLORS["text"], font=("Segoe UI", 9)).pack(
@@ -1938,6 +2115,43 @@ class MediaIngestDashboard:
                                          font=("Segoe UI", 9), wraplength=620, justify="left")
         self.settings_melding.pack(anchor="w", pady=(10, 0))
 
+        # --- De flightcase: waar de status van deze machine staat en hoe hij naar de studio gaat.
+        koffer_kaart = self._card(self.page, padx=22, pady=20)
+        koffer_kaart.pack(fill="x", padx=38, pady=(0, 24))
+        tk.Label(koffer_kaart, text="Flightcase en meldpunt", bg=COLORS["surface"],
+                 fg=COLORS["text"], font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(0, 6))
+        self._text_row(koffer_kaart, "Statusbestand van deze machine",
+                       self.instelling_vars["koffer_status_pad"])
+        self._text_row(koffer_kaart, "Publiceren naar (share of cloudmap)",
+                       self.instelling_vars["koffer_publiceer_doel"])
+        koffer_nummers = tk.Frame(koffer_kaart, bg=COLORS["surface"])
+        koffer_nummers.pack(fill="x", pady=(14, 0))
+        tk.Label(koffer_nummers, text="Poort van de statusdienst", bg=COLORS["surface"],
+                 fg=COLORS["text"], font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Spinbox(koffer_nummers, from_=1, to=65535, width=7,
+                   textvariable=self.instelling_vars["koffer_poort"], relief="solid", bd=1,
+                   font=("Segoe UI", 9)).pack(side="left", padx=(8, 16))
+        tk.Label(koffer_nummers, text="Poort van het meldpunt", bg=COLORS["surface"],
+                 fg=COLORS["text"], font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Spinbox(koffer_nummers, from_=1, to=65535, width=7,
+                   textvariable=self.instelling_vars["koffer_meldpunt_poort"], relief="solid", bd=1,
+                   font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
+        self._text_row(koffer_kaart, "Meldadres van het meldpunt in de studio",
+                       self.instelling_vars["koffer_meld_adres"])
+        self._text_row(koffer_kaart, "Gedeelde sleutel van het meldpunt (leeg = open)",
+                       self.instelling_vars["koffer_meld_sleutel"])
+        self._text_row(koffer_kaart, "Map waarin het meldpunt de standen bewaart",
+                       self.instelling_vars["koffer_meldpunt_pad"])
+        self._text_row(koffer_kaart, "Andere koffers (naam=adres)",
+                       self.instelling_vars["koffers"])
+        tk.Label(koffer_kaart,
+                 text=("Een koffer op een vreemd netwerk kan dit dashboard niet bereiken. Zet daarom "
+                       "op de machine in de studio het meldpunt aan (scherm Koffers) en vul hier het "
+                       "meldadres in: dan stuurt elke koffer zijn stand naar de studio en zie je alle "
+                       "koffers op één scherm, met de leeftijd van elk bericht erbij."),
+                 bg=COLORS["surface"], fg=COLORS["muted"], font=("Segoe UI", 8),
+                 wraplength=620, justify="left").pack(anchor="w", pady=(10, 0))
+
     def _kies_onedrive_map(self):
         pad = filedialog.askdirectory(title="Kies de OneDrive-map")
         if pad:
@@ -1991,6 +2205,14 @@ class MediaIngestDashboard:
                 notify_kanalen=self.instelling_vars["notify_kanalen"].get().strip(),
                 low_space_percent=int(self.instelling_vars["low_space_percent"].get()),
                 inactivity_minutes=int(self.instelling_vars["inactivity_minutes"].get()),
+                koffer_status_pad=self.instelling_vars["koffer_status_pad"].get().strip(),
+                koffer_publiceer_doel=self.instelling_vars["koffer_publiceer_doel"].get().strip(),
+                koffer_poort=int(self.instelling_vars["koffer_poort"].get()),
+                koffer_meld_adres=self.instelling_vars["koffer_meld_adres"].get().strip(),
+                koffer_meld_sleutel=self.instelling_vars["koffer_meld_sleutel"].get().strip(),
+                koffer_meldpunt_pad=self.instelling_vars["koffer_meldpunt_pad"].get().strip(),
+                koffer_meldpunt_poort=int(self.instelling_vars["koffer_meldpunt_poort"].get()),
+                koffers=self.instelling_vars["koffers"].get().strip(),
                 **{sleutel: var.get() for sleutel, var in self.instelling_checks.items()},
             )
         except (ValueError, KeyError) as fout:
@@ -2568,6 +2790,22 @@ class MediaIngestDashboard:
         if self.busy:
             self._show_warning("Wacht tot de kopie of controle klaar is voordat je de app afsluit.")
             return
+        # De diensten en de hartslag netjes afsluiten; anders houdt deze machine zijn poort vast
+        # terwijl het venster weg is, en dat merk je pas als je de app opnieuw opstart.
+        for naam in ("_koffer_dienst", "_meldpunt_dienst"):
+            dienst = getattr(self, naam, None)
+            if dienst is not None:
+                try:
+                    dienst.stop()
+                except OSError:
+                    pass
+                setattr(self, naam, None)
+        hartslag = getattr(self, "_hartslag", None)
+        if hartslag is not None:
+            try:
+                hartslag.stop()
+            except OSError:
+                pass
         self.root.destroy()
 
     def run(self):

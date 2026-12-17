@@ -7,26 +7,57 @@ een klein neponderdashboard, zonder venster, zoals elders in deze map ook gebeur
 """
 from __future__ import annotations
 
+import socket
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from applicatie import dashboard_ui
 from applicatie.app_settings import SettingsStore
 from applicatie.dashboard_ui import VIEWS, MediaIngestDashboard
+from applicatie.koffermeldpunt import Meldpunt, lees_meldpunt, ontvang_status
 from applicatie.kofferstatus import bouw_status, lees_status, schrijf_status
+from applicatie.notifications import machine_naam
+
+
+def _vrije_poort() -> int:
+    """Een poort die nu vrij is, zodat een test geen vaste poort bezet hoeft te houden."""
+    with socket.socket() as doos:
+        doos.bind(("127.0.0.1", 0))
+        return doos.getsockname()[1]
+
+
+class NepTekst:
+    """Net genoeg van een label/tekstvariabele om de schermmethoden te kunnen aanroepen."""
+
+    def __init__(self):
+        self.waarden: list[str] = []
+
+    def set(self, tekst) -> None:
+        self.waarden.append(str(tekst))
+
+    def configure(self, **velden) -> None:
+        return
 
 
 class NepDashboard:
     """Net genoeg van het dashboard om de koffermethoden te kunnen aanroepen.
 
     De methoden van het echte dashboard worden onveranderd gebruikt; dit object vult alleen de
-    attributen (instellingen, proefmodus) en de terugverwijzingen aan die ze nodig hebben.
+    attributen (instellingen, proefmodus, statusbalk) en de terugverwijzingen aan die ze nodig
+    hebben.
     """
 
     def __init__(self, settings):
         self.settings = settings
         self.test_mode = True
+        self.status_var = NepTekst()
+        self.status_label = NepTekst()
+        self.waarschuwingen: list[str] = []
+
+    def _show_warning(self, tekst) -> None:
+        self.waarschuwingen.append(str(tekst))
 
     def _koffer_pad(self):
         return MediaIngestDashboard._koffer_pad(self)
@@ -36,6 +67,24 @@ class NepDashboard:
 
     def _koffer_hartslag(self):
         return MediaIngestDashboard._koffer_hartslag(self)
+
+    def _koffer_meld_adres(self):
+        return MediaIngestDashboard._koffer_meld_adres(self)
+
+    def _koffer_meld_sleutel(self):
+        return MediaIngestDashboard._koffer_meld_sleutel(self)
+
+    def _meldpunt_pad(self):
+        return MediaIngestDashboard._meldpunt_pad(self)
+
+    def _meldpunt_poort(self):
+        return MediaIngestDashboard._meldpunt_poort(self)
+
+    def _ververs_koffers(self):
+        return MediaIngestDashboard._ververs_koffers(self)
+
+    def _teken_meldpuntknoppen(self):
+        return MediaIngestDashboard._teken_meldpuntknoppen(self)
 
 
 class KofferschermTest(unittest.TestCase):
@@ -135,6 +184,79 @@ class KofferschermTest(unittest.TestCase):
             self.settings.set("koffers", "set=192.168.1.40, kapot=")
         with self.assertRaises(ValueError):
             self.settings.set("koffer_poort", 70000)
+
+
+class MeldpuntOpHetSchermTest(unittest.TestCase):
+    """Het scherm moet de standen van het meldpunt tonen en het meldpunt kunnen aanzetten."""
+
+    def setUp(self):
+        self.tijdelijk = tempfile.TemporaryDirectory()
+        self.map = Path(self.tijdelijk.name)
+        self.settings = SettingsStore(self.map / "settings.json")
+        self.settings.set("koffer_meldpunt_pad", str(self.map / "meldpunt"))
+        self.dashboard = NepDashboard(self.settings)
+
+    def tearDown(self):
+        for naam in ("_meldpunt_dienst", "_hartslag"):
+            dienst = getattr(self.dashboard, naam, None)
+            if dienst is not None:
+                dienst.stop() if naam == "_meldpunt_dienst" else dienst.stop(nog_een_keer=False)
+        self.tijdelijk.cleanup()
+
+    def test_het_meldpunt_pad_volgt_de_instelling(self):
+        self.assertEqual(MediaIngestDashboard._meldpunt_pad(self.dashboard), self.map / "meldpunt")
+        self.assertEqual(MediaIngestDashboard._meldpunt_poort(self.dashboard), 8090)
+
+    def test_zonder_instelling_staat_het_meldpunt_naast_de_gegevensmap(self):
+        self.settings.set("koffer_meldpunt_pad", "")
+        self.assertEqual(MediaIngestDashboard._meldpunt_pad(self.dashboard).name, "meldpunt")
+
+    def test_de_diensttekst_noemt_de_poort_en_het_aantal_koffers(self):
+        tekst = MediaIngestDashboard._meldpunt_tekst(self.dashboard)
+        self.assertIn("staat uit", tekst)
+        self.assertIn("8090", tekst)
+        self.assertIn("0 koffer(s)", tekst)
+        ontvang_status(MediaIngestDashboard._meldpunt_pad(self.dashboard),
+                       bouw_status(machine="Koffer-Set A", activiteit="inname"))
+        tekst = MediaIngestDashboard._meldpunt_tekst(self.dashboard)
+        self.assertIn("1 koffer(s)", tekst)
+        self.assertIn("1 met een vers bericht", tekst)
+
+    def test_een_verouderde_stand_wordt_als_verouderd_geteld(self):
+        pad = MediaIngestDashboard._meldpunt_pad(self.dashboard)
+        oud = (datetime.now(timezone.utc) - timedelta(hours=3)).isoformat(timespec="seconds")
+        schrijf_status(pad / "kofferstatus-Koffer-Nacht.json",
+                       dict(bouw_status(machine="Koffer-Nacht"), ontvangen=oud))
+        tekst = MediaIngestDashboard._meldpunt_tekst(self.dashboard)
+        self.assertIn("0 met een vers bericht", tekst)
+        regel = lees_meldpunt(pad)[0]
+        self.assertTrue(regel["verouderd"])
+        self.assertIn("3 uur", regel["reden"])
+
+    def test_het_meldpunt_start_en_stopt_en_neemt_de_poort_uit_de_instellingen(self):
+        self.settings.set("koffer_meldpunt_poort", _vrije_poort())
+        MediaIngestDashboard._start_meldpunt(self.dashboard)
+        dienst = self.dashboard._meldpunt_dienst
+        self.assertIsNotNone(dienst)
+        self.assertTrue(dienst.url.endswith("/meld"))
+        self.assertIn(str(dienst.poort), MediaIngestDashboard._meldpunt_tekst(self.dashboard))
+        MediaIngestDashboard._stop_meldpunt(self.dashboard)
+        self.assertIsNone(self.dashboard._meldpunt_dienst)
+
+    def test_melden_zonder_adres_waarschuwt_en_met_een_meldpunt_meldt_het_echt(self):
+        MediaIngestDashboard._meld_nu(self.dashboard)
+        self.assertTrue(any("meldadres" in w for w in self.dashboard.waarschuwingen),
+                        self.dashboard.waarschuwingen)
+        meldpunt = Meldpunt(MediaIngestDashboard._meldpunt_pad(self.dashboard), poort=0,
+                            host="127.0.0.1").start()
+        self.addCleanup(meldpunt.stop)
+        self.settings.set("koffer_meld_adres", f"127.0.0.1:{meldpunt.poort}")
+        MediaIngestDashboard._meld_nu(self.dashboard)
+        regels = lees_meldpunt(MediaIngestDashboard._meldpunt_pad(self.dashboard))
+        self.assertEqual(len(regels), 1)
+        self.assertEqual(regels[0]["status"]["machine"], machine_naam())
+        self.assertTrue(any("gemeld" in waarde for waarde in self.dashboard.status_var.waarden),
+                        self.dashboard.status_var.waarden)
 
 
 class KoffersInDeInstellingenTest(unittest.TestCase):
