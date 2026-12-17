@@ -12,6 +12,7 @@ waarde zou teruggeven niet door deze tests komt.
 from __future__ import annotations
 
 import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -92,9 +93,12 @@ class FoutherstelTest(unittest.TestCase):
 
     def test_2044_herkanst_en_laat_alleen_openstaande_bestanden_staan(self):
         wachtrij = self.map / "wachtrij.jsonl"
+        # Met json.dumps en niet met een f-string: een Windows-pad bevat backslashes en die zijn in
+        # een met de hand geschreven JSON-regel een stuurteken. Dan las de functie op de host wel en
+        # in de pijplijn niet, en dat kostte een hele bouw.
         wachtrij.write_text(
-            f'{{"bestand": "{self.bestand}", "fout": "IO"}}\n'
-            f'{{"bestand": "{self.map / "weg.MOV"}", "fout": "IO"}}\n',
+            json.dumps({"bestand": str(self.bestand), "fout": "IO"}) + "\n"
+            + json.dumps({"bestand": str(self.map / "weg.MOV"), "fout": "IO"}) + "\n",
             encoding="utf-8")
         log = self.map / "log.jsonl"
         uit = foutherstel.handmatige_herkansing(wachtrij, logboek_pad=log)
@@ -104,6 +108,28 @@ class FoutherstelTest(unittest.TestCase):
         self.assertTrue(log.is_file())
         rest = foutherstel._lees_regels(wachtrij)
         self.assertEqual(len(rest), 1)
+
+    def test_2044_een_onleesbare_regel_verdwijnt_niet_en_wordt_gemeld(self):
+        """Een half geschreven regel mag geen stil verlies zijn, en de wachtrij heet dan niet leeg."""
+        wachtrij = self.map / "wachtrij.jsonl"
+        wachtrij.write_text(
+            json.dumps({"bestand": str(self.bestand), "fout": "IO"}) + "\n" + '{"bestand": "half\n',
+            encoding="utf-8")
+        uit = foutherstel.handmatige_herkansing(wachtrij)
+        self.assertEqual(uit["status"], "klaar")
+        self.assertEqual(uit["ongelezen"], 1)
+        self.assertIn("bleven ongelezen staan", uit["reden"])
+        self.assertIn('{"bestand": "half', wachtrij.read_text(encoding="utf-8"))
+
+    def test_2044_een_onleesbare_wachtrij_heet_niet_leeg(self):
+        wachtrij = self.map / "wachtrij.jsonl"
+        ruw = '{"bestand": "half\n'
+        wachtrij.write_text(ruw, encoding="utf-8")
+        uit = foutherstel.handmatige_herkansing(wachtrij)
+        self.assertEqual(uit["status"], "onleesbaar")
+        self.assertNotIn("leeg", uit["status"])
+        self.assertIn("niet te lezen", uit["reden"])
+        self.assertEqual(wachtrij.read_text(encoding="utf-8"), ruw)
 
     def test_2044_met_lege_wachtrij_gebeurt_er_niets(self):
         uit = foutherstel.handmatige_herkansing(self.map / "leeg.jsonl")

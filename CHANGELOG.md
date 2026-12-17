@@ -31,6 +31,23 @@ scherm gekoppeld — net als de groepen uit de eerdere boeken.
   gedeeltelijk** en **292 open** — die laatste zijn de tien groepen en de losse nummers die nog niet
   aan de beurt zijn, en ze staan als open in de lijst in plaats van als af.
 * 187 nieuwe tests over de vier groepen. Hele suite: 2383 tests groen. Versie 0.9.36.
+* **Het meldpunt heeft nu een eigen document:** `docs/meldpunt.pdf` (uit
+  `tools/make_meldpunt_pdf.py`, in dezelfde opmaak als de onderdelenlijst en het ontwerp). Waarom er
+  een meldpunt is, de drie delen, welke velden een koffer elke twintig seconden verstuurt, de weg van
+  een bericht, de adressen van het meldpunt, wat het dashboard laat zien, koppelen in zeven stappen,
+  de instellingen op een rij, wat je wel en niet moet doen, een checklist als er geen stand doorkomt
+  en de grenzen. Het document gaat mee op de schijf. De generator controleert elke tabelcel zelf:
+  `PdfDocument.tabel` knipt een te lange cel af op één regel en dat is stil verlies van uitleg, dus
+  een cel die niet past stopt het document met een melding.
+* **Een test die alleen op Windows zakte, is hersteld.** De wachtrij van groep DA werd in de test met
+  de hand als JSON geschreven met het pad erin; op Windows bevat zo'n pad backslashes en die zijn in
+  JSON een stuurteken, dus las de functie daar geen enkele regel en heette de wachtrij leeg. De regel
+  wordt nu met `json.dumps` gemaakt.
+* **Een onleesbare wachtrij heet geen lege wachtrij meer.** `handmatige_herkansing` (2044) bouwde het
+  bestand opnieuw op en gooide regels die niet te lezen waren weg, en bij een wachtrij die helemaal
+  onleesbaar was meldde hij "de wachtrij was leeg". Onleesbare regels blijven nu letterlijk staan,
+  de uitkomst zegt hoeveel dat er zijn, en een wachtrij zonder leesbare regels krijgt de status
+  `onleesbaar` in plaats van `leeg`.
 
 ## 0.9.35 — de koffer meldt zich in de studio
 
