@@ -1,3 +1,31 @@
+## 0.9.31 — de vier camerasystemen: Sony, Canon, Panasonic en Blackmagic
+
+Tom gaf dit project alle prioriteit. De openstaande werkvoorraad was 220 opties (de groepen AJ tot en
+met AX uit het vierde boek, 681 tot en met 900). De eerste vier groepen zijn nu gebouwd: tachtig
+opties, elk met een echte functie en tests.
+
+* Vier nieuwe modules, elk twintig functies: `inname/ecosysteem_sony.py` (681–700),
+  `inname/ecosysteem_canon.py` (701–720), `inname/ecosysteem_panasonic.py` (721–740) en
+  `inname/ecosysteem_blackmagic.py` (741–760), met een eigen testbestand per groep. De suite groeit
+  van 1696 naar **1912 tests**, allemaal groen.
+* **Eerlijke telling:** van de tachtig staan er **zesenvijftig op af en vierentwintig op
+  gedeeltelijk**. Gedeeltelijk betekent hier: de functie is er en doet echt werk, maar de optie
+  vraagt om een feit dat niet in het materiaal staat — de menustand, de firmwareversie, een actuele
+  updatelijst, de fysieke sensormaat, gemeten ruis of een bewaartermijn. Die grenzen staan per
+  functie in een `NOG_NA_TE_GAAN`-constante met de reden erbij, en de optie staat in de
+  voortgangslijst op gedeeltelijk in plaats van op af.
+* **Wat er wel uit het echte materiaal komt:** de Sony-clip-XML (gamma, tijdcode, lens, audio,
+  proxy), de XAVC-variant uit de sample-entry in de MXF-kop, de Canon-`.crm`-kop en de
+  CONTENTS-mappen, de Panasonic P2-clipmetadata, en bij Blackmagic de BRAW-kop (`00 00 00 08 77 69
+  64 65`, op byte 11 `F8 6D 64 61 74`, en op 0x10C/0x10E de breedte en hoogte). Bij elke waarde
+  staat waarop hij rust; er is geen SMPTE-UL, codecwaarde, firmwareversie of sensorbreedte
+  verzonnen.
+* De werkvoorraad gaat van **220 naar 140 open** (643 naar 699 af, 7 naar 31 gedeeltelijk), en
+  `docs/voortgang.md` zegt nu per optie welke functie hem draagt.
+* Los opgeruimd: er stonden drie lege mappen in de projectmap waarvan de naam een volledig pad was
+  (resten van een proefrun). De hygiene-test keek alleen naar bestanden; die controleert nu ook de
+  mappen en slaat aan op elke naam met een schuine streep erin, zodat zoiets niet meer blijft staan.
+
 ## 0.9.30 — sfeerbeelden in de eigen huisstijl
 
 Tom vroeg de afbeeldingen bij het ontwerp te baseren op de beelden van Gravity Media, en daarna
