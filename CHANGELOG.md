@@ -1,3 +1,22 @@
+## 0.9.30 — sfeerbeelden in de eigen huisstijl
+
+Tom vroeg de afbeeldingen bij het ontwerp te baseren op de beelden van Gravity Media, en daarna
+meteen: wel in zijn eigen huisstijl. Dat laatste is het geworden.
+
+* De vier sfeerbeelden in `docs/ontwerp.pdf` staan nu in de huisstijl van Werdens Media: licht met
+  veel wit, accent `#2ea3f2`, diep blauw `#1e73be` en de merkgradient. Als stijlreferentie is een
+  echt scherm van het eigen dashboard gebruikt, zodat de beelden dezelfde kleuren en rust hebben als
+  de software zelf. De scènes zijn dezelfde vier gebleven: de innameset, het scherm op kantoor of op
+  afstand, de weg die het materiaal gaat, en de oplevering.
+* **Wat er bewust niet in zit:** hun logo, hun productnaam en hun beeldmateriaal. Een tussenversie in
+  hun donkere beeldtaal (oranje LED-accenten, een zwarte kist op structuurplaat) is weggegooid, en de
+  eerste versie van het schema bevatte hun kist met de naam erin — die is ook weggegooid. Alle vier
+  de beelden zijn met eigen ogen nagerekend op letters, cijfers en merknamen; bij één ervan stond een
+  merknaam op de laptop, en dat beeld is opnieuw gemaakt.
+* De onderschriften passen bij wat er werkelijk te zien is, en het ontwerp zegt nu zelf dat de
+  beelden in de eigen huisstijl zijn en dat het sfeerbeelden zijn en geen schermafdrukken van de
+  software.
+
 ## 0.9.29 — vijfde optieboek: duizend nieuwe opties en beelden bij het ontwerp
 
 Tom wees een reeks groepen uit het vierde boek aan (groep AJ tot en met AX, plus twee losse nummers)
