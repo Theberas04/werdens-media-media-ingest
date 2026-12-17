@@ -101,5 +101,60 @@ class OntwerpTests(unittest.TestCase):
                     self.assertTrue((WORTEL / naam).is_file(), f"bestaat niet: {naam}")
 
 
+class MeldpuntTests(unittest.TestCase):
+    """Het document over het meldpunt: de tekst moet er echt in staan en de genoemde bestanden ook."""
+
+    def _maak(self, tmp: str) -> Path:
+        import make_meldpunt_pdf as module
+
+        module.DOCS = Path(tmp)
+        return module.maak_meldpunt()
+
+    def test_meldpunt_document_is_een_echte_pdf_met_inhoud(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pad = self._maak(tmp)
+            self.assertEqual(pad, Path(tmp) / "meldpunt.pdf")
+            ruw = pad.read_bytes()
+            self.assertTrue(ruw.startswith(b"%PDF-"))
+            self.assertTrue(ruw.rstrip().endswith(b"%%EOF"))
+            tekst = leesbare_tekst(pad)
+            for zin in ("Koffers volgen via het meldpunt", "Waarom er een meldpunt is",
+                        "De drie delen", "Wat een koffer elke twintig seconden verstuurt",
+                        "De weg van een bericht", "Koppelen in zeven stappen",
+                        "De instellingen op een rij", "Grenzen van dit meldpunt",
+                        "POST /meld", "8090", "300 seconden"):
+                self.assertIn(zin, tekst, f"ontbreekt in het meldpuntdocument: {zin}")
+
+    def test_de_genoemde_bestanden_bestaan_echt(self):
+        from make_meldpunt_pdf import BESTANDEN
+
+        for naam in BESTANDEN:
+            self.assertTrue((WORTEL / naam).is_file(), f"bestaat niet: {naam}")
+
+    def test_de_poorten_en_tijden_kloppen_met_de_software(self):
+        """Het document belooft getallen; die moeten uit de modules komen en niet uit het hoofd."""
+        sys.path.insert(0, str(WORTEL))
+        from applicatie.kofferstatus import HARTSLAG_SECONDEN, STANDAARD_POORT, VEROUDERD_NA_SECONDEN
+        from applicatie.koffermeldpunt import MELDPAD, MELDPUNT_POORT
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tekst = leesbare_tekst(self._maak(tmp))
+        self.assertIn(str(MELDPUNT_POORT), tekst)
+        self.assertIn(str(STANDAARD_POORT), tekst)
+        self.assertIn(str(MELDPAD), tekst)
+        self.assertIn(str(VEROUDERD_NA_SECONDEN), tekst)
+        self.assertIn("twintig seconden", tekst)
+        self.assertEqual(HARTSLAG_SECONDEN, 20)
+
+
+    def test_een_te_lange_cel_stopt_het_document(self):
+        """`tabel()` knipt een cel af; de generator hoort daarop te stoppen in plaats van te knippen."""
+        from make_meldpunt_pdf import cel
+
+        self.assertEqual(cel("kort", 300), "kort")
+        with self.assertRaises(SystemExit):
+            cel("x" * 200, 150)
+
+
 if __name__ == "__main__":
     unittest.main()

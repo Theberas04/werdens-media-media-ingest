@@ -1,0 +1,245 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+3 0 obj
+<< /Length 6540 >>
+stream
+BT /F2 18.0 Tf 56.00 760.00 Td (Koffers volgen via het meldpunt) Tj ET
+BT /F1 9.0 Tf 56.00 749.00 Td (Werdens Media ∑ opgesteld 17-12-2026) Tj ET
+BT /F2 13.0 Tf 56.00 724.00 Td (Waarom er een meldpunt is) Tj ET
+BT /F1 10.0 Tf 56.00 712.00 Td (Een flightcase staat niet stil. Hij verhuist met de productie mee en hangt daar aan het netwerk) Tj ET
+BT /F1 10.0 Tf 56.00 699.00 Td (van de locatie, niet aan het netwerk van de studio. Een koffer op die plek kan het dashboard in) Tj ET
+BT /F1 10.0 Tf 56.00 686.00 Td (de studio niet bereiken: dat adres bestaat daar niet. Andersom kan de koffer de studio in de) Tj ET
+BT /F1 10.0 Tf 56.00 673.00 Td (meeste gevallen wel bereiken, via een VPN, een doorgestuurde poort of een map die naar de cloud) Tj ET
+BT /F1 10.0 Tf 56.00 660.00 Td (synchroniseert. Daarom draait het om: de koffer stuurt zijn stand naar de studio toe, en niet de) Tj ET
+BT /F1 10.0 Tf 56.00 647.00 Td (studio naar de koffer.) Tj ET
+BT /F1 10.0 Tf 56.00 628.00 Td (Dat meldpunt is een klein programma op het netwerk van de studio. Het neemt de standen aan, legt) Tj ET
+BT /F1 10.0 Tf 56.00 615.00 Td (ze vast per koffer en laat ze lezen. Er valt niets te bedienen, er is geen gebruikersnaam nodig) Tj ET
+BT /F1 10.0 Tf 56.00 602.00 Td (en er zit geen database achter: ÈÈn bericht per koffer, en de laatste stand wint.) Tj ET
+BT /F2 13.0 Tf 56.00 574.00 Td (De drie delen) Tj ET
+BT /F2 8.5 Tf 56.00 565.50 Td (Deel) Tj ET
+BT /F2 8.5 Tf 136.00 565.50 Td (Waar het draait) Tj ET
+BT /F2 8.5 Tf 246.00 565.50 Td (Wat het doet) Tj ET
+0.7 0.7 0.7 RG 0.8 w 56.00 559.50 m 539.00 559.50 l S
+BT /F1 8.5 Tf 56.00 549.00 Td (Koffer) Tj ET
+BT /F1 8.5 Tf 136.00 549.00 Td (op de set) Tj ET
+BT /F1 8.5 Tf 246.00 549.00 Td (Elke twintig seconden zijn stand naar de studio) Tj ET
+BT /F1 8.5 Tf 56.00 536.50 Td (Meldpunt) Tj ET
+BT /F1 8.5 Tf 136.00 536.50 Td (in de studio) Tj ET
+BT /F1 8.5 Tf 246.00 536.50 Td (Neemt de standen aan op poort 8090) Tj ET
+BT /F1 8.5 Tf 56.00 524.00 Td (Dashboard) Tj ET
+BT /F1 8.5 Tf 136.00 524.00 Td (in de studio) Tj ET
+BT /F1 8.5 Tf 246.00 524.00 Td (Leest de standen en toont de leeftijd erbij) Tj ET
+BT /F1 9.5 Tf 56.00 504.50 Td (De drie delen zitten in dezelfde software. Op de machine in de studio zet je het meldpunt aan en lees) Tj ET
+BT /F1 9.5 Tf 56.00 492.00 Td (je het scherm Koffers; op een machine die meegaat vul je alleen het meldadres in. De code staat in) Tj ET
+BT /F1 9.5 Tf 56.00 479.50 Td (applicatie/koffermeldpunt.py \(het meldpunt en het versturen\), applicatie/kofferstatus.py \(de stand en) Tj ET
+BT /F1 9.5 Tf 56.00 467.00 Td (de hartslag\), applicatie/statusserver.py \(de leenpagina op de koffer zelf\) en) Tj ET
+BT /F1 9.5 Tf 56.00 454.50 Td (applicatie/dashboard_ui.py \(het scherm\).) Tj ET
+BT /F2 13.0 Tf 56.00 426.50 Td (Wat een koffer elke twintig seconden verstuurt) Tj ET
+BT /F1 10.0 Tf 56.00 414.50 Td (De koffer houdt een hartslag bij. Die schrijft de stand weg zolang het programma openstaat, ook) Tj ET
+BT /F1 10.0 Tf 56.00 401.50 Td (als er niets gebeurt: juist een koffer die niets doet moet je van een uitgevallen koffer kunnen) Tj ET
+BT /F1 10.0 Tf 56.00 388.50 Td (onderscheiden. Na elke tik gaat hetzelfde bericht naar het meldpunt. De velden:) Tj ET
+BT /F2 8.5 Tf 56.00 373.00 Td (Veld) Tj ET
+BT /F2 8.5 Tf 151.00 373.00 Td (Voorbeeld) Tj ET
+BT /F2 8.5 Tf 261.00 373.00 Td (Betekenis) Tj ET
+0.7 0.7 0.7 RG 0.8 w 56.00 367.00 m 539.00 367.00 l S
+BT /F1 8.5 Tf 56.00 356.50 Td (machine) Tj ET
+BT /F1 8.5 Tf 151.00 356.50 Td (SET-02) Tj ET
+BT /F1 8.5 Tf 261.00 356.50 Td (Naam van de koffer; zonder naam geweigerd) Tj ET
+BT /F1 8.5 Tf 56.00 344.00 Td (versie) Tj ET
+BT /F1 8.5 Tf 151.00 344.00 Td (0.9.36) Tj ET
+BT /F1 8.5 Tf 261.00 344.00 Td (Versie van de software op die machine) Tj ET
+BT /F1 8.5 Tf 56.00 331.50 Td (tijd) Tj ET
+BT /F1 8.5 Tf 151.00 331.50 Td (2026-12-17T09:14Z) Tj ET
+BT /F1 8.5 Tf 261.00 331.50 Td (Het uur van de koffer zelf) Tj ET
+BT /F1 8.5 Tf 56.00 319.00 Td (activiteit) Tj ET
+BT /F1 8.5 Tf 151.00 319.00 Td (innemen) Tj ET
+BT /F1 8.5 Tf 261.00 319.00 Td (Rust, innemen, controleren, uploaden of fout) Tj ET
+BT /F1 8.5 Tf 56.00 306.50 Td (kaart) Tj ET
+BT /F1 8.5 Tf 151.00 306.50 Td (A001) Tj ET
+BT /F1 8.5 Tf 261.00 306.50 Td (Welke kaart in behandeling is) Tj ET
+BT /F1 8.5 Tf 56.00 294.00 Td (productie) Tj ET
+BT /F1 8.5 Tf 151.00 294.00 Td (Serie Zomer) Tj ET
+BT /F1 8.5 Tf 261.00 294.00 Td (De productie waarvoor wordt ingenomen) Tj ET
+BT /F1 8.5 Tf 56.00 281.50 Td (voortgang) Tj ET
+BT /F1 8.5 Tf 151.00 281.50 Td (42 procent) Tj ET
+BT /F1 8.5 Tf 261.00 281.50 Td (Hoe ver de ingest is, met MB per seconde) Tj ET
+BT /F1 8.5 Tf 56.00 269.00 Td (temperatuur) Tj ET
+BT /F1 8.5 Tf 151.00 269.00 Td (51) Tj ET
+BT /F1 8.5 Tf 261.00 269.00 Td (Temperatuur van de machine in graden) Tj ET
+BT /F1 8.5 Tf 56.00 256.50 Td (bezig_seconden) Tj ET
+BT /F1 8.5 Tf 151.00 256.50 Td (380) Tj ET
+BT /F1 8.5 Tf 261.00 256.50 Td (Hoe lang de huidige handeling al duurt) Tj ET
+BT /F1 8.5 Tf 56.00 244.00 Td (schijven) Tj ET
+BT /F1 8.5 Tf 151.00 244.00 Td (SSD-A 62 procent) Tj ET
+BT /F1 8.5 Tf 261.00 244.00 Td (Vrije ruimte per schijf, met een oordeel) Tj ET
+BT /F1 8.5 Tf 56.00 231.50 Td (waarschuwingen) Tj ET
+BT /F1 8.5 Tf 151.00 231.50 Td (temperatuur hoog) Tj ET
+BT /F1 8.5 Tf 261.00 231.50 Td (Wat er mis dreigt te gaan, in gewone taal) Tj ET
+BT /F1 8.5 Tf 56.00 219.00 Td (laatste_controle) Tj ET
+BT /F1 8.5 Tf 151.00 219.00 Td (geslaagd) Tj ET
+BT /F1 8.5 Tf 261.00 219.00 Td (Uitkomst van de laatste controle of ingest) Tj ET
+BT /F1 10.0 Tf 56.00 199.00 Td (Een ingest die klaar is wordt niet op de volgende hartslag gewacht: de uitkomst gaat meteen mee,) Tj ET
+BT /F1 10.0 Tf 56.00 186.00 Td (zodat een scherm op afstand binnen een seconde ziet dat het klaar is. Het versturen mag nooit) Tj ET
+BT /F1 10.0 Tf 56.00 173.00 Td (een inname laten mislukken. Lukt het melden niet, dan gaat de ingest gewoon door en staat de) Tj ET
+BT /F1 10.0 Tf 56.00 160.00 Td (reden in de stand van de koffer zelf.) Tj ET
+BT /F2 13.0 Tf 56.00 132.00 Td (De weg van een bericht) Tj ET
+BT /F1 10.0 Tf 62.00 120.00 Td (1. De koffer schrijft zijn stand naar zijn eigen statusbestand.) Tj ET
+BT /F1 10.0 Tf 62.00 104.00 Td (2. Meteen daarna stuurt hij hetzelfde bericht als JSON naar het meldadres \(POST /meld\).) Tj ET
+BT /F1 10.0 Tf 62.00 88.00 Td (3. Is er een gedeelde sleutel ingesteld, dan gaat die mee in de kop X-Koffer-Sleutel.) Tj ET
+BT /F1 10.0 Tf 62.00 72.00 Td (4. Het meldpunt controleert de sleutel, de grootte en of er een machinenaam in staat.) Tj ET
+endstream
+endobj
+4 0 obj
+<< /Type /Page /Parent 11 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 3 0 R >>
+endobj
+5 0 obj
+<< /Length 6581 >>
+stream
+BT /F1 10.0 Tf 62.00 774.00 Td (5. Het zet er zijn eigen tijdstip van ontvangst bij en bewaart het bericht onder de naam van de koffer in de bewaarmap.) Tj ET
+BT /F1 10.0 Tf 62.00 758.00 Td (6. Het dashboard leest die map en toont per koffer een regel met de leeftijd sinds ontvangst.) Tj ET
+BT /F2 13.0 Tf 56.00 733.00 Td (Het meldpunt zelf) Tj ET
+BT /F1 10.0 Tf 56.00 721.00 Td (Het meldpunt is een kleine webserver die op poort 8090 staat. Er zijn drie adressen:) Tj ET
+BT /F2 8.5 Tf 56.00 705.50 Td (Adres) Tj ET
+BT /F2 8.5 Tf 166.00 705.50 Td (Waarvoor) Tj ET
+0.7 0.7 0.7 RG 0.8 w 56.00 699.50 m 539.00 699.50 l S
+BT /F1 8.5 Tf 56.00 689.00 Td (POST /meld) Tj ET
+BT /F1 8.5 Tf 166.00 689.00 Td (Hier komen de standen van de koffers binnen) Tj ET
+BT /F1 8.5 Tf 56.00 676.50 Td (GET /koffers) Tj ET
+BT /F1 8.5 Tf 166.00 676.50 Td (Alle standen als JSON, voor een scherm of eigen dashboard) Tj ET
+BT /F1 8.5 Tf 56.00 664.00 Td (GET /) Tj ET
+BT /F1 8.5 Tf 166.00 664.00 Td (Rustige pagina met alle koffers, ververst elke tien seconden) Tj ET
+BT /F1 10.0 Tf 56.00 644.00 Td (Het eigen tijdstip van ontvangst is geen detail. Het uur van een koffer op een vreemd netwerk) Tj ET
+BT /F1 10.0 Tf 56.00 631.00 Td (kan verkeerd staan, en de klok van de studio is de klok waarnaar je kijkt. Daarom zegt het) Tj ET
+BT /F1 10.0 Tf 56.00 618.00 Td (scherm hoe lang geleden het meldpunt het bericht aannam, niet hoe lang geleden de koffer het) Tj ET
+BT /F1 10.0 Tf 56.00 605.00 Td (schreef. Een bericht zonder leesbaar tijdstip is verouderd, nooit net binnen.) Tj ET
+BT /F1 10.0 Tf 56.00 586.00 Td (Wat het meldpunt weigert, met de reden erbij: een bericht zonder machinenaam \(dan is niet te) Tj ET
+BT /F1 10.0 Tf 56.00 573.00 Td (zeggen van wie de stand is, en zou het de stand van een andere koffer overschrijven\), een) Tj ET
+BT /F1 10.0 Tf 56.00 560.00 Td (bericht zonder de juiste sleutel als er een sleutel is ingesteld, een bericht dat geen leesbare) Tj ET
+BT /F1 10.0 Tf 56.00 547.00 Td (JSON is, en een bericht groter dan 256 KB. Een statusbericht hoort klein te zijn.) Tj ET
+BT /F2 13.0 Tf 56.00 519.00 Td (Wat het dashboard laat zien) Tj ET
+BT /F1 10.0 Tf 56.00 507.00 Td (Het scherm Koffers heeft drie blokken. Bovenaan staat deze machine zelf, met knoppen om te) Tj ET
+BT /F1 10.0 Tf 56.00 494.00 Td (verversen, de schijven te meten, de stand te publiceren en de statusdienst aan of uit te zetten.) Tj ET
+BT /F1 10.0 Tf 56.00 481.00 Td (Daaronder staat het blok Vanuit de studio \(meldpunt\): dat leest de bewaarmap van het meldpunt en) Tj ET
+BT /F1 10.0 Tf 56.00 468.00 Td (toont elke koffer die zich gemeld heeft, met de leeftijd erbij; een koffer die te lang stil is) Tj ET
+BT /F1 10.0 Tf 56.00 455.00 Td (of waarvan het bestand onleesbaar is staat in de waarschuwingskleur met de reden erbij. Onderaan) Tj ET
+BT /F1 10.0 Tf 56.00 442.00 Td (staat de lijst met de andere koffers die dit scherm rechtstreeks mag vragen.) Tj ET
+BT /F1 10.0 Tf 56.00 423.00 Td (Ouder dan vijf minuten \(300 seconden\) heet verouderd en wordt rood getoond. Is er geen tijd in) Tj ET
+BT /F1 10.0 Tf 56.00 410.00 Td (het bericht te vinden, dan staat er letterlijk dat er geen tijdstip bekend is. Een onleesbaar) Tj ET
+BT /F1 10.0 Tf 56.00 397.00 Td (statusbestand levert een regel met de fout erbij op, geen stil leeg scherm: ontbreken is ook een) Tj ET
+BT /F1 10.0 Tf 56.00 384.00 Td (uitkomst.) Tj ET
+BT /F2 13.0 Tf 56.00 356.00 Td (Koppelen in zeven stappen) Tj ET
+BT /F1 10.0 Tf 62.00 344.00 Td (1. Op de machine in de studio: open het scherm Koffers en zet het meldpunt aan. Er staat dan op welke poort het luistert \(standaard 8090\). Kies een poort die vrij is; is de poort bezet, dan zegt het programma dat en start het niet.) Tj ET
+BT /F1 10.0 Tf 62.00 328.00 Td (2. Vul bij Instellingen, onder Flightcase en meldpunt, de map in waarin het meldpunt de standen bewaart. Zet die map op een share als een tweede scherm of de telefoon in de studio moet meekijken; anders gebruikt de machine zijn eigen gegevensmap.) Tj ET
+BT /F1 10.0 Tf 62.00 312.00 Td (3. Vul een gedeelde sleutel in als je wilt dat alleen eigen koffers kunnen melden. Laat hem leeg voor een open meldpunt binnen het eigen netwerk.) Tj ET
+BT /F1 10.0 Tf 62.00 296.00 Td (4. Op de koffer: vul bij Instellingen het meldadres in: het adres van de studiomachine, bijvoorbeeld 192.168.1.100. Een kaal adres is genoeg; de poort 8090 en /meld worden er zelf achter gezet. Mag de koffer ook via een ander pad melden, vul dan het volledige adres in.) Tj ET
+BT /F1 10.0 Tf 62.00 280.00 Td (5. Vul op de koffer dezelfde gedeelde sleutel in. Wijkt die af, dan weigert het meldpunt het bericht en zegt de koffer waarom.) Tj ET
+BT /F1 10.0 Tf 62.00 264.00 Td (6. Druk op de koffer op Melden nu. Er hoort binnen een seconde een regel bij te komen in het blok Vanuit de studio \(meldpunt\).) Tj ET
+BT /F1 10.0 Tf 62.00 248.00 Td (7. Controleer het kanaal zelf: open op een willekeurige machine in de studio http://192.168.1.100:8090/ in een browser. Die pagina toont dezelfde standen en ververst zichzelf.) Tj ET
+BT /F1 10.0 Tf 56.00 232.00 Td (Hoe de koffer de studio bereikt, maakt voor de software niet uit. Binnen ÈÈn netwerk is het) Tj ET
+BT /F1 10.0 Tf 56.00 219.00 Td (gewoon het adres. Over de locatie heen zijn er drie werkende wegen: een VPN tussen de koffer en) Tj ET
+BT /F1 10.0 Tf 56.00 206.00 Td (de studio \(het nette antwoord, het verkeer is dan ook versleuteld\), een doorgestuurde poort naar) Tj ET
+BT /F1 10.0 Tf 56.00 193.00 Td (de studiomachine, of een map die naar de cloud synchroniseert als berichtenkanaal. Dat laatste) Tj ET
+BT /F1 10.0 Tf 56.00 180.00 Td (is wat Publiceren naar doet: de koffer schrijft zijn stand in een map die de cloud op gaat, en) Tj ET
+BT /F1 10.0 Tf 56.00 167.00 Td (de studio leest hem daar.) Tj ET
+BT /F2 13.0 Tf 56.00 139.00 Td (De instellingen op een rij) Tj ET
+BT /F1 10.0 Tf 56.00 127.00 Td (Deze velden staan bij Instellingen onder Flightcase en meldpunt. Ze gelden per machine: op de) Tj ET
+BT /F1 10.0 Tf 56.00 114.00 Td (studiomachine vul je de map en de poort van het meldpunt in, op een koffer het meldadres en de) Tj ET
+BT /F1 10.0 Tf 56.00 101.00 Td (sleutel.) Tj ET
+BT /F2 8.5 Tf 56.00 85.50 Td (Veld in het scherm) Tj ET
+BT /F2 8.5 Tf 226.00 85.50 Td (Sleutel) Tj ET
+BT /F2 8.5 Tf 336.00 85.50 Td (Wat je invult) Tj ET
+0.7 0.7 0.7 RG 0.8 w 56.00 79.50 m 539.00 79.50 l S
+BT /F1 8.5 Tf 56.00 69.00 Td (Meldadres van het meldpunt in de studio) Tj ET
+BT /F1 8.5 Tf 226.00 69.00 Td (koffer_meld_adres) Tj ET
+BT /F1 8.5 Tf 336.00 69.00 Td (Op de koffer: adres van de studio) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 11 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 4736 >>
+stream
+BT /F1 8.5 Tf 56.00 777.50 Td (Gedeelde sleutel van het meldpunt) Tj ET
+BT /F1 8.5 Tf 226.00 777.50 Td (koffer_meld_sleutel) Tj ET
+BT /F1 8.5 Tf 336.00 777.50 Td (Zelfde woord op koffer en studio) Tj ET
+BT /F1 8.5 Tf 56.00 765.00 Td (Map waarin het meldpunt bewaart) Tj ET
+BT /F1 8.5 Tf 226.00 765.00 Td (koffer_meldpunt_pad) Tj ET
+BT /F1 8.5 Tf 336.00 765.00 Td (Waar de standen bewaard worden) Tj ET
+BT /F1 8.5 Tf 56.00 752.50 Td (Poort van het meldpunt) Tj ET
+BT /F1 8.5 Tf 226.00 752.50 Td (koffer_meldpunt_poort) Tj ET
+BT /F1 8.5 Tf 336.00 752.50 Td (Standaard 8090) Tj ET
+BT /F1 8.5 Tf 56.00 740.00 Td (Publiceren naar \(share of cloudmap\)) Tj ET
+BT /F1 8.5 Tf 226.00 740.00 Td (koffer_publiceer_doel) Tj ET
+BT /F1 8.5 Tf 336.00 740.00 Td (De weg via een gesynchroniseerde map) Tj ET
+BT /F1 8.5 Tf 56.00 727.50 Td (Poort van de statusdienst) Tj ET
+BT /F1 8.5 Tf 226.00 727.50 Td (koffer_poort) Tj ET
+BT /F1 8.5 Tf 336.00 727.50 Td (Standaard 8080, alleen eigen netwerk) Tj ET
+BT /F1 8.5 Tf 56.00 715.00 Td (Andere koffers \(naam=adres\)) Tj ET
+BT /F1 8.5 Tf 226.00 715.00 Td (koffers) Tj ET
+BT /F1 8.5 Tf 336.00 715.00 Td (Koffers die dit scherm mag vragen) Tj ET
+BT /F2 13.0 Tf 56.00 686.00 Td (Wat je wel en niet moet doen) Tj ET
+BT /F1 10.0 Tf 62.00 674.00 Td (ï Zet het meldpunt op het interne netwerk, niet open naar het internet. Wat er binnenkomt gaat over lopende producties, en het lezen van de standen is met opzet vrij: er zit geen wachtwoord op het scherm. Wil je de studio van buitenaf bereiken, gebruik dan een VPN.) Tj ET
+BT /F1 10.0 Tf 62.00 658.00 Td (ï Gebruik de gedeelde sleutel als je meldpunt op een netwerk staat waar meer mensen komen dan je koffers. Zet die sleutel niet in een map die naar de cloud synchroniseert.) Tj ET
+BT /F1 10.0 Tf 62.00 642.00 Td (ï Vertrouw op het tijdstip van het meldpunt en niet op het uur van de koffer. De koffer reist en zijn klok kan verkeerd staan.) Tj ET
+BT /F1 10.0 Tf 62.00 626.00 Td (ï Laat de koffer melden en niet het dashboard trekken: een koffer achter een wisselend netwerk is niet te vinden, een koffer die meldt vindt de studio altijd.) Tj ET
+BT /F1 10.0 Tf 62.00 610.00 Td (ï Zet de statusdienst op de koffer \(poort 8080\) aan als je op de set zelf wilt meekijken, bijvoorbeeld op een telefoon. Die dienst is alleen lezen en alleen binnen dat netwerk.) Tj ET
+BT /F2 13.0 Tf 56.00 585.00 Td (Als er geen stand doorkomt) Tj ET
+BT /F1 10.0 Tf 62.00 573.00 Td (1. Staat het meldpunt aan? Het scherm Koffers zegt het, met de poort erbij.) Tj ET
+BT /F1 10.0 Tf 62.00 557.00 Td (2. Is het adres goed? Probeer het op de studiomachine zelf met http://127.0.0.1:8090/ in een browser. Werkt dat wel en van de koffer niet, dan zit het in de weg ernaartoe en niet in de software.) Tj ET
+BT /F1 10.0 Tf 62.00 541.00 Td (3. Staat er een sleutel ingesteld en is hij op beide kanten precies gelijk? Een afwijkende sleutel levert een weigering op met de reden in het antwoord.) Tj ET
+BT /F1 10.0 Tf 62.00 525.00 Td (4. Mag het verkeer door de firewall van de studiomachine? Poort 8090 moet open staan voor het netwerk van de koffer.) Tj ET
+BT /F1 10.0 Tf 62.00 509.00 Td (5. Heeft de machine die het meldpunt draait schrijfrechten in de bewaarmap, ook als het een share is? Zonder schrijfrecht komt er geen regel bij.) Tj ET
+BT /F1 10.0 Tf 62.00 493.00 Td (6. Draait de koffer wel? In het blok Deze koffer staat wat deze machine zelf doet; blijft dat leeg, dan is er iets met de machine zelf aan de hand en niet met het meldpunt.) Tj ET
+BT /F2 13.0 Tf 56.00 468.00 Td (Grenzen van dit meldpunt) Tj ET
+BT /F1 10.0 Tf 62.00 456.00 Td (ï Geen geschiedenis. Elke koffer heeft ÈÈn bestand met zijn laatste stand; het meldpunt onthoudt niet wanneer welke ingest liep. Voor het spoor van een inname zijn er het logboek en de audittrail.) Tj ET
+BT /F1 10.0 Tf 62.00 440.00 Td (ï Geen versleuteling en geen ondertekening. Het verkeer is gewoon HTTP en het bericht is niet ondertekend: binnen je eigen netwerk of over een VPN is dat te overzien, op een open netwerk niet. Wie de sleutel kent kan een stand melden.) Tj ET
+BT /F1 10.0 Tf 62.00 424.00 Td (ï Geen alarm. Het scherm laat rood zien dat een bericht te oud is, maar er wordt niemand gewaarschuwd. Wil je bericht krijgen als een koffer stilvalt, dan hoort daar een aparte controle bij.) Tj ET
+BT /F1 10.0 Tf 62.00 408.00 Td (ï Geen wachtwoord op het lezen. Het meldpunt is bedoeld voor het interne netwerk van de studio; de pagina met alle standen is voor iedereen in dat netwerk te openen.) Tj ET
+BT /F1 10.0 Tf 62.00 392.00 Td (ï Een koffer die uitgezet is, is niet te onderscheiden van een koffer waarvan de stekker eruit ging: in beide gevallen wordt het bericht ouder en na vijf minuten staat de regel op verouderd.) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 11 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 1 >>
+stream
+
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 11 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Type /Pages /Count 4 /Kids [4 0 R 6 0 R 8 0 R 10 0 R] >>
+endobj
+12 0 obj
+<< /Type /Catalog /Pages 11 0 R >>
+endobj
+xref
+0 13
+0000000000 65535 f 
+0000000015 00000 n 
+0000000112 00000 n 
+0000000214 00000 n 
+0000006805 00000 n 
+0000006942 00000 n 
+0000013574 00000 n 
+0000013711 00000 n 
+0000018498 00000 n 
+0000018635 00000 n 
+0000018684 00000 n 
+0000018822 00000 n 
+0000018899 00000 n 
+trailer
+<< /Size 13 /Root 12 0 R >>
+startxref
+18950
+%%EOF

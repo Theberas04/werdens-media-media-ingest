@@ -184,6 +184,7 @@ def hoofdbestanddelen(versie: str, staging: Path) -> dict:
         "documenten/bouwplan.pdf": ROOT / "docs" / "bouwplan.pdf",
         "documenten/onderdelenlijst.pdf": ROOT / "docs" / "onderdelenlijst.pdf",
         "documenten/ontwerp.pdf": ROOT / "docs" / "ontwerp.pdf",
+        "documenten/meldpunt.pdf": ROOT / "docs" / "meldpunt.pdf",
     }
     gevonden = {}
     for doel, bron in gezocht.items():
