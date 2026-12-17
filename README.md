@@ -3,7 +3,7 @@
 Een compacte Werdens Media-pilot voor het gecontroleerd innemen van camerakaarten. Er zijn twee manieren om mee te werken: een **desktopdashboard** met kiesbare functies en een **opdrachtregelversie** voor scriptgebruik. Beide kopiëren een kaart naar twee onafhankelijke bestemmingen, vergelijken de inhoud met SHA-256 en bewaren per kopie een controleerbaar manifest. De bronkaart wordt niet gewist of gewijzigd.
 
 [![Build en tests](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml)
-[![Release v0.9.34](https://img.shields.io/badge/release-v0.9.34-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
+[![Release v0.9.35](https://img.shields.io/badge/release-v0.9.35-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
 [![Licentie: alle rechten voorbehouden](https://img.shields.io/badge/licentie-alle%20rechten%20voorbehouden-55657f)](#licentie)
 
 [![Aanmelden met een rol](docs/screenshots/dashboard-aanmelden.png)](docs/screenshots/dashboard-aanmelden.png)
@@ -319,6 +319,7 @@ dan weigert de opslaglaag het alsnog en staat de weigering in het logboek:
 - **OneDrive** — de uploadwachtrij, de status van de verbinding en de laatste melding per taak.
 - **Documenten** — de handleiding en het bouwplan openen vanuit de app.
 - **Instellingen** — de OneDrive-map, de mapnaam in de cloud, het aantal pogingen en het controle-interval.
+- **Koffers** — de flightcase volgen: wat deze machine doet en hoe vers dat bericht is, het meldpunt met de standen van de andere koffers, en de knoppen om te verversen, de schijven te meten, te publiceren en het meldpunt aan te zetten (zie [De flightcase op afstand](#de-flightcase-op-afstand)).
 - **Gebruikers** — accounts aanmaken, rollen wijzigen, aan- of uitzetten, wachtwoord opnieuw instellen, ontgrendelen en verwijderen.
 - **Logboek** — wie deed wat, wanneer en met welk resultaat.
 
@@ -339,6 +340,20 @@ dan weigert de opslaglaag het alsnog en staat de weigering in het logboek:
 | ![Overzicht met minder werkruimtes omdat de rol beperkter is](docs/screenshots/dashboard-rol-operator.png) | ![Logboek met aanmeldingen en beheeracties](docs/screenshots/dashboard-logboek.png) |
 
 Deze beelden komen uit de echte Windows-versie zoals die in de bouwpijplijn wordt gestart; de testbestanden zijn synthetisch en er zijn geen klantmedia te zien.
+
+## De flightcase op afstand
+
+De innamesoftware wordt ingebouwd in een flightcase: een pc met kaartlezers en SSD-lezers eraan, die met de productie meeverhuist. Zo'n koffer hangt op de set aan een ander netwerk dan de studio, dus kan het dashboard in de studio hem niet rechtstreeks vragen. Daarvoor zijn er twee wegen, en ze kunnen naast elkaar bestaan:
+
+**1. Rechtstreeks op hetzelfde netwerk.** De knop *Statusdienst starten* op het scherm **Koffers** zet een leesadres op de koffer zelf: `/status.json` geeft het hele statusbericht en op `/` staat een rustige pagina die zichzelf elke twintig seconden ververst, voor een scherm op de set of een telefoon. Er valt niets te bedienen — het is alleen lezen, dus zet dit op het interne netwerk.
+
+**2. Via het meldpunt in de studio.** De koffer stuurt zijn status naar de studio toe, want die richting werkt altijd: de koffer staat bij de productie, maar de studio is bereikbaar (een VPN, een doorgestuurde poort, of een share die naar de cloud synchroniseert). Op de studiomachine zet je het meldpunt aan; elke koffer meldt zich daar en het dashboard toont alle koffers op één scherm.
+
+- **Het meldpunt zet er zijn eigen tijdstip bij.** Het uur van een koffer op een vreemd netwerk kan verkeerd staan, en de klok van de studio is de klok waarnaar je kijkt. Een bericht zonder leesbaar tijdstip heet verouderd, nooit "net binnen"; alles ouder dan vijf minuten kleurt rood.
+- **Op de koffer instellen:** *Meldadres van het meldpunt in de studio* (bijvoorbeeld `192.168.1.100` of `studio.example:8090`) en, als je het meldpunt dichtzet, dezelfde *gedeelde sleutel*. Staat er niets ingevuld, dan blijft de status lokaal.
+- **In de studio instellen:** *Poort van het meldpunt* (standaard 8090) en *Map waarin het meldpunt de standen bewaart*. Zet die map op een share als een tweede scherm of een telefoon dezelfde standen moet zien.
+- **Op de opdrachtregel:** `--koffer meld` (één keer melden), `--koffer meldpunt` (het meldpunt starten) en `--koffer meldpunt-lees` (tonen wat er binnenkwam), met `--koffer-meld-adres`, `--koffer-meld-sleutel`, `--koffer-meldpunt-pad` en `--koffer-meldpunt-poort`.
+- **Eerlijk over de grens:** een koffer die zich niet meldt, is niet te zien. Zonder publiceerdoel en zonder meldpad is "geen antwoord van de koffer" het antwoord; het dashboard verzint er geen status bij. Elke stand die je ziet, draagt daarom de leeftijd van het bericht.
 
 ## OneDrive
 
@@ -450,7 +465,7 @@ De pijplijn bewijst het opstarten elke bouw: de schijf wordt in QEMU opgestart m
 - Bij een fout of stroomonderbreking: start dezelfde opdracht opnieuw. De ingest gaat verder bij het laatste gecontroleerde bestand; behandel de uitkomst pas als definitief bij `verified`. De eerste bestemming kan al afgerond zijn voordat de tweede klaar is.
 - Test eerst met niet-kritische bestanden. Deze pilot is nog niet gevalideerd met fysieke camera's, kaarten of kaartlezers en is niet bedoeld als bewezen productieworkflow.
 
-## Wat de software doet (v0.9.28)
+## Wat de software doet (v0.9.35)
 
 **Innemen.** Aanmelden met rollen en rechten (twee-persoonscontrole, rechten per machine en per
 tijdvenster, een gastaccount dat alleen mag lezen, sleutelhanger of pincode), de volledige

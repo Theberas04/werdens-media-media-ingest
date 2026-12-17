@@ -934,6 +934,55 @@ def _koffer_opdracht(parser, args) -> None:
         print(json.dumps(gelezen, ensure_ascii=False, indent=2))
         return
 
+    if args.koffer == "meld":
+        from applicatie.koffermeldpunt import meld_status
+
+        adres = (args.koffer_meld_adres or "").strip()
+        if not adres:
+            parser.exit(2, "FOUT: geef met --koffer-meld-adres het adres van het meldpunt op\n")
+        status = bouw_status(machine=machine, versie=versie, schijven=schijven)
+        schrijf_status(pad, status)
+        uitkomst = meld_status(status, adres, sleutel=args.koffer_meld_sleutel or "")
+        print(json.dumps(uitkomst, ensure_ascii=False))
+        if not uitkomst.get("gemeld"):
+            parser.exit(1, f"FOUT: melden lukte niet: {uitkomst.get('reden')}\n")
+        return
+
+    if args.koffer == "meldpunt-lees":
+        from applicatie.koffermeldpunt import lees_meldpunt
+
+        bewaarmap = Path(args.koffer_meldpunt_pad).expanduser() if args.koffer_meldpunt_pad \
+            else app_data_dir() / "meldpunt"
+        regels = lees_meldpunt(bewaarmap)
+        for regel in regels:
+            print(statusregel(regel))
+        if not regels:
+            print(f"Geen enkele koffer heeft zich gemeld; de bewaarmap is {bewaarmap}")
+        print(json.dumps(regels, ensure_ascii=False, indent=2))
+        return
+
+    if args.koffer == "meldpunt":
+        from applicatie.koffermeldpunt import MELDPUNT_POORT, Meldpunt
+
+        bewaarmap = Path(args.koffer_meldpunt_pad).expanduser() if args.koffer_meldpunt_pad \
+            else app_data_dir() / "meldpunt"
+        poort = int(args.koffer_meldpunt_poort or MELDPUNT_POORT)
+        try:
+            meldpunt = Meldpunt(bewaarmap, poort=poort, host="0.0.0.0",
+                                sleutel=args.koffer_meld_sleutel or "").start()
+        except OSError as fout:
+            parser.exit(2, f"FOUT: het meldpunt kon niet starten op poort {poort}: {fout}\n")
+        print(f"Meldpunt luistert op poort {meldpunt.poort}; koffers melden zich op {meldpunt.url}")
+        print(f"De standen komen in {bewaarmap} en zijn te lezen op "
+              f"http://{machine_naam()}:{meldpunt.poort}/ — stoppen met Ctrl+C.")
+        try:
+            while True:
+                time.sleep(1)
+        except KeyboardInterrupt:
+            meldpunt.stop()
+            print("\nMeldpunt gestopt.")
+        return
+
     # De statusdienst: blijven draaien tot de gebruiker stopt.
     poort = int(args.koffer_poort or STANDAARD_POORT)
     try:
@@ -1350,11 +1399,16 @@ def main() -> None:
                         help="Haal een updatemaniest op en vergelijk het met deze versie")
     parser.add_argument("--herstart-beleid", action="store_true",
                         help="Toon het herstartbeleid: de oplopende wachttijden en het maximum")
-    parser.add_argument("--koffer", choices=("status", "dienst", "publiceer", "lees"), metavar="WAT",
+    parser.add_argument("--koffer",
+                        choices=("status", "dienst", "publiceer", "lees", "meld", "meldpunt",
+                                 "meldpunt-lees"), metavar="WAT",
                         help="De flightcase: 'status' schrijft de status van deze machine weg, "
                              "'dienst' start de statusdienst zodat een scherm in hetzelfde netwerk "
                              "meekijkt, 'publiceer' zet de status op een netwerkshare of cloudmap, "
-                             "en 'lees' haalt de status van een andere koffer op")
+                             "'lees' haalt de status van een andere koffer op, 'meld' stuurt de "
+                             "status naar het meldpunt in de studio (--koffer-meld-adres), en "
+                             "'meldpunt' start dat meldpunt zelf; 'meldpunt-lees' toont wat er bij "
+                             "het meldpunt binnenkwam")
     parser.add_argument("--koffer-pad", help="Waar de status van deze machine staat")
     parser.add_argument("--koffer-machine", help="Naam van deze koffer (standaard de machinenaam)")
     parser.add_argument("--koffer-poort", type=int, default=8080,
@@ -1363,6 +1417,14 @@ def main() -> None:
     parser.add_argument("--koffer-bron", help="Adres of bestand van een andere koffer (bij --koffer lees)")
     parser.add_argument("--koffer-schijf", nargs="*", default=[], metavar="PAD",
                         help="Bestemmingen om de vrije ruimte van te meten in de status")
+    parser.add_argument("--koffer-meld-adres",
+                        help="Adres van het meldpunt in de studio (bij --koffer meld)")
+    parser.add_argument("--koffer-meld-sleutel",
+                        help="Gedeelde sleutel van het meldpunt (leeg laten als het meldpunt openstaat)")
+    parser.add_argument("--koffer-meldpunt-pad",
+                        help="Map waarin het meldpunt de standen van alle koffers bewaart")
+    parser.add_argument("--koffer-meldpunt-poort", type=int,
+                        help="Poort van het meldpunt (standaard 8090)")
     args = parser.parse_args()
 
     if args.koffer:

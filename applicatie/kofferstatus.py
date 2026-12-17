@@ -200,6 +200,16 @@ def _duur(seconden: float) -> str:
     return f"{int(round(uren / 24))} dagen"
 
 
+def duur_tekst(seconden: float) -> str:
+    """Een leesbare tijdsduur; ook bruikbaar buiten dit bestand (het meldpunt, het dashboard)."""
+    return _duur(seconden)
+
+
+def nu_iso() -> str:
+    """Het tijdstip van nu als leesbare tekst; ook bruikbaar buiten dit bestand."""
+    return _iso()
+
+
 def statusregel(gelezen: dict) -> str:
     """Eén regel voor het dashboard: wat de koffer doet en hoe vers dat bericht is."""
     if not gelezen.get("gevonden") or not gelezen.get("status"):
@@ -368,11 +378,14 @@ class Hartslag:
     """
 
     def __init__(self, pad: str | Path, *, machine: str, versie: str = "", doel: str | Path | None = None,
-                 interval: float = HARTSLAG_SECONDEN, klok=time.monotonic, schrijver=None) -> None:
+                 interval: float = HARTSLAG_SECONDEN, klok=time.monotonic, schrijver=None,
+                 meld_adres: str | None = None, meld_sleutel: str = "") -> None:
         self.pad = Path(pad)
         self.machine = machine
         self.versie = versie
         self.doel = Path(doel) if doel else None
+        self.meld_adres = str(meld_adres or "").strip()
+        self.meld_sleutel = str(meld_sleutel or "")
         self.interval = max(1.0, float(interval))
         self._klok = klok
         self._schrijver = schrijver or self._schrijf
@@ -407,6 +420,15 @@ class Hartslag:
                 uitkomst["gepubliceerd"] = publiceer_status(status, self.doel)
             except OSError as fout:
                 self.fouten.append(f"publiceren mislukt: {fout}")
+        if self.meld_adres:
+            # Het meldpunt in de studio staat op een vreemd netwerk; de koffer moet er dus zelf
+            # naartoe sturen. Lukt dat niet, dan gaat de inname gewoon door en staat de reden in
+            # ``fouten`` — een onbereikbaar meldpunt mag nooit het innemen van materiaal stoppen.
+            from applicatie.koffermeldpunt import meld_status  # pas bij gebruik: het meldpunt
+            # gebruikt dit bestand, dus een import bovenaan zou ronddraaien.
+            uitkomst["gemeld"] = meld_status(status, self.meld_adres, sleutel=self.meld_sleutel)
+            if not uitkomst["gemeld"].get("gemeld"):
+                self.fouten.append(f"melden bij het meldpunt mislukt: {uitkomst['gemeld'].get('reden')}")
         return uitkomst
 
     def start(self) -> "Hartslag":

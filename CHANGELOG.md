@@ -1,3 +1,45 @@
+## 0.9.35 — de koffer meldt zich in de studio
+
+Tom: "ik wil dat het buiten het netwerk van het koffer op een dashboard te zien is, dus op het
+dashboard wat nu al op mijn netwerk draait". Dat is de richting die ontbrak: een koffer op een vreemd
+netwerk kan het dashboard niet bereiken, maar de koffer kan de studio wél bereiken. Daarom draait er
+nu een meldpunt in de studio.
+
+* **`applicatie/koffermeldpunt.py`:** het meldpunt ontvangt de standen (`POST /meld`), zet er **zijn
+  eigen tijdstip van ontvangst** bij, bewaart elke stand per koffer in een map en laat ze lezen
+  (`/koffers`, en `/` als rustige pagina die zichzelf elke tien seconden ververst). Een bericht
+  zonder machinenaam wordt geweigerd, een meldpunt kan met een gedeelde sleutel dichtgezet worden, en
+  een te groot bericht komt er niet in.
+* **Het eigen tijdstip is geen detail.** Het uur van een koffer op een vreemd netwerk kan verkeerd
+  staan en de klok van de studio is de klok waarnaar Tom kijkt; de leeftijd van een stand rekent het
+  meldpunt daarom vanaf het moment van ontvangst, met het tijdstip ín het bericht als terugval (en
+  dat zegt het er dan bij). Zonder leesbaar tijdstip heet een bericht verouderd.
+* **De hartslag meldt mee:** `Hartslag` heeft `meld_adres` en `meld_sleutel` en stuurt elke tik naar
+  het meldpunt. Lukt dat niet, dan gaat de ingest gewoon door en staat de reden in `fouten` — een
+  onbereikbaar meldpunt mag nooit het innemen van materiaal stoppen.
+* **Het dashboard:** het scherm **Koffers** heeft een kaart *Vanuit de studio (meldpunt)* met alle
+  koffers die zich gemeld hebben en de leeftijd van elk bericht, plus knoppen voor het aan- en
+  uitzetten van het meldpunt en *Melden nu*. De eigen status, de dienst op de set en het
+  publiceerdoel blijven zoals ze waren; de drie wegen staan naast elkaar.
+* **Instellingen erbij** (en nu ook op het scherm Instellingen, met de bestaande koffervelden die er
+  nog niet stonden): `koffer_meld_adres`, `koffer_meld_sleutel`, `koffer_meldpunt_pad` en
+  `koffer_meldpunt_poort`. Een onbruikbaar meldadres wordt geweigerd met de reden en een voorbeeld
+  erbij.
+* **Op de opdrachtregel:** `--koffer meld`, `--koffer meldpunt` en `--koffer meldpunt-lees`, met
+  `--koffer-meld-adres`, `--koffer-meld-sleutel`, `--koffer-meldpunt-pad` en `--koffer-meldpunt-poort`.
+* **Een echt gat hersteld:** `applicatie.kofferstatus` en `applicatie.statusserver` stonden niet in de
+  `--hidden-import`-lijst van de bouw, terwijl de opdrachtregel ze pas tijdens het draaien laadt; in de
+  gebouwde `.exe` zou `--koffer` dus niet werken. Alle drie de koffermodules staan nu in de bouw van
+  beide programma's, en de onderdelenlijst van het ontwerp noemt ze.
+* **Nagemeten op de echte opdrachtregel** (niet alleen met unittests): meldpunt gestart, een koffer
+  meldt zich met een schijfmeting (5,6% vrij → oordeel "krap"), een tweede post van buiten, allebei
+  teruggelezen met "0 seconden geleden" vanaf het ontvangstmoment, de pagina op het meldpunt toont
+  beide koffers, en een melding naar een dicht adres geeft exitcode 1 met de reden.
+* 26 nieuwe tests (`tests/test_koffermeldpunt.py` en uitbreiding van `tests/test_kofferscherm.py`),
+  waaronder een echte HTTP-ronde over een poort, de weigering met een verkeerde sleutel, een
+  onbereikbaar meldpunt dat de hartslag niet stopt en het ontsnappen van vreemde tekens op de pagina.
+* Versie 0.9.35; hele suite groen.
+
 ## 0.9.34 — de flightcase op afstand volgen
 
 Tom bouwt de innamesoftware in een flightcase in: een pc met kaartlezers en SSD-lezers eraan, die met

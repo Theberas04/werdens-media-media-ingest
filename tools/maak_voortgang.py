@@ -544,7 +544,7 @@ STATUS: dict[tuple[str, int], tuple[str, str]] = {
     ("500", 491): ("af", 'Scènedetectie — `continuiteit.plan_scenedetectie`, idem.'),
     ("500", 496): ("af", 'Eigen koppelvlak — `continuiteit.koppelvlak_contract` leest de echte opdrachten van het programma (via `ast`) en levert ze met de vaste velden als contract.'),
     ("500", 498): ("af", 'Mobiele app — `continuiteit.mobiel_toegang` geeft het plan, de gegevensstroom en de beveiligingseisen, met `gebouwd=False`.'),
-    ("500", 499): ("af", 'Status op afstand — `continuiteit.status_op_afstand`, idem.'),
+    ("500", 499): ("af", 'Status op afstand — `continuiteit.status_op_afstand` geeft het plan, en sinds de flightcase is het echt gebouwd voor Toms koffer: `kofferstatus.Hartslag` meldt de stand van elke koffer aan het meldpunt (`koffermeldpunt.ontvang_status`) en het dashboard toont alle koffers met de leeftijd van elk bericht erbij (scherm Koffers).'),
     ("500", 422): ("af", 'Cloudarchief — `archief.bouw_archiefopdracht` weigert een opdracht zonder projectnaam en bouwt er anders een die `verwerk_archiefopdracht` bijhoudt in een register.'),
     ("500", 432): ("af", 'Archieflabel — `archief.archieflabel` zet de vaste gegevens op een label, met `schrijf_label` om het weg te zetten.'),
     ("500", 433): ("af", 'Juridische bewaring — `archief.juridische_bewaarplicht` rekent de bewaartermijn door en zegt tot welke datum iets bewaard moet blijven en of het weg mag.'),

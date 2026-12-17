@@ -331,6 +331,15 @@ MODULES: list[tuple[str, str, str]] = [
     ("Sony-formaten",
      "Het codeclabel uit de kop van een .mxf-bestand lezen (X-OCN en verwante codecs), bepalen of een set OP1a of OP-Atom is, en de eerlijke uitkomst bij XAVC: dat blijkt uit de kaartstructuur en niet uit de codec.",
      "formaten/formaten_sony.py"),
+    ("Kofferstatus",
+     "De flightcase in de gaten houden: het statusbericht van deze machine (activiteit, kaart, productie, voortgang, lezers, schijven, waarschuwingen en de laatste ingest), het wegschrijven en teruglezen met de leeftijd erbij, publiceren naar een share of cloudmap, en de hartslag die de status met vaste tussenpozen bijwerkt.",
+     "applicatie/kofferstatus.py"),
+    ("Statusdienst op de koffer",
+     "Een klein leesadres op de koffer zelf: /status.json met het hele bericht en een pagina die zichzelf elke twintig seconden ververst, zodat een scherm op de set of een telefoon in hetzelfde netwerk kan meekijken.",
+     "applicatie/statusserver.py"),
+    ("Meldpunt in de studio",
+     "Koffers die op een vreemd netwerk staan kunnen het dashboard niet bereiken; elke koffer meldt zijn stand daarom aan het meldpunt, dat er zijn eigen tijdstip van ontvangst bij zet en de standen per koffer bewaart zodat het dashboard ze met de leeftijd erbij kan tonen.",
+     "applicatie/koffermeldpunt.py"),
 ]
 
 # (onderdeel, aantal, waarvoor, let op)

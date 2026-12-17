@@ -66,6 +66,14 @@ DEFAULTS: dict = {
     "koffer_poort": 8080,
     "koffer_dienst": False,
     "koffers": "",
+    # --- Het meldpunt: een koffer op een vreemd netwerk kan het dashboard in de studio niet
+    # bereiken, dus stuurt hij zijn status naar het meldpunt toe (koffer_meld_adres). In de studio
+    # bewaart het meldpunt elke stand in koffer_meldpunt_pad, en daar leest het dashboard ze.
+    "koffer_meld_adres": "",
+    "koffer_meld_sleutel": "",
+    "koffer_meldpunt_pad": "",
+    "koffer_meldpunt_poort": 8090,
+    "koffer_meldpunt_dienst": False,
 }
 
 LIMITS = {
@@ -106,6 +114,10 @@ LIMITS = {
     "koffer_publiceer_doel": (0, 260),
     "koffer_poort": (1, 65535),
     "koffers": (0, 2000),
+    "koffer_meld_adres": (0, 260),
+    "koffer_meld_sleutel": (0, 200),
+    "koffer_meldpunt_pad": (0, 260),
+    "koffer_meldpunt_poort": (1, 65535),
 }
 
 
@@ -188,6 +200,16 @@ class SettingsStore:
             if not isinstance(keuze, dict):
                 raise ValueError("De kanaalkeuze per gebeurtenis moet een JSON-object zijn, "
                                  'bijvoorbeeld {"gereed": "push", "fout": "sms"}.')
+        if key == "koffer_meld_adres" and tekst:
+            from applicatie.koffermeldpunt import meld_url
+
+            try:
+                meld_url(tekst)
+            except ValueError as fout:
+                raise ValueError(
+                    f"Het meldadres klopt niet: {fout} Vul het adres van het meldpunt in, "
+                    "bijvoorbeeld \"192.168.1.100\" of \"studio.example:8090\"."
+                ) from fout
         if key == "koffers" and tekst:
             from applicatie.kofferstatus import koffers_uit_instelling
 
