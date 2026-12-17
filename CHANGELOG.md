@@ -1,3 +1,26 @@
+## 0.9.33 — zesde optieboek: duizend opties over de software zelf
+
+Tom vroeg "het boek met de 1000 opties maar dan het eerste boek": duizend nieuwe opties over
+hetzelfde onderwerp als het eerste boek — de innamesoftware zelf, van innemen en veiligheid tot
+opslag, netwerk en cloud, accounts en rechten, rapportage en bewijs, media en preview, het
+werkproces op de set en beheer en onderhoud.
+
+* **`docs/opties-2001-3000.pdf`** (en de HTML ernaast): duizend opties, genummerd 2001 tot en met
+  3000, in vijftig groepen van twintig (de letters CY tot en met EV), 51 pagina's. De nummering
+  loopt door op het vijfde boek.
+* Geschreven in vijf delen van elk tweehonderd opties en daarna gecontroleerd en samengevoegd. De
+  controle weigert een dubbel nummer, een dubbele naam, een naam van één of meer dan zes woorden,
+  een uitleg buiten zestig tot tweehonderdtwintig tekens, en **elke naam die al in een van de vijf
+  eerdere boeken staat**. Tussen twee delen zat één dubbele naam (Escalatieladder bij storing in de
+  groepen EC en EN); die is hernoemd naar Meldroute bij storing.
+* Acht nieuwe tests bewaken de vorm, waaronder de belofte dat de namen nieuw zijn: er worden ruim
+  tweeduizend namen uit de vijf eerdere boeken naast gelegd.
+* De omslag, een groepspagina en de top-10 staan als schermafdruk in `docs/screenshots/`
+  (`opties-2001-3000-omslag.png`, `-groep.png` en `-top10.png`) en de omslag staat in de README,
+  naast die van het vijfde boek.
+* De schijf pikt het boek vanzelf op: `tools/build_iso_tree.py` neemt elk `docs/opties-*.pdf` mee
+  naar `/optieboeken/`.
+
 ## 0.9.32 — actiecamera's, drone, 360 graden en snelle overdracht
 
 De tweede batch van de aangewezen reeks: tachtig opties in vier groepen, elk met een echte functie
