@@ -222,7 +222,12 @@ class HartslagTest(unittest.TestCase):
         self.assertEqual(hartslag.fouten, [])
 
     def test_publiceren_mislukt_niet_stil_maar_komt_in_de_fouten(self):
-        hartslag = Hartslag(self.pad, machine="K", doel=Path("/proc/onmogelijk"))
+        # Een pad onder een bestáánd bestand kan op geen enkel systeem worden aangemaakt. Dat is
+        # hier de manier om een mislukte publicatie op te wekken: een alleen-lezen map werkt niet,
+        # want op Windows maakt chmod een map niet onbeschrijfbaar (daar zakte deze test op).
+        blokker = self.pad.parent / "geen-map"
+        blokker.write_text("dit is een bestand, geen map", encoding="utf-8")
+        hartslag = Hartslag(self.pad, machine="K", doel=blokker / "onder")
         hartslag.tik()
         self.assertTrue(lees_status(self.pad)["gevonden"], "lokale status moet er toch staan")
         self.assertTrue(hartslag.fouten, "een mislukte publicatie moet gemeld worden")
