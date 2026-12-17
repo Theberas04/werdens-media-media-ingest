@@ -211,6 +211,30 @@ def _lees_regels(pad: str | Path) -> list[dict]:
     return uit
 
 
+def _onleesbare_regels(pad: str | Path) -> list[str]:
+    """De regels uit een JSONL-bestand die geen leesbaar object zijn, letterlijk.
+
+    Een half geschreven regel of een regel met een leesfout hoort niet stil te verdwijnen als een
+    functie het bestand opnieuw opbouwt: dan is de aanwijzing weg en weet niemand meer welk bestand
+    er misging. Deze functie geeft ze terug zoals ze er stonden.
+    """
+    pad = Path(pad)
+    if not pad.is_file():
+        return []
+    bewaard: list[str] = []
+    for regel in pad.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not regel.strip():
+            continue
+        try:
+            gegevens = json.loads(regel)
+        except json.JSONDecodeError:
+            bewaard.append(regel)
+            continue
+        if not isinstance(gegevens, dict):
+            bewaard.append(regel)
+    return bewaard
+
+
 def _lees_json(pad: str | Path):
     """Lees een JSON-bestand; geeft ``None`` als het er niet is of onleesbaar is."""
     pad = Path(pad)
@@ -340,6 +364,9 @@ def handmatige_herkansing(wachtrij_pad: str | Path, *,
     later een rapport van kunnen maken.
     """
     regels = lees_tussenstand(wachtrij_pad)["regels"]
+    # Regels die niet te lezen zijn worden bewaard en niet weggegooid: het bestand wordt hier
+    # opnieuw opgebouwd en zonder deze regel zou de aanwijzing stil verdwijnen.
+    bewaard = _onleesbare_regels(wachtrij_pad)
     gezien: set[str] = set()
     gelukt: list[str] = []
     mislukt: list[dict] = []
@@ -359,21 +386,29 @@ def handmatige_herkansing(wachtrij_pad: str | Path, *,
             if logboek_pad is not None:
                 _bijschrijven(logboek_pad, {"bestand": naam, "gelukt": False,
                                             "fout": fout, "moment": _nu()})
-    # Schrijf de wachtrij terug met alleen wat nog openstaat.
+    # Schrijf de wachtrij terug met alleen wat nog openstaat, plus de regels die niet te lezen waren.
     pad = Path(wachtrij_pad)
-    if pad.is_file():
+    nieuwe_regels = [json.dumps(item, ensure_ascii=False) for item in mislukt] + bewaard
+    if nieuwe_regels:
+        pad.parent.mkdir(parents=True, exist_ok=True)
+        pad.write_text("\n".join(nieuwe_regels) + "\n", encoding="utf-8")
+    elif pad.is_file():
         pad.unlink()
-    for item in mislukt:
-        _bijschrijven(pad, {"bestand": item["bestand"], "fout": item["fout"],
-                            "moment": _nu()})
+    rest = f"; {len(bewaard)} regel(s) bleven ongelezen staan" if bewaard else ""
     if not regels:
+        if bewaard:
+            return _uitkomst(2044, "onleesbaar",
+                             [f"{len(bewaard)} regel(s) in {pad} niet te lezen"],
+                             ("Uit deze wachtrij is geen enkel bestand te herkansen: de regels zijn "
+                              f"niet te lezen{rest}. De wachtrij is ongewijzigd gelaten."),
+                             gelukt=[], mislukt=[], ongelezen=len(bewaard))
         return _uitkomst(2044, "leeg", ["de wachtrij was leeg"],
                          "Er stond niets in de wachtrij om te herkansen.",
                          gelukt=[], mislukt=[])
-    return _uitkomst(2044, "klaar", [f"{len(gelukt)} gelukt, {len(mislukt)} nog mislukt"],
+    return _uitkomst(2044, "klaar", [f"{len(gelukt)} gelukt, {len(mislukt)} nog mislukt" + rest],
                      (f"{len(gelukt)} bestand(en) nu leesbaar, {len(mislukt)} blijven in "
-                      "de wachtrij."),
-                     gelukt=gelukt, mislukt=mislukt)
+                      f"de wachtrij{rest}."),
+                     gelukt=gelukt, mislukt=mislukt, ongelezen=len(bewaard))
 
 
 # --------------------------------------------------------------------------
