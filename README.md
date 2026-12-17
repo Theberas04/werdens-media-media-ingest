@@ -515,6 +515,7 @@ Alles staat in `docs/` en zit ook op de bootbare schijf.
 - [Gebruikershandleiding (PDF)](docs/handleiding.pdf)
 - [Ontwerp (PDF)](docs/ontwerp.pdf) — uitgangspunten, opbouw per module, gegevensstroom, rollen, beveiliging, grenzen en een paar sfeerbeelden
 - [Onderdelenlijst (PDF)](docs/onderdelenlijst.pdf) — welke hardware er nodig is, per onderdeel met aantal, waarvoor en let op
+- [Meldpunt en koffers (PDF)](docs/meldpunt.pdf) — hoe een koffer zijn stand naar de studio stuurt, wat er over de lijn gaat, aansluiten in zeven stappen en de grenzen
 - [Bouwplan (PDF)](docs/bouwplan.pdf)
 
 De optieboeken lopen op elkaar door: elk boek nummert verder waar het vorige ophield.
