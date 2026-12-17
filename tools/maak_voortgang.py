@@ -6,7 +6,8 @@ De geselecteerde opties zijn de keuzes die Tom in de chat heeft aangevinkt:
 het 250-boek, en uit het 500-boek 50 losse nummers plus 19 hele groepen (A tot en
 met H, J tot en met M, O, P, R tot en met U en W). De status komt uit een
 expliciete tabel; alles wat daar niet in staat is 'open'. Nooit een optie als af
-melden zonder onderbouwing.
+melden zonder onderbouwing. Uit het zesde boek (2001-3000) koos Tom veertien groepen plus een reeks
+losse nummers; de groepen die al gebouwd zijn staan hieronder met hun module erbij.
 """
 from __future__ import annotations
 
@@ -20,6 +21,7 @@ from make_250_opties_pdf import GROUPS as G250  # noqa: E402
 from make_500_opties_pdf import groepen as groepen500  # noqa: E402
 from make_1000_opties_pdf import groepen as groepen1000  # noqa: E402
 from make_opties_pdf import GROUPS as G50  # noqa: E402
+from make_3000_opties_pdf import RUWE_GROEPEN as RUWE3000  # noqa: E402
 
 UIT = ROOT / "docs" / "voortgang.md"
 
@@ -44,6 +46,13 @@ GROEPEN500 = ("A", "B", "C", "D", "E", "F", "G", "H", "J", "K", "L", "M", "O", "
 # losse nummers vallen in groep AB (bedrijfsfilm) en staan hier dus naast de groepen.
 KEUZE1000 = [523, 530]
 GROEPEN1000 = ("AJ", "AK", "AL", "AM", "AN", "AO", "AP", "AQ", "AV", "AW", "AX")
+
+# Tom koos in de chat uit het zesde boek (2001-3000): veertien hele groepen plus losse nummers.
+# De eerste vier groepen zijn gebouwd (zie de statusregels verderop); de andere tien staan nog open.
+GROEPEN3000 = ("CY", "DA", "DB", "DC", "DE", "DG", "DH", "DM", "EB", "EC", "EF", "EP", "ET", "EU")
+KEUZE3000 = [2101, 2102, 2103, 2104, 2108, 2109, 2114, 2115, 2141, 2147, 2160,
+             2322, 2324, 2333, 2341, 2346, 2350, 2354, 2357, 2359, 2363, 2365, 2367, 2370,
+             2381, 2383, 2543, 2622, 2630, 2633, 2641, 2902]
 
 STATUS: dict[tuple[str, int], tuple[str, str]] = {
     # --- AJ t/m AM (681-760): de vier camera-ecosystemen. Per groep een eigen module
@@ -955,6 +964,93 @@ STATUS: dict[tuple[str, int], tuple[str, str]] = {
     ("250", 101): ("af", "meerdere beheerders kunnen bestaan, de laatste beheerder is beschermd en er kan één reservebeheerder worden aangewezen die de taak kan overnemen; die is tegen verwijderen en uitzetten beschermd"),
     ("250", 104): ("af", "elke logregel krijgt een eigen zegel in een ketting (SHA-256 over de regel plus het zegel ervoor, met plaatsnummer); het dashboard toont of de ketting klopt en bij welke regel het misgaat"),
     ("250", 120): ("af", "verify_manifest rekent een kopie na en de software zoekt zelf uit welke kopieën aan hercontrole toe zijn (--verificatieplanning MAP --dagen N, oudste eerst)"),
+    # --- inname.ingestcontrole (2001-2020): 20 opties uit het zesde boek.
+    ('3000', 2001): ('af', 'Verificatierapport na inname — gebouwd als `verificatierapport_na_inname` in `inname.ingestcontrole`: Een controleverslag per kaart: is elk bestand compleet en leesbaar? Voor elk bestand in ``bron`` wordt in ``doel`` gekeken of het er staat, of de grootte klopt, of het te lezen is en of de controlesom gelijk is.'),
+    ('3000', 2002): ('gedeeltelijk', 'Controle op ontbrekende frames — gebouwd als `controle_ontbrekende_frames` in `inname.ingestcontrole`: Vergelijkt het aantal frames in de bron met dat in de kopie per clip. Wat niet uit het materiaal is af te leiden, meldt de functie met de reden.'),
+    ('3000', 2003): ('gedeeltelijk', 'Frametelling per clip — gebouwd als `frametelling_per_clip` in `inname.ingestcontrole`: Leest en toont het werkelijke framenummer per clip. Grens: Is de frametelling niet uit de container te lezen, dan staat dat er met de reden (zie :data:`NOG_NA_TE_GAAN`).'),
+    ('3000', 2004): ('gedeeltelijk', 'Bestandsaantal tegen verwachting — gebouwd als `bestandsaantal_tegen_verwachting` in `inname.ingestcontrole`: Vergelijkt het gevonden aantal bestanden met de verwachting. Grens: Zonder die verwachting telt de functie wat er is en zegt met zoveel woorden dat er niets is om tegen te vergelijken (zie :data:`NOG_NA_TE_GAAN`).'),
+    ('3000', 2005): ('af', 'Verwachte mapstructuur toetsen — gebouwd als `verwachte_mapstructuur_toetsen` in `inname.ingestcontrole`: Controleert de mapstructuur van de kaart tegen het cameraprofiel.'),
+    ('3000', 2006): ('gedeeltelijk', 'Ingestgoedkeuring per kaart — gebouwd als `ingestgoedkeuring_per_kaart` in `inname.ingestcontrole`: Een kaart wordt pas afgerond als alle controles zonder fout zijn doorlopen. Grens: De uitslagen van de controles (naam -> status van ``goed``, ``afwijking`` of ``niet vast te stellen``) bepalen samen het oordeel.'),
+    ('3000', 2007): ('af', 'Volledigheidsmelding bij afronding — gebouwd als `volledigheidsmelding_bij_afronding` in `inname.ingestcontrole`: Een korte melding zodra de inname volledig en geverifieerd is.'),
+    ('3000', 2008): ('af', 'Steekproeftelling grote kaarten — gebouwd als `steekproeftelling_grote_kaarten` in `inname.ingestcontrole`: Bij zeer veel bestanden een instelbare steekproef als aanvulling.'),
+    ('3000', 2009): ('af', 'Verificatie op bestandsniveau — gebouwd als `verificatie_op_bestandsniveau` in `inname.ingestcontrole`: Elk bestand wordt na het kopiëren opnieuw geopend en op waarde vergeleken.'),
+    ('3000', 2010): ('af', 'Dubbele bestandsnamen detecteren — gebouwd als `dubbele_bestandsnamen_detecteren` in `inname.ingestcontrole`: Signaleert bestanden met dezelfde naam binnen één inname.'),
+    ('3000', 2011): ('gedeeltelijk', 'Innameverklaring genereren — gebouwd als `innameverklaring_genereren` in `inname.ingestcontrole`: Maakt een verklaring per inname met tijd, operator, kaart en resultaat. Grens: Dat de zegel geen gekwalificeerde ondertekening is, staat er met zoveel woorden bij (zie :data:`NOG_NA_TE_GAAN`).'),
+    ('3000', 2012): ('af', 'Controlelijst na elke kaart — gebouwd als `controlelijst_na_elke_kaart` in `inname.ingestcontrole`: Een vaste lijst met controlepunten die na elke kaart wordt afgevinkt.'),
+    ('3000', 2013): ('af', 'Afwijkingenlijst bij inname — gebouwd als `afwijkingenlijst_bij_inname` in `inname.ingestcontrole`: Bundelt alle geconstateerde afwijkingen van een draaidag op één pagina.'),
+    ('3000', 2014): ('af', 'Verwachte clips vergelijken — gebouwd als `verwachte_clips_vergelijken` in `inname.ingestcontrole`: Vergelijkt de scènelijst uit het draaiboek met de binnengekomen clips.'),
+    ('3000', 2015): ('af', 'Ingeststatus per bestand — gebouwd als `ingeststatus_per_bestand` in `inname.ingestcontrole`: Toont in één lijst per bestand of het gekopieerd, gelezen en goedgekeurd is.'),
+    ('3000', 2016): ('af', 'Melding bij onvolledige kaart — gebouwd als `melding_bij_onvolledige_kaart` in `inname.ingestcontrole`: Waarschuwt extra duidelijk als een kaart niet volledig of niet leesbaar bleek.'),
+    ('3000', 2017): ('af', 'Controle op afgekapte bestanden — gebouwd als `controle_op_afgekapte_bestanden` in `inname.ingestcontrole`: Detecteert bestanden die korter zijn dan verwacht.'),
+    ('3000', 2018): ('gedeeltelijk', 'Bestandsheader valideren — gebouwd als `bestandsheader_valideren` in `inname.ingestcontrole`: Leest de bestandsheader uit om het type en formaat te controleren. Grens: Voor een bestandsvorm die daar niet in staat is geen koptekst bekend; dat wordt per bestand als "niet vast te stellen" gemeld in plaats van als goed.'),
+    ('3000', 2019): ('gedeeltelijk', 'Mediaverkenning na inname — gebouwd als `mediaverkenning_na_inname` in `inname.ingestcontrole`: Zet de ingelezen bestanden klaar voor een korte verkenning. Grens: De software leest zelf geen beeld of geluid uit: of de scène scherp is en het geluid klopt, kan ze niet beoordelen en dat staat er met de reden bij (zie :data:`NOG_NA_TE_GAAN`).'),
+    ('3000', 2020): ('af', 'Verificatiedrempel instellen — gebouwd als `verificatiedrempel_instellen` in `inname.ingestcontrole`: Bepaalt per productie hoe streng de controle is.'),
+
+    # --- inname.foutherstel (2041-2060): 20 opties uit het zesde boek.
+    ('3000', 2041): ('af', 'Automatisch opnieuw proberen — gebouwd als `automatisch_opnieuw_proberen` in `inname.foutherstel`: Bij een leesfout het bestand een instelbaar aantal keren opnieuw lezen.'),
+    ('3000', 2042): ('af', 'Herkansing bij leesfout — gebouwd als `herkansing_bij_leesfout` in `inname.foutherstel`: Een mislukte leespoging apart zetten voor herkansing op een rustig moment.'),
+    ('3000', 2043): ('af', 'Wachtrij mislukte bestanden — gebouwd als `wachtrij_mislukte_bestanden` in `inname.foutherstel`: De wachtrij van mislukte bestanden tonen.'),
+    ('3000', 2044): ('af', 'Handmatige herkansing starten — gebouwd als `handmatige_herkansing` in `inname.foutherstel`: Met één handeling een nieuwe poging starten voor de wachtrij.'),
+    ('3000', 2045): ('af', 'Aantal herkansingen instellen — gebouwd als `aantal_herkansingen_instellen` in `inname.foutherstel`: Per productie instellen hoe vaak een bestand opnieuw mag worden geprobeerd.'),
+    ('3000', 2046): ('af', 'Overslaan en doorgaan — gebouwd als `overslaan_en_doorgaan` in `inname.foutherstel`: Een blijvend probleembestand overslaan zodat de rest doorloopt.'),
+    ('3000', 2047): ('gedeeltelijk', 'Hersteladvies bij fout — gebouwd als `hersteladvies_bij_fout` in `inname.foutherstel`: Een concrete tip bij een fout, zoals een andere lezer of een kortere kabel. Grens: Een onbekende foutsoort levert geen verzonnen advies op maar een reden met een verwijzing naar de handleiding (zie ``NOG_NA_TE_GAAN``).'),
+    ('3000', 2048): ('af', 'Gedeeltelijke inname hervatten — gebouwd als `gedeeltelijke_inname_hervatten` in `inname.foutherstel`: Een halverwege gestopte inname hervatten zonder alles opnieuw te kopiëren.'),
+    ('3000', 2049): ('af', 'Foutbestand apart zetten — gebouwd als `foutbestand_apart_zetten` in `inname.foutherstel`: Een onleesbaar bestand in een aparte map zetten, met een notitie erbij.'),
+    ('3000', 2050): ('af', 'Herkansingslogboek bekijken — gebouwd als `herkansingslogboek` in `inname.foutherstel`: Het logboek van herkansingen bekijken.'),
+    ('3000', 2051): ('gedeeltelijk', 'Beschadigde bestanden opnieuw lezen — gebouwd als `beschadigde_bestanden_opnieuw_lezen` in `inname.foutherstel`: Bij een vermoeden van beschadiging het bestand opnieuw van de kaart lezen. Wat niet uit het materiaal is af te leiden, meldt de functie met de reden.'),
+    ('3000', 2052): ('af', 'Kaart opnieuw inlezen — gebouwd als `kaart_opnieuw_inlezen` in `inname.foutherstel`: Een volledige nieuwe leespoging van de kaart.'),
+    ('3000', 2053): ('af', 'Nieuwe poging vanaf begin — gebouwd als `nieuwe_poging_vanaf_begin` in `inname.foutherstel`: Een inname volledig opnieuw starten als de eerste poging onbetrouwbaar bleek.'),
+    ('3000', 2054): ('af', 'Blijvende fouten markeren — gebouwd als `blijvende_fouten_markeren` in `inname.foutherstel`: Bestanden die ook na meerdere pogingen niet lukken definitief markeren.'),
+    ('3000', 2055): ('af', 'Foutmelding met stappenplan — gebouwd als `foutmelding_met_stappenplan` in `inname.foutherstel`: Bij een hardnekkige fout een kort stappenplan tonen.'),
+    ('3000', 2056): ('af', 'Terugval naar vorige versie — gebouwd als `terugval_naar_vorige_versie` in `inname.foutherstel`: Met één klik terug naar de vorige lezer of instelling.'),
+    ('3000', 2057): ('af', 'Herstelrapport per draaidag — gebouwd als `herstelrapport_per_draaidag` in `inname.foutherstel`: Een overzicht per draaidag van alle fouten, herkansingen en resultaten.'),
+    ('3000', 2058): ('af', 'Automatische pauze bij fouten — gebouwd als `automatische_pauze_bij_fouten` in `inname.foutherstel`: Automatisch pauzeren bij veel fouten op rij om schade aan de kaart te voorkomen.'),
+    ('3000', 2059): ('af', 'Controle na herstel — gebouwd als `controle_na_herstel` in `inname.foutherstel`: Na een herstelactie het bestand opnieuw volledig verifiëren.'),
+    ('3000', 2060): ('gedeeltelijk', 'Hersteladvies per kaarttype — gebouwd als `hersteladvies_per_kaarttype` in `inname.foutherstel`: Onthouden welke lezer eerder goed werkte voor dit kaarttype. Grens: Of een lezer aantoonbaar *beter* is, wordt niet beweerd (zie ``NOG_NA_TE_GAAN``).'),
+
+    # --- inname.kaartveiligheid (2061-2080): 20 opties uit het zesde boek.
+    ('3000', 2061): ('af', 'Schrijfbeveiliging activeren — gebouwd als `activeer_schrijfbeveiliging` in `inname.kaartveiligheid`: Zet de kaart na inname op alleen-lezen en stel vast of dat gelukt is.'),
+    ('3000', 2062): ('af', 'Beveiligingsschakelaar bewaken — gebouwd als `bewaak_beveiligingsschakelaar` in `inname.kaartveiligheid`: Controleer of de schrijfbeveiligingsschakelaar goed staat vóór de inname.'),
+    ('3000', 2063): ('af', 'Schrijven naar kaart blokkeren — gebouwd als `blokkeer_schrijven_naar_bron` in `inname.kaartveiligheid`: Voorkom elke schrijfactie naar de bronkaart tijdens en na de inname.'),
+    ('3000', 2064): ('af', 'Kaart na inname vergrendelen — gebouwd als `vergrendel_kaart` in `inname.kaartveiligheid`: Vergrendel de kaart softwarematig tot de operator hem vrijgeeft.'),
+    ('3000', 2065): ('af', 'Waarschuwen bij schrijfpoging — gebouwd als `waarschuw_bij_schrijfpoging` in `inname.kaartveiligheid`: Log elke schrijfpoging naar een bronkaart en wijs hem af.'),
+    ('3000', 2066): ('af', 'Kaart veilig uitwerpen — gebouwd als `veilig_uitwerpen` in `inname.kaartveiligheid`: Werp de kaart in één handeling veilig uit zonder dataverlies.'),
+    ('3000', 2067): ('af', 'Schrijfbeveiliging per kaarttype — gebouwd als `schrijfbeveiliging_per_type` in `inname.kaartveiligheid`: Stel per kaarttype in of schrijfbeveiliging standaard aan of uit staat.'),
+    ('3000', 2068): ('af', 'Vergrendeling opheffen met reden — gebouwd als `ophef_vergrendeling` in `inname.kaartveiligheid`: Hef de kaartvergrendeling op; dat vraagt een reden en een bevoegde rol.'),
+    ('3000', 2069): ('af', 'Beschermde bronkaart markeren — gebouwd als `markeer_beschermde_bronkaart` in `inname.kaartveiligheid`: Geef een bronkaart een duidelijke status zodat hij niet als werkmedium dient.'),
+    ('3000', 2070): ('af', 'Kaartformattering voorkomen — gebouwd als `voorkom_formattering` in `inname.kaartveiligheid`: Weiger een formatteringsopdracht op een kaart met nog niet eerder ingenomen materiaal.'),
+    ('3000', 2071): ('af', 'Formatteren pas na bevestiging — gebouwd als `formatteren_na_bevestiging` in `inname.kaartveiligheid`: Sta formatteren pas toe als inname én controle volledig zijn afgerond.'),
+    ('3000', 2072): ('af', 'Formatteerbeveiliging per rol — gebouwd als `formatteerbeveiliging_per_rol` in `inname.kaartveiligheid`: Alleen beheerders mogen formatteren; operators kunnen het niet per ongeluk.'),
+    ('3000', 2073): ('af', 'Waarschuwing bij wissen — gebouwd als `waarschuwing_bij_wissen` in `inname.kaartveiligheid`: Extra bevestiging bij wissen met het aantal nog niet veiliggestelde bestanden.'),
+    ('3000', 2074): ('af', 'Schrijfbeveiliging noteren — gebouwd als `noteer_schrijfbeveiliging` in `inname.kaartveiligheid`: Leg de status van de schrijfbeveiliging per kaart in het logboek vast.'),
+    ('3000', 2075): ('af', 'Kaart terug naar vrijgave — gebouwd als `kaart_terug_naar_vrijgave` in `inname.kaartveiligheid`: Een vergrendelde kaart gaat pas terug naar de set na goedkeuring.'),
+    ('3000', 2076): ('af', 'Bron intact verklaren — gebouwd als `verklaar_bron_intact` in `inname.kaartveiligheid`: Verklaar dat de bronkaart ongewijzigd is gebleven, als bewijs bij de levering.'),
+    ('3000', 2077): ('af', 'Beveiliging bij wisselen — gebouwd als `beveiliging_bij_wisselen` in `inname.kaartveiligheid`: Bij het wisselen van kaarten blijft de schrijfbeveiliging actief tot de nieuwe klaar is.'),
+    ('3000', 2078): ('af', 'Vergrendeling bij volle kaart — gebouwd als `vergrendel_bij_volle_kaart` in `inname.kaartveiligheid`: Vergrendel een volle kaart automatisch om oud materiaal niet te overschrijven.'),
+    ('3000', 2079): ('af', 'Onbedoeld wissen ongedaan — gebouwd als `onbedoeld_wissen_ongedaan` in `inname.kaartveiligheid`: Een kort venster waarin een onbedoelde wisactie nog teruggedraaid kan worden.'),
+    ('3000', 2080): ('af', 'Schrijfbeveiliging bij export — gebouwd als `schrijfbeveiliging_bij_export` in `inname.kaartveiligheid`: Tijdens het exporteren blijft de bronkaart schrijfbeveiligd.'),
+
+    # --- applicatie.audittrail (2081-2100): 20 opties uit het zesde boek.
+    ('3000', 2081): ('gedeeltelijk', 'Tijdstempel bij handeling — gebouwd als `tijdstempel_bij_handeling` in `applicatie.audittrail`: Geef elke handeling een tijdstempel en meld een klok die achteruitgaat. Grens: Dat is een aanwijzing, geen bewijs — de echtheid van de klok staat in ``NOG_NA_TE_GAAN``.'),
+    ('3000', 2082): ('af', 'Gebruikersnaam in logboek — gebouwd als `gebruikersnaam_in_logboek` in `applicatie.audittrail`: Leg vast wie de handeling deed, met rol en machinenaam erbij.'),
+    ('3000', 2083): ('af', 'Onveranderlijk logboek server — gebouwd als `onveranderlijk_logboek_server` in `applicatie.audittrail`: Schrijf de regel direct naar een externe server, lokaal niet te wijzigen.'),
+    ('3000', 2084): ('af', 'Logboek per draaidag — gebouwd als `logboek_per_draaidag` in `applicatie.audittrail`: Groepeer het logboek per draaidag en bewaar de dagen apart.'),
+    ('3000', 2085): ('af', 'Filteren op gebeurtenis — gebouwd als `filteren_op_gebeurtenis` in `applicatie.audittrail`: Filter het logboek op gebeurtenistype, gebruiker, kaart of tijdvak.'),
+    ('3000', 2086): ('af', 'Logboek doorzoeken — gebouwd als `logboek_doorzoeken` in `applicatie.audittrail`: Doorzoek het hele logboek op bestandsnaam, kaartnummer of tijdstip.'),
+    ('3000', 2087): ('af', 'Logboek exporteren CSV — gebouwd als `logboek_exporteren_csv` in `applicatie.audittrail`: Exporteer het logboek als CSV voor de eigen administratie.'),
+    ('3000', 2088): ('af', 'Auditspoor van inname — gebouwd als `auditspoor_van_inname` in `applicatie.audittrail`: Stel het volledige auditspoor van één inname samen voor een controle.'),
+    ('3000', 2089): ('af', 'Logboek bij de levering — gebouwd als `logboek_bij_levering` in `applicatie.audittrail`: Voeg een logboek als bijlage bij de levering, zodat de klant de herkomst nagaat.'),
+    ('3000', 2090): ('af', 'Instellingenwijzigingen loggen — gebouwd als `instellingenwijziging_loggen` in `applicatie.audittrail`: Leg elke wijziging van een instelling vast met de oude en de nieuwe waarde.'),
+    ('3000', 2091): ('af', 'Verwijderingen vastleggen — gebouwd als `verwijdering_vastleggen` in `applicatie.audittrail`: Leg het verwijderen van een bestand vast, ook via een andere route.'),
+    ('3000', 2092): ('af', 'Aanmeldpogingen registreren — gebouwd als `aanmeldpoging_registreren` in `applicatie.audittrail`: Leg geslaagde en mislukte aanmeldpogingen apart en extra beveiligd vast.'),
+    ('3000', 2093): ('af', 'Logboek externe server — gebouwd als `logboek_externe_server` in `applicatie.audittrail`: Stuur een tweede kopie van het logboek naar een externe logserver.'),
+    ('3000', 2094): ('af', 'Chain of custody in logboek — gebouwd als `chain_of_custody` in `applicatie.audittrail`: Bouw de keten van bewaring van één kaart stap voor stap op.'),
+    ('3000', 2095): ('gedeeltelijk', 'Logboek ondertekenen — gebouwd als `logboek_ondertekenen` in `applicatie.audittrail`: Onderteken het logboek aan het eind van een draaidag. Grens: Zonder sleutel is het een integriteitscontrolesom en geen juridisch verifieerbare handtekening; dat staat in ``NOG_NA_TE_GAAN``.'),
+    ('3000', 2096): ('af', 'Grafische tijdlijn van dag — gebouwd als `tijdlijn_van_dag` in `applicatie.audittrail`: Geef een visuele tijdlijn van een draaidag in chronologische volgorde.'),
+    ('3000', 2097): ('af', 'Logboekbewaring instellen — gebouwd als `logboekbewaring_instellen` in `applicatie.audittrail`: Stel per productie in hoe lang het logboek bewaard blijft.'),
+    ('3000', 2098): ('gedeeltelijk', 'Afdruk van logboek — gebouwd als `afdruk_van_logboek` in `applicatie.audittrail`: Maak een overzichtelijke afdruk van het logboek voor het fysieke dossier. Grens: Er wordt niets in PDF-vorm gemaakt: dat vraagt een opmaakprogramma en staat in ``NOG_NA_TE_GAAN``.'),
+    ('3000', 2099): ('af', 'Melding bij logprobleem — gebouwd als `melding_bij_logprobleem` in `applicatie.audittrail`: Waarschuw direct als het wegschrijven van het logboek hapert.'),
+    ('3000', 2100): ('af', 'Controlesom van logboek — gebouwd als `controlesom_van_logboek` in `applicatie.audittrail`: Geef het logboek een eigen controlesom om later wijzigingen op te merken.'),
 }
 
 VOLGENDE_BLOK = [
@@ -972,7 +1068,7 @@ VOLGENDE_BLOK = [
 def titel_per_boek() -> dict[tuple[str, int], tuple[str, str]]:
     uit: dict[tuple[str, int], tuple[str, str]] = {}
     for boek, groepen, begin in (("50", G50, 0), ("250", G250, 0), ("500", groepen500(), 0),
-                                 ("1000", groepen1000(), 500)):
+                                 ("1000", groepen1000(), 500), ("3000", groepen3000(), 2000)):
         nummer = begin
         for _letter, _titel, items in groepen:
             for naam, uitleg in items:
@@ -981,8 +1077,30 @@ def titel_per_boek() -> dict[tuple[str, int], tuple[str, str]]:
     return uit
 
 
+def groepen3000() -> list[tuple[str, str, list[tuple[str, str]]]]:
+    """De groepen van het zesde boek in dezelfde vorm als de andere boeken: (letter, titel, items).
+
+    In het zesde boek staat elke groep als één tekstblok met één regel per optie (naam en uitleg
+    gescheiden door een verticale streep); hier wordt dat omgezet naar de vorm die de rest van dit
+    script verwacht.
+    """
+    uit = []
+    for letter, titel, blok in RUWE3000:
+        items = []
+        for regel in blok.strip().splitlines():
+            if not regel.strip():
+                continue
+            naam, _, uitleg = regel.partition("|")
+            items.append((naam.strip(), uitleg.strip()))
+        uit.append((letter, titel.strip(), items))
+    return uit
+
+
 def groepsnummers(boek_letter: str, boek: str = "250") -> list[int]:
-    if boek == "1000":
+    if boek == "3000":
+        # Het zesde boek loopt van 2001 tot en met 3000, dus de telling begint daar bij 2000.
+        groepen, nummer = groepen3000(), 2000
+    elif boek == "1000":
         # Het vierde boek loopt van 501 tot en met 1000, dus de telling begint daar bij 500.
         groepen, nummer = groepen1000(), 500
     else:
@@ -1006,8 +1124,10 @@ def bouw() -> str:
     keuze += [("500", n) for letter in GROEPEN500 for n in groepsnummers(letter, "500")]
     keuze += [("1000", n) for n in KEUZE1000]
     keuze += [("1000", n) for letter in GROEPEN1000 for n in groepsnummers(letter, "1000")]
+    keuze += [("3000", n) for n in KEUZE3000]
+    keuze += [("3000", n) for letter in GROEPEN3000 for n in groepsnummers(letter, "3000")]
     keuze = sorted(set(keuze),
-                   key=lambda p: ({"50": 0, "250": 1, "500": 2, "1000": 3}[p[0]], p[1]))
+                   key=lambda p: ({"50": 0, "250": 1, "500": 2, "1000": 3, "3000": 4}[p[0]], p[1]))
 
     af = [k for k in keuze if STATUS.get(k, ("open", ""))[0] == "af"]
     deel = [k for k in keuze if STATUS.get(k, ("open", ""))[0] == "gedeeltelijk"]
@@ -1027,7 +1147,11 @@ def bouw() -> str:
         f"{len(set(KEUZE500) | {n for letter in GROEPEN500 for n in groepsnummers(letter, '500')})} "
         f"uit het 500-boek (losse nummers plus {len(GROEPEN500)} hele groepen) en "
         f"{len(set(KEUZE1000) | {n for letter in GROEPEN1000 for n in groepsnummers(letter, '1000')})} "
-        f"uit het vierde boek 501-1000 (losse nummers plus {len(GROEPEN1000)} hele groepen).",
+        f"uit het vierde boek 501-1000 (losse nummers plus {len(GROEPEN1000)} hele groepen), en "
+        f"{len(set(KEUZE3000) | {n for letter in GROEPEN3000 for n in groepsnummers(letter, '3000')})} "
+        f"uit het zesde boek 2001-3000 (losse nummers plus {len(GROEPEN3000)} hele groepen, waarvan "
+        f"{len([letter for letter in GROEPEN3000 if ('3000', groepsnummers(letter, '3000')[0]) in STATUS])} "
+        "gebouwd).",
         f"- Af: **{len(af)}**.",
         f"- Gedeeltelijk: **{len(deel)}**.",
         f"- Open: **{len(open_)}**.",
@@ -1058,7 +1182,8 @@ def bouw() -> str:
     regels += [f"{i}. {punt}" for i, punt in enumerate(VOLGENDE_BLOK, start=1)]
 
     for boek, kop in (("50", "50-boek"), ("250", "250-boek"), ("500", "500-boek"),
-                      ("1000", "1000-boek (het vierde boek, 501 tot en met 1000)")):
+                      ("1000", "1000-boek (het vierde boek, 501 tot en met 1000)"),
+                      ("3000", "3000-boek (het zesde boek, 2001 tot en met 3000)")):
         regels += ["", f"## {kop}", "", "| Nr | Optie | Status |", "| --- | --- | --- |"]
         for sleutel in [k for k in keuze if k[0] == boek]:
             naam, _uitleg = titels[sleutel]

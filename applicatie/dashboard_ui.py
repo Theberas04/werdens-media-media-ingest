@@ -42,7 +42,7 @@ VIEWS = (
     ("users", "Gebruikers"),
     ("audit", "Logboek"),
 )
-APP_VERSION = "0.9.35"
+APP_VERSION = "0.9.36"
 COLORS = {
     "background": "#f4f7fb",
     "surface": "#ffffff",

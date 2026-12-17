@@ -5,10 +5,10 @@ software zit staat op af; twijfel telt als open.
 
 ## Stand van zaken
 
-- Aangevinkt: **870** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen) en 222 uit het vierde boek 501-1000 (losse nummers plus 11 hele groepen).
-- Af: **760**.
-- Gedeeltelijk: **50**.
-- Open: **60**.
+- Aangevinkt: **1182** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen) en 222 uit het vierde boek 501-1000 (losse nummers plus 11 hele groepen), en 312 uit het zesde boek 2001-3000 (losse nummers plus 14 hele groepen, waarvan 4 gebouwd).
+- Af: **827**.
+- Gedeeltelijk: **63**.
+- Open: **292**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -776,6 +776,73 @@ software zit staat op af; twijfel telt als open.
 - **Herstel van netwerkval** (1000-boek 838) — Herstel van netwerkval — herstellen als het netwerk wegvalt. Gebouwd als `doorvoer_snelheid.herstel_van_netwerkval`.
 - **Voorbereiden voor montage** (1000-boek 839) — Voorbereiden voor montage — het materiaal voor de montage klaarzetten. Gebouwd als `doorvoer_snelheid.voorbereiden_voor_montage`.
 - **Rapport van doorvoer** (1000-boek 840) — Rapport van doorvoer — een rapport van de doorvoer maken. Gebouwd als `doorvoer_snelheid.rapport_van_doorvoer`.
+- **Verificatierapport na inname** (3000-boek 2001) — Verificatierapport na inname — gebouwd als `verificatierapport_na_inname` in `inname.ingestcontrole`: Een controleverslag per kaart: is elk bestand compleet en leesbaar? Voor elk bestand in ``bron`` wordt in ``doel`` gekeken of het er staat, of de grootte klopt, of het te lezen is en of de controlesom gelijk is.
+- **Verwachte mapstructuur toetsen** (3000-boek 2005) — Verwachte mapstructuur toetsen — gebouwd als `verwachte_mapstructuur_toetsen` in `inname.ingestcontrole`: Controleert de mapstructuur van de kaart tegen het cameraprofiel.
+- **Volledigheidsmelding bij afronding** (3000-boek 2007) — Volledigheidsmelding bij afronding — gebouwd als `volledigheidsmelding_bij_afronding` in `inname.ingestcontrole`: Een korte melding zodra de inname volledig en geverifieerd is.
+- **Steekproeftelling grote kaarten** (3000-boek 2008) — Steekproeftelling grote kaarten — gebouwd als `steekproeftelling_grote_kaarten` in `inname.ingestcontrole`: Bij zeer veel bestanden een instelbare steekproef als aanvulling.
+- **Verificatie op bestandsniveau** (3000-boek 2009) — Verificatie op bestandsniveau — gebouwd als `verificatie_op_bestandsniveau` in `inname.ingestcontrole`: Elk bestand wordt na het kopiëren opnieuw geopend en op waarde vergeleken.
+- **Dubbele bestandsnamen detecteren** (3000-boek 2010) — Dubbele bestandsnamen detecteren — gebouwd als `dubbele_bestandsnamen_detecteren` in `inname.ingestcontrole`: Signaleert bestanden met dezelfde naam binnen één inname.
+- **Controlelijst na elke kaart** (3000-boek 2012) — Controlelijst na elke kaart — gebouwd als `controlelijst_na_elke_kaart` in `inname.ingestcontrole`: Een vaste lijst met controlepunten die na elke kaart wordt afgevinkt.
+- **Afwijkingenlijst bij inname** (3000-boek 2013) — Afwijkingenlijst bij inname — gebouwd als `afwijkingenlijst_bij_inname` in `inname.ingestcontrole`: Bundelt alle geconstateerde afwijkingen van een draaidag op één pagina.
+- **Verwachte clips vergelijken** (3000-boek 2014) — Verwachte clips vergelijken — gebouwd als `verwachte_clips_vergelijken` in `inname.ingestcontrole`: Vergelijkt de scènelijst uit het draaiboek met de binnengekomen clips.
+- **Ingeststatus per bestand** (3000-boek 2015) — Ingeststatus per bestand — gebouwd als `ingeststatus_per_bestand` in `inname.ingestcontrole`: Toont in één lijst per bestand of het gekopieerd, gelezen en goedgekeurd is.
+- **Melding bij onvolledige kaart** (3000-boek 2016) — Melding bij onvolledige kaart — gebouwd als `melding_bij_onvolledige_kaart` in `inname.ingestcontrole`: Waarschuwt extra duidelijk als een kaart niet volledig of niet leesbaar bleek.
+- **Controle op afgekapte bestanden** (3000-boek 2017) — Controle op afgekapte bestanden — gebouwd als `controle_op_afgekapte_bestanden` in `inname.ingestcontrole`: Detecteert bestanden die korter zijn dan verwacht.
+- **Verificatiedrempel instellen** (3000-boek 2020) — Verificatiedrempel instellen — gebouwd als `verificatiedrempel_instellen` in `inname.ingestcontrole`: Bepaalt per productie hoe streng de controle is.
+- **Automatisch opnieuw proberen** (3000-boek 2041) — Automatisch opnieuw proberen — gebouwd als `automatisch_opnieuw_proberen` in `inname.foutherstel`: Bij een leesfout het bestand een instelbaar aantal keren opnieuw lezen.
+- **Herkansing bij leesfout** (3000-boek 2042) — Herkansing bij leesfout — gebouwd als `herkansing_bij_leesfout` in `inname.foutherstel`: Een mislukte leespoging apart zetten voor herkansing op een rustig moment.
+- **Wachtrij mislukte bestanden** (3000-boek 2043) — Wachtrij mislukte bestanden — gebouwd als `wachtrij_mislukte_bestanden` in `inname.foutherstel`: De wachtrij van mislukte bestanden tonen.
+- **Handmatige herkansing starten** (3000-boek 2044) — Handmatige herkansing starten — gebouwd als `handmatige_herkansing` in `inname.foutherstel`: Met één handeling een nieuwe poging starten voor de wachtrij.
+- **Aantal herkansingen instellen** (3000-boek 2045) — Aantal herkansingen instellen — gebouwd als `aantal_herkansingen_instellen` in `inname.foutherstel`: Per productie instellen hoe vaak een bestand opnieuw mag worden geprobeerd.
+- **Overslaan en doorgaan** (3000-boek 2046) — Overslaan en doorgaan — gebouwd als `overslaan_en_doorgaan` in `inname.foutherstel`: Een blijvend probleembestand overslaan zodat de rest doorloopt.
+- **Gedeeltelijke inname hervatten** (3000-boek 2048) — Gedeeltelijke inname hervatten — gebouwd als `gedeeltelijke_inname_hervatten` in `inname.foutherstel`: Een halverwege gestopte inname hervatten zonder alles opnieuw te kopiëren.
+- **Foutbestand apart zetten** (3000-boek 2049) — Foutbestand apart zetten — gebouwd als `foutbestand_apart_zetten` in `inname.foutherstel`: Een onleesbaar bestand in een aparte map zetten, met een notitie erbij.
+- **Herkansingslogboek bekijken** (3000-boek 2050) — Herkansingslogboek bekijken — gebouwd als `herkansingslogboek` in `inname.foutherstel`: Het logboek van herkansingen bekijken.
+- **Kaart opnieuw inlezen** (3000-boek 2052) — Kaart opnieuw inlezen — gebouwd als `kaart_opnieuw_inlezen` in `inname.foutherstel`: Een volledige nieuwe leespoging van de kaart.
+- **Nieuwe poging vanaf begin** (3000-boek 2053) — Nieuwe poging vanaf begin — gebouwd als `nieuwe_poging_vanaf_begin` in `inname.foutherstel`: Een inname volledig opnieuw starten als de eerste poging onbetrouwbaar bleek.
+- **Blijvende fouten markeren** (3000-boek 2054) — Blijvende fouten markeren — gebouwd als `blijvende_fouten_markeren` in `inname.foutherstel`: Bestanden die ook na meerdere pogingen niet lukken definitief markeren.
+- **Foutmelding met stappenplan** (3000-boek 2055) — Foutmelding met stappenplan — gebouwd als `foutmelding_met_stappenplan` in `inname.foutherstel`: Bij een hardnekkige fout een kort stappenplan tonen.
+- **Terugval naar vorige versie** (3000-boek 2056) — Terugval naar vorige versie — gebouwd als `terugval_naar_vorige_versie` in `inname.foutherstel`: Met één klik terug naar de vorige lezer of instelling.
+- **Herstelrapport per draaidag** (3000-boek 2057) — Herstelrapport per draaidag — gebouwd als `herstelrapport_per_draaidag` in `inname.foutherstel`: Een overzicht per draaidag van alle fouten, herkansingen en resultaten.
+- **Automatische pauze bij fouten** (3000-boek 2058) — Automatische pauze bij fouten — gebouwd als `automatische_pauze_bij_fouten` in `inname.foutherstel`: Automatisch pauzeren bij veel fouten op rij om schade aan de kaart te voorkomen.
+- **Controle na herstel** (3000-boek 2059) — Controle na herstel — gebouwd als `controle_na_herstel` in `inname.foutherstel`: Na een herstelactie het bestand opnieuw volledig verifiëren.
+- **Schrijfbeveiliging activeren** (3000-boek 2061) — Schrijfbeveiliging activeren — gebouwd als `activeer_schrijfbeveiliging` in `inname.kaartveiligheid`: Zet de kaart na inname op alleen-lezen en stel vast of dat gelukt is.
+- **Beveiligingsschakelaar bewaken** (3000-boek 2062) — Beveiligingsschakelaar bewaken — gebouwd als `bewaak_beveiligingsschakelaar` in `inname.kaartveiligheid`: Controleer of de schrijfbeveiligingsschakelaar goed staat vóór de inname.
+- **Schrijven naar kaart blokkeren** (3000-boek 2063) — Schrijven naar kaart blokkeren — gebouwd als `blokkeer_schrijven_naar_bron` in `inname.kaartveiligheid`: Voorkom elke schrijfactie naar de bronkaart tijdens en na de inname.
+- **Kaart na inname vergrendelen** (3000-boek 2064) — Kaart na inname vergrendelen — gebouwd als `vergrendel_kaart` in `inname.kaartveiligheid`: Vergrendel de kaart softwarematig tot de operator hem vrijgeeft.
+- **Waarschuwen bij schrijfpoging** (3000-boek 2065) — Waarschuwen bij schrijfpoging — gebouwd als `waarschuw_bij_schrijfpoging` in `inname.kaartveiligheid`: Log elke schrijfpoging naar een bronkaart en wijs hem af.
+- **Kaart veilig uitwerpen** (3000-boek 2066) — Kaart veilig uitwerpen — gebouwd als `veilig_uitwerpen` in `inname.kaartveiligheid`: Werp de kaart in één handeling veilig uit zonder dataverlies.
+- **Schrijfbeveiliging per kaarttype** (3000-boek 2067) — Schrijfbeveiliging per kaarttype — gebouwd als `schrijfbeveiliging_per_type` in `inname.kaartveiligheid`: Stel per kaarttype in of schrijfbeveiliging standaard aan of uit staat.
+- **Vergrendeling opheffen met reden** (3000-boek 2068) — Vergrendeling opheffen met reden — gebouwd als `ophef_vergrendeling` in `inname.kaartveiligheid`: Hef de kaartvergrendeling op; dat vraagt een reden en een bevoegde rol.
+- **Beschermde bronkaart markeren** (3000-boek 2069) — Beschermde bronkaart markeren — gebouwd als `markeer_beschermde_bronkaart` in `inname.kaartveiligheid`: Geef een bronkaart een duidelijke status zodat hij niet als werkmedium dient.
+- **Kaartformattering voorkomen** (3000-boek 2070) — Kaartformattering voorkomen — gebouwd als `voorkom_formattering` in `inname.kaartveiligheid`: Weiger een formatteringsopdracht op een kaart met nog niet eerder ingenomen materiaal.
+- **Formatteren pas na bevestiging** (3000-boek 2071) — Formatteren pas na bevestiging — gebouwd als `formatteren_na_bevestiging` in `inname.kaartveiligheid`: Sta formatteren pas toe als inname én controle volledig zijn afgerond.
+- **Formatteerbeveiliging per rol** (3000-boek 2072) — Formatteerbeveiliging per rol — gebouwd als `formatteerbeveiliging_per_rol` in `inname.kaartveiligheid`: Alleen beheerders mogen formatteren; operators kunnen het niet per ongeluk.
+- **Waarschuwing bij wissen** (3000-boek 2073) — Waarschuwing bij wissen — gebouwd als `waarschuwing_bij_wissen` in `inname.kaartveiligheid`: Extra bevestiging bij wissen met het aantal nog niet veiliggestelde bestanden.
+- **Schrijfbeveiliging noteren** (3000-boek 2074) — Schrijfbeveiliging noteren — gebouwd als `noteer_schrijfbeveiliging` in `inname.kaartveiligheid`: Leg de status van de schrijfbeveiliging per kaart in het logboek vast.
+- **Kaart terug naar vrijgave** (3000-boek 2075) — Kaart terug naar vrijgave — gebouwd als `kaart_terug_naar_vrijgave` in `inname.kaartveiligheid`: Een vergrendelde kaart gaat pas terug naar de set na goedkeuring.
+- **Bron intact verklaren** (3000-boek 2076) — Bron intact verklaren — gebouwd als `verklaar_bron_intact` in `inname.kaartveiligheid`: Verklaar dat de bronkaart ongewijzigd is gebleven, als bewijs bij de levering.
+- **Beveiliging bij wisselen** (3000-boek 2077) — Beveiliging bij wisselen — gebouwd als `beveiliging_bij_wisselen` in `inname.kaartveiligheid`: Bij het wisselen van kaarten blijft de schrijfbeveiliging actief tot de nieuwe klaar is.
+- **Vergrendeling bij volle kaart** (3000-boek 2078) — Vergrendeling bij volle kaart — gebouwd als `vergrendel_bij_volle_kaart` in `inname.kaartveiligheid`: Vergrendel een volle kaart automatisch om oud materiaal niet te overschrijven.
+- **Onbedoeld wissen ongedaan** (3000-boek 2079) — Onbedoeld wissen ongedaan — gebouwd als `onbedoeld_wissen_ongedaan` in `inname.kaartveiligheid`: Een kort venster waarin een onbedoelde wisactie nog teruggedraaid kan worden.
+- **Schrijfbeveiliging bij export** (3000-boek 2080) — Schrijfbeveiliging bij export — gebouwd als `schrijfbeveiliging_bij_export` in `inname.kaartveiligheid`: Tijdens het exporteren blijft de bronkaart schrijfbeveiligd.
+- **Gebruikersnaam in logboek** (3000-boek 2082) — Gebruikersnaam in logboek — gebouwd als `gebruikersnaam_in_logboek` in `applicatie.audittrail`: Leg vast wie de handeling deed, met rol en machinenaam erbij.
+- **Onveranderlijk logboek server** (3000-boek 2083) — Onveranderlijk logboek server — gebouwd als `onveranderlijk_logboek_server` in `applicatie.audittrail`: Schrijf de regel direct naar een externe server, lokaal niet te wijzigen.
+- **Logboek per draaidag** (3000-boek 2084) — Logboek per draaidag — gebouwd als `logboek_per_draaidag` in `applicatie.audittrail`: Groepeer het logboek per draaidag en bewaar de dagen apart.
+- **Filteren op gebeurtenis** (3000-boek 2085) — Filteren op gebeurtenis — gebouwd als `filteren_op_gebeurtenis` in `applicatie.audittrail`: Filter het logboek op gebeurtenistype, gebruiker, kaart of tijdvak.
+- **Logboek doorzoeken** (3000-boek 2086) — Logboek doorzoeken — gebouwd als `logboek_doorzoeken` in `applicatie.audittrail`: Doorzoek het hele logboek op bestandsnaam, kaartnummer of tijdstip.
+- **Logboek exporteren CSV** (3000-boek 2087) — Logboek exporteren CSV — gebouwd als `logboek_exporteren_csv` in `applicatie.audittrail`: Exporteer het logboek als CSV voor de eigen administratie.
+- **Auditspoor van inname** (3000-boek 2088) — Auditspoor van inname — gebouwd als `auditspoor_van_inname` in `applicatie.audittrail`: Stel het volledige auditspoor van één inname samen voor een controle.
+- **Logboek bij de levering** (3000-boek 2089) — Logboek bij de levering — gebouwd als `logboek_bij_levering` in `applicatie.audittrail`: Voeg een logboek als bijlage bij de levering, zodat de klant de herkomst nagaat.
+- **Instellingenwijzigingen loggen** (3000-boek 2090) — Instellingenwijzigingen loggen — gebouwd als `instellingenwijziging_loggen` in `applicatie.audittrail`: Leg elke wijziging van een instelling vast met de oude en de nieuwe waarde.
+- **Verwijderingen vastleggen** (3000-boek 2091) — Verwijderingen vastleggen — gebouwd als `verwijdering_vastleggen` in `applicatie.audittrail`: Leg het verwijderen van een bestand vast, ook via een andere route.
+- **Aanmeldpogingen registreren** (3000-boek 2092) — Aanmeldpogingen registreren — gebouwd als `aanmeldpoging_registreren` in `applicatie.audittrail`: Leg geslaagde en mislukte aanmeldpogingen apart en extra beveiligd vast.
+- **Logboek externe server** (3000-boek 2093) — Logboek externe server — gebouwd als `logboek_externe_server` in `applicatie.audittrail`: Stuur een tweede kopie van het logboek naar een externe logserver.
+- **Chain of custody in logboek** (3000-boek 2094) — Chain of custody in logboek — gebouwd als `chain_of_custody` in `applicatie.audittrail`: Bouw de keten van bewaring van één kaart stap voor stap op.
+- **Grafische tijdlijn van dag** (3000-boek 2096) — Grafische tijdlijn van dag — gebouwd als `tijdlijn_van_dag` in `applicatie.audittrail`: Geef een visuele tijdlijn van een draaidag in chronologische volgorde.
+- **Logboekbewaring instellen** (3000-boek 2097) — Logboekbewaring instellen — gebouwd als `logboekbewaring_instellen` in `applicatie.audittrail`: Stel per productie in hoe lang het logboek bewaard blijft.
+- **Melding bij logprobleem** (3000-boek 2099) — Melding bij logprobleem — gebouwd als `melding_bij_logprobleem` in `applicatie.audittrail`: Waarschuw direct als het wegschrijven van het logboek hapert.
+- **Controlesom van logboek** (3000-boek 2100) — Controlesom van logboek — gebouwd als `controlesom_van_logboek` in `applicatie.audittrail`: Geef het logboek een eigen controlesom om later wijzigingen op te merken.
 
 ## Gedeeltelijk af
 
@@ -829,6 +896,19 @@ software zit staat op af; twijfel telt als open.
 - **Bolresolutie bewaken** (1000-boek 813) — Bolresolutie bewaken — de bolresolutie bewaken. Gebouwd als `ecosysteem_360.bewaak_bolresolutie`: pixels per graad worden wel uitgerekend, maar de vereiste per toestel is niet uit het materiaal af te leiden; zonder meegegeven eis meldt de functie dat de geschiktheid niet vast te stellen is.
 - **Snelle proxy maken** (1000-boek 826) — Snelle proxy maken — een snelle lichte versie maken. Gebouwd als `doorvoer_snelheid.snelle_proxy`: een speelbare proxy vraagt een videolengte die pure Python niet heeft, dus de functie legt de opdracht met maten vast (schaal, doelbytes, tijd) en schrijft een opdrachtbestand; er wordt bewust geen nepbestand gemaakt.
 - **Snelheid op afstand** (1000-boek 833) — Snelheid op afstand — de snelheid naar een bestemming op afstand bewaken. Gebouwd als `doorvoer_snelheid.snelheid_op_afstand`: de functie vergelijkt naam en grootte van bron en spiegel, maar of de inhoud echt gelijk is kan alleen met een controlesom en een afgesproken protocol; dat is niet aangenomen en staat in NOG_NA_TE_GAAN.
+- **Controle op ontbrekende frames** (3000-boek 2002) — Controle op ontbrekende frames — gebouwd als `controle_ontbrekende_frames` in `inname.ingestcontrole`: Vergelijkt het aantal frames in de bron met dat in de kopie per clip. Wat niet uit het materiaal is af te leiden, meldt de functie met de reden.
+- **Frametelling per clip** (3000-boek 2003) — Frametelling per clip — gebouwd als `frametelling_per_clip` in `inname.ingestcontrole`: Leest en toont het werkelijke framenummer per clip. Grens: Is de frametelling niet uit de container te lezen, dan staat dat er met de reden (zie :data:`NOG_NA_TE_GAAN`).
+- **Bestandsaantal tegen verwachting** (3000-boek 2004) — Bestandsaantal tegen verwachting — gebouwd als `bestandsaantal_tegen_verwachting` in `inname.ingestcontrole`: Vergelijkt het gevonden aantal bestanden met de verwachting. Grens: Zonder die verwachting telt de functie wat er is en zegt met zoveel woorden dat er niets is om tegen te vergelijken (zie :data:`NOG_NA_TE_GAAN`).
+- **Ingestgoedkeuring per kaart** (3000-boek 2006) — Ingestgoedkeuring per kaart — gebouwd als `ingestgoedkeuring_per_kaart` in `inname.ingestcontrole`: Een kaart wordt pas afgerond als alle controles zonder fout zijn doorlopen. Grens: De uitslagen van de controles (naam -> status van ``goed``, ``afwijking`` of ``niet vast te stellen``) bepalen samen het oordeel.
+- **Innameverklaring genereren** (3000-boek 2011) — Innameverklaring genereren — gebouwd als `innameverklaring_genereren` in `inname.ingestcontrole`: Maakt een verklaring per inname met tijd, operator, kaart en resultaat. Grens: Dat de zegel geen gekwalificeerde ondertekening is, staat er met zoveel woorden bij (zie :data:`NOG_NA_TE_GAAN`).
+- **Bestandsheader valideren** (3000-boek 2018) — Bestandsheader valideren — gebouwd als `bestandsheader_valideren` in `inname.ingestcontrole`: Leest de bestandsheader uit om het type en formaat te controleren. Grens: Voor een bestandsvorm die daar niet in staat is geen koptekst bekend; dat wordt per bestand als "niet vast te stellen" gemeld in plaats van als goed.
+- **Mediaverkenning na inname** (3000-boek 2019) — Mediaverkenning na inname — gebouwd als `mediaverkenning_na_inname` in `inname.ingestcontrole`: Zet de ingelezen bestanden klaar voor een korte verkenning. Grens: De software leest zelf geen beeld of geluid uit: of de scène scherp is en het geluid klopt, kan ze niet beoordelen en dat staat er met de reden bij (zie :data:`NOG_NA_TE_GAAN`).
+- **Hersteladvies bij fout** (3000-boek 2047) — Hersteladvies bij fout — gebouwd als `hersteladvies_bij_fout` in `inname.foutherstel`: Een concrete tip bij een fout, zoals een andere lezer of een kortere kabel. Grens: Een onbekende foutsoort levert geen verzonnen advies op maar een reden met een verwijzing naar de handleiding (zie ``NOG_NA_TE_GAAN``).
+- **Beschadigde bestanden opnieuw lezen** (3000-boek 2051) — Beschadigde bestanden opnieuw lezen — gebouwd als `beschadigde_bestanden_opnieuw_lezen` in `inname.foutherstel`: Bij een vermoeden van beschadiging het bestand opnieuw van de kaart lezen. Wat niet uit het materiaal is af te leiden, meldt de functie met de reden.
+- **Hersteladvies per kaarttype** (3000-boek 2060) — Hersteladvies per kaarttype — gebouwd als `hersteladvies_per_kaarttype` in `inname.foutherstel`: Onthouden welke lezer eerder goed werkte voor dit kaarttype. Grens: Of een lezer aantoonbaar *beter* is, wordt niet beweerd (zie ``NOG_NA_TE_GAAN``).
+- **Tijdstempel bij handeling** (3000-boek 2081) — Tijdstempel bij handeling — gebouwd als `tijdstempel_bij_handeling` in `applicatie.audittrail`: Geef elke handeling een tijdstempel en meld een klok die achteruitgaat. Grens: Dat is een aanwijzing, geen bewijs — de echtheid van de klok staat in ``NOG_NA_TE_GAAN``.
+- **Logboek ondertekenen** (3000-boek 2095) — Logboek ondertekenen — gebouwd als `logboek_ondertekenen` in `applicatie.audittrail`: Onderteken het logboek aan het eind van een draaidag. Grens: Zonder sleutel is het een integriteitscontrolesom en geen juridisch verifieerbare handtekening; dat staat in ``NOG_NA_TE_GAAN``.
+- **Afdruk van logboek** (3000-boek 2098) — Afdruk van logboek — gebouwd als `afdruk_van_logboek` in `applicatie.audittrail`: Maak een overzichtelijke afdruk van het logboek voor het fysieke dossier. Grens: Er wordt niets in PDF-vorm gemaakt: dat vraagt een opmaakprogramma en staat in ``NOG_NA_TE_GAAN``.
 
 ## Als eerste aan de beurt
 
@@ -1725,6 +1805,323 @@ software zit staat op af; twijfel telt als open.
 | 978 | Vaste overdrachtstijden | open |
 | 979 | Voorbereiding van een reis | open |
 | 980 | Controle na binnenkomst | open |
+
+## 3000-boek (het zesde boek, 2001 tot en met 3000)
+
+| Nr | Optie | Status |
+| --- | --- | --- |
+| 2001 | Verificatierapport na inname | af |
+| 2002 | Controle op ontbrekende frames | gedeeltelijk |
+| 2003 | Frametelling per clip | gedeeltelijk |
+| 2004 | Bestandsaantal tegen verwachting | gedeeltelijk |
+| 2005 | Verwachte mapstructuur toetsen | af |
+| 2006 | Ingestgoedkeuring per kaart | gedeeltelijk |
+| 2007 | Volledigheidsmelding bij afronding | af |
+| 2008 | Steekproeftelling grote kaarten | af |
+| 2009 | Verificatie op bestandsniveau | af |
+| 2010 | Dubbele bestandsnamen detecteren | af |
+| 2011 | Innameverklaring genereren | gedeeltelijk |
+| 2012 | Controlelijst na elke kaart | af |
+| 2013 | Afwijkingenlijst bij inname | af |
+| 2014 | Verwachte clips vergelijken | af |
+| 2015 | Ingeststatus per bestand | af |
+| 2016 | Melding bij onvolledige kaart | af |
+| 2017 | Controle op afgekapte bestanden | af |
+| 2018 | Bestandsheader valideren | gedeeltelijk |
+| 2019 | Mediaverkenning na inname | gedeeltelijk |
+| 2020 | Verificatiedrempel instellen | af |
+| 2041 | Automatisch opnieuw proberen | af |
+| 2042 | Herkansing bij leesfout | af |
+| 2043 | Wachtrij mislukte bestanden | af |
+| 2044 | Handmatige herkansing starten | af |
+| 2045 | Aantal herkansingen instellen | af |
+| 2046 | Overslaan en doorgaan | af |
+| 2047 | Hersteladvies bij fout | gedeeltelijk |
+| 2048 | Gedeeltelijke inname hervatten | af |
+| 2049 | Foutbestand apart zetten | af |
+| 2050 | Herkansingslogboek bekijken | af |
+| 2051 | Beschadigde bestanden opnieuw lezen | gedeeltelijk |
+| 2052 | Kaart opnieuw inlezen | af |
+| 2053 | Nieuwe poging vanaf begin | af |
+| 2054 | Blijvende fouten markeren | af |
+| 2055 | Foutmelding met stappenplan | af |
+| 2056 | Terugval naar vorige versie | af |
+| 2057 | Herstelrapport per draaidag | af |
+| 2058 | Automatische pauze bij fouten | af |
+| 2059 | Controle na herstel | af |
+| 2060 | Hersteladvies per kaarttype | gedeeltelijk |
+| 2061 | Schrijfbeveiliging activeren | af |
+| 2062 | Beveiligingsschakelaar bewaken | af |
+| 2063 | Schrijven naar kaart blokkeren | af |
+| 2064 | Kaart na inname vergrendelen | af |
+| 2065 | Waarschuwen bij schrijfpoging | af |
+| 2066 | Kaart veilig uitwerpen | af |
+| 2067 | Schrijfbeveiliging per kaarttype | af |
+| 2068 | Vergrendeling opheffen met reden | af |
+| 2069 | Beschermde bronkaart markeren | af |
+| 2070 | Kaartformattering voorkomen | af |
+| 2071 | Formatteren pas na bevestiging | af |
+| 2072 | Formatteerbeveiliging per rol | af |
+| 2073 | Waarschuwing bij wissen | af |
+| 2074 | Schrijfbeveiliging noteren | af |
+| 2075 | Kaart terug naar vrijgave | af |
+| 2076 | Bron intact verklaren | af |
+| 2077 | Beveiliging bij wisselen | af |
+| 2078 | Vergrendeling bij volle kaart | af |
+| 2079 | Onbedoeld wissen ongedaan | af |
+| 2080 | Schrijfbeveiliging bij export | af |
+| 2081 | Tijdstempel bij handeling | gedeeltelijk |
+| 2082 | Gebruikersnaam in logboek | af |
+| 2083 | Onveranderlijk logboek server | af |
+| 2084 | Logboek per draaidag | af |
+| 2085 | Filteren op gebeurtenis | af |
+| 2086 | Logboek doorzoeken | af |
+| 2087 | Logboek exporteren CSV | af |
+| 2088 | Auditspoor van inname | af |
+| 2089 | Logboek bij de levering | af |
+| 2090 | Instellingenwijzigingen loggen | af |
+| 2091 | Verwijderingen vastleggen | af |
+| 2092 | Aanmeldpogingen registreren | af |
+| 2093 | Logboek externe server | af |
+| 2094 | Chain of custody in logboek | af |
+| 2095 | Logboek ondertekenen | gedeeltelijk |
+| 2096 | Grafische tijdlijn van dag | af |
+| 2097 | Logboekbewaring instellen | af |
+| 2098 | Afdruk van logboek | gedeeltelijk |
+| 2099 | Melding bij logprobleem | af |
+| 2100 | Controlesom van logboek | af |
+| 2101 | Vergrendeling tijdens inname | open |
+| 2102 | Schermslot tijdens kopiëren | open |
+| 2103 | Pincode voor kritieke handelingen | open |
+| 2104 | Sessie vergrendelen bij inactiviteit | open |
+| 2108 | Uitloggen na inactiviteit | open |
+| 2109 | Wachtwoord voor het archief | open |
+| 2114 | Vergrendeling van instellingen | open |
+| 2115 | Beschermde mappen tijdens inname | open |
+| 2121 | Scannen van de kaart | open |
+| 2122 | Virusscan voor inname | open |
+| 2123 | Besmetting melden | open |
+| 2124 | Scan externe schijven | open |
+| 2125 | USB-poorten beperken | open |
+| 2126 | Automatisch scannen na inname | open |
+| 2127 | Quarantaine bij besmetting | open |
+| 2128 | Verdachte bestanden isoleren | open |
+| 2129 | Scanresultaat loggen | open |
+| 2130 | Scannen zonder vertraging | open |
+| 2131 | Onbekende extensies weren | open |
+| 2132 | Autorun uitschakelen | open |
+| 2133 | Script in bestand detecteren | open |
+| 2134 | Scanvoorkeur per bron | open |
+| 2135 | Melding naar beheerder | open |
+| 2136 | Scanbewijs in levering | open |
+| 2137 | Netwerkbron scannen | open |
+| 2138 | Handmatige scan starten | open |
+| 2139 | Scangeschiedenis bekijken | open |
+| 2140 | Eigen scanregels toevoegen | open |
+| 2141 | Stroomloze herstart | open |
+| 2147 | Stroomuitval vastleggen | open |
+| 2160 | Veilige uitschakelprocedure | open |
+| 2161 | Rampenplan in de app | open |
+| 2162 | Noodprocedure per productie | open |
+| 2163 | Brand bij de opslag | open |
+| 2164 | Waterschade protocol | open |
+| 2165 | Evacuatie van materiaal | open |
+| 2166 | Noodcontacten in app | open |
+| 2167 | Uitwijklocatie instellen | open |
+| 2168 | Herstelplan na ramp | open |
+| 2169 | Back-upcrew inschakelen | open |
+| 2170 | Mobiele noodunit | open |
+| 2171 | Draaiboek noodscenario | open |
+| 2172 | Prioriteiten bij ramp | open |
+| 2173 | Offline noodmodus | open |
+| 2174 | Samenkomen op noodlocatie | open |
+| 2175 | Kerngegevens mee naar buiten | open |
+| 2176 | Oefening vastleggen | open |
+| 2177 | Noodscenario per klant | open |
+| 2178 | Contactboom bij calamiteit | open |
+| 2179 | Herstel na brandschade | open |
+| 2180 | Evaluatie na incident | open |
+| 2181 | Gezondheid van SSD's meten | open |
+| 2182 | Schijftemperatuur bewaken | open |
+| 2183 | Uren en leesvolume tonen | open |
+| 2184 | Geschreven volume per schijf | open |
+| 2185 | Slijtage voorspellen | open |
+| 2186 | Voorspelde levensduur | open |
+| 2187 | Waarschuwing bij einde leven | open |
+| 2188 | Schijfvervanging plannen | open |
+| 2189 | Beschikbare ruimte per schijf | open |
+| 2190 | Groei per draaidag bewaken | open |
+| 2191 | Belasting verdelen over schijven | open |
+| 2192 | Twee schijven als paar | open |
+| 2193 | Schijfstatus in één overzicht | open |
+| 2194 | Leessnelheid testen | open |
+| 2195 | Schrijfsnelheid testen | open |
+| 2196 | Schijf losgeraakt melden | open |
+| 2197 | Herstel na schijfverlies | open |
+| 2198 | Twee schijven vergelijken | open |
+| 2199 | Kabel en poort controleren | open |
+| 2200 | Schijfwissel registreren | open |
+| 2281 | Budget per productie | open |
+| 2282 | Prognose op opnametempo | open |
+| 2283 | Groeicurve van de opslag | open |
+| 2284 | Drempel per schijf | open |
+| 2285 | Prijs per terabyte opslag | open |
+| 2286 | Levensduur van een volume | open |
+| 2287 | Ruimte voor ruwe bestanden | open |
+| 2288 | Bewaartermijn meetellen | open |
+| 2289 | Seizoenspieken voorspellen | open |
+| 2290 | Kosten van koude opslag | open |
+| 2291 | Budgetoverschrijding melden | open |
+| 2292 | Ruimte vrijgeven op termijn | open |
+| 2293 | Besteld versus aanwezig | open |
+| 2294 | Dag van vollopping | open |
+| 2295 | Kosten per opname-uur | open |
+| 2296 | Noodreserve inbouwen | open |
+| 2297 | Dagbudget op de set | open |
+| 2298 | Extra ruimte voor proxies | open |
+| 2299 | Cloudopslag naast schijf | open |
+| 2300 | Meerjarenprognose opslag | open |
+| 2322 | Doel per productie | open |
+| 2324 | Upload direct na ingest | open |
+| 2333 | Cloud als derde exemplaar | open |
+| 2341 | Maandkosten per productie | open |
+| 2346 | Factuurcontrole per maand | open |
+| 2350 | Tarieven actueel houden | open |
+| 2354 | Kosten per klant doorrekenen | open |
+| 2357 | Kosten van onbeheer | open |
+| 2359 | Prijs per levering | open |
+| 2363 | Eigen beveiligde tunnel | open |
+| 2365 | Zwakke verbinding weigeren | open |
+| 2367 | Bewijs van verzending | open |
+| 2370 | Aparte uploadkanalen | open |
+| 2381 | Beschikbaarheid meten | open |
+| 2383 | Storingstijd registreren | open |
+| 2543 | Afleverformulier genereren | open |
+| 2581 | Dagrapport van de ingest | open |
+| 2582 | Weekoverzicht per klant | open |
+| 2583 | Maandrapport opstellen | open |
+| 2584 | Rapportuna per draaidag | open |
+| 2585 | Export van het dagrapport | open |
+| 2586 | Rapportage per operator | open |
+| 2587 | Urenoverzicht per productie | open |
+| 2588 | Productievoortgang in cijfers | open |
+| 2589 | Bestandsstatistieken per dag | open |
+| 2590 | Foutstatistieken per week | open |
+| 2591 | Snelheidsrapport per schijf | open |
+| 2592 | Rapportage naar de leiding | open |
+| 2593 | Grafiek van de week | open |
+| 2594 | Automatisch dagverslag | open |
+| 2595 | Verslag per team | open |
+| 2596 | Verzamelrapport per maand | open |
+| 2597 | Klantvriendelijk weekrapport | open |
+| 2598 | Rapportage op vaste tijden | open |
+| 2599 | Vergelijk dag met dag | open |
+| 2600 | Jaaroverzicht van opdrachten | open |
+| 2601 | Storingsticket per kaart | open |
+| 2602 | Foutcode bij inname | open |
+| 2603 | Escalatieladder bij storing | open |
+| 2604 | Incidenttijdlijn opbouwen | open |
+| 2605 | Lezerstoring herkennen | open |
+| 2606 | Schijffout doorgeven | open |
+| 2607 | Stroomuitval herstartlog | open |
+| 2608 | Netwerkstoring melden | open |
+| 2609 | Storingen ordenen op soort | open |
+| 2610 | Ernstniveau per incident | open |
+| 2611 | Herstelactie vastleggen | open |
+| 2612 | Reproduceerstappen bewaren | open |
+| 2613 | Storingsmelding per bericht | open |
+| 2614 | Dashboard voor incidenten | open |
+| 2615 | Wekelijks storingsoverzicht | open |
+| 2616 | Onderhoudsmelding koppelen | open |
+| 2617 | Storing aan de klant melden | open |
+| 2618 | Storingsrapport genereren | open |
+| 2619 | Handmatige storingsnotitie | open |
+| 2620 | Storingshistorie per machine | open |
+| 2622 | Eigen huisstijl in het rapport | open |
+| 2630 | Automatische rapportverzending | open |
+| 2633 | Rapport als PDF en spreadsheet | open |
+| 2641 | Bewijskluis per productie | open |
+| 2661 | Proxyresolutie kiezen | open |
+| 2662 | Halve resolutie preview | open |
+| 2663 | Snelle scrubproxy | open |
+| 2664 | Preview zonder omzetten | open |
+| 2665 | Meerdere proxyformaten | open |
+| 2666 | Proxy naar de cloud zetten | open |
+| 2667 | Reviewlink genereren | open |
+| 2668 | Watermerk op de preview | open |
+| 2669 | Preview op een tablet | open |
+| 2670 | Proxies per scène | open |
+| 2671 | Lichte montageversie | open |
+| 2672 | Proxycache beheren | open |
+| 2673 | Tijdcode in de preview | open |
+| 2674 | Voorvertoning op de set | open |
+| 2675 | Directe proxy bij inname | open |
+| 2676 | Proxykleur behouden | open |
+| 2677 | Soepele previewbuffering | open |
+| 2678 | Proxy opruimen na montage | open |
+| 2679 | Referentiepreview delen | open |
+| 2680 | Preview op afstand bekijken | open |
+| 2861 | Materiaal van derden innemen | open |
+| 2862 | Externe levering registreren | open |
+| 2863 | Kaart van een ander bedrijf | open |
+| 2864 | Droneleverancier-materiaal innemen | open |
+| 2865 | Materiaal uit het buitenland | open |
+| 2866 | Onbekende camera behandelen | open |
+| 2867 | Externe harde schijf innemen | open |
+| 2868 | USB-stick verwerken | open |
+| 2869 | WeTransfer-bijlage innemen | open |
+| 2870 | Materiaal van een tweede unit | open |
+| 2871 | Kleurprofiel van derden | open |
+| 2872 | Verplichte leveringscheck | open |
+| 2873 | Bronherkomst vastleggen | open |
+| 2874 | Leveringsbewijs genereren | open |
+| 2875 | Externe bestanden hernoemen | open |
+| 2876 | Materiaal quarantaine plaatsen | open |
+| 2877 | Onbekende codec accepteren | open |
+| 2878 | Leveringsafwijking melden | open |
+| 2879 | Vertrouwde leverancierslijst | open |
+| 2880 | Materiaal van derden archiveren | open |
+| 2902 | Handmatige update starten | open |
+| 2941 | Diagnosepakket maken | open |
+| 2942 | Logboeken downloaden | open |
+| 2943 | Foutcode opzoeken | open |
+| 2944 | Externe hulp op afstand | open |
+| 2945 | Scherm delen met support | open |
+| 2946 | Automatische foutmelding | open |
+| 2947 | Crashrapport versturen | open |
+| 2948 | Zelfdiagnose bij opstarten | open |
+| 2949 | Netwerkdiagnose uitvoeren | open |
+| 2950 | Schijfdiagnose starten | open |
+| 2951 | Prestatieprofiel meten | open |
+| 2952 | Fout reproduceren | open |
+| 2953 | Interne statuspagina | open |
+| 2954 | Onderhoudsmodus inschakelen | open |
+| 2955 | Veilige modus starten | open |
+| 2956 | Technische samenvatting sturen | open |
+| 2957 | Supportticket aanmaken | open |
+| 2958 | Terugkerende fout herkennen | open |
+| 2959 | Verbinding testen met de server | open |
+| 2960 | Op afstand meekijken | open |
+| 2961 | Ingebouwde uitleg | open |
+| 2962 | Interactieve rondleiding | open |
+| 2963 | Video-uitleg per taak | open |
+| 2964 | Overzicht van sneltoetsen | open |
+| 2965 | Oefenmodus zonder camera | open |
+| 2966 | Cursus voor nieuwe medewerkers | open |
+| 2967 | Kennisbank in de software | open |
+| 2968 | Vragenbank in de software | open |
+| 2969 | Handleiding genereren | open |
+| 2970 | Documentatie per versie | open |
+| 2971 | Kleine tips bij het opstarten | open |
+| 2972 | Nieuwe functies uitgelicht | open |
+| 2973 | Toets na de opleiding | open |
+| 2974 | Oefendraaidag naspelen | open |
+| 2975 | Naslagwerk op de telefoon | open |
+| 2976 | Scenariohulp bij storingen | open |
+| 2977 | Nieuwsbericht binnen de software | open |
+| 2978 | Helpfunctie doorzoeken | open |
+| 2979 | Kortere uitleg bij foutmelding | open |
+| 2980 | Opleidingsvoortgang bijhouden | open |
 
 ---
 

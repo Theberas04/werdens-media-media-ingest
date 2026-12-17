@@ -1,3 +1,37 @@
+## 0.9.36 — vier groepen uit het zesde boek, en het zesde boek in de voortgangslijst
+
+Uit het zesde optieboek (2001–3000) zijn de eerste vier groepen uit Toms lijst gebouwd. Ze staan als
+bibliotheek naast de software: echte functies met eigen tests en een eerlijke grens, nog niet aan een
+scherm gekoppeld — net als de groepen uit de eerdere boeken.
+
+* **Groep CY — Ingestcontrole en verificatie (2001–2020)**, `inname/ingestcontrole.py`: het
+  verificatieverslag per kaart, het aantal frames uit het stts-blok van QuickTime/MP4 naast de kopie,
+  het bestandsaantal tegen een meegegeven verwachting, de mapstructuur tegen het cameraprofiel, de
+  steekproef voor grote kaarten, de innameverklaring en de verificatiedrempel per productie. Voor MXF,
+  R3D, BRAW en ARRIRAW is de frame-index per fabrikant anders en niet openbaar nagerekend: die
+  gevallen melden "niet vast te stellen" in plaats van een getal.
+* **Groep DA — Foutherstel en herkansing (2041–2060)**, `inname/foutherstel.py`: opnieuw proberen met
+  oplopende wachttijd, de wachtrij van mislukte bestanden, hervatten van een gedeeltelijke inname
+  (hergebruikt `opslag.herstel.lees_tussenstand`), het herkansingslogboek, blijvende fouten markeren,
+  het herstelrapport per draaidag en de automatische pauze bij te veel fouten.
+* **Groep DB — Kaartveiligheid en schrijfbeveiliging (2061–2080)**, `inname/kaartveiligheid.py`: de
+  bronkaart blijft onaantastbaar. Een test vergelijkt de SHA-256-sommen van een echte bronmap vóór en
+  ná een nagebootste inname en toont dat schrijfpogingen op de bron worden geweigerd. Formatteren en
+  uitwerpen worden als besluit met bewijsstuk berekend; het echte wissen doet deze software nooit.
+* **Groep DC — Logboek en audittrail (2081–2100)**, `applicatie/audittrail.py`: tijdstempel en
+  gebruikersnaam per handeling, filteren en doorzoeken, het auditspoor van een inname, chain of
+  custody, het tekenen met een controlesom, de tijdlijn van een dag, de bewaartermijn en de
+  controlesom van het logboek zelf. Een klok die achteruitgaat wordt gemeld; een echt geverifieerde
+  tijdstempel (RFC 3161) vraagt een vertrouwde tijdserver en is niet nagebootst.
+* **Alle vier de modules melden hun grens met de reden** in `NOG_NA_TE_GAAN`; er is geen codecwaarde,
+  framegetal of bewaartermijn verzonnen.
+* **Het zesde boek staat nu in de voortgangslijst.** `tools/maak_voortgang.py` kent het zesde boek:
+  veertien gekozen groepen en de losse nummers uit Toms lijst, met de vier gebouwde groepen op hun
+  plek en de reden per optie. Van de 1182 aangevinkte opties staan er nu **827 op af**, **63 op
+  gedeeltelijk** en **292 open** — die laatste zijn de tien groepen en de losse nummers die nog niet
+  aan de beurt zijn, en ze staan als open in de lijst in plaats van als af.
+* 187 nieuwe tests over de vier groepen. Hele suite: 2383 tests groen. Versie 0.9.36.
+
 ## 0.9.35 — de koffer meldt zich in de studio
 
 Tom: "ik wil dat het buiten het netwerk van het koffer op een dashboard te zien is, dus op het

@@ -29,10 +29,16 @@ def main() -> int:
             "verify_status": "verified",
             "upload_uploaded": 1,
             "upload_verified": "verified",
-            "admin_navigation_buttons": 8,
         }
         if process.returncode != 0 or any(report.get(k) != v for k, v in expected.items()):
             raise SystemExit(f"GUI smoke test failed: {report}")
+        # Het aantal navigatieknoppen wordt afgeleid en niet vastgezet: bij elke nieuwe werkruimte
+        # (zoals Koffers) liep deze rooktest anders achter en zakte de hele bouw erop.
+        views = report.get("admin_views", [])
+        if report.get("admin_navigation_buttons") != len(views):
+            raise SystemExit(
+                f"GUI smoke test failed: {report.get('admin_navigation_buttons')} knoppen bij "
+                f"{len(views)} werkruimtes")
         for scherm in ("users", "settings", "onedrive", "audit"):
             if scherm not in report.get("admin_views", []):
                 raise SystemExit(f"Beheerdersscherm ontbreekt: {scherm}")
