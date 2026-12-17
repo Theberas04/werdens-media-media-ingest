@@ -1,3 +1,25 @@
+## 0.9.32 — actiecamera's, drone, 360 graden en snelle overdracht
+
+De tweede batch van de aangewezen reeks: tachtig opties in vier groepen, elk met een echte functie
+en tests.
+
+* Vier nieuwe modules: `inname/ecosysteem_gopro.py` (761–780), `inname/ecosysteem_drone.py`
+  (781–800), `inname/ecosysteem_360.py` (801–820) en `inname/doorvoer_snelheid.py` (821–840), met
+  een eigen testbestand per groep. De suite groeit van 1912 naar **2127 tests**, allemaal groen.
+* **Wat er echt uit het materiaal komt:** de dozen in het MP4-bestand van een actiecamera (mvhd,
+  tkhd, stsd, stts, colr) plus de GPMF-sensorgegevens, het vluchtlogboek en de modelcode van een
+  drone, de projectie van een bolbestand (sv3d, proj, equi, prhd, st3d) en bij de doorvoer echte
+  metingen op tijdelijke bestanden.
+* **Wat niet kan en dus gedeeltelijk heet:** de onderwatervlag, de montagestand, de beeldhoek
+  (Wide/Medium/Narrow/SuperView), waterdruppels op het objectief, de windsterkte, de plaats en
+  zichtbaarheid van de naad tussen de lenzen, de afdruk van een statief, het kleurverschil tussen de
+  lenzen, de kijktelemetrie, de vereiste bolresolutie per toestel en het volledig ontleden van de
+  GPMF-waarden. Die grenzen staan met reden in `NOG_NA_TE_GAAN`; er is geen waarde verzonnen en er
+  is bewust geen nep-proxybestand gemaakt toen een echte proxy een encoder bleek te vragen.
+* Eerlijke telling van deze batch: **eenenzestig af, negentien gedeeltelijk.** De hele reeks staat
+  nu op 160 van de 220 opties.
+* `docs/voortgang.md`: **af 699 naar 760, gedeeltelijk 31 naar 50, open 140 naar 60.**
+
 ## 0.9.31 — de vier camerasystemen: Sony, Canon, Panasonic en Blackmagic
 
 Tom gaf dit project alle prioriteit. De openstaande werkvoorraad was 220 opties (de groepen AJ tot en
