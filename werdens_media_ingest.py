@@ -884,6 +884,72 @@ def _is_sha256(value: str) -> bool:
     return all(teken in "0123456789abcdef" for teken in value)
 
 
+def _koffer_opdracht(parser, args) -> None:
+    """De flightcase-opdrachten: status wegschrijven, dienst starten, publiceren of lezen.
+
+    Alles komt uit :mod:`applicatie.kofferstatus` en :mod:`applicatie.statusserver`, zodat de
+    opdrachtregel en het dashboard exact dezelfde status gebruiken. De versie wordt uit het
+    dashboard gehaald als dat kan; lukt dat niet (geen tkinter), dan blijft het veld leeg in plaats
+    van met een verzonnen nummer gevuld.
+    """
+    from applicatie.accounts import app_data_dir
+    from applicatie.kofferstatus import (
+        STANDAARD_POORT, bouw_status, haal_status_op, lees_status, publiceer_status, schijven_van,
+        schrijf_status, statusregel,
+    )
+    from applicatie.notifications import machine_naam
+    from applicatie.statusserver import StatusServer
+
+    try:
+        from applicatie.dashboard_ui import APP_VERSION as versie
+    except Exception:  # het dashboard is optioneel in deze omgeving
+        versie = ""
+
+    pad = Path(args.koffer_pad).expanduser() if args.koffer_pad \
+        else app_data_dir() / "kofferstatus.json"
+    machine = args.koffer_machine or machine_naam()
+    schijven = schijven_van(args.koffer_schijf) if args.koffer_schijf else []
+
+    if args.koffer == "status":
+        status = bouw_status(machine=machine, versie=versie, schijven=schijven)
+        uitkomst = schrijf_status(pad, status)
+        print(json.dumps({**uitkomst, "regel": statusregel(lees_status(pad))}, ensure_ascii=False))
+        return
+
+    if args.koffer == "publiceer":
+        if not args.koffer_doel:
+            parser.exit(2, "FOUT: geef met --koffer-doel de map op waar de status naartoe gaat\n")
+        status = bouw_status(machine=machine, versie=versie, schijven=schijven)
+        schrijf_status(pad, status)
+        print(json.dumps(publiceer_status(status, args.koffer_doel), ensure_ascii=False))
+        return
+
+    if args.koffer == "lees":
+        bron = (args.koffer_bron or "").strip()
+        if not bron:
+            parser.exit(2, "FOUT: geef met --koffer-bron het adres of het bestand van de koffer op\n")
+        gelezen = haal_status_op(bron) if bron.startswith(("http://", "https://")) \
+            else lees_status(Path(bron).expanduser())
+        print(statusregel(gelezen))
+        print(json.dumps(gelezen, ensure_ascii=False, indent=2))
+        return
+
+    # De statusdienst: blijven draaien tot de gebruiker stopt.
+    poort = int(args.koffer_poort or STANDAARD_POORT)
+    try:
+        dienst = StatusServer(pad, poort=poort, host="0.0.0.0").start()
+    except OSError as fout:
+        parser.exit(2, f"FOUT: de statusdienst kon niet starten op poort {poort}: {fout}\n")
+    print(f"Statusdienst luistert op poort {dienst.poort}; het statusbestand staat op {dienst.url}")
+    print(f"Een scherm op de set opent http://{machine_naam()}:{dienst.poort}/ — stoppen met Ctrl+C.")
+    try:
+        while True:
+            time.sleep(1)
+    except KeyboardInterrupt:
+        dienst.stop()
+        print("\nStatusdienst gestopt.")
+
+
 def main() -> None:
     import argparse
 
@@ -1284,7 +1350,24 @@ def main() -> None:
                         help="Haal een updatemaniest op en vergelijk het met deze versie")
     parser.add_argument("--herstart-beleid", action="store_true",
                         help="Toon het herstartbeleid: de oplopende wachttijden en het maximum")
+    parser.add_argument("--koffer", choices=("status", "dienst", "publiceer", "lees"), metavar="WAT",
+                        help="De flightcase: 'status' schrijft de status van deze machine weg, "
+                             "'dienst' start de statusdienst zodat een scherm in hetzelfde netwerk "
+                             "meekijkt, 'publiceer' zet de status op een netwerkshare of cloudmap, "
+                             "en 'lees' haalt de status van een andere koffer op")
+    parser.add_argument("--koffer-pad", help="Waar de status van deze machine staat")
+    parser.add_argument("--koffer-machine", help="Naam van deze koffer (standaard de machinenaam)")
+    parser.add_argument("--koffer-poort", type=int, default=8080,
+                        help="Poort van de statusdienst (standaard 8080)")
+    parser.add_argument("--koffer-doel", help="Map voor de gepubliceerde status (share of cloudmap)")
+    parser.add_argument("--koffer-bron", help="Adres of bestand van een andere koffer (bij --koffer lees)")
+    parser.add_argument("--koffer-schijf", nargs="*", default=[], metavar="PAD",
+                        help="Bestemmingen om de vrije ruimte van te meten in de status")
     args = parser.parse_args()
+
+    if args.koffer:
+        _koffer_opdracht(parser, args)
+        return
 
     if args.controlesom:
         from inname.controlesommen import blake3_hexdigest, xxh3_64_hexdigest

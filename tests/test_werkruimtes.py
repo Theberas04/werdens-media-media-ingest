@@ -28,14 +28,16 @@ class WerkruimteTests(unittest.TestCase):
 
     def test_standaardlijst_volgt_de_rechten(self):
         ruimtes = self.store.werkruimtes()
-        self.assertEqual(len(ruimtes), 8)
+        self.assertEqual(len(ruimtes), 9)
         per_rol = {rol: [ruimte["naam"] for ruimte in self.store.werkruimtes_voor(rol)]
                    for rol in ("beheerder", "operator", "controleur", "kijker")}
-        self.assertEqual(len(per_rol["beheerder"]), 8)
+        self.assertEqual(len(per_rol["beheerder"]), 9)
         self.assertEqual(per_rol["operator"],
-                         ["Overzicht", "Nieuwe ingest", "Kopie controleren", "OneDrive", "Documenten"])
-        self.assertEqual(per_rol["controleur"], ["Overzicht", "Kopie controleren", "Documenten"])
-        self.assertEqual(per_rol["kijker"], ["Overzicht", "Documenten"])
+                         ["Overzicht", "Nieuwe ingest", "Kopie controleren", "OneDrive", "Koffers",
+                          "Documenten"])
+        self.assertEqual(per_rol["controleur"], ["Overzicht", "Kopie controleren", "Koffers",
+                                                 "Documenten"])
+        self.assertEqual(per_rol["kijker"], ["Overzicht", "Koffers", "Documenten"])
         for rol, namen in per_rol.items():
             self.assertEqual(namen, [label for view, label in
                                      ((ruimte["soort"], ruimte["naam"])
@@ -67,7 +69,7 @@ class WerkruimteTests(unittest.TestCase):
         self.assertEqual(next(r for r in opnieuw.werkruimtes()
                               if r["id"] == nakijken["id"])["rollen"],
                          ["operator", "controleur"])
-        self.assertEqual(len(opnieuw.werkruimtes()), 10)
+        self.assertEqual(len(opnieuw.werkruimtes()), 11)
 
     def test_rol_zonder_recht_krijgt_geen_innameruimte(self):
         with self.assertRaises(ValueError) as fout:
@@ -96,7 +98,7 @@ class WerkruimteTests(unittest.TestCase):
             self.store.werkruimte_toevoegen("Iets", "onbekend", actor=self.admin)
         with self.assertRaises(ValueError):
             self.store.werkruimte_toevoegen("   ", "ingest", actor=self.admin)
-        self.assertEqual(len(self.store.werkruimtes()), 8 + 1)
+        self.assertEqual(len(self.store.werkruimtes()), 9 + 1)
 
     def test_verwijderen_haalt_de_ruimte_weg(self):
         ruimte = self.store.werkruimte_toevoegen("Bruiloften", "ingest", rollen=["operator"],
