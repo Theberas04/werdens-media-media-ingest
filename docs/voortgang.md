@@ -6,9 +6,9 @@ software zit staat op af; twijfel telt als open.
 ## Stand van zaken
 
 - Aangevinkt: **870** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen) en 222 uit het vierde boek 501-1000 (losse nummers plus 11 hele groepen).
-- Af: **643**.
-- Gedeeltelijk: **7**.
-- Open: **220**.
+- Af: **699**.
+- Gedeeltelijk: **31**.
+- Open: **140**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -659,6 +659,62 @@ software zit staat op af; twijfel telt als open.
 - **Status op afstand** (500-boek 499) — Status op afstand — `continuiteit.status_op_afstand`, idem.
 - **Buitenlandse uitbreiding** (500-boek 500) — buitenlandse uitbreiding: meerdere talen (nl/en/beide) en bedragen in euro én dollar — `--koers` of "usd_koers" in tarieven.json rekent de prijslijst, de kostenberekening en de CSV om; is er geen koers, dan zegt de software dat er geen koers is in plaats van er een te verzinnen
 - **Klantnaam in metadata** (1000-boek 530) — Klantnaam in metadata — de opdrachtgever in het manifest. Gebouwd: `ingest_card(..., client=...)` zet `client` in het manifest en de opdrachtregel heeft `--opdrachtgever`. Elk klant-, jaar- en productierapport en het klantportaal lezen die sleutel.
+- **Sony-profielen herkennen** (1000-boek 681) — Sony-profielen herkennen — vaste kleurprofielen van Sony-camera's bij de inname herkennen en aan het project koppelen. Gebouwd als `ecosysteem_sony.herken_sony_profielen`: leest de clip-XML op de kaart en noemt per clip wat erin staat, met het pad als bewijs.
+- **XAVC-formaten splitsen** (1000-boek 682) — XAVC-formaten splitsen — de XAVC-varianten bij de inname scheiden en labelen. Gebouwd als `ecosysteem_sony.splits_xavc_formaten`: de sample-entry uit de MXF-kop samen met de kaartstructuur (XDROOT/M4ROOT), met het bewijs erbij; onbekend blijft onbekend.
+- **Twee kaartslots uitlezen** (1000-boek 683) — Twee kaartslots uitlezen — beide kaartslots van een Sony-camera naast elkaar uitlezen en vergelijken. Gebouwd als `ecosysteem_sony.twee_kaartslots`: legt de bestandslijsten van slot A en B naast elkaar en meldt wat er maar op één van de twee staat.
+- **Sony-tijdcode bewaren** (1000-boek 684) — Sony-tijdcode bewaren — tijdcode en datum van Sony-bestanden in de metadata bewaren. Gebouwd als `ecosysteem_sony.bewaar_sony_tijdcode`, met de tijdcode omgerekend naar frames en de drop-frame-vlag apart.
+- **Objectiefgegevens uitlezen** (1000-boek 685) — Objectiefgegevens uitlezen — objectiefgegevens uit Sony-bestanden bewaren voor latere correctie. Gebouwd als `ecosysteem_sony.lees_objectiefgegevens`: scherpstelafstand, iris, zoom en brandpuntsafstand uit het clip-XML, met de veldnaam erbij.
+- **Log-opnames herkennen** (1000-boek 687) — Log-opnames herkennen — Sony S-log-opnames herkennen en apart markeren voor kleurbehandeling. Gebouwd als `ecosysteem_sony.herken_log_opnames`: S-Log2, S-Log3 en de bijbehorende S-Gamut-varianten uit het gammaveld.
+- **Sony-audiosporen koppelen** (1000-boek 688) — Sony-audiosporen koppelen — meerdere audiosporen aan de juiste scène koppelen. Gebouwd als `ecosysteem_sony.koppel_audiosporen` op de spoorbeschrijving van de clip, met het aantal sporen en de bits per sample.
+- **Proxy bij inname** (1000-boek 689) — Proxy bij inname — proxybestanden naast de originelen klaarzetten voor snelle montage. Gebouwd als `ecosysteem_sony.proxy_bij_inname`: zoekt de lichte bestanden (onder meer in de SUB-map) en legt ze naast de originele clip met dezelfde stam.
+- **Sony-firmware noteren** (1000-boek 690) — Sony-firmware noteren — de firmwareversie van de camera bij de opnames vastleggen. Gebouwd als `ecosysteem_sony.noteer_sony_firmware`; ontbreekt het veld, dan staat dat er met zoveel woorden in plaats van een geraden versie.
+- **Sony-beeldstijlen** (1000-boek 692) — Sony-beeldstijlen — vaste beeldstijlen herkennen en aan de kleurbehandeling koppelen. Gebouwd als `ecosysteem_sony.herken_beeldstijlen`.
+- **Meerdere Sony-body's** (1000-boek 693) — Meerdere Sony-body's — beelden van meerdere body's op model scheiden. Gebouwd als `ecosysteem_sony.scheid_sony_bodies`, met per model de clips en het serienummer als dat er is.
+- **Sony-ruisbeoordeling** (1000-boek 695) — Sony-ruisbeoordeling — bij hoge gevoeligheid de ruis bij inname beoordelen. Gebouwd als `ecosysteem_sony.beoordeel_ruis`: leest ISO/gain en waarschuwt bij hoge waarden. Het werkelijke ruisniveau vraagt een blik op het beeld; dat staat als grens in NOG_NA_TE_GAAN.
+- **Sony-glasgegevens** (1000-boek 696) — Sony-glasgegevens — gebruikte objectieven uit de bestanden lezen en vastleggen. Gebouwd als `ecosysteem_sony.lees_glasgegevens`, met per body het objectief en de mount.
+- **Canon-profielen herkennen** (1000-boek 701) — Canon-profielen herkennen — vaste Canon-beeldprofielen bij de inname herkennen en aan het project koppelen. Gebouwd als `ecosysteem_canon.canon_profiel`, met de Canon-XML en de kaartmappen als bewijs.
+- **Cinema RAW herkennen** (1000-boek 702) — Cinema RAW herkennen — Canon-RAW-opnames herkennen en apart markeren. Gebouwd als `ecosysteem_canon.canon_cinema_raw`: de .crm-bestandskop (het ftyp-merk `crx ` met `CRAW`, en `CanonCRM`) plus de mappen CONTENTS/CLIPS001, CRM/REEL_xxxx en XFVC/REEL_xxxx. Het binnenste van Canon's clipindex (INDEX.MIF, .CIF/.CPF) is niet gepubliceerd en staat in NOG_NA_TE_GAAN.
+- **Canon-tijdcode bewaren** (1000-boek 703) — Canon-tijdcode bewaren — tijdcode en datum uit Canon-bestanden in de metadata bewaren. Gebouwd als `ecosysteem_canon.canon_tijdcode`.
+- **Dubbele kaarten uitlezen** (1000-boek 704) — Dubbele kaarten uitlezen — beide kaarten van Canon-camera's naast elkaar uitlezen en vergelijken. Gebouwd als `ecosysteem_canon.canon_dubbele_kaarten`, met de verschillen tussen de twee kaarten.
+- **Canon-audiosporen** (1000-boek 707) — Canon-audiosporen — de audiosporen van Canon-clips aan de scène koppelen. Gebouwd als `ecosysteem_canon.canon_audiosporen`.
+- **Dual Gain herkennen** (1000-boek 711) — Dual Gain herkennen — de gebruikte Dual Gain-stand herkennen. Gebouwd als `ecosysteem_canon.canon_dual_gain` op de ISO/gevoeligheid in de clipinformatie.
+- **Meerdere Canon-body's** (1000-boek 713) — Meerdere Canon-body's — beelden van meerdere body's op model scheiden. Gebouwd als `ecosysteem_canon.canon_bodies`.
+- **Snelheid herkennen** (1000-boek 714) — Snelheid herkennen — vertraagde opnames herkennen en apart houden. Gebouwd als `ecosysteem_canon.canon_vertraagd`.
+- **Updates signaleren** (1000-boek 717) — Updates signaleren — beschikbare updates voor de gebruikte Canon-modellen melden. Gebouwd als `ecosysteem_canon.canon_updates`, met een zelf aan te leveren nieuwste-versietabel.
+- **Canon naar montage** (1000-boek 719) — Canon naar montage — Canon-bestanden voor de montage klaarzetten. Gebouwd als `ecosysteem_canon.canon_naar_montage`: de clipselectie en de inlaadstappen; de invoerlijst zelf maakt het montageprogramma.
+- **Canon-archief** (1000-boek 720) — Canon-archief — Canon-opnames krijgen een vast archiefprofiel met bewaartermijn. Gebouwd als `ecosysteem_canon.canon_archief`.
+- **Panasonic-profielen herkennen** (1000-boek 721) — Panasonic-profielen herkennen — vaste Panasonic-beeldprofielen bij de inname herkennen. Gebouwd als `ecosysteem_panasonic.herken_panasonic_profielen` op de P2-clipmetadata.
+- **V-log herkennen** (1000-boek 722) — V-log herkennen — V-Log en V-Log L herkennen voor de kleurbehandeling. Gebouwd als `ecosysteem_panasonic.herken_vlog` op CaptureGamma. De curvegetallen staan in Panasonic's Reference Manual en zijn bewust niet overgenomen; dat staat in NOG_NA_TE_GAAN.
+- **Tijdcode bewaren** (1000-boek 723) — Tijdcode bewaren — tijdcode en datum van Panasonic-bestanden bewaren. Gebouwd als `ecosysteem_panasonic.bewaar_tijdcode`.
+- **Panasonic kaarten spiegelen** (1000-boek 724) — Panasonic kaarten spiegelen — beide kaarten van een Panasonic-camera naast elkaar uitlezen en vergelijken. Gebouwd als `ecosysteem_panasonic.kaarten_spiegelen`.
+- **Menuprofiel bewaren** (1000-boek 725) — Menuprofiel bewaren — de vaste menu-instellingen per camera bewaren. Gebouwd als `ecosysteem_panasonic.menuprofiel_bewaren`, uit de kaart waar dat kan en anders uit een aangeleverd profiel, met de herkomst erbij.
+- **Audiosporen koppelen** (1000-boek 726) — Audiosporen koppelen — meerdere audiosporen aan de juiste scène koppelen. Gebouwd als `ecosysteem_panasonic.audiosporen_koppelen`.
+- **Panasonic lichte versies** (1000-boek 727) — Panasonic lichte versies — de lichte (proxy)bestanden naast de originelen klaarzetten. Gebouwd als `ecosysteem_panasonic.lichte_versies`.
+- **Panasonic lensgegevens** (1000-boek 728) — Panasonic lensgegevens — de gebruikte objectieven uit de bestanden lezen. Gebouwd als `ecosysteem_panasonic.lensgegevens` op LensModel/Lens/LensName; een onbekende veldnaam levert geen resultaat op in plaats van een gok.
+- **Panasonic vertraagde beelden** (1000-boek 730) — Panasonic vertraagde beelden — vertraagde opnames herkennen en apart houden. Gebouwd als `ecosysteem_panasonic.vertraagde_beelden`.
+- **Meerdere body's** (1000-boek 732) — Meerdere body's — beelden van meerdere Panasonic-body's scheiden. Gebouwd als `ecosysteem_panasonic.meerdere_bodies`.
+- **Panasonic ruisbeoordeling** (1000-boek 733) — Panasonic ruisbeoordeling — bij hoge gevoeligheid de ruis beoordelen. Gebouwd als `ecosysteem_panasonic.ruisbeoordeling` op gevoeligheid en gamma, met de grens erbij.
+- **Beeldstijlen herkennen** (1000-boek 734) — Beeldstijlen herkennen — de vaste beeldstijlen herkennen en aan de kleurbehandeling koppelen. Gebouwd als `ecosysteem_panasonic.beeldstijlen_herkennen`.
+- **Panasonic uitleesprofiel** (1000-boek 736) — Panasonic uitleesprofiel — een vast uitleesprofiel per model dat het innemen versnelt. Gebouwd als `ecosysteem_panasonic.uitleesprofiel`.
+- **Naar montage** (1000-boek 737) — Naar montage — Panasonic-materiaal voor de montage klaarzetten. Gebouwd als `ecosysteem_panasonic.naar_montage`.
+- **Archiefprofiel** (1000-boek 738) — Archiefprofiel — Panasonic-opnames krijgen een vast archiefprofiel met bewaartermijn. Gebouwd als `ecosysteem_panasonic.archiefprofiel`, met de termijn als invoer.
+- **Speciale opnamestanden** (1000-boek 739) — Speciale opnamestanden — bijzondere opnamestanden herkennen en apart houden. Gebouwd als `ecosysteem_panasonic.speciale_opnamestanden`.
+- **Wisselwerking met lenzen** (1000-boek 740) — Wisselwerking met lenzen — welke lens op welk toestel zat vastleggen. Gebouwd als `ecosysteem_panasonic.lenzen_wisselwerking`.
+- **BRAW herkennen** (1000-boek 742) — BRAW herkennen — BRAW-opnames als zodanig herkennen. Gebouwd als `ecosysteem_blackmagic.herken_braw`: de kop begint met `00 00 00 08 77 69 64 65` en op byte 11 staat `F8 6D 64 61 74`; alleen `mdat` is te gewoon en telt niet.
+- **Blackmagic-tijdstip vastleggen** (1000-boek 743) — Blackmagic-tijdstip vastleggen — het opnametijdstip uit de bestandsnaam en de schrijfdatum halen. Gebouwd als `ecosysteem_blackmagic.opname_tijdstip`: de acht cijfers in `A001_08151512_C001.braw` zijn maand, dag, uur en minuut; het jaar komt uit de schrijfdatum, met de kanttekening dat een jaargrens kan verschuiven.
+- **Blackmagic kaarten spiegelen** (1000-boek 744) — Blackmagic kaarten spiegelen — beide kaarten naast elkaar uitlezen en vergelijken. Gebouwd als `ecosysteem_blackmagic.kaarten_spiegelen`.
+- **Blackmagic lichte versies** (1000-boek 747) — Blackmagic lichte versies — de lichte (proxy)bestanden naast de originelen klaarzetten. Gebouwd als `ecosysteem_blackmagic.lichte_versies`.
+- **Blackmagic lensgegevens** (1000-boek 748) — Blackmagic lensgegevens — de lensgegevens uit de sidecar lezen en bewaren. Gebouwd als `ecosysteem_blackmagic.lensgegevens`: iris, scherpstelling, brandpuntsafstand, witbalans en tint uit het leesbare `.sidecar`-bestand.
+- **Blackmagic vertraagde beelden** (1000-boek 750) — Blackmagic vertraagde beelden — vertraagde opnames herkennen en apart houden. Gebouwd als `ecosysteem_blackmagic.vertraagde_beelden`.
+- **Blackmagic sensorformaat** (1000-boek 751) — Blackmagic sensorformaat — het sensorformaat uit het echte beeld bepalen. Gebouwd als `ecosysteem_blackmagic.sensorformaat`: op byte 0x100 staat de marker `braw`, op 0x10C en 0x10E de breedte en hoogte (16 bits, big-endian); die worden gemeten en niet uit een modeltabel gehaald.
+- **Blackmagic body's scheiden** (1000-boek 752) — Blackmagic body's scheiden — beelden van meerdere body's scheiden. Gebouwd als `ecosysteem_blackmagic.body_scheiden`.
+- **Blackmagic ruisbeoordeling** (1000-boek 753) — Blackmagic ruisbeoordeling — bij hoge gevoeligheid de ruis beoordelen. Gebouwd als `ecosysteem_blackmagic.ruisbeoordeling` op de gevoeligheid in de metadata, met de ervaringsregel er als zodanig bij.
+- **Blackmagic beeldstijlen** (1000-boek 754) — Blackmagic beeldstijlen — de vaste beeldstijlen herkennen. Gebouwd als `ecosysteem_blackmagic.beeldstijlen`.
+- **Blackmagic uitleesprofiel** (1000-boek 756) — Blackmagic uitleesprofiel — een vast uitleesprofiel per model. Gebouwd als `ecosysteem_blackmagic.uitleesprofiel`: de kaartindeling en bestandsvormen, bewust zonder bitsnelheden (die verschillen per opname-instelling).
+- **Blackmagic naar montage** (1000-boek 757) — Blackmagic naar montage — het materiaal voor de montage klaarzetten. Gebouwd als `ecosysteem_blackmagic.naar_montage`.
+- **Blackmagic archiefprofiel** (1000-boek 758) — Blackmagic archiefprofiel — een vast archiefprofiel met bewaartermijn. Gebouwd als `ecosysteem_blackmagic.archiefprofiel`, met de termijn als invoer.
+- **RAW naar eindformaat** (1000-boek 759) — RAW naar eindformaat — van RAW naar het eindformaat van de klant. Gebouwd als `ecosysteem_blackmagic.raw_naar_eindformaat`: de keuze en de stappen per eindformaat, zonder zelf te transcoderen.
+- **Kleurruimte bewaken** (1000-boek 760) — Kleurruimte bewaken — de kleurruimte van het materiaal bewaken. Gebouwd als `ecosysteem_blackmagic.kleurruimte_bewaken`, met de gebruikte kleurruimtes en hun omvang.
 
 ## Gedeeltelijk af
 
@@ -669,12 +725,37 @@ software zit staat op af; twijfel telt als open.
 - **Docker-container** (500-boek 133) — Docker-container: de matrixregel staat er (rol, python, gegevensmap, kaartpad, padregels, scherm, advies en grens) maar deze machine is niet nagegaan. De opdrachtregel is één Python-programma zonder eigen systeemafhankelijkheden: dat loopt in een container met de kaart of de map erin gemonteerd. Het dashboard vraagt een scherm en de container is er nu nog niet: er zit geen Dockerfile in het project. Een container zonder de kaart erin is zinloos werk.
 - **Raspberry Pi** (500-boek 137) — Raspberry Pi: de matrixregel staat er (rol, python, gegevensmap, kaartpad, padregels, scherm, advies en grens) maar deze machine is niet nagegaan. Op een Pi kun je materiaal laten hashen of een schijf laten leeghalen op een klein stroombudget; de opdrachtregel is zuivere Python. Er is geen arm-bouwsel van deze software: er moet een eigen Python met tkinter op. Het dashboard vraagt bovendien een scherm dat een Pi op een set zelden heeft.
 - **Logo en huisstijl koppelen** (1000-boek 523) — Logo en huisstijl koppelen — het beeldmerk van de klant bij het project. Het opleverrapport kent al een rapport in klantstijl mét eigen logo (`klant/opleverrapport.rapport_klantstijl`, 250-boek 122), maar het koppelen van de huisstijl aan het project bij de inname zelf en het gebruik in titels is nog niet gebouwd.
+- **Sony-menu instellingen** (1000-boek 686) — Sony-menu instellingen — vaste menu-instellingen per camera als profiel bewaren. Gebouwd als `ecosysteem_sony.bewaar_menuprofiel`, maar de volledige menustand staat niet in de mediabestanden: alleen gamma en beeldstijl komen uit het clip-XML, de rest moet worden aangeleverd.
+- **Sony-sensorformaat labelen** (1000-boek 691) — Sony-sensorformaat labelen — volledig beeld en uitsneden op sensorformaat labelen. Gebouwd als `ecosysteem_sony.label_sensorformaat`: meet de opnamebreedte en -hoogte uit de kop, maar kan volledig beeld en uitsnede niet van elkaar onderscheiden zonder de sensorbreedte per model; dat staat in NOG_NA_TE_GAAN en wordt niet gegokt.
+- **Sony-snelheid herkennen** (1000-boek 694) — Sony-snelheid herkennen — opnames in vertraging herkennen en als aparte groep houden. Gebouwd als `ecosysteem_sony.herken_vertraging`: leest de beeldfrequentie van de clip, maar of het S&Q-veld aanwezig is verschilt per model en firmware; ontbreekt het, dan wordt de vertraging niet vastgesteld in plaats van aangenomen.
+- **Sony-updates signaleren** (1000-boek 697) — Sony-updates signaleren — beschikbare firmware-updates voor de gebruikte modellen melden. Gebouwd als `ecosysteem_sony.signaleer_updates`, maar Sony publiceert geen narekenbare tabel die hier vast te leggen is: zonder een zelf ingebrachte nieuwste-versietabel meldt de functie dat de vergelijking niet te maken is.
+- **Sony-sleepprofiel** (1000-boek 698) — Sony-sleepprofiel — een vast uitleesprofiel per Sony-model versnelt het innemen. Gebouwd als `ecosysteem_sony.uitleesprofiel`: leidt het profiel bij voorkeur af uit de kaart zelf en dekt de gangbare reeksen; een onbekend model zonder kaart wordt niet vastgesteld.
+- **Sony naar montage** (1000-boek 699) — Sony naar montage — bestanden direct in het montageprogramma van de klant inladen. Gebouwd als `ecosysteem_sony.sony_naar_montage`: levert de inlaadstappen per montageprogramma en de clipselectie, maar maakt geen AAF of EDL — dat doet het montageprogramma zelf.
+- **Sony-archief** (1000-boek 700) — Sony-archief — Sony-opnames krijgen een vast archiefprofiel met bewaartermijn. Gebouwd als `ecosysteem_sony.sony_archiefprofiel`: het profiel staat er, maar een bewaartermijn is een afspraak met de klant en niet uit het materiaal te halen; zonder meegegeven termijn wordt dat gezegd.
+- **Canon-menu profiel** (1000-boek 705) — Canon-menu profiel — vaste menu-instellingen bewaren. Gebouwd als `ecosysteem_canon.canon_menuprofiel`, maar Canon schrijft de menustand niet als narekenbaar patroon op de kaart: de functie werkt op een aangeleverd profiel en zegt dat.
+- **Clog-opnames markeren** (1000-boek 706) — Clog-opnames markeren — Canon Log-opnames markeren voor kleurbehandeling. Gebouwd als `ecosysteem_canon.canon_clog` op het gammaveld (Log, Log 2, Log 3); de logcurve zelf staat niet als los merkteken in de bestandskop, dus zonder dat veld meldt de functie `onbekend`.
+- **Canon-lichtmeting uitlezen** (1000-boek 708) — Canon-lichtmeting uitlezen — de lichtmeting uit de bestanden halen. Gebouwd als `ecosysteem_canon.canon_lichtmeting`, maar Canon schrijft die waarden niet als narekenbaar bytepatroon in de kop: de functie leest ze uit aangeleverde metadata en zegt het als ze ontbreken.
+- **Objectiefgegevens** (1000-boek 709) — Objectiefgegevens — objectiefgegevens uit Canon-bestanden bewaren. Gebouwd als `ecosysteem_canon.canon_objectiefgegevens` op de aangeleverde clipinformatie; het veld staat niet op een gepubliceerde plek in de .crm/.mp4-kop.
+- **Canon-firmware noteren** (1000-boek 710) — Canon-firmware noteren — de firmwareversie vastleggen. Gebouwd als `ecosysteem_canon.canon_firmware`, maar alleen leesbaar uit aangeleverde metadata; een versie wordt nooit geraden.
+- **Canon-sensorformaat** (1000-boek 712) — Canon-sensorformaat — het sensorformaat labelen. Gebouwd als `ecosysteem_canon.canon_sensorformaat`: meet het opnameraster, maar volledig beeld tegenover uitsnede is zonder de sensorbreedte per model niet te beslissen; dat staat in NOG_NA_TE_GAAN.
+- **Ruisbeoordeling** (1000-boek 715) — Ruisbeoordeling — de ruis bij hoge gevoeligheid beoordelen. Gebouwd als `ecosysteem_canon.canon_ruisbeoordeling`, maar de indeling in banden (gering, matig, merkbaar, sterk) is een ervaringsregel en geen meting: Canon publiceert de ruiscurve niet. Dat staat als zodanig in de return en in NOG_NA_TE_GAAN.
+- **Canon-beeldstijlen** (1000-boek 716) — Canon-beeldstijlen — vaste beeldstijlen herkennen. Gebouwd als `ecosysteem_canon.canon_beeldstijlen` op aangeleverde metadata; Canon schrijft de stijlnaam niet als narekenbaar patroon in de bestandskop.
+- **Uitleesprofiel** (1000-boek 718) — Uitleesprofiel — een vast uitleesprofiel voor Canon-materiaal. Gebouwd als `ecosysteem_canon.canon_uitleesprofiel`: de map- en bestandsvormen komen uit de kaart, de modelafhankelijke velden uit aangeleverde metadata.
+- **Firmware noteren** (1000-boek 729) — Firmware noteren — de firmwareversie vastleggen. Gebouwd als `ecosysteem_panasonic.firmware_noteren`: probeert FirmwareVersion, SoftwareVersion en Version, maar er is geen eenduidige nagerekende veldnaam in de P2-metadata; zonder een van die velden meldt de functie `niet_gevonden`.
+- **Sensorformaat labelen** (1000-boek 731) — Sensorformaat labelen — het sensorformaat labelen. Gebouwd als `ecosysteem_panasonic.sensorformaat_labelen`: alleen het actieve raster (ActivePixel bij ActiveLine) is uit de kaart te halen; de fysieke sensorgrootte (MFT of volledig beeld) staat er niet in en wordt niet verzonnen.
+- **Panasonic firmware melden** (1000-boek 735) — Panasonic firmware melden — beschikbare updates melden. Gebouwd als `ecosysteem_panasonic.firmware_updates_melden`: Panasonic publiceert geen narekenbare lijst in de kaart, dus de functie vergelijkt met een zelf aangeleverde lijst en meldt `geen_lijst` als die ontbreekt.
+- **Blackmagic-profielen herkennen** (1000-boek 741) — Blackmagic-profielen herkennen — vaste Blackmagic-profielen bij de inname herkennen. Gebouwd als `ecosysteem_blackmagic.herken_profiel`: de publieke modelnamen en de verwachte kaartindeling; de exacte kleurwetenschap-generatie per model (Gen 3/4/5) is niet aan de kaart na te rekenen en staat in NOG_NA_TE_GAAN.
+- **Blackmagic menuprofiel** (1000-boek 745) — Blackmagic menuprofiel — de vaste menu-instellingen bewaren. Gebouwd als `ecosysteem_blackmagic.menuprofiel`: de camera schrijft die niet als leesbaar bestand op de kaart, dus de functie werkt op een zelf bewaard JSON-profiel en zegt dat.
+- **Blackmagic audiosporen** (1000-boek 746) — Blackmagic audiosporen — de audiosporen aan de scène koppelen. Gebouwd als `ecosysteem_blackmagic.audiosporen`: het aantal sporen staat in de BRAW-SDK-metadata en niet op een gepubliceerde plek in de losse kop, dus een kaartmap wordt als `niet uit de kop te halen` gemeld.
+- **Blackmagic firmware noteren** (1000-boek 749) — Blackmagic firmware noteren — de firmwareversie vastleggen. Gebouwd als `ecosysteem_blackmagic.firmware_noteren`: er is geen gepubliceerde plek in de .braw-kop voor de firmwarestring, dus de versie komt uit aangeleverde metadata of een sidecar en anders staat er dat het niet vast te stellen is.
+- **Blackmagic firmware melden** (1000-boek 755) — Blackmagic firmware melden — beschikbare updates melden. Gebouwd als `ecosysteem_blackmagic.firmware_melding`: er is geen openbare dienst die de module zelf kan bevragen, dus de functie vergelijkt een aangeleverde lijst en meldt geen valse update zonder huidige versie.
 
 ## Als eerste aan de beurt
 
-1. De groepen uit het vierde boek die Tom heeft aangewezen (AJ tot en met AX, 220 opties), te beginnen bij de camerasystemen: Sony (AJ, 681–700) en Canon (AK, 701–720).
-2. Daarna de systemen van Panasonic, Blackmagic, GoPro, drone, 360 graden en de snelle overdracht en doorvoer (AL tot en met AQ).
-3. Twee kaartlezers tegelijk: echt meten op de hardware van Tom voordat dit als af geldt (50-boek 12).
+1. De vier camerasystemen uit het vierde boek zijn gebouwd (AJ tot en met AM, 681–760, tachtig opties): Sony, Canon, Panasonic en Blackmagic hebben elk een eigen module `inname/ecosysteem_<merk>.py` met twintig functies. Van die tachtig staan er zesenvijftig op af en vierentwintig op gedeeltelijk, omdat de optie om een feit vraagt dat niet in het materiaal staat (menustand, firmwareversie, updatelijst, fysieke sensormaat, gemeten ruis of een bewaartermijn).
+2. Daarna de rest van de aangewezen groepen: GoPro en actiecamera's (AN, 761–780), drone en luchtopnames (AO, 781–800), 360 graden en immersieve opnames (AP, 801–820), en de snelle overdracht en doorvoer (AQ, 821–840).
+3. Dan de drie groepen die nog overblijven uit de aangewezen reeks: bediening en detailfuncties (AV), opdrachtgevers en brancheprofielen (AW) en remote en mobiele work (AX), samen zestig opties.
+4. Twee kaartlezers tegelijk: echt meten op de hardware van Tom voordat dit als af geldt (50-boek 12).
 
 ## 50-boek
 
@@ -1345,86 +1426,86 @@ software zit staat op af; twijfel telt als open.
 | --- | --- | --- |
 | 523 | Logo en huisstijl koppelen | gedeeltelijk |
 | 530 | Klantnaam in metadata | af |
-| 681 | Sony-profielen herkennen | open |
-| 682 | XAVC-formaten splitsen | open |
-| 683 | Twee kaartslots uitlezen | open |
-| 684 | Sony-tijdcode bewaren | open |
-| 685 | Objectiefgegevens uitlezen | open |
-| 686 | Sony-menu instellingen | open |
-| 687 | Log-opnames herkennen | open |
-| 688 | Sony-audiosporen koppelen | open |
-| 689 | Proxy bij inname | open |
-| 690 | Sony-firmware noteren | open |
-| 691 | Sony-sensorformaat labelen | open |
-| 692 | Sony-beeldstijlen | open |
-| 693 | Meerdere Sony-body's | open |
-| 694 | Sony-snelheid herkennen | open |
-| 695 | Sony-ruisbeoordeling | open |
-| 696 | Sony-glasgegevens | open |
-| 697 | Sony-updates signaleren | open |
-| 698 | Sony-sleepprofiel | open |
-| 699 | Sony naar montage | open |
-| 700 | Sony-archief | open |
-| 701 | Canon-profielen herkennen | open |
-| 702 | Cinema RAW herkennen | open |
-| 703 | Canon-tijdcode bewaren | open |
-| 704 | Dubbele kaarten uitlezen | open |
-| 705 | Canon-menu profiel | open |
-| 706 | Clog-opnames markeren | open |
-| 707 | Canon-audiosporen | open |
-| 708 | Canon-lichtmeting uitlezen | open |
-| 709 | Objectiefgegevens | open |
-| 710 | Canon-firmware noteren | open |
-| 711 | Dual Gain herkennen | open |
-| 712 | Canon-sensorformaat | open |
-| 713 | Meerdere Canon-body's | open |
-| 714 | Snelheid herkennen | open |
-| 715 | Ruisbeoordeling | open |
-| 716 | Canon-beeldstijlen | open |
-| 717 | Updates signaleren | open |
-| 718 | Uitleesprofiel | open |
-| 719 | Canon naar montage | open |
-| 720 | Canon-archief | open |
-| 721 | Panasonic-profielen herkennen | open |
-| 722 | V-log herkennen | open |
-| 723 | Tijdcode bewaren | open |
-| 724 | Panasonic kaarten spiegelen | open |
-| 725 | Menuprofiel bewaren | open |
-| 726 | Audiosporen koppelen | open |
-| 727 | Panasonic lichte versies | open |
-| 728 | Panasonic lensgegevens | open |
-| 729 | Firmware noteren | open |
-| 730 | Panasonic vertraagde beelden | open |
-| 731 | Sensorformaat labelen | open |
-| 732 | Meerdere body's | open |
-| 733 | Panasonic ruisbeoordeling | open |
-| 734 | Beeldstijlen herkennen | open |
-| 735 | Panasonic firmware melden | open |
-| 736 | Panasonic uitleesprofiel | open |
-| 737 | Naar montage | open |
-| 738 | Archiefprofiel | open |
-| 739 | Speciale opnamestanden | open |
-| 740 | Wisselwerking met lenzen | open |
-| 741 | Blackmagic-profielen herkennen | open |
-| 742 | BRAW herkennen | open |
-| 743 | Blackmagic-tijdstip vastleggen | open |
-| 744 | Blackmagic kaarten spiegelen | open |
-| 745 | Blackmagic menuprofiel | open |
-| 746 | Blackmagic audiosporen | open |
-| 747 | Blackmagic lichte versies | open |
-| 748 | Blackmagic lensgegevens | open |
-| 749 | Blackmagic firmware noteren | open |
-| 750 | Blackmagic vertraagde beelden | open |
-| 751 | Blackmagic sensorformaat | open |
-| 752 | Blackmagic body's scheiden | open |
-| 753 | Blackmagic ruisbeoordeling | open |
-| 754 | Blackmagic beeldstijlen | open |
-| 755 | Blackmagic firmware melden | open |
-| 756 | Blackmagic uitleesprofiel | open |
-| 757 | Blackmagic naar montage | open |
-| 758 | Blackmagic archiefprofiel | open |
-| 759 | RAW naar eindformaat | open |
-| 760 | Kleurruimte bewaken | open |
+| 681 | Sony-profielen herkennen | af |
+| 682 | XAVC-formaten splitsen | af |
+| 683 | Twee kaartslots uitlezen | af |
+| 684 | Sony-tijdcode bewaren | af |
+| 685 | Objectiefgegevens uitlezen | af |
+| 686 | Sony-menu instellingen | gedeeltelijk |
+| 687 | Log-opnames herkennen | af |
+| 688 | Sony-audiosporen koppelen | af |
+| 689 | Proxy bij inname | af |
+| 690 | Sony-firmware noteren | af |
+| 691 | Sony-sensorformaat labelen | gedeeltelijk |
+| 692 | Sony-beeldstijlen | af |
+| 693 | Meerdere Sony-body's | af |
+| 694 | Sony-snelheid herkennen | gedeeltelijk |
+| 695 | Sony-ruisbeoordeling | af |
+| 696 | Sony-glasgegevens | af |
+| 697 | Sony-updates signaleren | gedeeltelijk |
+| 698 | Sony-sleepprofiel | gedeeltelijk |
+| 699 | Sony naar montage | gedeeltelijk |
+| 700 | Sony-archief | gedeeltelijk |
+| 701 | Canon-profielen herkennen | af |
+| 702 | Cinema RAW herkennen | af |
+| 703 | Canon-tijdcode bewaren | af |
+| 704 | Dubbele kaarten uitlezen | af |
+| 705 | Canon-menu profiel | gedeeltelijk |
+| 706 | Clog-opnames markeren | gedeeltelijk |
+| 707 | Canon-audiosporen | af |
+| 708 | Canon-lichtmeting uitlezen | gedeeltelijk |
+| 709 | Objectiefgegevens | gedeeltelijk |
+| 710 | Canon-firmware noteren | gedeeltelijk |
+| 711 | Dual Gain herkennen | af |
+| 712 | Canon-sensorformaat | gedeeltelijk |
+| 713 | Meerdere Canon-body's | af |
+| 714 | Snelheid herkennen | af |
+| 715 | Ruisbeoordeling | gedeeltelijk |
+| 716 | Canon-beeldstijlen | gedeeltelijk |
+| 717 | Updates signaleren | af |
+| 718 | Uitleesprofiel | gedeeltelijk |
+| 719 | Canon naar montage | af |
+| 720 | Canon-archief | af |
+| 721 | Panasonic-profielen herkennen | af |
+| 722 | V-log herkennen | af |
+| 723 | Tijdcode bewaren | af |
+| 724 | Panasonic kaarten spiegelen | af |
+| 725 | Menuprofiel bewaren | af |
+| 726 | Audiosporen koppelen | af |
+| 727 | Panasonic lichte versies | af |
+| 728 | Panasonic lensgegevens | af |
+| 729 | Firmware noteren | gedeeltelijk |
+| 730 | Panasonic vertraagde beelden | af |
+| 731 | Sensorformaat labelen | gedeeltelijk |
+| 732 | Meerdere body's | af |
+| 733 | Panasonic ruisbeoordeling | af |
+| 734 | Beeldstijlen herkennen | af |
+| 735 | Panasonic firmware melden | gedeeltelijk |
+| 736 | Panasonic uitleesprofiel | af |
+| 737 | Naar montage | af |
+| 738 | Archiefprofiel | af |
+| 739 | Speciale opnamestanden | af |
+| 740 | Wisselwerking met lenzen | af |
+| 741 | Blackmagic-profielen herkennen | gedeeltelijk |
+| 742 | BRAW herkennen | af |
+| 743 | Blackmagic-tijdstip vastleggen | af |
+| 744 | Blackmagic kaarten spiegelen | af |
+| 745 | Blackmagic menuprofiel | gedeeltelijk |
+| 746 | Blackmagic audiosporen | gedeeltelijk |
+| 747 | Blackmagic lichte versies | af |
+| 748 | Blackmagic lensgegevens | af |
+| 749 | Blackmagic firmware noteren | gedeeltelijk |
+| 750 | Blackmagic vertraagde beelden | af |
+| 751 | Blackmagic sensorformaat | af |
+| 752 | Blackmagic body's scheiden | af |
+| 753 | Blackmagic ruisbeoordeling | af |
+| 754 | Blackmagic beeldstijlen | af |
+| 755 | Blackmagic firmware melden | gedeeltelijk |
+| 756 | Blackmagic uitleesprofiel | af |
+| 757 | Blackmagic naar montage | af |
+| 758 | Blackmagic archiefprofiel | af |
+| 759 | RAW naar eindformaat | af |
+| 760 | Kleurruimte bewaken | af |
 | 761 | Meerdere actiecamera's | open |
 | 762 | Sterke beweging stabiliseren | open |
 | 763 | Onderwateropnames | open |

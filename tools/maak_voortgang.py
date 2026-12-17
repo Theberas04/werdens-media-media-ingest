@@ -46,6 +46,91 @@ KEUZE1000 = [523, 530]
 GROEPEN1000 = ("AJ", "AK", "AL", "AM", "AN", "AO", "AP", "AQ", "AV", "AW", "AX")
 
 STATUS: dict[tuple[str, int], tuple[str, str]] = {
+    # --- AJ t/m AM (681-760): de vier camera-ecosystemen. Per groep een eigen module
+    # `inname/ecosysteem_<merk>.py` met twintig functies en een eigen testbestand. Waar een optie
+    # vraagt om een feit dat niet in het materiaal staat (menustand, firmwareversie, actuele
+    # updatelijst, fysieke sensormaat, gemeten ruis, bewaartermijn), staat de functie er wel maar
+    # kan hij dat deel niet leveren: dat heet hier 'gedeeltelijk' en niet 'af'.
+    ("1000", 681): ("af", 'Sony-profielen herkennen — vaste kleurprofielen van Sony-camera\'s bij de inname herkennen en aan het project koppelen. Gebouwd als `ecosysteem_sony.herken_sony_profielen`: leest de clip-XML op de kaart en noemt per clip wat erin staat, met het pad als bewijs.'),
+    ("1000", 682): ("af", 'XAVC-formaten splitsen — de XAVC-varianten bij de inname scheiden en labelen. Gebouwd als `ecosysteem_sony.splits_xavc_formaten`: de sample-entry uit de MXF-kop samen met de kaartstructuur (XDROOT/M4ROOT), met het bewijs erbij; onbekend blijft onbekend.'),
+    ("1000", 683): ("af", 'Twee kaartslots uitlezen — beide kaartslots van een Sony-camera naast elkaar uitlezen en vergelijken. Gebouwd als `ecosysteem_sony.twee_kaartslots`: legt de bestandslijsten van slot A en B naast elkaar en meldt wat er maar op één van de twee staat.'),
+    ("1000", 684): ("af", 'Sony-tijdcode bewaren — tijdcode en datum van Sony-bestanden in de metadata bewaren. Gebouwd als `ecosysteem_sony.bewaar_sony_tijdcode`, met de tijdcode omgerekend naar frames en de drop-frame-vlag apart.'),
+    ("1000", 685): ("af", 'Objectiefgegevens uitlezen — objectiefgegevens uit Sony-bestanden bewaren voor latere correctie. Gebouwd als `ecosysteem_sony.lees_objectiefgegevens`: scherpstelafstand, iris, zoom en brandpuntsafstand uit het clip-XML, met de veldnaam erbij.'),
+    ("1000", 686): ("gedeeltelijk", 'Sony-menu instellingen — vaste menu-instellingen per camera als profiel bewaren. Gebouwd als `ecosysteem_sony.bewaar_menuprofiel`, maar de volledige menustand staat niet in de mediabestanden: alleen gamma en beeldstijl komen uit het clip-XML, de rest moet worden aangeleverd.'),
+    ("1000", 687): ("af", 'Log-opnames herkennen — Sony S-log-opnames herkennen en apart markeren voor kleurbehandeling. Gebouwd als `ecosysteem_sony.herken_log_opnames`: S-Log2, S-Log3 en de bijbehorende S-Gamut-varianten uit het gammaveld.'),
+    ("1000", 688): ("af", 'Sony-audiosporen koppelen — meerdere audiosporen aan de juiste scène koppelen. Gebouwd als `ecosysteem_sony.koppel_audiosporen` op de spoorbeschrijving van de clip, met het aantal sporen en de bits per sample.'),
+    ("1000", 689): ("af", 'Proxy bij inname — proxybestanden naast de originelen klaarzetten voor snelle montage. Gebouwd als `ecosysteem_sony.proxy_bij_inname`: zoekt de lichte bestanden (onder meer in de SUB-map) en legt ze naast de originele clip met dezelfde stam.'),
+    ("1000", 690): ("af", 'Sony-firmware noteren — de firmwareversie van de camera bij de opnames vastleggen. Gebouwd als `ecosysteem_sony.noteer_sony_firmware`; ontbreekt het veld, dan staat dat er met zoveel woorden in plaats van een geraden versie.'),
+    ("1000", 691): ("gedeeltelijk", 'Sony-sensorformaat labelen — volledig beeld en uitsneden op sensorformaat labelen. Gebouwd als `ecosysteem_sony.label_sensorformaat`: meet de opnamebreedte en -hoogte uit de kop, maar kan volledig beeld en uitsnede niet van elkaar onderscheiden zonder de sensorbreedte per model; dat staat in NOG_NA_TE_GAAN en wordt niet gegokt.'),
+    ("1000", 692): ("af", 'Sony-beeldstijlen — vaste beeldstijlen herkennen en aan de kleurbehandeling koppelen. Gebouwd als `ecosysteem_sony.herken_beeldstijlen`.'),
+    ("1000", 693): ("af", 'Meerdere Sony-body\'s — beelden van meerdere body\'s op model scheiden. Gebouwd als `ecosysteem_sony.scheid_sony_bodies`, met per model de clips en het serienummer als dat er is.'),
+    ("1000", 694): ("gedeeltelijk", 'Sony-snelheid herkennen — opnames in vertraging herkennen en als aparte groep houden. Gebouwd als `ecosysteem_sony.herken_vertraging`: leest de beeldfrequentie van de clip, maar of het S&Q-veld aanwezig is verschilt per model en firmware; ontbreekt het, dan wordt de vertraging niet vastgesteld in plaats van aangenomen.'),
+    ("1000", 695): ("af", 'Sony-ruisbeoordeling — bij hoge gevoeligheid de ruis bij inname beoordelen. Gebouwd als `ecosysteem_sony.beoordeel_ruis`: leest ISO/gain en waarschuwt bij hoge waarden. Het werkelijke ruisniveau vraagt een blik op het beeld; dat staat als grens in NOG_NA_TE_GAAN.'),
+    ("1000", 696): ("af", 'Sony-glasgegevens — gebruikte objectieven uit de bestanden lezen en vastleggen. Gebouwd als `ecosysteem_sony.lees_glasgegevens`, met per body het objectief en de mount.'),
+    ("1000", 697): ("gedeeltelijk", 'Sony-updates signaleren — beschikbare firmware-updates voor de gebruikte modellen melden. Gebouwd als `ecosysteem_sony.signaleer_updates`, maar Sony publiceert geen narekenbare tabel die hier vast te leggen is: zonder een zelf ingebrachte nieuwste-versietabel meldt de functie dat de vergelijking niet te maken is.'),
+    ("1000", 698): ("gedeeltelijk", 'Sony-sleepprofiel — een vast uitleesprofiel per Sony-model versnelt het innemen. Gebouwd als `ecosysteem_sony.uitleesprofiel`: leidt het profiel bij voorkeur af uit de kaart zelf en dekt de gangbare reeksen; een onbekend model zonder kaart wordt niet vastgesteld.'),
+    ("1000", 699): ("gedeeltelijk", 'Sony naar montage — bestanden direct in het montageprogramma van de klant inladen. Gebouwd als `ecosysteem_sony.sony_naar_montage`: levert de inlaadstappen per montageprogramma en de clipselectie, maar maakt geen AAF of EDL — dat doet het montageprogramma zelf.'),
+    ("1000", 700): ("gedeeltelijk", 'Sony-archief — Sony-opnames krijgen een vast archiefprofiel met bewaartermijn. Gebouwd als `ecosysteem_sony.sony_archiefprofiel`: het profiel staat er, maar een bewaartermijn is een afspraak met de klant en niet uit het materiaal te halen; zonder meegegeven termijn wordt dat gezegd.'),
+    ("1000", 701): ("af", 'Canon-profielen herkennen — vaste Canon-beeldprofielen bij de inname herkennen en aan het project koppelen. Gebouwd als `ecosysteem_canon.canon_profiel`, met de Canon-XML en de kaartmappen als bewijs.'),
+    ("1000", 702): ("af", 'Cinema RAW herkennen — Canon-RAW-opnames herkennen en apart markeren. Gebouwd als `ecosysteem_canon.canon_cinema_raw`: de .crm-bestandskop (het ftyp-merk `crx ` met `CRAW`, en `CanonCRM`) plus de mappen CONTENTS/CLIPS001, CRM/REEL_xxxx en XFVC/REEL_xxxx. Het binnenste van Canon\'s clipindex (INDEX.MIF, .CIF/.CPF) is niet gepubliceerd en staat in NOG_NA_TE_GAAN.'),
+    ("1000", 703): ("af", 'Canon-tijdcode bewaren — tijdcode en datum uit Canon-bestanden in de metadata bewaren. Gebouwd als `ecosysteem_canon.canon_tijdcode`.'),
+    ("1000", 704): ("af", 'Dubbele kaarten uitlezen — beide kaarten van Canon-camera\'s naast elkaar uitlezen en vergelijken. Gebouwd als `ecosysteem_canon.canon_dubbele_kaarten`, met de verschillen tussen de twee kaarten.'),
+    ("1000", 705): ("gedeeltelijk", 'Canon-menu profiel — vaste menu-instellingen bewaren. Gebouwd als `ecosysteem_canon.canon_menuprofiel`, maar Canon schrijft de menustand niet als narekenbaar patroon op de kaart: de functie werkt op een aangeleverd profiel en zegt dat.'),
+    ("1000", 706): ("gedeeltelijk", 'Clog-opnames markeren — Canon Log-opnames markeren voor kleurbehandeling. Gebouwd als `ecosysteem_canon.canon_clog` op het gammaveld (Log, Log 2, Log 3); de logcurve zelf staat niet als los merkteken in de bestandskop, dus zonder dat veld meldt de functie `onbekend`.'),
+    ("1000", 707): ("af", 'Canon-audiosporen — de audiosporen van Canon-clips aan de scène koppelen. Gebouwd als `ecosysteem_canon.canon_audiosporen`.'),
+    ("1000", 708): ("gedeeltelijk", 'Canon-lichtmeting uitlezen — de lichtmeting uit de bestanden halen. Gebouwd als `ecosysteem_canon.canon_lichtmeting`, maar Canon schrijft die waarden niet als narekenbaar bytepatroon in de kop: de functie leest ze uit aangeleverde metadata en zegt het als ze ontbreken.'),
+    ("1000", 709): ("gedeeltelijk", 'Objectiefgegevens — objectiefgegevens uit Canon-bestanden bewaren. Gebouwd als `ecosysteem_canon.canon_objectiefgegevens` op de aangeleverde clipinformatie; het veld staat niet op een gepubliceerde plek in de .crm/.mp4-kop.'),
+    ("1000", 710): ("gedeeltelijk", 'Canon-firmware noteren — de firmwareversie vastleggen. Gebouwd als `ecosysteem_canon.canon_firmware`, maar alleen leesbaar uit aangeleverde metadata; een versie wordt nooit geraden.'),
+    ("1000", 711): ("af", 'Dual Gain herkennen — de gebruikte Dual Gain-stand herkennen. Gebouwd als `ecosysteem_canon.canon_dual_gain` op de ISO/gevoeligheid in de clipinformatie.'),
+    ("1000", 712): ("gedeeltelijk", 'Canon-sensorformaat — het sensorformaat labelen. Gebouwd als `ecosysteem_canon.canon_sensorformaat`: meet het opnameraster, maar volledig beeld tegenover uitsnede is zonder de sensorbreedte per model niet te beslissen; dat staat in NOG_NA_TE_GAAN.'),
+    ("1000", 713): ("af", 'Meerdere Canon-body\'s — beelden van meerdere body\'s op model scheiden. Gebouwd als `ecosysteem_canon.canon_bodies`.'),
+    ("1000", 714): ("af", 'Snelheid herkennen — vertraagde opnames herkennen en apart houden. Gebouwd als `ecosysteem_canon.canon_vertraagd`.'),
+    ("1000", 715): ("gedeeltelijk", 'Ruisbeoordeling — de ruis bij hoge gevoeligheid beoordelen. Gebouwd als `ecosysteem_canon.canon_ruisbeoordeling`, maar de indeling in banden (gering, matig, merkbaar, sterk) is een ervaringsregel en geen meting: Canon publiceert de ruiscurve niet. Dat staat als zodanig in de return en in NOG_NA_TE_GAAN.'),
+    ("1000", 716): ("gedeeltelijk", 'Canon-beeldstijlen — vaste beeldstijlen herkennen. Gebouwd als `ecosysteem_canon.canon_beeldstijlen` op aangeleverde metadata; Canon schrijft de stijlnaam niet als narekenbaar patroon in de bestandskop.'),
+    ("1000", 717): ("af", 'Updates signaleren — beschikbare updates voor de gebruikte Canon-modellen melden. Gebouwd als `ecosysteem_canon.canon_updates`, met een zelf aan te leveren nieuwste-versietabel.'),
+    ("1000", 718): ("gedeeltelijk", 'Uitleesprofiel — een vast uitleesprofiel voor Canon-materiaal. Gebouwd als `ecosysteem_canon.canon_uitleesprofiel`: de map- en bestandsvormen komen uit de kaart, de modelafhankelijke velden uit aangeleverde metadata.'),
+    ("1000", 719): ("af", 'Canon naar montage — Canon-bestanden voor de montage klaarzetten. Gebouwd als `ecosysteem_canon.canon_naar_montage`: de clipselectie en de inlaadstappen; de invoerlijst zelf maakt het montageprogramma.'),
+    ("1000", 720): ("af", 'Canon-archief — Canon-opnames krijgen een vast archiefprofiel met bewaartermijn. Gebouwd als `ecosysteem_canon.canon_archief`.'),
+    ("1000", 721): ("af", 'Panasonic-profielen herkennen — vaste Panasonic-beeldprofielen bij de inname herkennen. Gebouwd als `ecosysteem_panasonic.herken_panasonic_profielen` op de P2-clipmetadata.'),
+    ("1000", 722): ("af", 'V-log herkennen — V-Log en V-Log L herkennen voor de kleurbehandeling. Gebouwd als `ecosysteem_panasonic.herken_vlog` op CaptureGamma. De curvegetallen staan in Panasonic\'s Reference Manual en zijn bewust niet overgenomen; dat staat in NOG_NA_TE_GAAN.'),
+    ("1000", 723): ("af", 'Tijdcode bewaren — tijdcode en datum van Panasonic-bestanden bewaren. Gebouwd als `ecosysteem_panasonic.bewaar_tijdcode`.'),
+    ("1000", 724): ("af", 'Panasonic kaarten spiegelen — beide kaarten van een Panasonic-camera naast elkaar uitlezen en vergelijken. Gebouwd als `ecosysteem_panasonic.kaarten_spiegelen`.'),
+    ("1000", 725): ("af", 'Menuprofiel bewaren — de vaste menu-instellingen per camera bewaren. Gebouwd als `ecosysteem_panasonic.menuprofiel_bewaren`, uit de kaart waar dat kan en anders uit een aangeleverd profiel, met de herkomst erbij.'),
+    ("1000", 726): ("af", 'Audiosporen koppelen — meerdere audiosporen aan de juiste scène koppelen. Gebouwd als `ecosysteem_panasonic.audiosporen_koppelen`.'),
+    ("1000", 727): ("af", 'Panasonic lichte versies — de lichte (proxy)bestanden naast de originelen klaarzetten. Gebouwd als `ecosysteem_panasonic.lichte_versies`.'),
+    ("1000", 728): ("af", 'Panasonic lensgegevens — de gebruikte objectieven uit de bestanden lezen. Gebouwd als `ecosysteem_panasonic.lensgegevens` op LensModel/Lens/LensName; een onbekende veldnaam levert geen resultaat op in plaats van een gok.'),
+    ("1000", 729): ("gedeeltelijk", 'Firmware noteren — de firmwareversie vastleggen. Gebouwd als `ecosysteem_panasonic.firmware_noteren`: probeert FirmwareVersion, SoftwareVersion en Version, maar er is geen eenduidige nagerekende veldnaam in de P2-metadata; zonder een van die velden meldt de functie `niet_gevonden`.'),
+    ("1000", 730): ("af", 'Panasonic vertraagde beelden — vertraagde opnames herkennen en apart houden. Gebouwd als `ecosysteem_panasonic.vertraagde_beelden`.'),
+    ("1000", 731): ("gedeeltelijk", 'Sensorformaat labelen — het sensorformaat labelen. Gebouwd als `ecosysteem_panasonic.sensorformaat_labelen`: alleen het actieve raster (ActivePixel bij ActiveLine) is uit de kaart te halen; de fysieke sensorgrootte (MFT of volledig beeld) staat er niet in en wordt niet verzonnen.'),
+    ("1000", 732): ("af", 'Meerdere body\'s — beelden van meerdere Panasonic-body\'s scheiden. Gebouwd als `ecosysteem_panasonic.meerdere_bodies`.'),
+    ("1000", 733): ("af", 'Panasonic ruisbeoordeling — bij hoge gevoeligheid de ruis beoordelen. Gebouwd als `ecosysteem_panasonic.ruisbeoordeling` op gevoeligheid en gamma, met de grens erbij.'),
+    ("1000", 734): ("af", 'Beeldstijlen herkennen — de vaste beeldstijlen herkennen en aan de kleurbehandeling koppelen. Gebouwd als `ecosysteem_panasonic.beeldstijlen_herkennen`.'),
+    ("1000", 735): ("gedeeltelijk", 'Panasonic firmware melden — beschikbare updates melden. Gebouwd als `ecosysteem_panasonic.firmware_updates_melden`: Panasonic publiceert geen narekenbare lijst in de kaart, dus de functie vergelijkt met een zelf aangeleverde lijst en meldt `geen_lijst` als die ontbreekt.'),
+    ("1000", 736): ("af", 'Panasonic uitleesprofiel — een vast uitleesprofiel per model dat het innemen versnelt. Gebouwd als `ecosysteem_panasonic.uitleesprofiel`.'),
+    ("1000", 737): ("af", 'Naar montage — Panasonic-materiaal voor de montage klaarzetten. Gebouwd als `ecosysteem_panasonic.naar_montage`.'),
+    ("1000", 738): ("af", 'Archiefprofiel — Panasonic-opnames krijgen een vast archiefprofiel met bewaartermijn. Gebouwd als `ecosysteem_panasonic.archiefprofiel`, met de termijn als invoer.'),
+    ("1000", 739): ("af", 'Speciale opnamestanden — bijzondere opnamestanden herkennen en apart houden. Gebouwd als `ecosysteem_panasonic.speciale_opnamestanden`.'),
+    ("1000", 740): ("af", 'Wisselwerking met lenzen — welke lens op welk toestel zat vastleggen. Gebouwd als `ecosysteem_panasonic.lenzen_wisselwerking`.'),
+    ("1000", 741): ("gedeeltelijk", 'Blackmagic-profielen herkennen — vaste Blackmagic-profielen bij de inname herkennen. Gebouwd als `ecosysteem_blackmagic.herken_profiel`: de publieke modelnamen en de verwachte kaartindeling; de exacte kleurwetenschap-generatie per model (Gen 3/4/5) is niet aan de kaart na te rekenen en staat in NOG_NA_TE_GAAN.'),
+    ("1000", 742): ("af", 'BRAW herkennen — BRAW-opnames als zodanig herkennen. Gebouwd als `ecosysteem_blackmagic.herken_braw`: de kop begint met `00 00 00 08 77 69 64 65` en op byte 11 staat `F8 6D 64 61 74`; alleen `mdat` is te gewoon en telt niet.'),
+    ("1000", 743): ("af", 'Blackmagic-tijdstip vastleggen — het opnametijdstip uit de bestandsnaam en de schrijfdatum halen. Gebouwd als `ecosysteem_blackmagic.opname_tijdstip`: de acht cijfers in `A001_08151512_C001.braw` zijn maand, dag, uur en minuut; het jaar komt uit de schrijfdatum, met de kanttekening dat een jaargrens kan verschuiven.'),
+    ("1000", 744): ("af", 'Blackmagic kaarten spiegelen — beide kaarten naast elkaar uitlezen en vergelijken. Gebouwd als `ecosysteem_blackmagic.kaarten_spiegelen`.'),
+    ("1000", 745): ("gedeeltelijk", 'Blackmagic menuprofiel — de vaste menu-instellingen bewaren. Gebouwd als `ecosysteem_blackmagic.menuprofiel`: de camera schrijft die niet als leesbaar bestand op de kaart, dus de functie werkt op een zelf bewaard JSON-profiel en zegt dat.'),
+    ("1000", 746): ("gedeeltelijk", 'Blackmagic audiosporen — de audiosporen aan de scène koppelen. Gebouwd als `ecosysteem_blackmagic.audiosporen`: het aantal sporen staat in de BRAW-SDK-metadata en niet op een gepubliceerde plek in de losse kop, dus een kaartmap wordt als `niet uit de kop te halen` gemeld.'),
+    ("1000", 747): ("af", 'Blackmagic lichte versies — de lichte (proxy)bestanden naast de originelen klaarzetten. Gebouwd als `ecosysteem_blackmagic.lichte_versies`.'),
+    ("1000", 748): ("af", 'Blackmagic lensgegevens — de lensgegevens uit de sidecar lezen en bewaren. Gebouwd als `ecosysteem_blackmagic.lensgegevens`: iris, scherpstelling, brandpuntsafstand, witbalans en tint uit het leesbare `.sidecar`-bestand.'),
+    ("1000", 749): ("gedeeltelijk", 'Blackmagic firmware noteren — de firmwareversie vastleggen. Gebouwd als `ecosysteem_blackmagic.firmware_noteren`: er is geen gepubliceerde plek in de .braw-kop voor de firmwarestring, dus de versie komt uit aangeleverde metadata of een sidecar en anders staat er dat het niet vast te stellen is.'),
+    ("1000", 750): ("af", 'Blackmagic vertraagde beelden — vertraagde opnames herkennen en apart houden. Gebouwd als `ecosysteem_blackmagic.vertraagde_beelden`.'),
+    ("1000", 751): ("af", 'Blackmagic sensorformaat — het sensorformaat uit het echte beeld bepalen. Gebouwd als `ecosysteem_blackmagic.sensorformaat`: op byte 0x100 staat de marker `braw`, op 0x10C en 0x10E de breedte en hoogte (16 bits, big-endian); die worden gemeten en niet uit een modeltabel gehaald.'),
+    ("1000", 752): ("af", 'Blackmagic body\'s scheiden — beelden van meerdere body\'s scheiden. Gebouwd als `ecosysteem_blackmagic.body_scheiden`.'),
+    ("1000", 753): ("af", 'Blackmagic ruisbeoordeling — bij hoge gevoeligheid de ruis beoordelen. Gebouwd als `ecosysteem_blackmagic.ruisbeoordeling` op de gevoeligheid in de metadata, met de ervaringsregel er als zodanig bij.'),
+    ("1000", 754): ("af", 'Blackmagic beeldstijlen — de vaste beeldstijlen herkennen. Gebouwd als `ecosysteem_blackmagic.beeldstijlen`.'),
+    ("1000", 755): ("gedeeltelijk", 'Blackmagic firmware melden — beschikbare updates melden. Gebouwd als `ecosysteem_blackmagic.firmware_melding`: er is geen openbare dienst die de module zelf kan bevragen, dus de functie vergelijkt een aangeleverde lijst en meldt geen valse update zonder huidige versie.'),
+    ("1000", 756): ("af", 'Blackmagic uitleesprofiel — een vast uitleesprofiel per model. Gebouwd als `ecosysteem_blackmagic.uitleesprofiel`: de kaartindeling en bestandsvormen, bewust zonder bitsnelheden (die verschillen per opname-instelling).'),
+    ("1000", 757): ("af", 'Blackmagic naar montage — het materiaal voor de montage klaarzetten. Gebouwd als `ecosysteem_blackmagic.naar_montage`.'),
+    ("1000", 758): ("af", 'Blackmagic archiefprofiel — een vast archiefprofiel met bewaartermijn. Gebouwd als `ecosysteem_blackmagic.archiefprofiel`, met de termijn als invoer.'),
+    ("1000", 759): ("af", 'RAW naar eindformaat — van RAW naar het eindformaat van de klant. Gebouwd als `ecosysteem_blackmagic.raw_naar_eindformaat`: de keuze en de stappen per eindformaat, zonder zelf te transcoderen.'),
+    ("1000", 760): ("af", 'Kleurruimte bewaken — de kleurruimte van het materiaal bewaken. Gebouwd als `ecosysteem_blackmagic.kleurruimte_bewaken`, met de gebruikte kleurruimtes en hun omvang.'),
     ("1000", 530): ("af", 'Klantnaam in metadata — de opdrachtgever in het manifest. Gebouwd: `ingest_card(..., client=...)` zet `client` in het manifest en de opdrachtregel heeft `--opdrachtgever`. Elk klant-, jaar- en productierapport en het klantportaal lezen die sleutel.'),
     ("1000", 523): ("gedeeltelijk", 'Logo en huisstijl koppelen — het beeldmerk van de klant bij het project. Het opleverrapport kent al een rapport in klantstijl mét eigen logo (`klant/opleverrapport.rapport_klantstijl`, 250-boek 122), maar het koppelen van de huisstijl aan het project bij de inname zelf en het gebruik in titels is nog niet gebouwd.'),
     ("500", 198): ("af", 'Archiefindex — waar staat welke productie. Gebouwd als `opslag_archief.Archiefindex` (250-boek groep C): een echte index met toevoegen, zoeken, tellen en inhoud. Dezelfde functie dient deze optie en 250-boek 44.'),
@@ -789,9 +874,20 @@ STATUS: dict[tuple[str, int], tuple[str, str]] = {
 }
 
 VOLGENDE_BLOK = [
-    "De groepen uit het vierde boek die Tom heeft aangewezen (AJ tot en met AX, 220 opties), te beginnen bij de camerasystemen: Sony (AJ, 681–700) en Canon (AK, 701–720).",
-    "Daarna de systemen van Panasonic, Blackmagic, GoPro, drone, 360 graden en de snelle overdracht en doorvoer (AL tot en met AQ).",
-    "Twee kaartlezers tegelijk: echt meten op de hardware van Tom voordat dit als af geldt (50-boek 12).",
+    "De vier camerasystemen uit het vierde boek zijn gebouwd (AJ tot en met AM, 681–760, tachtig "
+    "opties): Sony, Canon, Panasonic en Blackmagic hebben elk een eigen module "
+    "`inname/ecosysteem_<merk>.py` met twintig functies. Van die tachtig staan er zesenvijftig op "
+    "af en vierentwintig op gedeeltelijk, omdat de optie om een feit vraagt dat niet in het "
+    "materiaal staat (menustand, firmwareversie, updatelijst, fysieke sensormaat, gemeten ruis of "
+    "een bewaartermijn).",
+    "Daarna de rest van de aangewezen groepen: GoPro en actiecamera's (AN, 761–780), drone en "
+    "luchtopnames (AO, 781–800), 360 graden en immersieve opnames (AP, 801–820), en de snelle "
+    "overdracht en doorvoer (AQ, 821–840).",
+    "Dan de drie groepen die nog overblijven uit de aangewezen reeks: bediening en detailfuncties "
+    "(AV), opdrachtgevers en brancheprofielen (AW) en remote en mobiele work (AX), samen zestig "
+    "opties.",
+    "Twee kaartlezers tegelijk: echt meten op de hardware van Tom voordat dit als af geldt "
+    "(50-boek 12).",
 ]
 
 

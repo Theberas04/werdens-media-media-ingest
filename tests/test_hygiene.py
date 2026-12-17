@@ -28,6 +28,27 @@ TOEGESTAAN = {
     "werdens_media_ingest.py",
 }
 
+#: De mappen die in de wortel horen: de broncode plus de uitgangen van de pijplijn.
+TOEGESTANE_MAPPEN = {
+    ".github",
+    "__pycache__",
+    "applicatie",
+    "build",
+    "dist",
+    "docs",
+    "doorgifte",
+    "download-run1",
+    "downloaded",
+    "formaten",
+    "inname",
+    "klant",
+    "naslag",
+    "opslag",
+    "tests",
+    "tools",
+    "werkspoor",
+}
+
 #: Uitgangen die de pijplijn zelf in de wortel achterlaat (PyInstaller maakt zijn .spec daar).
 TOEGESTANE_UITGANGEN = (".spec",)
 
@@ -56,6 +77,26 @@ class WortelHygieneTest(unittest.TestCase):
         self.assertEqual(verdacht, [],
                          f"Bestanden zonder uitgang in de wortel: {verdacht}. Een "
                          "noodtoegangsleutel of een accountbestand hoort in de gegevensmap.")
+
+    def test_alleen_de_bekende_mappen_in_de_wortel(self) -> None:
+        gevonden = sorted(p.name for p in WORTEL.iterdir()
+                          if p.is_dir() and not p.name.startswith("."))
+        onbekend = [n for n in gevonden if n not in TOEGESTANE_MAPPEN]
+        self.assertEqual(
+            onbekend, [],
+            "Deze mappen horen niet in de wortel: " + ", ".join(onbekend)
+            + ". Een proefrun hoort zijn uitvoer in `tempfile.mkdtemp` te zetten en die zelf op te "
+              "ruimen; staat een map er met opzet, zet hem dan in TOEGESTANE_MAPPEN hierboven.")
+
+    def test_geen_naam_met_een_schuin_streep_erin(self) -> None:
+        # Een pad dat als naam is gebruikt (`\home\...\gegevens`) is altijd een fout: de aanroeper
+        # gaf een pad mee waar een naam hoort, en het bestand of de map belandt in de projectmap in
+        # plaats van op zijn plaats. Dat is eerder gebeurd en viel toen niet op, want de andere
+        # test keek alleen naar bestanden.
+        verdacht = sorted(p.name for p in WORTEL.iterdir() if "\\" in p.name or "/" in p.name)
+        self.assertEqual(verdacht, [],
+                         f"Pad als naam in de wortel: {verdacht}. Gebruik `Path(...).name` of een "
+                         "echt relatief pad.")
 
 
 if __name__ == "__main__":
