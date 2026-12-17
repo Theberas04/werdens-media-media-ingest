@@ -1,3 +1,39 @@
+## 0.9.29 — vijfde optieboek: duizend nieuwe opties en beelden bij het ontwerp
+
+Tom wees een reeks groepen uit het vierde boek aan (groep AJ tot en met AX, plus twee losse nummers)
+en vroeg om nog duizend opties, om een bijgewerkte onderdelenlijst met een ontwerp, en om een paar
+beelden erbij.
+
+* **Optieboek 1001–2000.** Duizend opties in vijftig groepen van twintig, als
+  `docs/opties-1001-2000.pdf` (52 pagina's) en als HTML ernaast. De nummering loopt door op het
+  vierde boek. De groepen zijn nieuw ten opzichte van de vier eerdere boeken: de ecosystemen van de
+  apparatuur zelf (BA–BJ: ARRI, RED, Nikon, Fujifilm, Leica en OM System, Insta360, DJI, Z CAM en
+  Kinefinity, telefoons en pocketcamera's, audio), de techniek en het toebehoren eromheen (BK–BT:
+  draadloze audio, licht, grip, lenzen, tijdcode, monitoren, stroom, dragers, codecs, HDR en kleur),
+  nieuwe productievormen (BU–BY: broadcast en live, studio en multicam, virtuele productie, VFX,
+  animatie), eenentwintig branches met elk hun eigen eisen (BZ–CN: mode, horeca, muziek en podium,
+  automotive, bouw, zorg, wetenschap, overheid, juridisch bewijs, verzekering, agrarisch, toerisme,
+  kunst en erfgoed, beveiliging, luchtvaart en spoor, maritiem, energie) en de bedrijfsvoering rond
+  de opname (CQ–CX: crews, administratie, vergunningen, reizen, veiligheid, duurzaamheid,
+  toegankelijkheid, groei).
+* **Sfeerbeelden bij het ontwerp.** `docs/ontwerp.pdf` heeft een nieuwe sectie met vier beelden: de
+  werkplek op de set, de werkplek op kantoor, de weg die het materiaal gaat (kaart, twee kopieën,
+  twee keer controle, dan pas de wolk) en wat de klant in handen krijgt. Het zijn sfeerbeelden en
+  geen schermafdrukken van de software; dat staat er met zoveel woorden bij, met een verwijzing naar
+  de schermafdrukken die de software zelf maakt.
+* **Het boek bewaakt zichzelf.** `tests/test_optieboek_2000.py` toetst de vorm: vijftig groepen van
+  precies twintig, duizend unieke namen op de nummers 1001 tot en met 2000, een groepsletter die
+  niet botst met de eerdere boeken, een echte uitleg van elke regel en een top 10 die naar bestaande
+  opties wijst.
+* **De README noemt nu alle documenten** in plaats van twee ervan, met een beeld van de omslag
+  erbij. De versieaanduiding in de badge liep een versie achter en is rechtgezet.
+
+**Hoe dit is nagerekend.** Met de uitvoer van het generatorscript (duizend opties, vijftig groepen,
+52 pagina's) en met de HTML zelf (duizend lijstregels en vijftig groepskoppen). De PDF's van de
+optieboeken worden door Chromium gemaakt en bevatten de tekst als letterglyphen, dus die zijn op het
+beeld beoordeeld en niet op tekstontleding; van het ontwerp en de onderdelenlijst is de tekst wél
+uit de PDF gelezen, inclusief de onderschriften bij de nieuwe beelden.
+
 ## 0.9.28 — verzenden, seinen, eigen controlesommen en Sony-formaten
 
 Dertien opties uit het 500-boek stonden op 'gedeeltelijk' met de eerlijke mededeling dat de
