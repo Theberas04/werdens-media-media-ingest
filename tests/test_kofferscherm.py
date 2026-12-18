@@ -268,5 +268,43 @@ class KoffersInDeInstellingenTest(unittest.TestCase):
             self.assertFalse(settings.get("koffer_dienst"))
 
 
+class OverzichtFlightcaseTests(unittest.TestCase):
+    """De flightcase hoort ook op het overzicht te staan, met de eerlijke gevallen erin."""
+
+    def _tekst(self, eigen, regels):
+        return MediaIngestDashboard._koffer_samenvatting_tekst(object(), eigen, regels)
+
+    def test_de_koffers_staan_als_kaart_op_het_overzicht(self):
+        from applicatie.dashboard_ui import OVERZICHTSKAARTEN
+
+        sleutels = [kaart[0] for kaart in OVERZICHTSKAARTEN]
+        self.assertIn("koffer", sleutels, "de flightcase hoort een kaart op het overzicht te hebben")
+        self.assertEqual(len(sleutels), len(set(sleutels)), "een kaart staat er twee keer in")
+
+    def test_zonder_berichten_zegt_het_scherm_dat(self):
+        tekst = self._tekst("EIGEN STAND", [])
+        self.assertIn("EIGEN STAND", tekst)
+        self.assertIn("Nog geen koffer heeft zich bij het meldpunt gemeld", tekst)
+
+    def test_een_vers_bericht_wordt_met_de_leeftijd_getoond(self):
+        regels = [{"naam": "SET-02", "verouderd": False, "leeftijd_seconden": 12.0},
+                  {"naam": "SET-03", "verouderd": False, "leeftijd_seconden": 200.0}]
+        tekst = self._tekst("EIGEN STAND", regels)
+        self.assertIn("2 koffer(s) gemeld", tekst)
+        self.assertIn("waarvan 2 met een vers bericht", tekst)
+        self.assertIn("3 minuten", tekst, "het oudste verse bericht hoort met zijn leeftijd erbij")
+
+    def test_een_verouderd_bericht_heet_geen_vers_bericht(self):
+        regels = [{"naam": "SET-02", "verouderd": True, "leeftijd_seconden": 7200.0}]
+        tekst = self._tekst("EIGEN STAND", regels)
+        self.assertIn("maar geen enkel bericht is vers", tekst)
+        self.assertIn("2 uur", tekst, "de leeftijd van het nieuwste bericht hoort erbij")
+
+    def test_een_bericht_zonder_tijdstip_telt_niet_als_vers(self):
+        regels = [{"naam": "SET-02", "verouderd": True, "leeftijd_seconden": None}]
+        tekst = self._tekst("EIGEN STAND", regels)
+        self.assertIn("geen enkel bericht is vers", tekst)
+
+
 if __name__ == "__main__":
     unittest.main()

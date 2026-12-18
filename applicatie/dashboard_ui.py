@@ -24,8 +24,8 @@ from klant.delivery_report import bewijs_bij_ingest
 from applicatie.history import bewaar_ingest, week_samenvatting
 from applicatie.koffermeldpunt import MELDPUNT_POORT, Meldpunt, lees_meldpunt
 from applicatie.kofferstatus import (
-    Hartslag, haal_status_op, koffers_uit_instelling, lees_status, schijven_van, statushaam,
-    statusregel,
+    Hartslag, duur_tekst, haal_status_op, koffers_uit_instelling, lees_status, schijven_van,
+    statushaam, statusregel,
 )
 from applicatie.notifications import Melder, machine_naam
 from applicatie.statusserver import STANDAARD_POORT, StatusServer
@@ -60,6 +60,26 @@ DOCUMENTEN = (
     ("PDF 05", "Meldpunt en koffers", "Hoe een koffer zijn stand naar de studio stuurt, hoe je hem "
      "aansluit en waar de grenzen zitten.", "docs/meldpunt.pdf"),
 )
+#: De kaarten op het overzicht: (werkruimte, titel, uitleg, knoptekst). Een kaart verschijnt alleen
+#: als de rol die werkruimte mag; dat filtert het scherm zelf.
+OVERZICHTSKAARTEN = (
+    ("ingest", "Nieuwe ingest",
+     "Kies de kaartmap en twee bestaande bestemmingsmappen. De tool kopieert en verifieert beide.",
+     "Nieuwe ingest starten"),
+    ("verify", "Kopie controleren",
+     "Lees een bestaand manifest terug en controleer bestanden, groottes en SHA-256-hashes.",
+     "Manifest controleren"),
+    ("onedrive", "OneDrive",
+     "Zie de uploadwachtrij, de status van de verbinding en zet gecontroleerde kopieën klaar voor de cloud.",
+     "Uploadwachtrij openen"),
+    ("koffer", "Koffers",
+     "De flightcase: wat deze machine doet, wat de koffers op locatie melden en hoe vers dat is.",
+     "Koffers openen"),
+    ("documents", "Documenten",
+     "Handleiding, ontwerp, meldpunt en de optieboeken van deze pilot, vanuit de app.",
+     "Documenten openen"),
+)
+
 COLORS = {
     "background": "#f4f7fb",
     "surface": "#ffffff",
@@ -361,6 +381,53 @@ class MediaIngestDashboard:
                  font=("Segoe UI", 9), wraplength=258, justify="left").pack(anchor="w", fill="x", pady=(0, 15))
         self._secondary_button(card, action, lambda: self.show_view(view_id)).pack(anchor="w")
 
+    def _koffer_samenvatting_tekst(self, eigen: str, regels: list[dict]) -> str:
+        """Eén regel over de flightcase voor het overzicht, met de eerlijke gevallen erin.
+
+        Wat de andere koffers melden komt van het meldpunt: dat is de enige weg waarlangs een koffer
+        op een vreemd netwerk hier te zien is. Zijn er geen berichten, dan zegt de regel dat. Is er
+        wel een bericht maar is het oud, dan zegt de regel dat ook: een koffer die stilvalt moet je
+        van een koffer die niets doet kunnen onderscheiden.
+        """
+        vers = [r for r in regels if not r.get("verouderd")]
+        if not regels:
+            melding = ("Nog geen koffer heeft zich bij het meldpunt gemeld; elke koffer stuurt zijn "
+                       "stand naar het meldpunt in de studio, dus staan hier geen standen dan is er "
+                       "nog niets binnen of het meldpunt staat uit.")
+        elif vers:
+            oudste = max(float(r.get("leeftijd_seconden") or 0.0) for r in vers)
+            melding = (f"{len(regels)} koffer(s) gemeld via het meldpunt, waarvan {len(vers)} met "
+                       f"een vers bericht; het oudste verse bericht is {duur_tekst(oudste)} oud.")
+        else:
+            nieuwste = min(float(r.get("leeftijd_seconden") or 0.0) for r in regels)
+            melding = (f"{len(regels)} koffer(s) gemeld via het meldpunt, maar geen enkel bericht is "
+                       f"vers: het nieuwste is {duur_tekst(nieuwste)} oud.")
+        return f"{eigen} {melding}"
+
+    def _koffer_samenvatting(self):
+        """De flightcase op het overzicht: deze machine plus de standen uit het meldpunt.
+
+        De hartslag wordt hier bewust niet gestart. Wie het overzicht opent hoort geen dingen te
+        laten gebeuren; het scherm leest wat er ligt en zegt het eerlijk als er nog geen stand is,
+        met de verwijzing naar het scherm Koffers waar de hartslag wel begint.
+        """
+        kaart = self._card(self.page, padx=20, pady=16)
+        kaart.pack(fill="x", padx=38, pady=(0, 12))
+        tk.Label(kaart, text="DE FLIGHTCASE", bg=COLORS["surface"], fg=COLORS["accent_dark"],
+                 font=("Segoe UI", 8, "bold")).pack(anchor="w")
+        gelezen = lees_status(self._koffer_pad())
+        if gelezen.get("gevonden"):
+            eigen = statusregel(gelezen)
+        else:
+            eigen = ("Deze machine heeft nog geen stand weggeschreven; open het scherm Koffers om de "
+                     "hartslag te starten.")
+        tk.Label(kaart, text=self._koffer_samenvatting_tekst(eigen, lees_meldpunt(self._meldpunt_pad())),
+                 bg=COLORS["surface"], fg=COLORS["text"], font=("Segoe UI", 10),
+                 wraplength=760, justify="left").pack(anchor="w", pady=(6, 8))
+        if "koffer" in dict(self.views):
+            self._secondary_button(kaart, "Koffers openen",
+                                   lambda: self.show_view("koffer")).pack(anchor="w")
+
     def _render_overview(self):
         self._heading("Media veilig innemen", "Kies een workflow. Controleer altijd de bronkaart en beide fysieke SSD's voordat je start.")
         summary = self._card(self.page, padx=20, pady=18)
@@ -385,22 +452,10 @@ class MediaIngestDashboard:
                                    wraplength=760, justify="left")
         self.week_tekst.pack(anchor="w", pady=(6, 8))
         self._secondary_button(week, "Weekoverzicht vernieuwen", self._ververs_weekoverzicht).pack(anchor="w")
+        self._koffer_samenvatting()
         grid.grid_columnconfigure(0, weight=1, uniform="features")
         grid.grid_columnconfigure(1, weight=1, uniform="features")
-        kaarten = [
-            ("ingest", "Nieuwe ingest",
-             "Kies de kaartmap en twee bestaande bestemmingsmappen. De tool kopieert en verifieert beide.",
-             "Nieuwe ingest starten"),
-            ("verify", "Kopie controleren",
-             "Lees een bestaand manifest terug en controleer bestanden, groottes en SHA-256-hashes.",
-             "Manifest controleren"),
-            ("onedrive", "OneDrive",
-             "Zie de uploadwachtrij, de status van de verbinding en zet gecontroleerde kopieën klaar voor de cloud.",
-             "Uploadwachtrij openen"),
-            ("documents", "Documenten",
-             "Open de gebruikershandleiding of het hardware- en bouwplan vanuit de app.",
-             "Documenten openen"),
-        ]
+        kaarten = list(OVERZICHTSKAARTEN)
         rij, kolom = 0, 0
         for nummer, (view_id, titel, uitleg, actie) in enumerate(
                 (kaart for kaart in kaarten if kaart[0] in dict(self.views)), start=1):
