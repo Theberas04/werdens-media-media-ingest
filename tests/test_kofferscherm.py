@@ -53,6 +53,7 @@ class NepDashboard:
     def __init__(self, settings):
         self.settings = settings
         self.test_mode = True
+        self.session = {"role": "beheerder"}
         self.status_var = NepTekst()
         self.status_label = NepTekst()
         self.waarschuwingen: list[str] = []
@@ -62,6 +63,21 @@ class NepDashboard:
 
     def _koffer_pad(self):
         return MediaIngestDashboard._koffer_pad(self)
+
+    def _mag_koffer_doel(self):
+        return MediaIngestDashboard._mag_koffer_doel(self)
+
+    def _meld_adres_invoer(self):
+        return MediaIngestDashboard._meld_adres_invoer(self)
+
+    def _meld_sleutel_invoer(self):
+        return MediaIngestDashboard._meld_sleutel_invoer(self)
+
+    def _test_koffer_verbinding(self):
+        return MediaIngestDashboard._test_koffer_verbinding(self)
+
+    def _toon_verbindingstest(self, tekst, *, gelukt):
+        return MediaIngestDashboard._toon_verbindingstest(self, tekst, gelukt=gelukt)
 
     def _locatie(self):
         return MediaIngestDashboard._locatie(self)
@@ -366,6 +382,76 @@ class KofferLocatieOpHetSchermTest(unittest.TestCase):
         self.assertIn("Waar ze staan", tekst)
         self.assertIn("SET-02 (Set 2, Hilversum)", tekst)
         self.assertNotIn("SET-04 (", tekst, "een koffer zonder plaats hoort er niet met een lege haak te staan")
+
+
+class VerbindingTestenTest(unittest.TestCase):
+    """De knop 'Verbinding testen' stuurt een echt proefbericht en toont de echte uitkomst.
+
+    De waarde van deze knop zit erin dat hij niet liegt: het bericht gaat echt de deur uit en wat
+    er terugkomt staat op het scherm, ook als het misgaat.
+    """
+
+    def setUp(self):
+        self.tijdelijk = tempfile.TemporaryDirectory()
+        self.map = Path(self.tijdelijk.name)
+        self.settings = SettingsStore(self.map / "settings.json")
+        self.settings.set("koffer_status_pad", str(self.map / "kofferstatus.json"))
+        self.dashboard = NepDashboard(self.settings)
+
+    def tearDown(self):
+        self.tijdelijk.cleanup()
+
+    def test_de_knop_en_de_weergave_staan_op_de_kaart(self):
+        for naam in ("_test_koffer_verbinding", "_toon_verbindingstest", "_mag_koffer_doel",
+                     "_meld_adres_invoer", "_meld_sleutel_invoer", "_koffer_doel_waarden"):
+            self.assertTrue(callable(getattr(MediaIngestDashboard, naam, None)),
+                            f"de flightcase-kaart mist {naam}")
+
+    def test_zonder_website_waarschuwt_het_en_stuurt_niets(self):
+        MediaIngestDashboard._test_koffer_verbinding(self.dashboard)
+        self.assertTrue(any("website" in w.lower() for w in self.dashboard.waarschuwingen),
+                        self.dashboard.waarschuwingen)
+        self.assertIn("Nog geen website", self.dashboard.koffer_verbinding_tekst)
+
+    def test_een_echt_proefbericht_komt_aan_en_noemt_de_url(self):
+        meldpunt = Meldpunt(self.map / "meldpunt", poort=0, host="127.0.0.1").start()
+        self.addCleanup(meldpunt.stop)
+        self.settings.set("koffer_meld_adres", f"127.0.0.1:{meldpunt.poort}")
+        MediaIngestDashboard._test_koffer_verbinding(self.dashboard)
+        tekst = self.dashboard.koffer_verbinding_tekst
+        self.assertIn("aangekomen", tekst)
+        self.assertIn(str(meldpunt.poort), tekst)
+        self.assertIn("/meld", tekst)
+        regels = lees_meldpunt(self.map / "meldpunt")
+        self.assertEqual(len(regels), 1, "het proefbericht hoort echt bij het meldpunt aan te komen")
+        self.assertEqual(regels[0]["status"]["activiteit"], "proefmelding",
+                         "het bericht hoort als proef herkenbaar te zijn")
+
+    def test_een_onbereikbaar_doel_wordt_eerlijk_gemeld(self):
+        self.settings.set("koffer_meld_adres", f"127.0.0.1:{_vrije_poort()}")
+        MediaIngestDashboard._test_koffer_verbinding(self.dashboard)
+        tekst = self.dashboard.koffer_verbinding_tekst
+        self.assertIn("niet aangekomen", tekst)
+        self.assertTrue(any("niet aangekomen" in w for w in self.dashboard.waarschuwingen),
+                        self.dashboard.waarschuwingen)
+
+    def test_een_geweigerd_bericht_noemt_de_code_en_de_reden(self):
+        # Een meldpunt met een sleutel weigert een bericht zonder de juiste sleutel (code 403);
+        # de knop hoort die code en de reden te tonen in plaats van een verzonnen succes.
+        meldpunt = Meldpunt(self.map / "meldpunt-sleutel", poort=0, host="127.0.0.1",
+                            sleutel="de-juiste-sleutel").start()
+        self.addCleanup(meldpunt.stop)
+        self.settings.set("koffer_meld_adres", f"127.0.0.1:{meldpunt.poort}")
+        MediaIngestDashboard._test_koffer_verbinding(self.dashboard)
+        tekst = self.dashboard.koffer_verbinding_tekst
+        self.assertIn("403", tekst)
+        self.assertIn("sleutel", tekst)
+
+    def test_alleen_een_beheerder_mag_het_doel_zetten(self):
+        self.assertTrue(MediaIngestDashboard._mag_koffer_doel(self.dashboard))
+        for rol in ("operator", "controleur", "kijker"):
+            self.dashboard.session = {"role": rol}
+            self.assertFalse(MediaIngestDashboard._mag_koffer_doel(self.dashboard), rol)
 
 
 if __name__ == "__main__":

@@ -454,6 +454,23 @@ def run_screenshots(out_dir: str | Path) -> int:
     capture("instellingen")
     capture_veld("instellingen-kanalen", getattr(dashboard, "kanalen_kader", None)
                  if getattr(dashboard, "kanalen_kader", None) is not None else dashboard.canvas)
+    # De website van het studio-dashboard: een lokaal meldpunt zodat de knop 'Verbinding testen'
+    # een echte uitkomst laat zien. De schermafdruk hoort te bewijzen dat de knop echt meldt en niet
+    # alleen dat er een knop staat.
+    proef_meldpunt = None
+    try:
+        proef_meldpunt = Meldpunt(Path(data) / "meldpunt-proef", poort=0, host="127.0.0.1").start()
+        proefvelden = getattr(dashboard, "instelling_vars", None)
+        if proefvelden is not None and "koffer_meld_adres" in proefvelden:
+            proefvelden["koffer_meld_adres"].set(f"127.0.0.1:{proef_meldpunt.poort}")
+        dashboard._test_koffer_verbinding()
+        capture_veld("instellingen-flightcase",
+                     getattr(dashboard, "koffer_verbinding_label", None) or dashboard.canvas)
+    except Exception as fout:  # noqa: BLE001 - een uitsnede mag de ronde niet laten vallen
+        print(f"LET OP: verbindingstest voor de schermafdruk niet gelukt: {fout}", flush=True)
+    finally:
+        if proef_meldpunt is not None:
+            proef_meldpunt.stop()
     dashboard.show_view("audit")
     capture("logboek")
 

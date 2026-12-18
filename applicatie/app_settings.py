@@ -131,6 +131,14 @@ LIMITS = {
     "locatie_lon": (0, 12),
 }
 
+#: Instellingen die alleen een beheerder mag zetten. ``koffer_meld_adres`` is de website van het
+#: studio-dashboard waar deze koffer zijn stand naartoe stuurt en ``koffer_meld_sleutel`` is de
+#: gedeelde sleutel daarbij; samen bepalen ze waar en hoe deze koffer naar buiten praat.
+BEHEERDER_SLEUTELS = frozenset({"koffer_meld_adres", "koffer_meld_sleutel"})
+
+#: De regel die een niet-beheerder op het scherm en bij een weigering te zien krijgt.
+KOFFER_DOEL_REGEL = "Alleen een beheerder mag het doel van deze koffer wijzigen."
+
 
 class SettingsStore:
     def __init__(self, path: str | Path):
@@ -248,7 +256,12 @@ class SettingsStore:
     def set(self, key: str, value) -> None:
         self.data[key] = self.validate(key, value)
 
-    def update(self, **waarden) -> None:
+    def update(self, *, rol: str | None = None, **waarden) -> None:
+        # Het doel en de sleutel van deze koffer mogen alleen door een beheerder gezet worden: dat
+        # bepaalt waarnaar de koffer praat, dus een niet-beheerder hoort hier niet aan te komen. De
+        # weigering staat hier in de opslaglaag (en niet alleen op het scherm), zodat de regel ook
+        # geldt voor elke andere weg die deze instellingen bewaart.
+        self._controleer_kofferrechten(rol, waarden)
         # De plaats van de koffer wordt als paar gecontroleerd, vóór er iets bewaard wordt: een
         # breedtegraad zonder lengtegraad is geen plaats, en als dat stil blijft staan denkt de
         # gebruiker dat hij een locatie heeft terwijl het scherm geen afstand kan uitrekenen.
@@ -256,6 +269,16 @@ class SettingsStore:
         for sleutel, waarde in waarden.items():
             self.set(sleutel, waarde)
         self.save()
+
+    def _controleer_kofferrechten(self, rol: str | None, waarden: dict) -> None:
+        """Weiger het doel of de sleutel van deze koffer aan een niet-beheerder."""
+        geraakt = BEHEERDER_SLEUTELS.intersection(waarden)
+        if not geraakt:
+            return
+        from applicatie.accounts import KOFFER_DOEL, can
+
+        if rol is None or not can(rol, KOFFER_DOEL):
+            raise PermissionError(KOFFER_DOEL_REGEL)
 
     def _controleer_locatie(self, bron: dict) -> None:
         """Toets de plaats van deze koffer als geheel: beide coördinaten, of geen van beide."""

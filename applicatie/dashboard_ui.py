@@ -18,17 +18,17 @@ except ImportError:  # Keep the ingest core and contract tests importable withou
     tk = None
     filedialog = messagebox = ttk = None
 
-from applicatie.accounts import allowed_views, app_data_dir, can, role_label
-from applicatie.app_settings import SettingsStore
+from applicatie.accounts import KOFFER_DOEL, allowed_views, app_data_dir, can, role_label
+from applicatie.app_settings import KOFFER_DOEL_REGEL, SettingsStore
 from klant.delivery_report import bewijs_bij_ingest
 from applicatie.history import bewaar_ingest, week_samenvatting
-from applicatie.koffermeldpunt import MELDPUNT_POORT, Meldpunt, lees_meldpunt
+from applicatie.koffermeldpunt import MELDPUNT_POORT, Meldpunt, lees_meldpunt, meld_status
 from applicatie.locatie import beschrijf as beschrijf_locatie
 from applicatie.locatie import kaart_url as locatie_kaart_url
 from applicatie.locatie import locatie_regel, maak_locatie
 from applicatie.kofferstatus import (
-    Hartslag, duur_tekst, haal_status_op, koffers_uit_instelling, lees_status, schijven_van,
-    statushaam, statusregel,
+    Hartslag, bouw_status, duur_tekst, haal_status_op, koffers_uit_instelling, lees_status,
+    schijven_van, statushaam, statusregel,
 )
 from applicatie.notifications import Melder, machine_naam
 from applicatie.statusserver import STANDAARD_POORT, StatusServer
@@ -46,7 +46,7 @@ VIEWS = (
     ("users", "Gebruikers"),
     ("audit", "Logboek"),
 )
-APP_VERSION = "0.9.38"
+APP_VERSION = "0.9.39"
 
 #: De documenten die het scherm Documenten toont: (nummer, titel, omschrijving, pad in de bundel).
 #: Wat hier staat hoort in docs/ te liggen en mee te gaan in de bundel en in de ZIP; een test
@@ -499,15 +499,17 @@ class MediaIngestDashboard:
         entry.pack(side="left", fill="x", expand=True, ipady=7, padx=(0, 8))
         self._secondary_button(row, "Bladeren…", lambda: self._choose_folder(key)).pack(side="right")
 
-    def _text_row(self, parent, label: str, var, label_breedte: int = 19, geheim: bool = False):
+    def _text_row(self, parent, label: str, var, label_breedte: int = 19, geheim: bool = False,
+                  staat: str = "normal"):
         row = tk.Frame(parent, bg=COLORS["surface"])
         row.pack(fill="x", pady=7)
         tk.Label(row, text=label, width=label_breedte, anchor="w", bg=COLORS["surface"],
                  fg=COLORS["text"], font=("Segoe UI", 9, "bold")).pack(side="left")
         entry = tk.Entry(row, textvariable=var, bg=COLORS["surface"], fg=COLORS["text"],
                          insertbackground=COLORS["text"], relief="solid", bd=1,
-                         font=("Segoe UI", 9), show="•" if geheim else "")
+                         font=("Segoe UI", 9), show="•" if geheim else "", state=staat)
         entry.pack(side="left", fill="x", expand=True, ipady=7)
+        return entry
 
     def _choose_folder(self, key: str):
         path = filedialog.askdirectory(title="Selecteer map", mustexist=True)
@@ -629,6 +631,84 @@ class MediaIngestDashboard:
     def _koffer_meld_sleutel(self) -> str:
         """De gedeelde sleutel van het meldpunt; leeg betekent dat het meldpunt openstaat."""
         return str(self.settings.get("koffer_meld_sleutel") or "")
+
+    def _mag_koffer_doel(self) -> bool:
+        """Mag de aangemelde rol het doel (de website) van deze koffer zetten?"""
+        rol = (getattr(self, "session", None) or {}).get("role")
+        return bool(rol) and can(rol, KOFFER_DOEL)
+
+    def _meld_adres_invoer(self) -> str:
+        """Het adres dat nu in het veld staat, anders wat er bewaard is.
+
+        Zo toetst de knop 'Verbinding testen' wat de beheerder heeft ingetypt en niet pas wat er na
+        het bewaren in de instellingen staat.
+        """
+        velden = getattr(self, "instelling_vars", None)
+        if velden and "koffer_meld_adres" in velden:
+            try:
+                return str(velden["koffer_meld_adres"].get()).strip()
+            except Exception:  # noqa: BLE001 - een gesloten scherm mag de knop niet laten vallen
+                pass
+        return self._koffer_meld_adres()
+
+    def _meld_sleutel_invoer(self) -> str:
+        """De sleutel die nu in het veld staat, anders wat er bewaard is."""
+        velden = getattr(self, "instelling_vars", None)
+        if velden and "koffer_meld_sleutel" in velden:
+            try:
+                return str(velden["koffer_meld_sleutel"].get())
+            except Exception:  # noqa: BLE001
+                pass
+        return self._koffer_meld_sleutel()
+
+    def _test_koffer_verbinding(self):
+        """Stuur één echt proefbericht naar de ingestelde website en toon de echte uitkomst.
+
+        Geen verzonnen succes: het bericht gaat echt de deur uit via ``meld_status`` (dat gooit nooit
+        een uitzondering), en wat er terugkomt — de gebruikte url, de HTTP-code en bij een fout de
+        reden — is wat het scherm laat zien.
+        """
+        adres = self._meld_adres_invoer()
+        if not adres:
+            bericht = ("Vul eerst de website van het studio-dashboard in voordat je de verbinding "
+                       "test (bijvoorbeeld \"192.168.1.100\" of \"https://studio.example/meld\").")
+            self._toon_verbindingstest("Nog geen website ingevuld om te testen.", gelukt=False)
+            self._show_warning(bericht)
+            return
+        sleutel = self._meld_sleutel_invoer()
+        status = bouw_status(machine=machine_naam(), versie=APP_VERSION,
+                             activiteit="proefmelding",
+                             productie="Verbindingstest vanuit de instellingen van deze koffer")
+        uitkomst = meld_status(status, adres, sleutel=sleutel)
+        url = uitkomst.get("url") or "(geen adres)"
+        code = uitkomst.get("code")
+        if uitkomst.get("gemeld"):
+            tekst = f"Proefbericht aangekomen op {url}"
+            if code:
+                tekst += f" (code {code})"
+            tekst += ". Deze koffer kan zijn stand naar deze website sturen."
+            self._toon_verbindingstest(tekst, gelukt=True)
+        else:
+            reden = uitkomst.get("reden") or "onbekende reden"
+            tekst = f"Proefbericht niet aangekomen op {url}"
+            if code:
+                tekst += f" (code {code})"
+            tekst += f": {reden}"
+            self._toon_verbindingstest(tekst, gelukt=False)
+            self._show_warning(tekst)
+        self._ververs_koffers()
+
+    def _toon_verbindingstest(self, tekst: str, *, gelukt: bool) -> None:
+        """Bewaar de uitslag en zet hem op het scherm; zonder scherm blijft de uitslag leesbaar."""
+        self.koffer_verbinding_tekst = tekst
+        label = getattr(self, "koffer_verbinding_label", None)
+        if label is None:
+            return
+        kleur = COLORS["success"] if gelukt else COLORS["danger"]
+        try:
+            label.configure(text=tekst, fg=kleur)
+        except Exception:  # noqa: BLE001 - een opgeruimd scherm mag de knop niet laten vallen
+            pass
 
     def _meldpunt_pad(self) -> Path:
         """Waar de standen van alle koffers staan: de instelling, anders naast de gegevensmap.
@@ -2330,10 +2410,40 @@ class MediaIngestDashboard:
         tk.Spinbox(koffer_nummers, from_=1, to=65535, width=7,
                    textvariable=self.instelling_vars["koffer_meldpunt_poort"], relief="solid", bd=1,
                    font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
-        self._text_row(koffer_kaart, "Meldadres van het meldpunt in de studio",
-                       self.instelling_vars["koffer_meld_adres"])
-        self._text_row(koffer_kaart, "Gedeelde sleutel van het meldpunt (leeg = open)",
-                       self.instelling_vars["koffer_meld_sleutel"])
+        # De website van het studio-dashboard: hier stuurt deze koffer zijn stand naartoe. Het adres
+        # mag kaal zijn (dan vult meld_url het standaardpad /meld en de meldpoort aan) of een
+        # volledige url met een eigen pad zijn. Alleen een beheerder mag dit zetten; voor andere
+        # rollen staan het adres en de sleutel daarom op alleen-lezen met de regel eronder.
+        doel_mag = self._mag_koffer_doel()
+        veldstaat = "normal" if doel_mag else "disabled"
+        tk.Label(koffer_kaart, text="Website van het studio-dashboard", bg=COLORS["surface"],
+                 fg=COLORS["text"], font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(16, 2))
+        tk.Label(koffer_kaart,
+                 text=("Hier stuurt deze koffer zijn stand naartoe: de website van het "
+                       "studio-dashboard op een eigen adres. Een kaal adres of een adres met poort "
+                       "krijgt automatisch het standaardpad /meld en de meldpoort; een volledige url "
+                       "met een eigen pad blijft zoals hij is."),
+                 bg=COLORS["surface"], fg=COLORS["muted"], font=("Segoe UI", 8),
+                 wraplength=620, justify="left").pack(anchor="w", pady=(0, 6))
+        self.koffer_meld_adres_entry = self._text_row(
+            koffer_kaart, "Website waar deze koffer zijn stand naartoe stuurt",
+            self.instelling_vars["koffer_meld_adres"], label_breedte=50, staat=veldstaat)
+        self.koffer_meld_sleutel_entry = self._text_row(
+            koffer_kaart, "Gedeelde sleutel van het meldpunt (leeg = open)",
+            self.instelling_vars["koffer_meld_sleutel"], staat=veldstaat)
+        if doel_mag:
+            testrij = tk.Frame(koffer_kaart, bg=COLORS["surface"])
+            testrij.pack(anchor="w", pady=(6, 0))
+            self._secondary_button(testrij, "Verbinding testen",
+                                   self._test_koffer_verbinding).pack(side="left")
+            self.koffer_verbinding_label = tk.Label(koffer_kaart, text="", bg=COLORS["surface"],
+                                                    fg=COLORS["muted"], font=("Segoe UI", 9),
+                                                    wraplength=620, justify="left")
+            self.koffer_verbinding_label.pack(anchor="w", pady=(6, 0))
+        else:
+            tk.Label(koffer_kaart, text=KOFFER_DOEL_REGEL, bg=COLORS["surface"],
+                     fg=COLORS["warning"], font=("Segoe UI", 9, "bold"),
+                     wraplength=620, justify="left").pack(anchor="w", pady=(8, 0))
         self._text_row(koffer_kaart, "Map waarin het meldpunt de standen bewaart",
                        self.instelling_vars["koffer_meldpunt_pad"])
         self._text_row(koffer_kaart, "Andere koffers (naam=adres)",
@@ -2388,9 +2498,23 @@ class MediaIngestDashboard:
         self.instelling_vars["onedrive_root"].set(str(gevonden))
         self.settings_melding.configure(text=f"Gevonden: {gevonden}", fg=COLORS["success"])
 
+    def _koffer_doel_waarden(self) -> dict:
+        """Het doel en de sleutel van deze koffer voor de bewaaractie.
+
+        Alleen een beheerder mag ze zetten; voor andere rollen blijven ze buiten de bewaaractie,
+        zodat het scherm ze niet stilzwijgend overschrijft (en de opslaglaag ze zou weigeren).
+        """
+        if not self._mag_koffer_doel():
+            return {}
+        return {
+            "koffer_meld_adres": self.instelling_vars["koffer_meld_adres"].get().strip(),
+            "koffer_meld_sleutel": self.instelling_vars["koffer_meld_sleutel"].get().strip(),
+        }
+
     def _bewaar_instellingen(self):
         try:
             self.settings.update(
+                rol=self.session["role"],
                 onedrive_root=self.instelling_vars["onedrive_root"].get().strip(),
                 remote_folder=self.instelling_vars["remote_folder"].get().strip(),
                 remote_template=self.instelling_vars["remote_template"].get().strip() or "{productie}/{kaart}",
@@ -2429,8 +2553,7 @@ class MediaIngestDashboard:
                 koffer_status_pad=self.instelling_vars["koffer_status_pad"].get().strip(),
                 koffer_publiceer_doel=self.instelling_vars["koffer_publiceer_doel"].get().strip(),
                 koffer_poort=int(self.instelling_vars["koffer_poort"].get()),
-                koffer_meld_adres=self.instelling_vars["koffer_meld_adres"].get().strip(),
-                koffer_meld_sleutel=self.instelling_vars["koffer_meld_sleutel"].get().strip(),
+                **self._koffer_doel_waarden(),
                 koffer_meldpunt_pad=self.instelling_vars["koffer_meldpunt_pad"].get().strip(),
                 koffer_meldpunt_poort=int(self.instelling_vars["koffer_meldpunt_poort"].get()),
                 koffers=self.instelling_vars["koffers"].get().strip(),
@@ -2440,7 +2563,7 @@ class MediaIngestDashboard:
                 locatie_lon=self.instelling_vars["locatie_lon"].get().strip(),
                 **{sleutel: var.get() for sleutel, var in self.instelling_checks.items()},
             )
-        except (ValueError, KeyError) as fout:
+        except (ValueError, KeyError, PermissionError) as fout:
             self.settings_melding.configure(text=str(fout), fg=COLORS["danger"])
             return
         self.upload_after_var.set(bool(self.settings.get("auto_upload")))
