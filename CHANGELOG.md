@@ -28,7 +28,8 @@ Er wordt geen succes verzonnen — de uitslag die op het scherm staat, is wat de
 * `werdens_media_ingest.py`: `--koffer meld` gebruikt zonder `--koffer-meld-adres` het adres uit de
   instellingen, dus hetzelfde doel als het scherm.
 * `main_gui.py`: de schermafdrukmodus zet het veld, stuurt een echt proefbericht naar een lokaal
-  meldpunt en legt de kaart vast (`dashboard-instellingen-flightcase.png`).
+  meldpunt en legt de kaart vast, zodat de schermafdrukronde van de pijplijn de nieuwe kaart meeneemt
+  (`main_gui.py --screenshot docs/screenshots`, op Windows).
 
 **Eerlijk over de grens.** De knop test alleen de verbinding naar de website: dat een bericht
 aankomt, bewijst niet dat het studio-dashboard er ook naar kijkt. De weigering van een niet-beheerder
