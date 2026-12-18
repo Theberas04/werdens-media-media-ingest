@@ -1,0 +1,20 @@
+#!/bin/sh
+# Opstartbestand voor X op de appliance.
+#
+# Deze pc staat in de innamekamer en draait de hele dag alleen de innamesoftware.
+# Een filmpc mag nooit in slaap vallen: zet daarom eerst de schermbeveiliging en
+# DPMS (het uitschakelen van het scherm na een tijdje niets doen) uit. Anders
+# valt het beeld midden in een inname zwart, of erger, gaat het scherm op
+# zwart vlak voordat een klant iets laat zien.
+#
+# `xset s off`  : nooit de schermbeveiliging aanzetten.
+# `xset -dpms`  : nooit het scherm laten uitschakelen om stroom te sparen.
+# `xset s noblank`: mocht er toch iets het scherm leegmaken, dan niet blanco.
+
+xset s off
+xset -dpms
+xset s noblank
+
+# Start daarna de eigenlijke kiosk. `exec` vervangt deze shell, zodat X stopt
+# zodra de kiosk stopt en er geen extra proces blijft hangen.
+exec /opt/werdens-media-ingest/deploy/appliance/kiosk-start.sh

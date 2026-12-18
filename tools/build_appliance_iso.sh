@@ -1,0 +1,160 @@
+#!/bin/bash
+# Bouwt de appliance-schijf: een pc die alleen de innamesoftware doet.
+#
+# De schijf begint met de officiële Debian-live-schijf (standaard, zonder bureaublad) en zet daar
+# onze eigen laag bovenop: de software, een klein X-scherm, en een kiosk-gebruiker die na het
+# opstarten meteen in de app staat. Er is geen bureaublad, geen vensterbeheer en geen afsluitknop;
+# onderhoud gaat via de console (Ctrl+Alt+F2).
+#
+# Alles gebeurt zonder root: de schijf wordt uitgepakt met xorriso, het systeem erin met
+# unsquashfs, de extra pakketten komen uit de Debian-spiegel via tools/fetch_debian_packages.py
+# (die haalt alleen op en pakt uit), en de nieuwe schijf wordt met xorriso samengesteld. Wat root
+# zou vragen (debootstrap, chroot) is hier bewust niet nodig; deze werkwijze is met de hand
+# nagekeken en werkt ook op een bouwserver zonder rechten.
+#
+# Gebruik:
+#   tools/build_appliance_iso.sh [uitvoerbestand.iso]
+#   BASIS_ISO=/pad/naar/debian-live.iso tools/build_appliance_iso.sh
+#
+# Omgeving:
+#   BASIS_ISO   bestaande Debian-live-schijf (anders wordt hij opgehaald en op de som gecontroleerd)
+#   BASIS_URL   afwijkende downloadplek
+#   WERKMAP     bouwmap (standaard build/appliance)
+#   VERSIE      versie in de labels (standaard uit docs/versie of 0.0.0)
+set -eu
+
+WORTEL="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$WORTEL"
+WERKMAP="${WERKMAP:-build/appliance}"
+UIT="${1:-build/WerdensMediaMediaIngestAppliance.iso}"
+SUITE="${SUITE:-trixie}"
+ARCH="${ARCH:-amd64}"
+SPIEGEL="${SPIEGEL:-https://deb.debian.org/debian}"
+LIVE_MAP="https://cdimage.debian.org/debian-cd/current-live/${ARCH}/iso-hybrid"
+VERSIE="${VERSIE:-$(python3 -c "import re,pathlib; t=pathlib.Path('applicatie/dashboard_ui.py').read_text(encoding='utf-8'); print(re.search(r'APP_VERSION = \"([^\"]+)\"', t).group(1))" 2>/dev/null || echo 0.0.0)}"
+SCHIJF_NAAM="WERDENS_MEDIA_INGEST"
+APP_MAP="/opt/werdens-media-ingest"
+
+# Pakketten die op de schijf bij moeten: een X-scherm, een toetsenbordindeling, lettertypes en
+# tkinter. De rest van Debian zit al op de live-schijf.
+PAKKETTEN=(
+  xserver-xorg-core xserver-xorg-video-all xserver-xorg-input-all xinit xauth
+  x11-xserver-utils x11-utils x11-xkb-utils xkeyboard-config
+  fonts-dejavu-core fonts-dejavu-mono dbus-x11 libgl1 libglx-mesa0 python3-tk
+)
+
+zeg() { printf '\n=== %s ===\n' "$*"; }
+fout() { printf '\nFOUT: %s\n' "$*" >&2; exit 1; }
+
+for gereedschap in xorriso unsquashfs mksquashfs curl python3 md5sum; do
+  command -v "$gereedschap" >/dev/null 2>&1 || fout "$gereedschap ontbreekt; installeer dat eerst (apt-get install xorriso squashfs-tools curl python3)."
+done
+
+zeg "1/9 Werkmap leegmaken"
+rm -rf "$WERKMAP"
+mkdir -p "$WERKMAP"
+BASIS_ISO="${BASIS_ISO:-}"
+
+if [ -z "$BASIS_ISO" ]; then
+  zeg "2/9 De Debian-live-schijf ophalen (ongeveer 1 GB)"
+  mkdir -p "$WERKMAP/basis"
+  if [ -z "${BASIS_URL:-}" ]; then
+    BASIS_URL="$(curl -fsSL --max-time 120 "$LIVE_MAP/" | grep -o "debian-live-[0-9.]*-${ARCH}-standard\.iso" | head -1)"
+    [ -n "$BASIS_URL" ] || fout "kon op $LIVE_MAP geen standaard live-schijf vinden"
+    BASIS_URL="$LIVE_MAP/$BASIS_URL"
+  fi
+  BASISSOM="$(curl -fsSL --max-time 120 "$(dirname "$BASIS_URL")/SHA256SUMS" | grep "$(basename "$BASIS_URL")" | awk '{print $1}')"
+  BASIS_ISO="$WERKMAP/basis/$(basename "$BASIS_URL")"
+  curl -fL --retry 3 --max-time 3600 -o "$BASIS_ISO" "$BASIS_URL" || fout "ophalen van $BASIS_URL mislukte"
+  if [ -n "$BASISSOM" ]; then
+    echo "$BASISSOM  $BASIS_ISO" | sha256sum -c - || fout "de opgehaalde schijf klopt niet met de som van Debian"
+    echo "som gecontroleerd: $(basename "$BASIS_ISO")"
+  else
+    echo "LET OP: geen SHA256SUMS gevonden bij $BASIS_URL; de som is niet gecontroleerd"
+  fi
+else
+  zeg "2/9 Bestaande schijf gebruiken: $BASIS_ISO"
+  [ -f "$BASIS_ISO" ] || fout "BASIS_ISO bestaat niet: $BASIS_ISO"
+fi
+
+zeg "3/9 De schijf uitpakken"
+ISO_MAP="$WERKMAP/iso"
+mkdir -p "$ISO_MAP"
+xorriso -osirrox on -indev "$BASIS_ISO" -extract / "$ISO_MAP" >/dev/null 2>&1 || fout "uitpakken van de schijf mislukte"
+chmod -R u+w "$ISO_MAP"
+[ -f "$ISO_MAP/live/filesystem.squashfs" ] || fout "geen live/filesystem.squashfs op de schijf; is dit wel een Debian-live-schijf?"
+
+zeg "4/9 Het systeem uitpakken (dit duurt even)"
+ROOTFS="$WERKMAP/rootfs"
+unsquashfs -f -d "$ROOTFS" "$ISO_MAP/live/filesystem.squashfs" >/dev/null || fout "uitpakken van het systeem mislukte"
+echo "uitgepakt in $ROOTFS"
+
+zeg "5/9 Extra pakketten erbij halen: ${PAKKETTEN[*]}"
+python3 tools/fetch_debian_packages.py --alles --doel "$ROOTFS" --suite "$SUITE" --arch "$ARCH" \
+  --cache "$WERKMAP/debs" "${PAKKETTEN[@]}" || fout "de extra pakketten konden niet allemaal worden toegevoegd"
+
+zeg "6/9 De software en de kiosk-inrichting op de schijf zetten"
+doel="$ROOTFS$APP_MAP"
+mkdir -p "$doel"
+tar --exclude=./.git --exclude=./build --exclude=./dist --exclude='*/__pycache__' --exclude=./tests \
+    --exclude=./.venv --exclude=./docs/img -cf - . | tar -xf - -C "$doel"
+chmod +x "$doel/deploy/appliance/kiosk-start.sh" "$doel/deploy/appliance/mediamount.sh" \
+         "$doel/deploy/appliance/xinitrc" 2>/dev/null || true
+
+# De kiosk-gebruiker: Debian live maakt bij het opstarten de gebruiker "user" aan met automatisch
+# inloggen op tty1. Onze kiosk zit daarom in /etc/skel, zodat die gebruiker meteen in de app komt.
+install -m 644 deploy/appliance/bash_profile "$ROOTFS/etc/skel/.bash_profile"
+install -m 644 deploy/appliance/xinitrc "$doel/deploy/appliance/xinitrc"
+mkdir -p "$ROOTFS/etc/systemd/system/getty@tty1.service.d"
+install -m 644 deploy/appliance/autologin.conf "$ROOTFS/etc/systemd/system/getty@tty1.service.d/autologin.conf"
+if [ -f deploy/appliance/mediamount.service ]; then
+  install -m 644 deploy/appliance/mediamount.service "$ROOTFS/etc/systemd/system/mediamount.service"
+  mkdir -p "$ROOTFS/etc/systemd/system/multi-user.target.wants"
+  ln -sf ../mediamount.service "$ROOTFS/etc/systemd/system/multi-user.target.wants/mediamount.service"
+fi
+if [ -f deploy/appliance/99-werdens-media.rules ]; then
+  install -m 644 deploy/appliance/99-werdens-media.rules "$ROOTFS/etc/udev/rules.d/99-werdens-media.rules"
+fi
+
+zeg "7/9 Documentatie en optieboeken op de schijf"
+mkdir -p "$ISO_MAP/documenten" "$ISO_MAP/optieboeken"
+cp -f docs/handleiding.pdf "$ISO_MAP/documenten/" 2>/dev/null || echo "LET OP: docs/handleiding.pdf ontbreekt"
+cp -f docs/ontwerp.pdf docs/bouwplan.pdf docs/onderdelenlijst.pdf docs/meldpunt.pdf "$ISO_MAP/documenten/" 2>/dev/null || true
+cp -f docs/opties-*.pdf "$ISO_MAP/optieboeken/" 2>/dev/null || true
+cp -f docs/appliance.md "$ISO_MAP/documenten/appliance.md" 2>/dev/null || true
+if [ -f deploy/appliance/LEESMIJ.TXT ]; then
+  install -m 644 deploy/appliance/LEESMIJ.TXT "$ISO_MAP/LEESMIJ.TXT"
+fi
+echo "documenten: $(ls -1 "$ISO_MAP/documenten" | wc -l), optieboeken: $(ls -1 "$ISO_MAP/optieboeken" | wc -l)"
+
+zeg "8/9 Het systeem opnieuw inpakken en de schijf samenstellen"
+rm -f "$ISO_MAP/live/filesystem.squashfs"
+mksquashfs "$ROOTFS" "$ISO_MAP/live/filesystem.squashfs" -comp xz -b 512K -noappend -no-progress >/dev/null \
+  || fout "inpakken van het systeem mislukte"
+stat -c%s "$ISO_MAP/live/filesystem.squashfs" > "$ISO_MAP/live/filesystem.size"
+# Het uitgepakte systeem is nu niet meer nodig en vreet schijfruimte (een paar GB); weg ermee
+# voordat de nieuwe schijf wordt samengesteld.
+rm -rf "$ROOTFS"
+( cd "$ISO_MAP" && find . -type f ! -name md5sum.txt -print0 | sort -z | xargs -0 md5sum > md5sum.txt )
+
+# Het opstartmenu in het Nederlands en zonder wachttijd-verspilling aanpassen.
+python3 tools/appliance_menu.py "$ISO_MAP" || echo "LET OP: het opstartmenu is niet aangepast; de schijf start wel op."
+
+mkdir -p "$(dirname "$UIT")"
+xorriso -as mkisofs -iso-level 3 -full-iso9660-filenames -volid "$SCHIJF_NAAM" \
+  -isohybrid-mbr "$ISO_MAP/isolinux/isohdpfx.bin" \
+  -c isolinux/boot.cat -b isolinux/isolinux.bin -no-emul-boot -boot-load-size 4 -boot-info-table \
+  -eltorito-alt-boot -e boot/grub/efi.img -no-emul-boot -isohybrid-gpt-basdat \
+  -o "$UIT" "$ISO_MAP" >/dev/null || fout "samenstellen van de schijf mislukte"
+
+zeg "9/9 De schijf controleren"
+xorriso -indev "$UIT" -report_el_torito plain | tee "$WERKMAP/el-torito.txt" >/dev/null
+grep -q "El Torito boot img :   1  BIOS" "$WERKMAP/el-torito.txt" || fout "de schijf start niet op met BIOS"
+grep -q "El Torito boot img :   2  UEFI" "$WERKMAP/el-torito.txt" || fout "de schijf start niet op met UEFI"
+unsquashfs -ls "$ISO_MAP/live/filesystem.squashfs" "$APP_MAP/main_gui.py" >/dev/null \
+  || fout "de software staat niet op de nieuwe schijf"
+[ -s "$UIT" ] || fout "de schijf is leeg"
+echo "El Torito: BIOS en UEFI in orde"
+echo "grootte: $(stat -c%s "$UIT") bytes"
+echo "versie: $VERSIE"
+echo "klaar: $UIT"

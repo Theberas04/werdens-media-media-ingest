@@ -1,0 +1,12 @@
+# udev-regel: zodra een partitie met een label dat met WMEDI begint verschijnt,
+# laten we de koppelservice draaien.
+#
+# We kiezen SYSTEMD_WANTS in plaats van RUN. Reden: een RUN-opdracht wordt
+# synchroon binnen udev uitgevoerd, terwijl het apparaat nog niet helemaal klaar
+# is; bovendien hoort udev geen lange opdrachten te draaien, want dat blokkeert
+# de afhandeling van andere gebeurtenissen. Met SYSTEMD_WANTS draait het koppelen
+# als een gewone systemd-service, met de juiste volgorde en zonder de udev-
+# verwerking te blokkeren. TAG+="systemd" is nodig zodat systemd de gebeurtenis
+# oppakt en de service start.
+
+ACTION=="add", SUBSYSTEM=="block", ENV{DEVTYPE}=="partition", ENV{ID_FS_LABEL}=="WMEDI*", TAG+="systemd", ENV{SYSTEMD_WANTS}+="mediamount.service"

@@ -444,7 +444,8 @@ Open [de nieuwste GitHub Release](https://github.com/Theberas04/werdens-media-me
 - `WerdensMediaIngestDashboard.exe` — Windows-desktopdashboard met de vier werkruimtes hierboven.
 - `WerdensMediaMediaIngest.exe` — opdrachtregelversie voor ingest en controle.
 - `WerdensMediaMediaIngest.zip` — beide programma's plus PDF-handleiding en bouwplan.
-- `WerdensMediaMediaIngest.iso` — **bootbare schijf** met een eigen opstartmenu; start op met BIOS én UEFI en is ook met `dd` naar een USB-stick te schrijven. Bevat de software, de documentatie, de optieboeken en de schermafdrukken.
+- `WerdensMediaMediaIngest.iso` — **bootbare hulpschijf** met een eigen opstartmenu; start op met BIOS én UEFI en is ook met `dd` naar een USB-stick te schrijven. Bevat de software, de documentatie, de optieboeken en de schermafdrukken.
+- `WerdensMediaMediaIngestAppliance.iso` — **appliance-schijf**: een pc die hiermee opstart staat meteen in alleen deze software, scherm vol, zonder bureaublad. Voor de innamemachine in de flight case. Zie [de appliance](docs/appliance.md).
 
 ## Bootbare schijf
 
@@ -457,7 +458,27 @@ De ISO is geen dataschijf meer maar een echte opstartschijf. Het menu komt in de
 
 Zonder keuze start na dertig seconden de interne schijf, zodat een vergeten schijf in het station geen kwaad kan.
 
-Wat het menu **niet** doet: de innamesoftware zelf starten. Dat is een Windows-programma; de schijf is bedoeld om software en documentatie altijd bij de hand te hebben en om een machine die niet meer opstart tóch op te starten.
+## Appliance: een pc die alleen deze software doet
+
+De tweede schijf in de release (`WerdensMediaMediaIngestAppliance.iso`) is geen hulpmiddel maar een
+machine: hij start op met BIOS én UEFI en staat meteen in de innamesoftware, scherm vol, zonder
+bureaublad en zonder knoppen om uit te breken. Bedoeld voor de pc in de flight case die niets anders
+hoeft te doen dan beeldmateriaal innemen, opslaan en versturen.
+
+- De kiosk start de software met `main_gui.py --kiosk`: het venster krijgt het hele scherm en geen
+  omlijsting, en de maat wordt opnieuw opgelegd als een scherm van de app zelf een andere maat zet.
+- Er zit een klein X-scherm op en verder niets: geen bureaublad, geen browser, geen extra's.
+- Schijven met een label dat met `WMEDI` begint worden automatisch gekoppeld onder `/media/<label>`,
+  met lezen en schrijven; de schijf waar het systeem van opstart wordt nooit aangeraakt.
+- Onderhoud gaat via `Ctrl+Alt+F2` (console) en `Ctrl+Alt+F1` terug naar de software. De kiosk
+  herstart de app hooguit drie keer en blijft daarna eerlijk op de console staan in plaats van te
+  blijven proberen.
+- Wat het niet is: geen Windows-schijf (dat mag niet worden meegeleverd) en geen bewaarplaats — het
+  systeem loopt in het geheugen, het materiaal staat op de gekoppelde schijven.
+
+Alles over gebruik, opslag, versturen en zelf bouwen staat in [de appliance](docs/appliance.md).
+
+Wat het menu van de hulpschijf **niet** doet: de innamesoftware zelf starten. Dat is een Windows-programma; die schijf is bedoeld om software en documentatie altijd bij de hand te hebben en om een machine die niet meer opstart tóch op te starten. De appliance-schijf hierboven start de software wél.
 
 De pijplijn bewijst het opstarten elke bouw: de schijf wordt in QEMU opgestart met BIOS en met UEFI en de schermafdrukken daarvan worden bewaard.
 
@@ -555,7 +576,7 @@ De synthetische voorbeeldpagina's kunnen opnieuw worden opgebouwd met `python to
 
 Het dashboard heeft `python main_gui.py --selftest rapport.json`: dat zet een tijdelijke omgeving op, maakt een beheerder en een operator, controleert dat de beheerder de beheerderschermen ziet en de operator niet, en voert een volledige synthetische ingest, controle én upload uit. `python main_gui.py --screenshot map` legt daarna elk scherm vast als PNG.
 
-De GitHub Actions-workflow test de code, bouwt beide Windows-programma's, rooktest de gebouwde bestanden inclusief aanmelden en rollen, legt de schermen vast en maakt de data-ISO. De nieuwste uitvoering staat bij [Actions](https://github.com/Theberas04/werdens-media-media-ingest/actions).
+De GitHub Actions-workflow test de code, bouwt beide Windows-programma's, rooktest de gebouwde bestanden inclusief aanmelden en rollen, legt de schermen vast, maakt de hulpschijf, en bouwt de appliance-schijf die hij daarna in QEMU opstart met BIOS én UEFI tot de software in beeld staat. De nieuwste uitvoering staat bij [Actions](https://github.com/Theberas04/werdens-media-media-ingest/actions).
 
 ## Licentie en herkomst
 
