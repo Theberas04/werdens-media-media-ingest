@@ -242,6 +242,38 @@ class PijplijnTest(unittest.TestCase):
         self.assertIn("runs-on: ubuntu-latest", blok)
         self.assertIn("unittest discover", blok)
 
+    def test_de_som_van_de_basisschijf_wordt_bij_de_juiste_regel_gezocht(self):
+        """De som moet bij de regel van de schijf zelf gezocht worden, niet bij een buurregel.
+
+        In SHA256SUMS van Debian staan vier regels die met dezelfde naam beginnen: de schijf zelf
+        plus ``.contents``, ``.files`` en ``.packages``. Een gewone grep pakt de laatste en dan
+        lijkt een goede schijf corrupt — dat is één keer gebeurd en kostte een hele uitvoering,
+        vlak voordat de schijf gebouwd zou worden.
+        """
+        inhoud = BOUW.read_text(encoding="utf-8")
+        self.assertIn('awk -v naam="$(basename "$BASIS_URL")"', inhoud,
+                      "de som wordt niet meer met een exacte naam gezocht")
+        self.assertNotIn('SHA256SUMS" | grep', inhoud,
+                         "een gewone grep pakt de regels van .contents/.files/.packages")
+        with tempfile.TemporaryDirectory() as map_:
+            sommen = Path(map_) / "SHA256SUMS"
+            sommen.write_text(
+                "aaaa1111  debian-live-13.8.0-amd64-standard.iso\n"
+                "bbbb2222  debian-live-13.8.0-amd64-standard.iso.contents\n"
+                "cccc3333  debian-live-13.8.0-amd64-standard.iso.files\n"
+                "dddd4444  debian-live-13.8.0-amd64-standard.iso.packages\n",
+                encoding="utf-8",
+            )
+            uit = subprocess.run(
+                ["sh", "-c",
+                 "awk -v naam=debian-live-13.8.0-amd64-standard.iso "
+                 "'{ n = $2; sub(/^\\*/, \"\", n); if (n == naam) { print $1; exit } }' "
+                 + str(sommen)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(uit.stdout.strip(), "aaaa1111",
+                             "de keuring pakt niet de som van de schijf zelf")
+
 
 class ApplianceBestandenTest(unittest.TestCase):
     """De inrichting op de schijf zelf."""
