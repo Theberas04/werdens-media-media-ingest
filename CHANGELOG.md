@@ -5,7 +5,10 @@ koffer een *meldadres*: een kaal adres waarnaar hij zijn stand stuurde. Dat is n
 duidelijke naam geworden: de koffer stuurt zijn stand naar **de website van het studio-dashboard op
 een eigen adres**. Een kaal adres of een adres met poort krijgt automatisch het standaardpad `/meld`
 en de meldpoort, en een volledige url (met of zonder pad) blijft zoals hij is. De instellingensleutel
-blijft `koffer_meld_adres`, dus bestaande installaties verliezen niets.
+blijft `koffer_meld_adres`, dus bestaande installaties verliezen niets. Het hoeft geen IP-adres te
+zijn: een eigen domeinnaam mag ook (`https://koffer.werdensmedia.nl`), met `https` en eventueel een
+eigen pad — handig als het dashboard via een tunnel of reverse proxy bereikbaar is. De controle op de
+invoer laat zulke adressen door en `meld_url` laat ze ongemoeid.
 
 **Alleen een beheerder mag dat doel zetten.** Er is een eigen recht bijgekomen (`koffer_doel`, alleen
 bij de beheerder). Wie het toch probeert te bewaren krijgt een `PermissionError` met de regel "Alleen
