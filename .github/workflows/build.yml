@@ -17,6 +17,16 @@ permissions:
   actions: read
 
 jobs:
+  toetsen-op-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Toetsen op Linux (hier wordt de schijf gebouwd en de shell gelezen)
+        run: python3 -m unittest discover -s tests
+
   werkstroom-controle:
     runs-on: ubuntu-latest
     steps:

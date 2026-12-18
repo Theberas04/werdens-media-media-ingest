@@ -14,6 +14,7 @@ import re
 import shutil
 import stat
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -41,6 +42,24 @@ SCRIPTS = [
 ]
 
 
+def werkende_bash() -> str | None:
+    """Het pad naar een bash die ook echt iets doet, of None.
+
+    Op Windows heet ``bash`` vaak het hulpje van Windows-Subsystem-for-Linux in System32, en dat
+    hulpje weigert alles met een lege foutmelding; dan is eerlijk overslaan beter dan een mislukking
+    die niets over de bestanden zegt. Op Linux, waar de schijf gebouwd en de shell gelezen wordt,
+    draait deze toets ook — in de pijplijn, in de taak ``toetsen-op-linux``.
+    """
+    pad = shutil.which("bash")
+    if not pad:
+        return None
+    try:
+        proef = subprocess.run([pad, "-c", "echo ok"], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return pad if proef.returncode == 0 and "ok" in proef.stdout else None
+
+
 class BestandenTest(unittest.TestCase):
     def test_alle_bestanden_bestaan_en_zijn_niet_leeg(self) -> None:
         for naam in BESTANDEN:
@@ -52,15 +71,18 @@ class BestandenTest(unittest.TestCase):
 
 class SyntaxTest(unittest.TestCase):
     def test_bash_syntaxcontrole_loopt_zonder_fouten(self) -> None:
-        if shutil.which("bash") is None:
+        bash = werkende_bash()
+        if bash is None:
             self.skipTest(
-                "geen bash op deze machine (Windows zonder Git Bash): de syntaxis van de "
-                "schijfbestanden wordt hier niet gecontroleerd, wel de vorm en de regeleinden."
+                "geen werkende bash op deze machine (op Windows heet bash daar vaak het hulpje van "
+                "Windows-Subsystem-for-Linux in System32, en dat weigert alles): de syntaxis wordt "
+                "hier niet gecontroleerd. Op Linux — waar de schijf gebouwd en de shell gelezen "
+                "wordt — draait precies deze toets in de pijplijn."
             )
         for naam in SCRIPTS:
             with self.subTest(bestand=naam):
                 resultaat = subprocess.run(
-                    ["bash", "-n", str(MAP / naam)],
+                    [bash, "-n", str(MAP / naam)],
                     capture_output=True,
                     text=True,
                 )
@@ -105,6 +127,34 @@ class SyntaxTest(unittest.TestCase):
             with self.subTest(bestand=naam):
                 ruw = (MAP / naam).read_bytes()
                 self.assertNotIn(b"\r", ruw, f"{naam} bevat een carriage return (Windows-regeleinde).")
+
+    def test_een_bash_die_weigert_telt_niet_mee(self) -> None:
+        """Een bash die alles weigert mag geen mislukking geven, maar eerlijk overslaan.
+
+        Op Windows is ``bash`` vaak het hulpje van Windows-Subsystem-for-Linux in System32: dat
+        hulpje weigert elk commando met een lege foutmelding. Zo'n bash telt hier niet mee als
+        werkende controle; deze toets bewijst dat de keuring dat doorheeft.
+        """
+        with tempfile.TemporaryDirectory() as map_:
+            nep = Path(map_) / "bash"
+            nep.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+            nep.chmod(0o755)
+            oud = os.environ.get("PATH", "")
+            os.environ["PATH"] = map_ + os.pathsep + oud
+            try:
+                self.assertIsNone(werkende_bash())
+            finally:
+                os.environ["PATH"] = oud
+            # En met een bash die wél antwoordt, komt er ook echt een pad uit.
+            goed = Path(map_) / "bash"
+            goed.write_text("#!/bin/sh\necho ok\n", encoding="utf-8")
+            goed.chmod(0o755)
+            os.environ["PATH"] = map_ + os.pathsep + oud
+            try:
+                if os.name != "nt":  # Windows zoekt alleen .exe-bestanden via PATH
+                    self.assertEqual(werkende_bash(), str(goed))
+            finally:
+                os.environ["PATH"] = oud
 
 
 class SystemdTest(unittest.TestCase):
