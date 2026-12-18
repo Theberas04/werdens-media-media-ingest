@@ -74,6 +74,13 @@ DEFAULTS: dict = {
     "koffer_meldpunt_pad": "",
     "koffer_meldpunt_poort": 8090,
     "koffer_meldpunt_dienst": False,
+    # --- Waar deze koffer staat. Elke koffer meldt zijn eigen plaats mee in zijn status, zodat de
+    # studio kan zien waar hij staat en hoe ver hij van de studio is. Zonder locatie blijft het veld
+    # leeg en zegt het scherm dat er niets gemeld is; er wordt geen plaats geraden.
+    "locatie_naam": "",
+    "locatie_adres": "",
+    "locatie_lat": "",
+    "locatie_lon": "",
 }
 
 LIMITS = {
@@ -118,6 +125,10 @@ LIMITS = {
     "koffer_meld_sleutel": (0, 200),
     "koffer_meldpunt_pad": (0, 260),
     "koffer_meldpunt_poort": (1, 65535),
+    "locatie_naam": (0, 80),
+    "locatie_adres": (0, 120),
+    "locatie_lat": (0, 12),
+    "locatie_lon": (0, 12),
 }
 
 
@@ -219,15 +230,47 @@ class SettingsStore:
                     "In de kofferlijst klopt iets niet: " + "; ".join(fouten)
                     + '. Vul in als "naam=adres", bijvoorbeeld '
                       '"set=192.168.1.40, montage=192.168.1.41:8080".')
+        if key in ("locatie_lat", "locatie_lon") and tekst:
+            grens = "breedtegraad" if key == "locatie_lat" else "lengtegraad"
+            try:
+                getal = float(tekst.replace(",", "."))
+            except ValueError as fout:
+                raise ValueError(f"De {grens} moet een getal zijn, bijvoorbeeld 52.0907.") from fout
+            if key == "locatie_lat" and not -90 <= getal <= 90:
+                raise ValueError("De breedtegraad moet tussen -90 en 90 liggen.")
+            if key == "locatie_lon" and not -180 <= getal <= 180:
+                raise ValueError("De lengtegraad moet tussen -180 en 180 liggen.")
+            # De komma wordt hier omgezet naar een punt: dat is de vorm die de rest van het programma
+            # leest, en zo staat er in het instellingenbestand één vorm in plaats van twee.
+            return tekst.replace(",", ".")
         return tekst
 
     def set(self, key: str, value) -> None:
         self.data[key] = self.validate(key, value)
 
     def update(self, **waarden) -> None:
+        # De plaats van de koffer wordt als paar gecontroleerd, vóór er iets bewaard wordt: een
+        # breedtegraad zonder lengtegraad is geen plaats, en als dat stil blijft staan denkt de
+        # gebruiker dat hij een locatie heeft terwijl het scherm geen afstand kan uitrekenen.
+        self._controleer_locatie({**self.data, **waarden})
         for sleutel, waarde in waarden.items():
             self.set(sleutel, waarde)
         self.save()
+
+    def _controleer_locatie(self, bron: dict) -> None:
+        """Toets de plaats van deze koffer als geheel: beide coördinaten, of geen van beide."""
+        from applicatie.locatie import maak_locatie
+
+        lat = str(bron.get("locatie_lat") or "").strip().replace(",", ".")
+        lon = str(bron.get("locatie_lon") or "").strip().replace(",", ".")
+        if bool(lat) != bool(lon):
+            raise ValueError("Vul de breedtegraad én de lengtegraad in, of laat ze allebei leeg: "
+                             "met één van de twee is er geen plaats en dus ook geen afstand.")
+        if lat and lon:
+            try:
+                maak_locatie(lat=lat, lon=lon)
+            except ValueError as fout:
+                raise ValueError(f"De coördinaten van deze koffer kloppen niet: {fout}") from fout
 
     def as_dict(self) -> dict:
         return dict(self.data)

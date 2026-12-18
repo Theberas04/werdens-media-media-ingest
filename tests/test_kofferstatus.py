@@ -284,5 +284,58 @@ class StatusServerTest(unittest.TestCase):
         tweede.stop()
 
 
+class LocatieInStatusTest(unittest.TestCase):
+    """De plaats van een koffer hoort in het statusbericht, met de eerlijke gevallen erin.
+
+    De studio moet kunnen zien waar een koffer staat. Dat weet alleen de machine zelf, dus de plaats
+    reist mee in het bericht. Een leeg veld mag niet als "hier" lezen: staat er niets, dan komt het
+    veld er niet in en zegt het scherm dat er niets gemeld is.
+    """
+
+    def setUp(self):
+        self.tijdelijk = tempfile.TemporaryDirectory()
+        self.map = Path(self.tijdelijk.name)
+
+    def tearDown(self):
+        self.tijdelijk.cleanup()
+
+    def test_de_plaats_gaat_mee_in_het_bericht(self):
+        bericht = bouw_status(machine="SET-02",
+                              locatie={"naam": "Set 2", "adres": "Hilversum",
+                                       "lat": 52.0907, "lon": 5.1214})
+        self.assertEqual(bericht["locatie"]["naam"], "Set 2")
+        self.assertEqual(bericht["locatie"]["adres"], "Hilversum")
+        self.assertEqual(bericht["locatie"]["lat"], 52.0907)
+
+    def test_lege_velden_blijven_uit_het_bericht(self):
+        bericht = bouw_status(machine="SET-02",
+                              locatie={"naam": "Set 2", "adres": "", "lat": None, "lon": None})
+        self.assertEqual(bericht["locatie"], {"naam": "Set 2"})
+
+    def test_zonder_plaats_komt_er_geen_locatieveld(self):
+        self.assertNotIn("locatie", bouw_status(machine="SET-02"))
+        self.assertNotIn("locatie", bouw_status(machine="SET-02", locatie={}))
+        self.assertNotIn("locatie", bouw_status(machine="SET-02",
+                                                locatie={"naam": "", "adres": "", "lat": "", "lon": None}))
+
+    def test_de_hartslag_neemt_de_plaats_mee_in_elk_volgend_bericht(self):
+        gezien = []
+        hartslag = Hartslag(self.map / "kofferstatus.json", machine="SET-02",
+                            schrijver=lambda status: gezien.append(status) or {"pad": "", "bytes": 0})
+        hartslag.tik()
+        self.assertNotIn("locatie", gezien[-1])
+        hartslag.bijwerken(locatie={"naam": "Set 3", "adres": "Oosterpark", "lat": 52.358, "lon": 4.911})
+        hartslag.tik()
+        self.assertEqual(gezien[-1]["locatie"]["naam"], "Set 3")
+        self.assertEqual(gezien[-1]["locatie"]["adres"], "Oosterpark")
+
+    def test_een_gepubliceerde_stand_bevat_de_plaats(self):
+        schrijf_status(self.map / statushaam("SET-02"),
+                       bouw_status(machine="SET-02", locatie={"naam": "Set 2", "lat": 52.0907,
+                                                              "lon": 5.1214}))
+        gelezen = lees_status(self.map / statushaam("SET-02"))
+        self.assertEqual(gelezen["status"]["locatie"]["naam"], "Set 2")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -113,5 +113,51 @@ class RobuustheidInstellingenTests(unittest.TestCase):
         self.assertFalse(heropend.get("resume_incomplete"))
 
 
+class KofferLocatieInstellingenTests(unittest.TestCase):
+    """De plaats van deze koffer: losse waarden kloppen, en het paar moet kloppen.
+
+    De plaats gaat mee in elk statusbericht, dus een half ingevulde plaats is erger dan geen plaats:
+    de studio zou dan een koffer volgen zonder te weten waar hij staat terwijl de gebruiker denkt dat
+    hij het heeft ingevuld.
+    """
+
+    def setUp(self):
+        self.tijdelijk = tempfile.TemporaryDirectory()
+        self.pad = Path(self.tijdelijk.name) / "settings.json"
+        self.store = SettingsStore(self.pad)
+
+    def tearDown(self):
+        self.tijdelijk.cleanup()
+
+    def test_een_plaats_wordt_bewaard_en_teruggelezen(self):
+        self.store.update(locatie_naam="Set 2 — Hilversum", locatie_adres="Studio Hilversum",
+                          locatie_lat="52,0907", locatie_lon="5.1214")
+        heropend = SettingsStore.load(self.pad)
+        self.assertEqual(heropend.get("locatie_naam"), "Set 2 — Hilversum")
+        self.assertEqual(heropend.get("locatie_lat"), "52.0907", "de komma wordt naar een punt omgezet")
+
+    def test_een_halve_plaats_wordt_geweigerd(self):
+        with self.assertRaises(ValueError):
+            self.store.update(locatie_lat="52.0907")
+
+    def test_een_onleesbare_of_onmogelijke_coordinaat_wordt_geweigerd(self):
+        with self.assertRaises(ValueError):
+            self.store.update(locatie_lat="abc", locatie_lon="5.1")
+        with self.assertRaises(ValueError):
+            self.store.update(locatie_lat="95", locatie_lon="5.1")
+        with self.assertRaises(ValueError):
+            self.store.update(locatie_lat="52", locatie_lon="181")
+
+    def test_lege_coordinaten_mogen(self):
+        self.store.update(locatie_naam="Set 2", locatie_lat="", locatie_lon="")
+        self.assertEqual(self.store.get("locatie_naam"), "Set 2")
+
+    def test_een_geweigerde_plaats_laat_de_oude_waarde_staan(self):
+        self.store.update(locatie_lat="52.0907", locatie_lon="5.1214")
+        with self.assertRaises(ValueError):
+            self.store.update(locatie_lat="95", locatie_lon="5.1214")
+        self.assertEqual(self.store.get("locatie_lat"), "52.0907")
+
+
 if __name__ == "__main__":
     unittest.main()

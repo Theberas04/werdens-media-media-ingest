@@ -70,13 +70,19 @@ def bouw_status(*, machine: str, versie: str = "", nu: datetime | None = None,
                 activiteit: str = "rust", kaart: str = "", productie: str = "",
                 voortgang: dict | None = None, lezers=(), schijven=(), waarschuwingen=(),
                 laatste_controle: dict | None = None, uploads: dict | None = None,
-                temperatuur: float | None = None, gestart: datetime | None = None) -> dict:
+                temperatuur: float | None = None, gestart: datetime | None = None,
+                locatie: dict | None = None) -> dict:
     """Bouw één statusbericht: wie, waar, wat doet hij, en wat valt op.
 
     ``voortgang`` is dezelfde stand die de inname doorgeeft (``files_done``, ``files_total``,
     ``percent``, ``bytes_done``, ``bytes_total``, ``mbps``). Alleen de velden die er echt zijn
     komen in het bericht; een ontbrekend veld wordt niet met een nul opgevuld, want een nul leest
     als "klaar" en dat is iets anders dan "onbekend".
+
+    ``locatie`` is waar deze koffer staat (naam, adres en eventueel coördinaten). Elke koffer meldt
+    zijn eigen plaats: alleen wie naast de koffer staat weet waar hij is, en de studio kan er dan de
+    afstand en de richting bij uitrekenen. Is er geen locatie ingesteld, dan komt het veld niet in
+    het bericht — een leeg vak leest als "hier" en dat weten we niet.
     """
     moment = _nu(nu)
     bericht: dict = {
@@ -86,6 +92,10 @@ def bouw_status(*, machine: str, versie: str = "", nu: datetime | None = None,
         "tijd": _iso(moment),
         "activiteit": str(activiteit),
     }
+    if locatie:
+        schoon = {sleutel: waarde for sleutel, waarde in dict(locatie).items() if waarde not in ("", None)}
+        if schoon:
+            bericht["locatie"] = schoon
     if kaart:
         bericht["kaart"] = str(kaart)
     if productie:
