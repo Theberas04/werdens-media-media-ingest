@@ -1,3 +1,23 @@
+## 0.9.37 — de documenten staan op het scherm Documenten, en de ZIP gaat mee met alles
+
+Het scherm **Documenten** toonde twee documenten in vaste regels. Nu toont het er vijf, plus de
+optieboeken:
+
+* **Vijf documenten met een eigen kaart:** de gebruikershandleiding, de onderdelenlijst, het ontwerp,
+  het bouwplan en het nieuwe **meldpunt-document**. Elk met titel, omschrijving en een knop Open PDF.
+* **Alle optieboeken staan eronder**, gezocht in plaats van geteld: een nieuw boek verschijnt vanzelf
+  op dit scherm. Ze staan in de volgorde van het boek (het boek zonder nummer eerst, dan 250, 500,
+  501-1000, 1001-2000 en 2001-3000).
+* **Ontbreekt een document in deze installatie, dan zegt de kaart dat** met de bestandsnaam erbij, in
+  plaats van een knop die niets doet. Er is geen zesde regel die iemand kan vergeten.
+* **De ZIP voor Windows gaat nu mee met alle PDF's** in plaats van alleen de handleiding en het
+  bouwplan, en de pakketcontrole weigert een ZIP zonder het meldpunt-document of zonder optieboeken.
+  Op de installatieschijf stond het meldpunt-document al.
+* Een test controleert dat elk document dat het scherm noemt echt in docs/ ligt en dat de
+  optieboeken in de juiste volgorde gevonden worden.
+
+Versie 0.9.37. Hele suite: 2391 tests groen.
+
 ## 0.9.36 — vier groepen uit het zesde boek, en het zesde boek in de voortgangslijst
 
 Uit het zesde optieboek (2001–3000) zijn de eerste vier groepen uit Toms lijst gebouwd. Ze staan als
