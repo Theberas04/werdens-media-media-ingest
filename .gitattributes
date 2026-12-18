@@ -6,9 +6,6 @@
 # nieuwe regel, wat er ook in de kloon gebeurt. Op Windows (zonder Git Bash) blijven de regeleinden
 # te controleren zonder de shell — zie tests/test_appliance.py.
 *.sh text eol=lf
-deploy/appliance/bash_profile text eol=lf
-deploy/appliance/xinitrc text eol=lf
-deploy/appliance/autologin.conf text eol=lf
-deploy/appliance/mediamount.service text eol=lf
-deploy/appliance/*.rules text eol=lf
-deploy/appliance/LEESMIJ.TXT text eol=lf
+# De hele map in één keer: een bestand dat hier wordt vergeten, struikelt pas op de pc in de flight
+# case. Dat is één keer gebeurd met een systemd-dienst en kostte een hele pijplijnuitvoering.
+deploy/appliance/* text eol=lf
