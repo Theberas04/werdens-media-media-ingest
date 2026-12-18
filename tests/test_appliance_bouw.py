@@ -94,6 +94,20 @@ class BouwscriptTest(unittest.TestCase):
         self.assertIn("/opt/werdens-media-ingest", tekst)
         self.assertIn("--exclude=./.git", tekst, "de git-geschiedenis hoort niet op de schijf")
 
+    def test_het_systeem_wordt_van_root_gemaakt(self):
+        """Zonder `-all-root` komt elk bestand in handen van de bouwer en valt het apparaat om.
+
+        De bouw pakt het systeem uit als de gebruiker van de bouw (in de pijplijn nummer 1001) en pakt
+        het daarna weer in. Zonder deze schakelaar worden alle bestanden eigendom van díe gebruiker, en
+        dan verliest het setuid-programma `mount` zijn bevoegdheid. Het gevolg was een apparaat dat in
+        de noodmodus viel met "must be superuser to use mount". Deze toets houdt de schakelaar én de
+        controle erop vast.
+        """
+        tekst = BOUW.read_text(encoding="utf-8")
+        self.assertIn("-all-root", tekst)
+        self.assertIn("usr/bin/mount", tekst, "de bouw hoort de eigenaar van mount te controleren")
+        self.assertIn("noodmodus", tekst)
+
     def test_het_toestandrapport_hangt_aan_de_noodmodus(self):
         """Het rapport hoort af te gaan als het systeem in de noodmodus staat, en niet eerder.
 

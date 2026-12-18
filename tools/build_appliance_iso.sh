@@ -140,8 +140,24 @@ echo "documenten: $(ls -1 "$ISO_MAP/documenten" | wc -l), optieboeken: $(ls -1 "
 
 zeg "8/9 Het systeem opnieuw inpakken en de schijf samenstellen"
 rm -f "$ISO_MAP/live/filesystem.squashfs"
-mksquashfs "$ROOTFS" "$ISO_MAP/live/filesystem.squashfs" -comp xz -b 512K -noappend -no-progress >/dev/null \
-  || fout "inpakken van het systeem mislukte"
+# `-all-root` is geen detail. De bouw pakt het systeem uit als de gebruiker die de bouw uitvoert - in
+# de pijplijn is dat geen root maar gebruiker 1001 - en pakt het daarna weer in. Zonder deze schakelaar
+# komt elk bestand in het systeem in handen van díe gebruiker, en dan verliest het setuid-programma
+# `mount` zijn bevoegdheid: het weigert met "must be superuser to use mount", de bestandssystemen komen
+# niet op en het apparaat valt in de noodmodus. Met `-all-root` hoort alles in het systeem toe aan root,
+# zoals op een echte schijf. De rechten blijven ongewijzigd, dus het setuid-bit blijft staan.
+mksquashfs "$ROOTFS" "$ISO_MAP/live/filesystem.squashfs" -comp xz -b 512K -all-root -noappend \
+  -no-progress >/dev/null || fout "inpakken van het systeem mislukte"
+
+# En meteen kijken of het klopt, in plaats van er een kwartier later achter te komen bij het opstarten:
+# staat het setuid-programma `mount` er als root in? Dit is precies de fout die één keer is misgegaan.
+eigenaar="$(unsquashfs -ll "$ISO_MAP/live/filesystem.squashfs" 2>/dev/null \
+  | awk '$NF == "usr/bin/mount" { print $1, $2 }')"
+echo "controle: usr/bin/mount in het systeem -> ${eigenaar:-niet gevonden}"
+case "$eigenaar" in
+  *s*root/root*) : ;;
+  *) fout "usr/bin/mount hoort setuid en van root te zijn (gevonden: ${eigenaar:-niets}); zo valt het apparaat in de noodmodus" ;;
+esac
 stat -c%s "$ISO_MAP/live/filesystem.squashfs" > "$ISO_MAP/live/filesystem.size"
 # Het uitgepakte systeem is nu niet meer nodig en vreet schijfruimte (een paar GB); weg ermee
 # voordat de nieuwe schijf wordt samengesteld.
