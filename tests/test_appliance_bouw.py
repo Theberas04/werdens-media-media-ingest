@@ -242,19 +242,26 @@ class PijplijnTest(unittest.TestCase):
         self.assertIn("runs-on: ubuntu-latest", blok)
         self.assertIn("unittest discover", blok)
 
-    def test_de_som_van_de_basisschijf_wordt_bij_de_juiste_regel_gezocht(self):
+    def test_de_som_van_de_basisschijf_wordt_met_een_exacte_naam_gezocht(self):
         """De som moet bij de regel van de schijf zelf gezocht worden, niet bij een buurregel.
 
         In SHA256SUMS van Debian staan vier regels die met dezelfde naam beginnen: de schijf zelf
         plus ``.contents``, ``.files`` en ``.packages``. Een gewone grep pakt de laatste en dan
         lijkt een goede schijf corrupt — dat is één keer gebeurd en kostte een hele uitvoering,
-        vlak voordat de schijf gebouwd zou worden.
+        vlak voordat de schijf gebouwd zou worden. Het uitvoerende bewijs staat in de toets
+        hieronder, waar een shell werkt.
         """
         inhoud = BOUW.read_text(encoding="utf-8")
         self.assertIn('awk -v naam="$(basename "$BASIS_URL")"', inhoud,
                       "de som wordt niet meer met een exacte naam gezocht")
         self.assertNotIn('SHA256SUMS" | grep', inhoud,
                          "een gewone grep pakt de regels van .contents/.files/.packages")
+
+    def test_de_keuring_pakt_de_som_van_de_schijf_zelf(self):
+        """Dezelfde keuring, nu echt uitgevoerd op een lijst met vier gelijknamige regels."""
+        bash = werkende_bash()
+        if bash is None:
+            self.skipTest("geen werkende shell op deze machine; de tekst is hierboven al getoetst")
         with tempfile.TemporaryDirectory() as map_:
             sommen = Path(map_) / "SHA256SUMS"
             sommen.write_text(
@@ -265,7 +272,7 @@ class PijplijnTest(unittest.TestCase):
                 encoding="utf-8",
             )
             uit = subprocess.run(
-                ["sh", "-c",
+                [bash, "-c",
                  "awk -v naam=debian-live-13.8.0-amd64-standard.iso "
                  "'{ n = $2; sub(/^\\*/, \"\", n); if (n == naam) { print $1; exit } }' "
                  + str(sommen)],
