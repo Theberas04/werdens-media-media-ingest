@@ -1,3 +1,54 @@
+## 0.9.38 — de koffer meldt waar hij staat, en zes groepen uit het zesde boek
+
+**De flightcase meldt zijn eigen plaats.** Het dashboard wist wat een koffer deed en hoe vers dat
+bericht was, maar niet waar hij stond — en de flightcase verhuist met de productie mee. Elke machine
+meldt nu zijn plaats mee in het statusbericht: de naam (bijvoorbeeld “Set 2 — Studio Hilversum”), het
+adres en de coördinaten. Het dashboard rekent per koffer de afstand en de kompasrichting uit vanaf de
+eigen locatie en zet er een link naar de kaart bij.
+
+* `applicatie/locatie.py`: naam, adres en coördinaten, de afstand (haversine) en de kompasrichting in
+  zestien punten, plus de eerlijke gevallen. **Zonder coördinaten wordt de afstand niet berekend** en
+  staat dat er met zoveel woorden in plaats van een leeg vak of een gegokt getal; een halve
+  coördinaat wordt bij het opslaan geweigerd.
+* De hartslag neemt de plaats mee in elk volgend bericht, ook het bericht naar het meldpunt, zodat de
+  studio de koffer ziet staan zonder er iets voor te doen. Zonder plaats komt het veld niet in het
+  bericht: een leeg vak leest als “hier” en dat weten we niet.
+
+**Zes groepen uit het zesde optieboek (120 opties).** Groep EB (dag- en weekrapportage), EC (storingen
+en incidenten), EF (preview en proxy's), EP (materiaal van derden), ET (diagnose en support) en EU
+(documentatie en opleiding). Elke optie is een echte functie met een eigen test, als bibliotheek naast
+de software — nog niet aan een scherm gekoppeld, net als de groepen uit de eerdere boeken. Van de 120
+zijn er 95 af en 25 gedeeltelijk; de grens staat met de reden in `NOG_NA_TE_GAAN`:
+
+* **EB — Dag- en weekrapportage (2581–2600)**, `applicatie/dagrapportage.py`. Zes gedeeltelijk: wie een
+  kaart innam, de gewerkte uren, de standaardfasen, de teams en afdelingen van een productie en de
+  schrijfsnelheid per schijf staan in geen enkele registratie van deze software, dus die rapporten
+  zeggen wat ze niet weten in plaats van een getal te verzinnen.
+* **EC — Storingen en incidenten (2601–2620)**, `applicatie/incidenten.py`. Drie gedeeltelijk: de
+  gemiddelde hersteltijd (alleen uit incidenten met begin én eind), de verwachte extra tijd voor de
+  klant en de oorzaak van een lezer- of schijffout.
+* **EF — Preview en proxy's (2661–2680)**, `inname/preview_proxies.py`. Vijf gedeeltelijk: het echt
+  wegschrijven van een proxy vraagt een omzettingsprogramma dat deze software niet meelevert, het
+  kleuroordeel van een preview vraagt een uitgelezen beeld, en het hosten van de reviewlink, het
+  afspelen op afstand en het bufferen op een echte speler gebeuren buiten deze machine.
+* **EP — Materiaal van derden (2861–2880)**, `applicatie/materiaal_derden.py`. Drie gedeeltelijk: 2865
+  de werkelijke tijdzone van een levering (die levert de aanroeper aan), 2869 het ophalen van een
+  WeTransfer-bijlage (de dienst zelf) en 2871 het beoordelen van een LUT of ICC-profiel (kleurmeting).
+  De bronkaart blijft ongewijzigd: een test vergelijkt de SHA-256-sommen vóór en ná.
+* **ET — Diagnose en support (2941–2960)**, `applicatie/diagnose.py`. Acht gedeeltelijk: het openen van
+  een verbinding op afstand (2944, 2945, 2960), of een melding of crashrapport werkelijk aankomt
+  (2946, 2947, 2956), de doorvoer voorbij bereikbaarheid (2949, 2959) en een crash die het draaiende
+  programma zelf opvangt.
+* **EU — Documentatie en opleiding (2961–2980)**, `applicatie/documentatie.py`. Twintig af, uit de
+  eigen handleiding, de video's, de sneltoetsen en de kennisbank.
+* De zes modules staan op **beide** PyInstaller-regels (CLI én dashboard) en in `MODULES` van het
+  ontwerp; `docs/ontwerp.pdf` en `docs/onderdelenlijst.pdf` zijn opnieuw gemaakt.
+
+**De voortgangslijst staat op 922 af, 88 gedeeltelijk en 172 open** (1182 aangevinkt). Van de veertien
+gekozen groepen uit het zesde boek zijn er tien gebouwd.
+
+Versie 0.9.38. Hele suite: 2938 tests groen.
+
 ## 0.9.37 — de documenten staan op het scherm Documenten, en de ZIP gaat mee met alles
 
 Het scherm **Documenten** toonde twee documenten in vaste regels. Nu toont het er vijf, plus de

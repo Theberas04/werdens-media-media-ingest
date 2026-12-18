@@ -343,6 +343,30 @@ MODULES: list[tuple[str, str, str]] = [
     ("Locatie van de koffer",
      "Waar de flightcase staat: naam, adres en coördinaten, die meereizen in het statusbericht zodat de studio kan zien waar elke koffer is; de afstand en de kompasrichting vanaf de eigen locatie (haversine, zestien richtingen), een link naar de kaart en de eerlijke gevallen — geen plaats gemeld, geen coördinaten, dus geen afstand.",
      "applicatie/locatie.py"),
+    ("Dag- en weekrapportage (zesde boek, groep EB)",
+     "De twintig opties van groep EB uit het zesde optieboek, elk een echte functie: "
+     "wat de optie belooft, wat de functie teruggeeft en waar de grens ligt.",
+     "applicatie/dagrapportage.py"),
+    ("Storingen en incidenten vastleggen (zesde boek, groep EC)",
+     "De twintig opties van groep EC uit het zesde optieboek, elk een echte functie: "
+     "wat de optie belooft, wat de functie teruggeeft en waar de grens ligt.",
+     "applicatie/incidenten.py"),
+    ("Preview en proxy's (zesde boek, groep EF)",
+     "De twintig opties van groep EF uit het zesde optieboek, elk een echte functie: "
+     "wat de optie belooft, wat de functie teruggeeft en waar de grens ligt.",
+     "inname/preview_proxies.py"),
+    ("Materiaal van derden (zesde boek, groep EP)",
+     "De twintig opties van groep EP uit het zesde optieboek, elk een echte functie: "
+     "wat de optie belooft, wat de functie teruggeeft en waar de grens ligt.",
+     "applicatie/materiaal_derden.py"),
+    ("Diagnose en support (zesde boek, groep ET)",
+     "De twintig opties van groep ET uit het zesde optieboek, elk een echte functie: "
+     "wat de optie belooft, wat de functie teruggeeft en waar de grens ligt.",
+     "applicatie/diagnose.py"),
+    ("Documentatie en opleiding (zesde boek, groep EU)",
+     "De twintig opties van groep EU uit het zesde optieboek, elk een echte functie: "
+     "wat de optie belooft, wat de functie teruggeeft en waar de grens ligt.",
+     "applicatie/documentatie.py"),
 ]
 
 # (onderdeel, aantal, waarvoor, let op)
