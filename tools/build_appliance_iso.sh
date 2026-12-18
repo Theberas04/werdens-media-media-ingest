@@ -142,16 +142,46 @@ rm -rf "$ROOTFS"
 python3 tools/appliance_menu.py "$ISO_MAP" || echo "LET OP: het opstartmenu is niet aangepast; de schijf start wel op."
 
 mkdir -p "$(dirname "$UIT")"
+
+# Het hybride MBR (nodig om de schijf met een schijfkopie naar een USB-stick te schrijven) zit niet
+# meer als los bestand in Debian: de syslinux-pakketten leveren isohdpfx.bin niet meer mee en op de
+# live-schijf staat het ook niet. De bouwpijplijn stopte daar met "Given path does not exist on
+# disk". Wat wél werkt — en wat de bootbare hulpschijf in deze repo al doet — is het hybride MBR van
+# GRUB zelf (grub-pc-bin, boot_hybrid.img). Dat halen we er los bij; het komt niet in het systeem.
+GRUB_HULP="$WERKMAP/grub-mbr"
+BOOT_HYBRID="$GRUB_HULP/usr/lib/grub/i386-pc/boot_hybrid.img"
+if [ ! -f "$BOOT_HYBRID" ]; then
+  python3 tools/fetch_debian_packages.py --stil --doel "$GRUB_HULP" --suite "$SUITE" --arch "$ARCH" \
+    --cache "$WERKMAP/debs" grub-pc-bin >/dev/null 2>&1 || true
+fi
+HYBRIDE=()
+HYBRIDE_GEDAAN=0
+if [ -f "$BOOT_HYBRID" ]; then
+  HYBRIDE=(--grub2-mbr "$BOOT_HYBRID" -isohybrid-gpt-basdat)
+  HYBRIDE_GEDAAN=1
+else
+  echo "LET OP: het hybride MBR van GRUB (grub-pc-bin) is niet op te halen. De schijf start wel op"
+  echo "        met BIOS en UEFI, maar is niet met een schijfkopie naar een USB-stick te schrijven."
+fi
+
 xorriso -as mkisofs -iso-level 3 -full-iso9660-filenames -volid "$SCHIJF_NAAM" \
-  -isohybrid-mbr "$ISO_MAP/isolinux/isohdpfx.bin" \
   -c isolinux/boot.cat -b isolinux/isolinux.bin -no-emul-boot -boot-load-size 4 -boot-info-table \
-  -eltorito-alt-boot -e boot/grub/efi.img -no-emul-boot -isohybrid-gpt-basdat \
+  -eltorito-alt-boot -e boot/grub/efi.img -no-emul-boot \
+  ${HYBRIDE[@]+"${HYBRIDE[@]}"} \
   -o "$UIT" "$ISO_MAP" >/dev/null || fout "samenstellen van de schijf mislukte"
 
 zeg "9/9 De schijf controleren"
 xorriso -indev "$UIT" -report_el_torito plain | tee "$WERKMAP/el-torito.txt" >/dev/null
 grep -q "El Torito boot img :   1  BIOS" "$WERKMAP/el-torito.txt" || fout "de schijf start niet op met BIOS"
 grep -q "El Torito boot img :   2  UEFI" "$WERKMAP/el-torito.txt" || fout "de schijf start niet op met UEFI"
+if [ "$HYBRIDE_GEDAAN" = "1" ]; then
+  # Zonder hybride MBR is de schijf niet met een schijfkopie naar een USB-stick te schrijven, en
+  # dat is net waar de flight case op draait. Dus geen aanname maar een controle op de schijf zelf.
+  xorriso -indev "$UIT" -report_system_area plain > "$WERKMAP/systeemgebied.txt" 2>&1 || true
+  grep -q "MBR" "$WERKMAP/systeemgebied.txt" \
+    || fout "de nieuwe schijf heeft geen hybride MBR en is dus niet naar een USB-stick te schrijven"
+  echo "systeemgebied: hybride MBR aanwezig (met een schijfkopie naar USB te schrijven)"
+fi
 unsquashfs -ls "$ISO_MAP/live/filesystem.squashfs" "$APP_MAP/main_gui.py" >/dev/null \
   || fout "de software staat niet op de nieuwe schijf"
 [ -s "$UIT" ] || fout "de schijf is leeg"

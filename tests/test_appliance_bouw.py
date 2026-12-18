@@ -75,7 +75,7 @@ class BouwscriptTest(unittest.TestCase):
         tekst = BOUW.read_text(encoding="utf-8")
         for stap in ("BASIS_ISO", "SHA256SUMS", "xorriso -osirrox on", "unsquashfs", "mksquashfs",
                      "fetch_debian_packages.py", "--alles", "appliance_menu.py",
-                     "isohdpfx.bin", "eltorito-alt-boot", "El Torito boot img :   1  BIOS",
+                     "grub-pc-bin", "boot_hybrid.img", "eltorito-alt-boot", "El Torito boot img :   1  BIOS",
                      "El Torito boot img :   2  UEFI"):
             with self.subTest(stap=stap):
                 self.assertIn(stap, tekst, f"stap ontbreekt in het bouwscript: {stap}")
@@ -228,6 +228,23 @@ class PijplijnTest(unittest.TestCase):
 
     def test_de_pijplijn_controleert_zichzelf(self):
         self.assertIn("actionlint", self.tekst)
+
+    def test_het_hybride_mbr_komt_van_grub(self):
+        """isohdpfx.bin bestaat niet meer; het hybride MBR komt van grub-pc-bin (boot_hybrid.img).
+
+        Zonder die code start de schijf wel op met BIOS en UEFI, maar is hij niet met een schijfkopie
+        naar een USB-stick te schrijven — en dat is net waar de flight case op draait. In de pijplijn
+        stopte xorriso hier met "Given path does not exist on disk" op het oude isohdpfx.bin.
+        """
+        inhoud = BOUW.read_text(encoding="utf-8")
+        self.assertNotIn('isohybrid-mbr', inhoud,
+                         "isohdpfx.bin staat niet op de Debian-schijf en niet meer in de pakketten")
+        self.assertIn("grub-pc-bin", inhoud, "het hybride MBR hoort uit grub-pc-bin te komen")
+        self.assertIn("--grub2-mbr", inhoud)
+        self.assertIn("isohybrid-gpt-basdat", inhoud)
+        self.assertIn("geen hybride MBR", inhoud, "er hoort een eerlijke terugval te zijn")
+        self.assertIn("report_system_area", inhoud,
+                      "of de schijf naar USB te schrijven is, hoort op de schijf zelf gecontroleerd te worden")
 
     def test_toetsen_draaien_ook_op_linux(self):
         """De syntaxis van de schijfbestanden moet op Linux gecontroleerd worden.
