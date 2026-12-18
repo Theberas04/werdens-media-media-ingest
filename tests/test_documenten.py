@@ -173,10 +173,10 @@ class DocumentenSchermTests(unittest.TestCase):
         from applicatie.dashboard_ui import MediaIngestDashboard
 
         boeken = MediaIngestDashboard._optieboeken(object())
-        self.assertEqual(len(boeken), 6, f"verwacht zes boeken, kreeg {boeken}")
+        self.assertEqual(len(boeken), 7, f"verwacht zeven boeken, kreeg {boeken}")
         titels = [titel for _n, titel, _o, _r in boeken]
         self.assertEqual(titels[0], "Optieboek voor de software")
-        self.assertEqual(titels[-1], "Optieboek 2001-3000")
+        self.assertEqual(titels[-1], "Optieboek 3001-4000")
         for _n, _t, _o, relatief in boeken:
             self.assertTrue((WORTEL / relatief).is_file(), f"bestaat niet: {relatief}")
 

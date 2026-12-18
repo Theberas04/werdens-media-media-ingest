@@ -22,6 +22,7 @@ from make_500_opties_pdf import groepen as groepen500  # noqa: E402
 from make_1000_opties_pdf import groepen as groepen1000  # noqa: E402
 from make_opties_pdf import GROUPS as G50  # noqa: E402
 from make_3000_opties_pdf import RUWE_GROEPEN as RUWE3000  # noqa: E402
+from make_4000_opties_pdf import groepen as groepen4000  # noqa: E402
 
 UIT = ROOT / "docs" / "voortgang.md"
 
@@ -1188,7 +1189,8 @@ VOLGENDE_BLOK = [
 def titel_per_boek() -> dict[tuple[str, int], tuple[str, str]]:
     uit: dict[tuple[str, int], tuple[str, str]] = {}
     for boek, groepen, begin in (("50", G50, 0), ("250", G250, 0), ("500", groepen500(), 0),
-                                 ("1000", groepen1000(), 500), ("3000", groepen3000(), 2000)):
+                                 ("1000", groepen1000(), 500), ("3000", groepen3000(), 2000),
+                                 ("4000", groepen4000(), 3000)):
         nummer = begin
         for _letter, _titel, items in groepen:
             for naam, uitleg in items:
