@@ -340,6 +340,9 @@ MODULES: list[tuple[str, str, str]] = [
     ("Meldpunt in de studio",
      "Koffers die op een vreemd netwerk staan kunnen het dashboard niet bereiken; elke koffer meldt zijn stand daarom aan het meldpunt, dat er zijn eigen tijdstip van ontvangst bij zet en de standen per koffer bewaart zodat het dashboard ze met de leeftijd erbij kan tonen.",
      "applicatie/koffermeldpunt.py"),
+    ("Locatie van de koffer",
+     "Waar de flightcase staat: naam, adres en coördinaten, die meereizen in het statusbericht zodat de studio kan zien waar elke koffer is; de afstand en de kompasrichting vanaf de eigen locatie (haversine, zestien richtingen), een link naar de kaart en de eerlijke gevallen — geen plaats gemeld, geen coördinaten, dus geen afstand.",
+     "applicatie/locatie.py"),
 ]
 
 # (onderdeel, aantal, waarvoor, let op)

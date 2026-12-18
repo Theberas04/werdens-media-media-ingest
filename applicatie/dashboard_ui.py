@@ -23,6 +23,9 @@ from applicatie.app_settings import SettingsStore
 from klant.delivery_report import bewijs_bij_ingest
 from applicatie.history import bewaar_ingest, week_samenvatting
 from applicatie.koffermeldpunt import MELDPUNT_POORT, Meldpunt, lees_meldpunt
+from applicatie.locatie import beschrijf as beschrijf_locatie
+from applicatie.locatie import kaart_url as locatie_kaart_url
+from applicatie.locatie import locatie_regel, maak_locatie
 from applicatie.kofferstatus import (
     Hartslag, duur_tekst, haal_status_op, koffers_uit_instelling, lees_status, schijven_van,
     statushaam, statusregel,
@@ -398,6 +401,11 @@ class MediaIngestDashboard:
             oudste = max(float(r.get("leeftijd_seconden") or 0.0) for r in vers)
             melding = (f"{len(regels)} koffer(s) gemeld via het meldpunt, waarvan {len(vers)} met "
                        f"een vers bericht; het oudste verse bericht is {duur_tekst(oudste)} oud.")
+            # Waar ze staan hoort erbij: een stand zegt wat een koffer doet, niet waar hij is.
+            plaatsen = [f"{r.get('naam')} ({beschrijf_locatie((r.get('status') or {}).get('locatie'))})"
+                        for r in vers[:3] if (r.get("status") or {}).get("locatie")]
+            if plaatsen:
+                melding += " Waar ze staan: " + "; ".join(plaatsen) + "."
         else:
             nieuwste = min(float(r.get("leeftijd_seconden") or 0.0) for r in regels)
             melding = (f"{len(regels)} koffer(s) gemeld via het meldpunt, maar geen enkel bericht is "
@@ -638,6 +646,28 @@ class MediaIngestDashboard:
         """De poort waarop het meldpunt in de studio luistert."""
         return int(self.settings.get("koffer_meldpunt_poort") or MELDPUNT_POORT)
 
+    def _locatie(self) -> dict:
+        """Waar deze koffer staat, uit de instellingen. Leeg als er niets is ingevuld.
+
+        Alleen dit scherm kan een plaats verzinnen die klopt; daarom is het een instelling en geen
+        automatisch bepaalde waarde. Zonder naam, adres of coördinaten komt er niets terug, zodat de
+        status van deze machine niet met een leeg vak "hier" lijkt te zeggen.
+        """
+        try:
+            return maak_locatie(naam=self.settings.get("locatie_naam") or "",
+                                adres=self.settings.get("locatie_adres") or "",
+                                lat=self.settings.get("locatie_lat") or None,
+                                lon=self.settings.get("locatie_lon") or None)
+        except (ValueError, TypeError):
+            # Halve of onleesbare coördinaten (bijvoorbeeld uit een met de hand bewerkt
+            # instellingenbestand): dan houden we de naam en het adres, want die kloppen wel. De
+            # afstand wordt dan niet berekend en dat zegt het scherm.
+            try:
+                return maak_locatie(naam=self.settings.get("locatie_naam") or "",
+                                    adres=self.settings.get("locatie_adres") or "")
+            except ValueError:
+                return {}
+
     def _koffer_hartslag(self) -> Hartslag:
         """De hartslag van deze machine; hij wordt bij het eerste gebruik aangemaakt.
 
@@ -651,6 +681,11 @@ class MediaIngestDashboard:
                                 doel=self._koffer_doel(), meld_adres=self._koffer_meld_adres(),
                                 meld_sleutel=self._koffer_meld_sleutel())
             self._hartslag = hartslag
+            locatie = self._locatie()
+            if locatie:
+                # Vanaf nu gaat de plaats mee in elk statusbericht, ook in het bericht dat naar het
+                # meldpunt in de studio gaat; daar is de afstand tot de koffer dan te zien.
+                hartslag.bijwerken(locatie=locatie)
             try:
                 # Meteen een eerste bericht, zodat het scherm niet "geen bericht" toont terwijl de
                 # koffer gewoon aanstaat; lukt het niet, dan meldt de hartslag dat zelf.
@@ -723,6 +758,10 @@ class MediaIngestDashboard:
         self.koffer_eigen_detail = tk.Label(eigen, text="", bg=COLORS["surface"], fg=COLORS["muted"],
                                             font=("Segoe UI", 9), wraplength=660, justify="left")
         self.koffer_eigen_detail.pack(anchor="w", pady=(0, 12))
+        self.koffer_locatie_label = tk.Label(eigen, text=self._koffer_locatie_tekst(),
+                                             bg=COLORS["surface"], fg=COLORS["muted"],
+                                             font=("Segoe UI", 9), wraplength=660, justify="left")
+        self.koffer_locatie_label.pack(anchor="w", pady=(0, 12))
         knoppen = tk.Frame(eigen, bg=COLORS["surface"])
         knoppen.pack(anchor="w")
         self._secondary_button(knoppen, "Verversen", self._ververs_koffers).pack(side="left")
@@ -800,6 +839,9 @@ class MediaIngestDashboard:
             tk.Label(houder, text=statusregel(regel), bg=COLORS["surface"], fg=kleur,
                      font=("Segoe UI", 11, "bold"), wraplength=660,
                      justify="left").pack(anchor="w", pady=(6, 0))
+            tk.Label(houder, text=self._koffer_locatie_regel(regel.get("status")),
+                     bg=COLORS["surface"], fg=COLORS["muted"], font=("Segoe UI", 9), wraplength=660,
+                     justify="left").pack(anchor="w")
             tk.Label(houder, text=self._koffer_detail(regel.get("status")), bg=COLORS["surface"],
                      fg=COLORS["muted"], font=("Segoe UI", 9), wraplength=660,
                      justify="left").pack(anchor="w")
@@ -964,6 +1006,7 @@ class MediaIngestDashboard:
             self.koffer_eigen_label.configure(text=statusregel(gelezen),
                                               fg=COLORS["danger"] if gelezen["verouderd"] else COLORS["text"])
             self.koffer_eigen_detail.configure(text=self._koffer_detail(gelezen["status"]))
+            self.koffer_locatie_label.configure(text=self._koffer_locatie_tekst())
             self.koffer_dienst_label.configure(text=self._koffer_dienst_tekst())
         if hasattr(self, "meldpunt_label"):
             self.meldpunt_label.configure(text=self._meldpunt_tekst())
@@ -988,6 +1031,26 @@ class MediaIngestDashboard:
                 pass
 
         threading.Thread(target=werk, name="kofferstatus", daemon=True).start()
+
+    def _koffer_locatie_tekst(self) -> str:
+        """Waar deze koffer zelf staat, met de eerlijke gevallen erin.
+
+        Zonder locatie zeggen we dat er niets is ingesteld en wat dat kost: de studio ziet de koffer
+        dan wel met zijn stand, maar niet waar hij is. Een leeg vak zou als "hier" lezen.
+        """
+        locatie = self._locatie()
+        if not locatie:
+            return ("Locatie: nog niet ingesteld. Vul bij Instellingen in waar deze koffer staat; die "
+                    "plaats gaat mee in elk statusbericht, zodat de studio kan zien waar hij is en "
+                    "hoe ver hij van de studio staat.")
+        return f"Locatie van deze koffer: {beschrijf_locatie(locatie)}"
+
+    def _koffer_locatie_regel(self, status) -> str:
+        """De plaats die een andere koffer meldt, en hoe ver die van deze machine staat."""
+        locatie = (status or {}).get("locatie") or {}
+        if not locatie:
+            return "Locatie: niet gemeld (deze koffer stuurt zijn plaats nog niet mee)."
+        return f"Locatie: {beschrijf_locatie(locatie, vanaf=self._locatie() or None)}"
 
     def _koffer_detail(self, status) -> str:
         """De regels onder een kofferregel: versie, voortgang, tempo, schijven en waarschuwingen."""
@@ -1055,6 +1118,9 @@ class MediaIngestDashboard:
             tk.Label(kaart, text=statusregel(gelezen), bg=COLORS["surface"], fg=kleur,
                      font=("Segoe UI", 12, "bold"), wraplength=660, justify="left").pack(anchor="w",
                                                                                           pady=(8, 4))
+            tk.Label(kaart, text=self._koffer_locatie_regel(gelezen.get("status")),
+                     bg=COLORS["surface"], fg=COLORS["muted"], font=("Segoe UI", 9), wraplength=660,
+                     justify="left").pack(anchor="w")
             tk.Label(kaart, text=self._koffer_detail(gelezen.get("status")), bg=COLORS["surface"],
                      fg=COLORS["muted"], font=("Segoe UI", 9), wraplength=660,
                      justify="left").pack(anchor="w")
@@ -2050,6 +2116,12 @@ class MediaIngestDashboard:
             "koffer_meldpunt_poort": tk.IntVar(
                 master=self.root, value=int(self.settings.get("koffer_meldpunt_poort") or MELDPUNT_POORT)),
             "koffers": tk.StringVar(master=self.root, value=str(self.settings.get("koffers"))),
+            "locatie_naam": tk.StringVar(master=self.root,
+                                         value=str(self.settings.get("locatie_naam"))),
+            "locatie_adres": tk.StringVar(master=self.root,
+                                          value=str(self.settings.get("locatie_adres"))),
+            "locatie_lat": tk.StringVar(master=self.root, value=str(self.settings.get("locatie_lat"))),
+            "locatie_lon": tk.StringVar(master=self.root, value=str(self.settings.get("locatie_lon"))),
         }
         tk.Entry(rij, textvariable=self.instelling_vars["onedrive_root"], relief="solid", bd=1,
                  bg=COLORS["surface"], fg=COLORS["text"], font=("Segoe UI", 9)).pack(
@@ -2266,6 +2338,33 @@ class MediaIngestDashboard:
                        self.instelling_vars["koffer_meldpunt_pad"])
         self._text_row(koffer_kaart, "Andere koffers (naam=adres)",
                        self.instelling_vars["koffers"])
+        # Waar deze koffer staat. Twee tekstvelden en twee getallen; de coördinaten mogen leeg
+        # blijven, dan is de plaats wel te lezen maar de afstand niet te berekenen — en dat zegt het
+        # scherm dan ook met zoveel woorden.
+        self._text_row(koffer_kaart, "Locatie van deze koffer (bijvoorbeeld \"Set 2 — Hilversum\")",
+                       self.instelling_vars["locatie_naam"])
+        self._text_row(koffer_kaart, "Adres van die locatie (vrij veld)",
+                       self.instelling_vars["locatie_adres"])
+        coordinaten = tk.Frame(koffer_kaart, bg=COLORS["surface"])
+        coordinaten.pack(fill="x", pady=(14, 0))
+        tk.Label(coordinaten, text="Breedtegraad", bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Entry(coordinaten, textvariable=self.instelling_vars["locatie_lat"], width=14,
+                 relief="solid", bd=1, bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9)).pack(side="left", padx=(8, 16))
+        tk.Label(coordinaten, text="Lengtegraad", bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Entry(coordinaten, textvariable=self.instelling_vars["locatie_lon"], width=14,
+                 relief="solid", bd=1, bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
+        tk.Label(koffer_kaart,
+                 text=("De plaats van deze koffer gaat mee in elk statusbericht. In het dashboard van "
+                       "de studio en in Werdens Monitor is dan te zien waar elke koffer staat, hoe "
+                       "ver die van de studio is en welke kant op. Laat de coördinaten leeg als je ze "
+                       "niet weet: dan blijft de naam wel zichtbaar en wordt de afstand eerlijk niet "
+                       "berekend."),
+                 bg=COLORS["surface"], fg=COLORS["muted"], font=("Segoe UI", 8),
+                 wraplength=620, justify="left").pack(anchor="w", pady=(10, 0))
         tk.Label(koffer_kaart,
                  text=("Een koffer op een vreemd netwerk kan dit dashboard niet bereiken. Zet daarom "
                        "op de machine in de studio het meldpunt aan (scherm Koffers) en vul hier het "
@@ -2335,6 +2434,10 @@ class MediaIngestDashboard:
                 koffer_meldpunt_pad=self.instelling_vars["koffer_meldpunt_pad"].get().strip(),
                 koffer_meldpunt_poort=int(self.instelling_vars["koffer_meldpunt_poort"].get()),
                 koffers=self.instelling_vars["koffers"].get().strip(),
+                locatie_naam=self.instelling_vars["locatie_naam"].get().strip(),
+                locatie_adres=self.instelling_vars["locatie_adres"].get().strip(),
+                locatie_lat=self.instelling_vars["locatie_lat"].get().strip(),
+                locatie_lon=self.instelling_vars["locatie_lon"].get().strip(),
                 **{sleutel: var.get() for sleutel, var in self.instelling_checks.items()},
             )
         except (ValueError, KeyError) as fout:
@@ -2345,6 +2448,14 @@ class MediaIngestDashboard:
         self.confirm_var.set(not bool(self.settings.get("require_ingest_confirmation")))
         self._sync_queue()
         self.settings_melding.configure(text="Instellingen bewaard.", fg=COLORS["success"])
+        hartslag = getattr(self, "_hartslag", None)
+        if hartslag is not None:
+            # De plaats van deze koffer is net veranderd; hij hoort meteen in het volgende
+            # statusbericht te staan en niet pas na een herstart.
+            hartslag.bijwerken(locatie=self._locatie())
+            label = getattr(self, "koffer_locatie_label", None)
+            if label is not None:
+                label.configure(text=self._koffer_locatie_tekst())
         self.status_var.set("Instellingen bewaard")
         self.status_label.configure(bg=COLORS["success_pale"], fg=COLORS["success"])
 

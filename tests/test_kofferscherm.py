@@ -18,6 +18,7 @@ from applicatie.app_settings import SettingsStore
 from applicatie.dashboard_ui import VIEWS, MediaIngestDashboard
 from applicatie.koffermeldpunt import Meldpunt, lees_meldpunt, ontvang_status
 from applicatie.kofferstatus import bouw_status, lees_status, schrijf_status
+from applicatie.locatie import maak_locatie
 from applicatie.notifications import machine_naam
 
 
@@ -61,6 +62,9 @@ class NepDashboard:
 
     def _koffer_pad(self):
         return MediaIngestDashboard._koffer_pad(self)
+
+    def _locatie(self):
+        return MediaIngestDashboard._locatie(self)
 
     def _koffer_doel(self):
         return MediaIngestDashboard._koffer_doel(self)
@@ -304,6 +308,64 @@ class OverzichtFlightcaseTests(unittest.TestCase):
         regels = [{"naam": "SET-02", "verouderd": True, "leeftijd_seconden": None}]
         tekst = self._tekst("EIGEN STAND", regels)
         self.assertIn("geen enkel bericht is vers", tekst)
+
+
+class KofferLocatieOpHetSchermTest(unittest.TestCase):
+    """De plaats van een koffer hoort op het scherm te staan, met de eerlijke gevallen erin.
+
+    Wat dit toetst is de kern van de vraag "kun je ook zien waar de koffer staat": de plaats komt van
+    de koffer zelf, en als die niets meldt mag er geen leeg vak staan dat als "hier" leest.
+    """
+
+    def _nep(self, locatie=None):
+        """Een neponderzoek dat alleen de eigen locatie teruggeeft; meer heeft het scherm niet nodig."""
+        class Nep:
+            def _locatie(_zelf):
+                return locatie or {}
+
+        return Nep()
+
+    def test_zonder_eigen_locatie_zegt_het_scherm_dat(self):
+        tekst = MediaIngestDashboard._koffer_locatie_tekst(self._nep())
+        self.assertIn("nog niet ingesteld", tekst)
+        self.assertIn("statusbericht", tekst)
+
+    def test_met_eigen_locatie_staat_de_plaats_er_met_de_coordinaten(self):
+        eigen = maak_locatie(naam="Set 2", adres="Hilversum", lat=52.0907, lon=5.1214)
+        tekst = MediaIngestDashboard._koffer_locatie_tekst(self._nep(eigen))
+        self.assertIn("Locatie van deze koffer: Set 2, Hilversum", tekst)
+        self.assertIn("52.0907", tekst)
+
+    def test_een_koffer_die_niets_meldt_heet_niet_gemeld(self):
+        regel = MediaIngestDashboard._koffer_locatie_regel(self._nep(), {"machine": "SET-04"})
+        self.assertIn("Locatie: niet gemeld", regel)
+
+    def test_een_koffer_met_plaats_krijgt_de_afstand_en_de_richting(self):
+        eigen = maak_locatie(naam="Studio", lat=52.2300, lon=5.1700)
+        regel = MediaIngestDashboard._koffer_locatie_regel(
+            self._nep(eigen), {"machine": "SET-03", "locatie": {"naam": "Set 3", "lat": 52.3580, "lon": 4.9110}})
+        self.assertIn("Set 3", regel)
+        self.assertIn("km", regel)
+        self.assertIn("noordwest", regel, "Amsterdam ligt noordwest van Hilversum")
+
+    def test_een_koffer_met_plaats_zonder_coordinaten_zegt_dat_de_afstand_ontbreekt(self):
+        eigen = maak_locatie(naam="Studio", lat=52.2300, lon=5.1700)
+        regel = MediaIngestDashboard._koffer_locatie_regel(
+            self._nep(eigen), {"machine": "SET-03", "locatie": {"naam": "Set 3"}})
+        self.assertIn("Set 3", regel)
+        self.assertIn("afstand niet vast te stellen", regel)
+
+    def test_het_overzicht_noemt_waar_de_koffers_staan(self):
+        regels = [
+            {"naam": "SET-02", "verouderd": False, "leeftijd_seconden": 20,
+             "status": {"machine": "SET-02", "locatie": {"naam": "Set 2", "adres": "Hilversum"}}},
+            {"naam": "SET-04", "verouderd": False, "leeftijd_seconden": 30,
+             "status": {"machine": "SET-04"}},
+        ]
+        tekst = MediaIngestDashboard._koffer_samenvatting_tekst(object(), "EIGEN", regels)
+        self.assertIn("Waar ze staan", tekst)
+        self.assertIn("SET-02 (Set 2, Hilversum)", tekst)
+        self.assertNotIn("SET-04 (", tekst, "een koffer zonder plaats hoort er niet met een lege haak te staan")
 
 
 if __name__ == "__main__":
