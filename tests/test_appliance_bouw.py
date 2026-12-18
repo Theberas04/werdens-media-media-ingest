@@ -19,6 +19,7 @@ seriële logboeken van de uitvoering.
 """
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
@@ -42,7 +43,13 @@ class BouwscriptTest(unittest.TestCase):
 
     def test_script_bestaat_en_loopt_door_de_shell(self):
         self.assertTrue(BOUW.is_file())
-        self.assertTrue(BOUW.stat().st_mode & 0o111, "het bouwscript moet uitvoerbaar zijn")
+        inhoud = BOUW.read_text(encoding="utf-8")
+        self.assertTrue(inhoud.startswith("#!"), "het bouwscript begint niet met een shebang-regel")
+        self.assertNotIn("\r", inhoud, "het bouwscript bevat een carriage return (Windows-regeleinde)")
+        if os.name != "nt":  # op Windows bestaat het uitvoerbaar-bit niet; de shebang zegt daar genoeg
+            self.assertTrue(BOUW.stat().st_mode & 0o111, "het bouwscript moet uitvoerbaar zijn")
+        if shutil.which("bash") is None:
+            self.skipTest("geen bash op deze machine: alleen bestaan, shebang en regeleinden gecontroleerd")
         uit = subprocess.run(["bash", "-n", str(BOUW)], capture_output=True, text=True)
         self.assertEqual(uit.returncode, 0, uit.stderr)
 
