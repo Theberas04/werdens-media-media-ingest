@@ -259,6 +259,12 @@ class PijplijnTest(unittest.TestCase):
 
     def test_de_keuring_pakt_de_som_van_de_schijf_zelf(self):
         """Dezelfde keuring, nu echt uitgevoerd op een lijst met vier gelijknamige regels."""
+        if os.name == "nt":
+            self.skipTest(
+                "deze keuring draait in de pijplijn op Linux (daar wordt de schijf gebouwd). Op "
+                "Windows zou de shell een Unix-pad naar de tijdelijke map nodig hebben, en dat "
+                "maakt Python daar niet; de tekstcontrole hierboven draait er wel."
+            )
         bash = werkende_bash()
         if bash is None:
             self.skipTest("geen werkende shell op deze machine; de tekst is hierboven al getoetst")
