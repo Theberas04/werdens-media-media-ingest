@@ -161,6 +161,41 @@ class SyntaxTest(unittest.TestCase):
                 os.environ["PATH"] = oud
 
 
+class KioskLusUitvoeringTest(unittest.TestCase):
+    """De kiosk-lus echt laten lopen, met een nagemaakt programma in plaats van de software.
+
+    De tekst van het script is aardig, maar wat telt is of de lus zich aan zijn eigen regels houdt:
+    een programma dat meteen stopt wordt hooguit drie keer geprobeerd, daarna stopt de kiosk met
+    een leesbare melding in plaats van te blijven proberen, en het logboek noemt de afsluitcode van
+    het programma (zonder dat cijfer is een storing niet te herleiden).
+    """
+
+    def test_een_programma_dat_meteen_stopt_wordt_drie_keer_geprobeerd(self) -> None:
+        if os.name == "nt":
+            self.skipTest("deze proef laat een shell-script lopen; op Windows is er geen bruikbare sh")
+        with tempfile.TemporaryDirectory() as map_:
+            huis = Path(map_)
+            (huis / "nep.py").write_text("import sys\nsys.exit(3)\n", encoding="utf-8")
+            script = (MAP / "kiosk-start.sh").read_text(encoding="utf-8")
+            script = re.sub(
+                r"^PROGRAMMA=.*$", f'PROGRAMMA="{huis / "nep.py"}"', script, count=1, flags=re.MULTILINE
+            )
+            proef = huis / "kiosk.sh"
+            proef.write_text(script, encoding="utf-8")
+            uit = subprocess.run(
+                ["sh", str(proef)],
+                capture_output=True,
+                text=True,
+                env={**os.environ, "HOME": str(huis)},
+                timeout=120,
+            )
+            logboek = (huis / "werdens-kiosk.log").read_text(encoding="utf-8")
+            self.assertEqual(logboek.count("wordt gestart (poging"), 3, f"verwacht drie pogingen:\n{logboek}")
+            self.assertIn("afsluitcode 3", logboek, "de afsluitcode van het programma hoort in het logboek")
+            self.assertIn("Gestopt met herstarten", logboek)
+            self.assertEqual(uit.returncode, 0)
+
+
 class SystemdTest(unittest.TestCase):
     def test_service_bevat_type_en_execstart(self) -> None:
         tekst = (MAP / "mediamount.service").read_text(encoding="utf-8")

@@ -38,31 +38,30 @@ while true; do
     log "De innamesoftware wordt gestart (poging $((herstart + 1)))."
     start=$(date +%s)
 
-    # Draai het programma. De `|| true` zorgt dat een afwijkende afsluitcode
-    # (die we hieronder zelf afhandelen) het script niet meteen stopt, ook al
-    # staat `set -e` aan.
-    python3 "$PROGRAMMA" --kiosk || true
+    # Draai het programma. De `|| code=$?` houdt de afsluitcode van het programma vast én zorgt dat
+    # een afwijkende code het script niet meteen stopt, ook al staat `set -e` aan.
+    code=0
+    python3 "$PROGRAMMA" --kiosk || code=$?
 
     einde=$(date +%s)
     gelopen=$((einde - start))
-    code=$?
 
     if [ "$gelopen" -ge 10 ]; then
         # Het programma heeft gewoon even gedraaid en is daarna normaal gestopt.
         # Dat is geen storing: niet herstarten, maar terug naar de console.
-        log "De innamesoftware is gestopt na ${gelopen} seconden. Geen herstart; terug naar de console."
+        log "De innamesoftware is na ${gelopen} seconden gestopt (afsluitcode $code). Geen herstart; terug naar de console."
         break
     fi
 
     herstart=$((herstart + 1))
     if [ "$herstart" -ge "$MAX_HERSTARTS" ]; then
         # Te vaak binnen tien seconden gestopt: dit is geen toeval meer.
-        log "De innamesoftware stopte $MAX_HERSTARTS keer binnen tien seconden. Gestopt met herstarten."
+        log "De innamesoftware stopte $MAX_HERSTARTS keer binnen tien seconden (laatste afsluitcode $code). Gestopt met herstarten."
         log "Meld dit bij Werdens Media. Op een andere console (Ctrl+Alt+F2) kan worden ingelogd."
         break
     fi
 
-    log "De innamesoftware stopte binnen tien seconden (herstart $herstart van $MAX_HERSTARTS)."
+    log "De innamesoftware stopte binnen tien seconden (afsluitcode $code; herstart $herstart van $MAX_HERSTARTS)."
     sleep 2
 done
 
