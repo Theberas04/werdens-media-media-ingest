@@ -42,5 +42,33 @@ class VersieTests(unittest.TestCase):
                          "het CHANGELOG hoort met de nieuwste versie bovenaan te staan")
 
 
+    def test_de_pijplijn_neemt_de_versie_uit_de_software_en_niet_uit_een_vast_getal(self):
+        """Een leeg gelaten invoerveld publiceerde elke release onder dezelfde oude versie.
+
+        De workflow had ``default: 0.5.0``; een handmatige start zonder versie-invoer zette daardoor
+        alles onder de tag v0.5.0, met clobber erover heen. De versie komt nu uit APP_VERSION.
+        """
+        workflow = (REPO / ".github" / "workflows" / "build.yml").read_text(encoding="utf-8")
+        invoer = re.search(r"inputs:\s*\n\s*version:\n(?:.*\n)*?\s*type: string", workflow)
+        self.assertIsNotNone(invoer, "geen versie-invoer in de workflow gevonden")
+        self.assertIn('default: ""', invoer.group(0),
+                      "de versie-invoer hoort geen vast getal als standaard te hebben")
+        self.assertNotRegex(workflow, r"default: \d+\.\d+\.\d+",
+                            "er hoort geen releaseversie in de pijplijn te staan")
+        self.assertIn("APP_VERSION", workflow,
+                      "de pijplijn hoort de versie uit de software te lezen")
+        self.assertNotIn("VERSION: ${{ inputs.version }}", workflow,
+                         "de release hoort niet rechtstreeks op het invoerveld te leunen")
+
+    def test_de_workflow_is_geldige_yaml(self):
+        try:
+            import yaml
+        except ImportError:  # pragma: no cover - PyYAML staat niet altijd op de machine
+            self.skipTest("PyYAML staat niet op deze machine")
+        inhoud = (REPO / ".github" / "workflows" / "build.yml").read_text(encoding="utf-8")
+        gegevens = yaml.safe_load(inhoud)
+        self.assertIn("workflow_dispatch", gegevens.get(True) or gegevens.get("on") or {})
+
+
 if __name__ == "__main__":
     unittest.main()
