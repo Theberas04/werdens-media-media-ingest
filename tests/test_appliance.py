@@ -135,6 +135,11 @@ class SyntaxTest(unittest.TestCase):
         hulpje weigert elk commando met een lege foutmelding. Zo'n bash telt hier niet mee als
         werkende controle; deze toets bewijst dat de keuring dat doorheeft.
         """
+        if os.name == "nt":
+            self.skipTest(
+                "deze proef werkt met een nagemaakt shell-script; Windows voert zo'n bestand niet uit "
+                "en zoekt in PATH alleen uitvoerbare bestanden, dus de proef zegt daar niets"
+            )
         with tempfile.TemporaryDirectory() as map_:
             nep = Path(map_) / "bash"
             nep.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
@@ -151,8 +156,7 @@ class SyntaxTest(unittest.TestCase):
             goed.chmod(0o755)
             os.environ["PATH"] = map_ + os.pathsep + oud
             try:
-                if os.name != "nt":  # Windows zoekt alleen .exe-bestanden via PATH
-                    self.assertEqual(werkende_bash(), str(goed))
+                self.assertEqual(werkende_bash(), str(goed))
             finally:
                 os.environ["PATH"] = oud
 
