@@ -5,10 +5,10 @@ software zit staat op af; twijfel telt als open.
 
 ## Stand van zaken
 
-- Aangevinkt: **1182** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen) en 222 uit het vierde boek 501-1000 (losse nummers plus 11 hele groepen), en 312 uit het zesde boek 2001-3000 (losse nummers plus 14 hele groepen, waarvan 4 gebouwd).
-- Af: **827**.
-- Gedeeltelijk: **63**.
-- Open: **292**.
+- Aangevinkt: **1182** opties — 35 uit het 50-boek, 183 uit het 250-boek (losse nummers plus de groepen F en M), en 430 uit het 500-boek (losse nummers plus 19 hele groepen) en 222 uit het vierde boek 501-1000 (losse nummers plus 11 hele groepen), en 312 uit het zesde boek 2001-3000 (losse nummers plus 14 hele groepen, waarvan 10 gebouwd).
+- Af: **922**.
+- Gedeeltelijk: **88**.
+- Open: **172**.
 
 > Naast deze lijst staat de fundering die eerder apart is gevraagd — aanmelden, vier rollen met
 > rechten, gebruikersbeheer en de OneDrive-uploadwachtrij — als versie 0.3.0, het
@@ -843,6 +843,101 @@ software zit staat op af; twijfel telt als open.
 - **Logboekbewaring instellen** (3000-boek 2097) — Logboekbewaring instellen — gebouwd als `logboekbewaring_instellen` in `applicatie.audittrail`: Stel per productie in hoe lang het logboek bewaard blijft.
 - **Melding bij logprobleem** (3000-boek 2099) — Melding bij logprobleem — gebouwd als `melding_bij_logprobleem` in `applicatie.audittrail`: Waarschuw direct als het wegschrijven van het logboek hapert.
 - **Controlesom van logboek** (3000-boek 2100) — Controlesom van logboek — gebouwd als `controlesom_van_logboek` in `applicatie.audittrail`: Geef het logboek een eigen controlesom om later wijzigingen op te merken.
+- **Dagrapport van de ingest** (3000-boek 2581) — Dagrapport van de ingest — gebouwd als `dagrapport_van_de_ingest` in `applicatie.dagrapportage`: Aan het einde van de dag wordt automatisch een rapport gemaakt van alles wat er is ingenomen.
+- **Weekoverzicht per klant** (3000-boek 2582) — Weekoverzicht per klant — gebouwd als `weekoverzicht_per_klant` in `applicatie.dagrapportage`: Per klant wordt een weekoverzicht gemaakt met de geleverde draaidagen en de hoeveelheid materiaal.
+- **Maandrapport opstellen** (3000-boek 2583) — Maandrapport opstellen — gebouwd als `maandrapport_opstellen` in `applicatie.dagrapportage`: Aan het einde van de maand wordt een overzichtsrapport gemaakt met de belangrijkste cijfers.
+- **Rapportuna per draaidag** (3000-boek 2584) — Rapportuna per draaidag — gebouwd als `rapporttijdstip_instellen` in `applicatie.dagrapportage`: Het moment waarop het dagrapport automatisch wordt gemaakt is per productie in te stellen.
+- **Export van het dagrapport** (3000-boek 2585) — Export van het dagrapport — gebouwd als `exporteer_dagrapport` in `applicatie.dagrapportage`: Het dagrapport is te exporteren en direct naar de leiding of klant te sturen.
+- **Bestandsstatistieken per dag** (3000-boek 2589) — Bestandsstatistieken per dag — gebouwd als `bestandsstatistieken_per_dag` in `applicatie.dagrapportage`: Per dag wordt getoond hoeveel bestanden, van welk formaat en welke omvang er binnenkwamen.
+- **Foutstatistieken per week** (3000-boek 2590) — Foutstatistieken per week — gebouwd als `foutstatistieken_per_week` in `applicatie.dagrapportage`: Per week wordt bijgehouden welke fouten en waarschuwingen er waren, zodat patronen opvallen.
+- **Rapportage naar de leiding** (3000-boek 2592) — Rapportage naar de leiding — gebouwd als `rapportage_naar_de_leiding` in `applicatie.dagrapportage`: De leiding ontvangt een beknopt overzicht met de belangrijkste gebeurtenissen en cijfers.
+- **Grafiek van de week** (3000-boek 2593) — Grafiek van de week — gebouwd als `grafiek_van_de_week` in `applicatie.dagrapportage`: Een eenvoudige grafiek vat de week samen, zodat trends in één oogopslag te zien zijn.
+- **Automatisch dagverslag** (3000-boek 2594) — Automatisch dagverslag — gebouwd als `automatisch_dagverslag` in `applicatie.dagrapportage`: Zonder handwerk wordt aan het einde van elke draaidag een kort verslag opgesteld.
+- **Klantvriendelijk weekrapport** (3000-boek 2597) — Klantvriendelijk weekrapport — gebouwd als `klantvriendelijk_weekrapport` in `applicatie.dagrapportage`: Het weekrapport voor de klant is begrijpelijk geschreven en bevat alleen wat de klant aangaat.
+- **Rapportage op vaste tijden** (3000-boek 2598) — Rapportage op vaste tijden — gebouwd als `rapportage_op_vaste_tijden` in `applicatie.dagrapportage`: Je kunt instellen op welke vaste tijden de rapporten automatisch worden gemaakt en verstuurd.
+- **Vergelijk dag met dag** (3000-boek 2599) — Vergelijk dag met dag — gebouwd als `vergelijk_dag_met_dag` in `applicatie.dagrapportage`: De cijfers van twee dagen worden naast elkaar gezet, zodat afwijkingen direct opvallen.
+- **Jaaroverzicht van opdrachten** (3000-boek 2600) — Jaaroverzicht van opdrachten — gebouwd als `jaaroverzicht_van_opdrachten` in `applicatie.dagrapportage`: Een jaaroverzicht toont alle opdrachten en hun omvang, handig voor de planning van volgend jaar.
+- **Storingsticket per kaart** (3000-boek 2601) — Storingsticket per kaart — gebouwd als `storingsticket_per_kaart` in `applicatie.incidenten`: Bij een leesfout of hapering maakt de software direct een ticket aan met kaart, tijdstip en omschrijving.
+- **Foutcode bij inname** (3000-boek 2602) — Foutcode bij inname — gebouwd als `foutcode_bij_inname` in `applicatie.incidenten`: Elke afwijking krijgt een vaste code met uitleg, zodat support of de dienstdoende persoon meteen weet wat er speelt.
+- **Escalatieladder bij storing** (3000-boek 2603) — Escalatieladder bij storing — gebouwd als `escalatieladder_bij_storing` in `applicatie.incidenten`: Een storing wordt na een instelbare tijd automatisch doorgeschoven naar de volgende verantwoordelijke persoon.
+- **Incidenttijdlijn opbouwen** (3000-boek 2604) — Incidenttijdlijn opbouwen — gebouwd als `incidenttijdlijn_opbouwen` in `applicatie.incidenten`: Alle gebeurtenissen rond een storing worden op een tijdlijn gezet van eerste melding tot oplossing.
+- **Schijffout doorgeven** (3000-boek 2606) — Schijffout doorgeven — gebouwd als `schijffout_doorgeven` in `applicatie.incidenten`: Een schrijffout of slechte sector op een SSD wordt als incident gelogd met het betrokken bestand erbij.
+- **Stroomuitval herstartlog** (3000-boek 2607) — Stroomuitval herstartlog — gebouwd als `stroomuitval_herstartlog` in `applicatie.incidenten`: Na een stroomonderbreking legt de software vast waar de ingest stond en hoe die is hervat.
+- **Netwerkstoring melden** (3000-boek 2608) — Netwerkstoring melden — gebouwd als `netwerkstoring_melden` in `applicatie.incidenten`: Een onbereikbare server of afgebroken verbinding wordt als apart incident geregistreerd met de duur.
+- **Storingen ordenen op soort** (3000-boek 2609) — Storingen ordenen op soort — gebouwd als `storingen_ordenen_op_soort` in `applicatie.incidenten`: Incidenten worden ingedeeld in kaartlezer, schijf, netwerk en software, zodat patronen zichtbaar worden.
+- **Ernstniveau per incident** (3000-boek 2610) — Ernstniveau per incident — gebouwd als `ernstniveau_per_incident` in `applicatie.incidenten`: Elk incident krijgt een niveau van hinderlijk tot kritiek, zodat de belangrijkste gevallen bovenaan staan.
+- **Herstelactie vastleggen** (3000-boek 2611) — Herstelactie vastleggen — gebouwd als `herstelactie_vastleggen` in `applicatie.incidenten`: Wat er is gedaan om een storing op te lossen wordt als notitie aan het incident toegevoegd.
+- **Reproduceerstappen bewaren** (3000-boek 2612) — Reproduceerstappen bewaren — gebouwd als `reproduceerstappen_bewaren` in `applicatie.incidenten`: Bij een terugkerend probleem worden de stappen om het te reproduceren bijgehouden voor de volgende keer.
+- **Storingsmelding per bericht** (3000-boek 2613) — Storingsmelding per bericht — gebouwd als `storingsmelding_per_bericht` in `applicatie.incidenten`: Een kritieke storing gaat direct als bericht naar de dienstdoende persoon in plaats van alleen op het scherm.
+- **Dashboard voor incidenten** (3000-boek 2614) — Dashboard voor incidenten — gebouwd als `dashboard_voor_incidenten` in `applicatie.incidenten`: Eén overzicht met alle openstaande en afgehandelde storingen per machine en per dag.
+- **Onderhoudsmelding koppelen** (3000-boek 2616) — Onderhoudsmelding koppelen — gebouwd als `onderhoudsmelding_koppelen` in `applicatie.incidenten`: Een storing die om onderhoud vraagt wordt aan een onderhoudsmelding gekoppeld in plaats van los gelaten.
+- **Storingsrapport genereren** (3000-boek 2618) — Storingsrapport genereren — gebouwd als `storingsrapport_genereren` in `applicatie.incidenten`: Alle incidenten van een periode komen in één deelbaar rapport met oorzaak en oplossing.
+- **Handmatige storingsnotitie** (3000-boek 2619) — Handmatige storingsnotitie — gebouwd als `handmatige_storingsnotitie` in `applicatie.incidenten`: Een operator kan zelf een incident vastleggen dat de software niet automatisch ziet.
+- **Storingshistorie per machine** (3000-boek 2620) — Storingshistorie per machine — gebouwd als `storingshistorie_per_machine` in `applicatie.incidenten`: Per werkstation is te zien welke storingen zich eerder voordeden en hoe vaak.
+- **Proxyresolutie kiezen** (3000-boek 2661) — Proxyresolutie kiezen — gebouwd als `proxyresolutie_kiezen` in `inname.preview_proxies`: Per productie is in te stellen op welke resolutie en kwaliteit de proxy's worden gemaakt.
+- **Halve resolutie preview** (3000-boek 2662) — Halve resolutie preview — gebouwd als `halve_resolutie_preview` in `inname.preview_proxies`: Een lichte voorvertoning op halve resolutie maakt snel door de opnames bladeren mogelijk.
+- **Snelle scrubproxy** (3000-boek 2663) — Snelle scrubproxy — gebouwd als `snelle_scrubproxy` in `inname.preview_proxies`: Een extra lichte proxy zodat vlot spoelen en zoeken in een lange draaidag soepel blijft.
+- **Preview zonder omzetten** (3000-boek 2664) — Preview zonder omzetten — gebouwd als `preview_zonder_omzetten` in `inname.preview_proxies`: Waar het kan wordt het origineel direct afgespeeld, zonder eerst een proxy te hoeven maken.
+- **Meerdere proxyformaten** (3000-boek 2665) — Meerdere proxyformaten — gebouwd als `meerdere_proxyformaten` in `inname.preview_proxies`: Naast één standaardproxy zijn ook zwaardere en lichtere varianten beschikbaar per gebruik.
+- **Proxy naar de cloud zetten** (3000-boek 2666) — Proxy naar de cloud zetten — gebouwd als `proxy_naar_cloud` in `inname.preview_proxies`: De lichte bestanden gaan naar een cloudlocatie terwijl de originelen lokaal blijven.
+- **Watermerk op de preview** (3000-boek 2668) — Watermerk op de preview — gebouwd als `watermerk_op_preview` in `inname.preview_proxies`: Het reviewmateriaal krijgt een zichtbaar merkteken om doorsturen tegen te gaan.
+- **Preview op een tablet** (3000-boek 2669) — Preview op een tablet — gebouwd als `preview_op_tablet` in `inname.preview_proxies`: De voorvertoning is prettig te bekijken op een tablet of telefoon, ook op de set.
+- **Proxies per scène** (3000-boek 2670) — Proxies per scène — gebouwd als `proxies_per_scene` in `inname.preview_proxies`: Proxies worden per scène gegroepeerd zodat je per opnameonderdeel kunt terugkijken.
+- **Lichte montageversie** (3000-boek 2671) — Lichte montageversie — gebouwd als `lichte_montageversie` in `inname.preview_proxies`: Een direct te monteren lichte versie van het materiaal voor een eerste ruwe cut.
+- **Proxycache beheren** (3000-boek 2672) — Proxycache beheren — gebouwd als `proxycache_beheren` in `inname.preview_proxies`: De software houdt bij hoeveel ruimte de proxy's innemen en ruimt oude exemplaren op.
+- **Tijdcode in de preview** (3000-boek 2673) — Tijdcode in de preview — gebouwd als `tijdcode_in_preview` in `inname.preview_proxies`: In de voorvertoning zijn tijdcode en clipnaam zichtbaar voor snelle verwijzing.
+- **Voorvertoning op de set** (3000-boek 2674) — Voorvertoning op de set — gebouwd als `voorvertoning_op_de_set` in `inname.preview_proxies`: Het resultaat van de ingest is al op de set te bekijken zonder naar de montagekamer te gaan.
+- **Proxy opruimen na montage** (3000-boek 2678) — Proxy opruimen na montage — gebouwd als `proxy_opruimen_na_montage` in `inname.preview_proxies`: Na afronding van de montage kunnen de zware proxy's volgens beleid worden verwijderd.
+- **Referentiepreview delen** (3000-boek 2679) — Referentiepreview delen — gebouwd als `referentiepreview_delen` in `inname.preview_proxies`: Een vaste referentieversie van de preview is te delen met de klant of de eindregie.
+- **Materiaal van derden innemen** (3000-boek 2861) — Materiaal van derden innemen — gebouwd als `materiaal_van_derden_innemen` in `applicatie.materiaal_derden`: Neem kaarten en schijven van andere bedrijven of freelancers op dezelfde zorgvuldige manier in als het eigen materiaal.
+- **Externe levering registreren** (3000-boek 2862) — Externe levering registreren — gebouwd als `externe_levering_registreren` in `applicatie.materiaal_derden`: Leg vast wie welk materiaal heeft geleverd, wanneer het binnenkwam en met welke afspraken, zodat de herkomst altijd terug te vinden is.
+- **Kaart van een ander bedrijf** (3000-boek 2863) — Kaart van een ander bedrijf — gebouwd als `kaart_van_ander_bedrijf_lezen` in `applicatie.materiaal_derden`: Lees kaarten van een ander merk of formaat in zonder dat de operator eerst hoeft uit te zoeken hoe ze in elkaar zitten.
+- **Droneleverancier-materiaal innemen** (3000-boek 2864) — Droneleverancier-materiaal innemen — gebouwd als `droneleverancier_materiaal_innemen` in `applicatie.materiaal_derden`: Verwerk het materiaal dat een droneleverancier aanlevert, met de afwijkende mapstructuur en bestandsnamen die daarbij horen.
+- **Onbekende camera behandelen** (3000-boek 2866) — Onbekende camera behandelen — gebouwd als `onbekende_camera_behandelen` in `applicatie.materiaal_derden`: Herken een camera die de software nog niet kent en leid de mapstructuur zelf af, zodat nieuw materiaal niet blijft liggen.
+- **Externe harde schijf innemen** (3000-boek 2867) — Externe harde schijf innemen — gebouwd als `externe_harde_schijf_innemen` in `applicatie.materiaal_derden`: Neem een losse externe schijf van een derde veilig in, met dezelfde controles en hetzelfde bewijs als bij een eigen kaart.
+- **USB-stick verwerken** (3000-boek 2868) — USB-stick verwerken — gebouwd als `usb_stick_verwerken` in `applicatie.materiaal_derden`: Verwerk kleine leveringen via een usb-stick, met een aparte controle omdat zulke sticks vaker onvolledig of beschadigd zijn.
+- **Materiaal van een tweede unit** (3000-boek 2870) — Materiaal van een tweede unit — gebouwd als `materiaal_van_tweede_unit_samenvoegen` in `applicatie.materiaal_derden`: Voeg het materiaal van een tweede opname-eenheid samen met het eigen werk, zodat de productie weer één geheel wordt.
+- **Verplichte leveringscheck** (3000-boek 2872) — Verplichte leveringscheck — gebouwd als `verplichte_leveringscheck` in `applicatie.materiaal_derden`: Controleer een externe levering op volledigheid en leesbaarheid voordat het materiaal de eigen opslag in mag.
+- **Bronherkomst vastleggen** (3000-boek 2873) — Bronherkomst vastleggen — gebouwd als `bronherkomst_vastleggen` in `applicatie.materiaal_derden`: Leg per bestand vast van welke bron het komt, zodat later altijd te herleiden is welk materiaal bij wie vandaan kwam.
+- **Leveringsbewijs genereren** (3000-boek 2874) — Leveringsbewijs genereren — gebouwd als `leveringsbewijs_genereren` in `applicatie.materiaal_derden`: Maak automatisch een bewijs van ontvangst voor de leverancier, met tijdstip, omvang en een controlesom per bestand.
+- **Externe bestanden hernoemen** (3000-boek 2875) — Externe bestanden hernoemen — gebouwd als `externe_bestanden_hernoemen` in `applicatie.materiaal_derden`: Hernoem aangeleverde bestanden volgens de eigen conventie, terwijl de oorspronkelijke naam bewaard blijft voor de herkomst.
+- **Materiaal quarantaine plaatsen** (3000-boek 2876) — Materiaal quarantaine plaatsen — gebouwd als `materiaal_in_quarantaine_plaatsen` in `applicatie.materiaal_derden`: Zet verdacht of onvolledig materiaal apart in een quarantainemap, zodat het niet per ongeluk in de productie belandt.
+- **Onbekende codec accepteren** (3000-boek 2877) — Onbekende codec accepteren — gebouwd als `onbekende_codec_accepteren` in `applicatie.materiaal_derden`: Toon welk bestandsformaat een levering gebruikt en of de eigen software het kan lezen, voordat er iets wordt weggegooid.
+- **Leveringsafwijking melden** (3000-boek 2878) — Leveringsafwijking melden — gebouwd als `leveringsafwijking_melden` in `applicatie.materiaal_derden`: Meld het wanneer een levering afwijkt van wat is afgesproken, zoals een ontbrekende kaart of een ander formaat dan verwacht.
+- **Vertrouwde leverancierslijst** (3000-boek 2879) — Vertrouwde leverancierslijst — gebouwd als `vertrouwde_leveranciers` in `applicatie.materiaal_derden`: Houd een lijst bij van leveranciers waarvan materiaal zonder extra controle kan worden aangenomen, met de mogelijkheid die aan te passen.
+- **Materiaal van derden archiveren** (3000-boek 2880) — Materiaal van derden archiveren — gebouwd als `materiaal_van_derden_archiveren` in `applicatie.materiaal_derden`: Archiveer extern materiaal samen met het eigen werk, maar met een aparte markering zodat de herkomst bewaard blijft.
+- **Diagnosepakket maken** (3000-boek 2941) — Diagnosepakket maken — gebouwd als `diagnosepakket_maken` in `applicatie.diagnose`: Verzamel in één handeling alle relevante logboeken, instellingen en statusgegevens tot een pakket dat naar de support kan worden gestuurd.
+- **Logboeken downloaden** (3000-boek 2942) — Logboeken downloaden — gebouwd als `logboeken_downloaden` in `applicatie.diagnose`: Laat de technische logboeken van de software downloaden, zodat een probleem buiten de set kan worden onderzocht.
+- **Foutcode opzoeken** (3000-boek 2943) — Foutcode opzoeken — gebouwd als `foutcode_opzoeken` in `applicatie.diagnose`: Zoek een foutcode direct op in een ingebouwde lijst met uitleg en een mogelijke oplossing erbij.
+- **Zelfdiagnose bij opstarten** (3000-boek 2948) — Zelfdiagnose bij opstarten — gebouwd als `zelfdiagnose_bij_opstarten` in `applicatie.diagnose`: Controleer bij het opstarten automatisch of schijven, netwerk en rechten in orde zijn en meld wat er ontbreekt.
+- **Schijfdiagnose starten** (3000-boek 2950) — Schijfdiagnose starten — gebouwd als `schijfdiagnose_starten` in `applicatie.diagnose`: Lees de gezondheid van de schijven uit en toon bijtijds of een schijf zwak begint te worden.
+- **Prestatieprofiel meten** (3000-boek 2951) — Prestatieprofiel meten — gebouwd als `prestatieprofiel_meten` in `applicatie.diagnose`: Meet hoe snel kaarten en schijven werken en leg vast waar de doorvoer wordt beperkt tijdens trage innames.
+- **Fout reproduceren** (3000-boek 2952) — Fout reproduceren — gebouwd als `fout_reproduceren` in `applicatie.diagnose`: Herhaal een eerdere handeling stap voor stap met dezelfde invoer om te zien of dezelfde fout terugkomt.
+- **Interne statuspagina** (3000-boek 2953) — Interne statuspagina — gebouwd als `interne_statuspagina` in `applicatie.diagnose`: Toon op één pagina de actuele toestand van het systeem, van schijven en netwerk tot de wachtrijen en de laatste fouten.
+- **Onderhoudsmodus inschakelen** (3000-boek 2954) — Onderhoudsmodus inschakelen — gebouwd als `onderhoudsmodus_inschakelen` in `applicatie.diagnose`: Zet de software in onderhoudsmodus zodat er veilig reparaties en controles kunnen plaatsvinden zonder dat iemand midden in een ingest belandt.
+- **Veilige modus starten** (3000-boek 2955) — Veilige modus starten — gebouwd als `veilige_modus_starten` in `applicatie.diagnose`: Start de software met alleen de basisvoorzieningen, om te bepalen of een probleem door een instelling of een uitbreiding komt.
+- **Supportticket aanmaken** (3000-boek 2957) — Supportticket aanmaken — gebouwd als `supportticket_aanmaken` in `applicatie.diagnose`: Maak vanuit de software een supportticket aan, met het diagnosepakket en een korte omschrijving eraan gekoppeld.
+- **Terugkerende fout herkennen** (3000-boek 2958) — Terugkerende fout herkennen — gebouwd als `terugkerende_fout_herkennen` in `applicatie.diagnose`: Herken een fout die al eerder is gemeld en toon wat er toen aan de hand was en of de oplossing nog geldt.
+- **Ingebouwde uitleg** (3000-boek 2961) — Ingebouwde uitleg — gebouwd als `ingebouwde_uitleg` in `applicatie.documentatie`: Geef bij elk scherm en elke knop een korte uitleg die met één klik op te roepen is, zodat niemand naar een apart boekwerk hoeft te zoeken.
+- **Interactieve rondleiding** (3000-boek 2962) — Interactieve rondleiding — gebouwd als `interactieve_rondleiding` in `applicatie.documentatie`: Leid een nieuwe gebruiker stap voor stap door de belangrijkste handelingen heen, met aanwijzingen op het scherm zelf.
+- **Video-uitleg per taak** (3000-boek 2963) — Video-uitleg per taak — gebouwd als `video_uitleg` in `applicatie.documentatie`: Koppel aan elke veelvoorkomende taak een korte videouitleg, zodat de uitleg altijd op de juiste plek klaarstaat.
+- **Overzicht van sneltoetsen** (3000-boek 2964) — Overzicht van sneltoetsen — gebouwd als `overzicht_sneltoetsen` in `applicatie.documentatie`: Toon een overzicht van alle sneltoetsen, zodat een ervaren operator sneller kan werken zonder in menu's te zoeken.
+- **Oefenmodus zonder camera** (3000-boek 2965) — Oefenmodus zonder camera — gebouwd als `oefenmodus` in `applicatie.documentatie`: Laat een nieuwe medewerker de ingest oefenen met voorbeeldmateriaal, zodat fouten tijdens de opleiding geen echte kaarten raken.
+- **Cursus voor nieuwe medewerkers** (3000-boek 2966) — Cursus voor nieuwe medewerkers — gebouwd als `cursus_nieuwe_medewerkers` in `applicatie.documentatie`: Bied een vaste cursusreeks aan voor mensen die nieuw in het team beginnen, met een duidelijke volgorde en afronding.
+- **Kennisbank in de software** (3000-boek 2967) — Kennisbank in de software — gebouwd als `kennisbank` in `applicatie.documentatie`: Bouw een doorzoekbare kennisbank in de software zelf, met uitleg, tips en oplossingen voor bekende situaties.
+- **Vragenbank in de software** (3000-boek 2968) — Vragenbank in de software — gebouwd als `vragenbank` in `applicatie.documentatie`: Verzamel de meest gestelde vragen met antwoorden op één plek, zodat steeds terugkerende vragen niet telkens opnieuw worden gesteld.
+- **Handleiding genereren** (3000-boek 2969) — Handleiding genereren — gebouwd als `handleiding_genereren` in `applicatie.documentatie`: Maak automatisch een handleiding op basis van de instellingen en sjablonen van de eigen machine, zodat die precies op de eigen werkwijze past.
+- **Documentatie per versie** (3000-boek 2970) — Documentatie per versie — gebouwd als `documentatie_per_versie` in `applicatie.documentatie`: Houd de uitleg per softwareversie bij, zodat een gebruiker altijd de documentatie ziet die bij zijn versie hoort.
+- **Kleine tips bij het opstarten** (3000-boek 2971) — Kleine tips bij het opstarten — gebouwd als `starttip` in `applicatie.documentatie`: Toon bij het opstarten af en toe een korte tip over een handigheid, zodat gebruikers gaandeweg meer van de software leren gebruiken.
+- **Nieuwe functies uitgelicht** (3000-boek 2972) — Nieuwe functies uitgelicht — gebouwd als `nieuwe_functies` in `applicatie.documentatie`: Zet na een update kort op een rij wat er nieuw is en hoe het gebruikt wordt, zodat nieuwe functies niet ongemerkt blijven liggen.
+- **Toets na de opleiding** (3000-boek 2973) — Toets na de opleiding — gebouwd als `toets_na_opleiding` in `applicatie.documentatie`: Laat een nieuwe gebruiker een korte praktijktest afleggen en leg de uitslag vast, zodat duidelijk is of hij zelfstandig verder kan.
+- **Oefendraaidag naspelen** (3000-boek 2974) — Oefendraaidag naspelen — gebouwd als `oefendraaidag` in `applicatie.documentatie`: Speel een echte draaidag na in de oefenmodus, inclusief tegenslagen, zodat een nieuwe operator leert hoe hij dan moet handelen.
+- **Naslagwerk op de telefoon** (3000-boek 2975) — Naslagwerk op de telefoon — gebouwd als `naslagwerk_telefoon` in `applicatie.documentatie`: Geef een compacte versie van de uitleg mee op de telefoon, zodat de operator op de set altijd iets kan opzoeken.
+- **Scenariohulp bij storingen** (3000-boek 2976) — Scenariohulp bij storingen — gebouwd als `scenariohulp` in `applicatie.documentatie`: Bied stap-voor-stap-hulp bij veelvoorkomende storingen, zodat een operator zelf al een oplossing kan proberen voordat hij iemand belt.
+- **Nieuwsbericht binnen de software** (3000-boek 2977) — Nieuwsbericht binnen de software — gebouwd als `nieuwsbericht` in `applicatie.documentatie`: Plaats een kort nieuwsbericht in de software met teamafspraken of aandachtspunten, zodat iedereen hetzelfde weet.
+- **Helpfunctie doorzoeken** (3000-boek 2978) — Helpfunctie doorzoeken — gebouwd als `help_doorzoeken` in `applicatie.documentatie`: Laat de volledige uitleg en kennisbank in één keer doorzoeken, zodat een antwoord binnen enkele seconden te vinden is.
+- **Kortere uitleg bij foutmelding** (3000-boek 2979) — Kortere uitleg bij foutmelding — gebouwd als `foutmelding_kort` in `applicatie.documentatie`: Toon bij een foutmelding een korte, begrijpelijke uitleg met de meest waarschijnlijke oplossing er direct bij.
+- **Opleidingsvoortgang bijhouden** (3000-boek 2980) — Opleidingsvoortgang bijhouden — gebouwd als `opleidingsvoortgang` in `applicatie.documentatie`: Houd bij welke onderdelen van de opleiding iemand al heeft gedaan, zodat een teamleider de voortgang kan volgen.
 
 ## Gedeeltelijk af
 
@@ -909,6 +1004,31 @@ software zit staat op af; twijfel telt als open.
 - **Tijdstempel bij handeling** (3000-boek 2081) — Tijdstempel bij handeling — gebouwd als `tijdstempel_bij_handeling` in `applicatie.audittrail`: Geef elke handeling een tijdstempel en meld een klok die achteruitgaat. Grens: Dat is een aanwijzing, geen bewijs — de echtheid van de klok staat in ``NOG_NA_TE_GAAN``.
 - **Logboek ondertekenen** (3000-boek 2095) — Logboek ondertekenen — gebouwd als `logboek_ondertekenen` in `applicatie.audittrail`: Onderteken het logboek aan het eind van een draaidag. Grens: Zonder sleutel is het een integriteitscontrolesom en geen juridisch verifieerbare handtekening; dat staat in ``NOG_NA_TE_GAAN``.
 - **Afdruk van logboek** (3000-boek 2098) — Afdruk van logboek — gebouwd als `afdruk_van_logboek` in `applicatie.audittrail`: Maak een overzichtelijke afdruk van het logboek voor het fysieke dossier. Grens: Er wordt niets in PDF-vorm gemaakt: dat vraagt een opmaakprogramma en staat in ``NOG_NA_TE_GAAN``.
+- **Rapportage per operator** (3000-boek 2586) — Rapportage per operator — gebouwd als `rapportage_per_operator` in `applicatie.dagrapportage`: Per operator wordt bijgehouden hoeveel en wat er is ingenomen, voor overzicht en eerlijke verdeling. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Urenoverzicht per productie** (3000-boek 2587) — Urenoverzicht per productie — gebouwd als `urenoverzicht_per_productie` in `applicatie.dagrapportage`: De gewerkte uren per productie worden bijgehouden, zodat de administratie klopt. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Productievoortgang in cijfers** (3000-boek 2588) — Productievoortgang in cijfers — gebouwd als `productievoortgang_in_cijfers` in `applicatie.dagrapportage`: Een grafiek toont hoe ver een productie is, van inname tot levering. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Snelheidsrapport per schijf** (3000-boek 2591) — Snelheidsrapport per schijf — gebouwd als `snelheidsrapport_per_schijf` in `applicatie.dagrapportage`: Het rapport toont per schijf hoe snel er is geschreven, zodat een trage schijf opvalt. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Verslag per team** (3000-boek 2595) — Verslag per team — gebouwd als `verslag_per_team` in `applicatie.dagrapportage`: Elk team krijgt een eigen verslag met de onderdelen die voor dat team van belang zijn. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Verzamelrapport per maand** (3000-boek 2596) — Verzamelrapport per maand — gebouwd als `verzamelrapport_per_maand` in `applicatie.dagrapportage`: Alle dagrapporten worden gebundeld tot één maandoverzicht per afdeling. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Lezerstoring herkennen** (3000-boek 2605) — Lezerstoring herkennen — gebouwd als `lezerstoring_herkennen` in `applicatie.incidenten`: De software merkt dat een kaartlezer wegvalt en meldt dat apart in plaats van alleen een mislukte kopie. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Wekelijks storingsoverzicht** (3000-boek 2615) — Wekelijks storingsoverzicht — gebouwd als `wekelijks_storingsoverzicht` in `applicatie.incidenten`: Een kort weekrapport met het aantal incidenten, de oorzaken en de gemiddelde hersteltijd. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Storing aan de klant melden** (3000-boek 2617) — Storing aan de klant melden — gebouwd als `storing_aan_klant_melden` in `applicatie.incidenten`: Bij vertraging door een storing kan de klant of de set een korte melding met de verwachte extra tijd ontvangen. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Reviewlink genereren** (3000-boek 2667) — Reviewlink genereren — gebouwd als `reviewlink_genereren` in `inname.preview_proxies`: Een beveiligde link naar de preview is met één handeling te maken en te delen. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Directe proxy bij inname** (3000-boek 2675) — Directe proxy bij inname — gebouwd als `directe_proxy_bij_inname` in `inname.preview_proxies`: De proxy wordt al tijdens het innemen gemaakt, zodat er daarna niets meer te wachten is. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Proxykleur behouden** (3000-boek 2676) — Proxykleur behouden — gebouwd als `proxykleur_behouden` in `inname.preview_proxies`: De lichte versie houdt de kleurgetrouwheid van het origineel zo goed als nodig is. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Soepele previewbuffering** (3000-boek 2677) — Soepele previewbuffering — gebouwd als `soepele_previewbuffering` in `inname.preview_proxies`: De voorvertoning speelt vloeiend af ook bij langzaam netwerk of een externe schijf. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Preview op afstand bekijken** (3000-boek 2680) — Preview op afstand bekijken — gebouwd als `preview_op_afstand` in `inname.preview_proxies`: De voorvertoning kan op een andere locatie worden bekeken via een beveiligde verbinding. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Materiaal uit het buitenland** (3000-boek 2865) — Materiaal uit het buitenland — gebouwd als `materiaal_uit_buitenland_verwerken` in `applicatie.materiaal_derden`: Ondersteun leveringen uit het buitenland, met andere tijdzones, naamgeving en soms een ander bestandssysteem. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **WeTransfer-bijlage innemen** (3000-boek 2869) — WeTransfer-bijlage innemen — gebouwd als `wetransfer_bijlage_innemen` in `applicatie.materiaal_derden`: Haal een levering via WeTransfer of een vergelijkbare dienst binnen en registreer die als externe bron in de productie. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Kleurprofiel van derden** (3000-boek 2871) — Kleurprofiel van derden — gebouwd als `kleurprofiel_van_derden_overnemen` in `applicatie.materiaal_derden`: Neem het kleurprofiel of de LUT die een andere partij meelevert over, zodat het beeld consistent blijft in de nabewerking. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Externe hulp op afstand** (3000-boek 2944) — Externe hulp op afstand — gebouwd als `externe_hulp_op_afstand` in `applicatie.diagnose`: Laat een ondersteuner veilig op afstand meekijken op de machine, zonder dat hij het werk op de set verstoort. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Scherm delen met support** (3000-boek 2945) — Scherm delen met support — gebouwd als `scherm_delen_met_support` in `applicatie.diagnose`: Deel het scherm met de support zodat beiden hetzelfde zien terwijl een probleem stap voor stap wordt doorgelopen. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Automatische foutmelding** (3000-boek 2946) — Automatische foutmelding — gebouwd als `automatische_foutmelding` in `applicatie.diagnose`: Meld een fout automatisch aan de support met de context erbij, nog voordat de operator zelf om hulp heeft gevraagd. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Crashrapport versturen** (3000-boek 2947) — Crashrapport versturen — gebouwd als `crashrapport_versturen` in `applicatie.diagnose`: Stuur na een onverwachte afsluiting automatisch een crashrapport, zodat de oorzaak ook zonder getuige te vinden is. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Netwerkdiagnose uitvoeren** (3000-boek 2949) — Netwerkdiagnose uitvoeren — gebouwd als `netwerkdiagnose_uitvoeren` in `applicatie.diagnose`: Test de verbinding naar de server en de cloud en toon waar het misgaat als de ingest daarop vastloopt. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Technische samenvatting sturen** (3000-boek 2956) — Technische samenvatting sturen — gebouwd als `technische_samenvatting_sturen` in `applicatie.diagnose`: Stuur een korte, technische samenvatting van een probleem mee met een supportverzoek, zodat er niet om ontbrekende gegevens hoeft te worden gevraagd. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Verbinding testen met de server** (3000-boek 2959) — Verbinding testen met de server — gebouwd als `verbinding_testen_met_de_server` in `applicatie.diagnose`: Test op verzoek of de server, de cloud en de gedeelde mappen bereikbaar zijn en meld het resultaat in begrijpelijke taal. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
+- **Op afstand meekijken** (3000-boek 2960) — Op afstand meekijken — gebouwd als `op_afstand_meekijken` in `applicatie.diagnose`: Laat een beheerder op afstand het scherm en de logboeken volgen tijdens een live probleem, zonder zelf te hoeven ingrijpen. Wat buiten deze software valt, staat met de reden in :data:`NOG_NA_TE_GAAN`.
 
 ## Als eerste aan de beurt
 
@@ -1997,131 +2117,131 @@ software zit staat op af; twijfel telt als open.
 | 2381 | Beschikbaarheid meten | open |
 | 2383 | Storingstijd registreren | open |
 | 2543 | Afleverformulier genereren | open |
-| 2581 | Dagrapport van de ingest | open |
-| 2582 | Weekoverzicht per klant | open |
-| 2583 | Maandrapport opstellen | open |
-| 2584 | Rapportuna per draaidag | open |
-| 2585 | Export van het dagrapport | open |
-| 2586 | Rapportage per operator | open |
-| 2587 | Urenoverzicht per productie | open |
-| 2588 | Productievoortgang in cijfers | open |
-| 2589 | Bestandsstatistieken per dag | open |
-| 2590 | Foutstatistieken per week | open |
-| 2591 | Snelheidsrapport per schijf | open |
-| 2592 | Rapportage naar de leiding | open |
-| 2593 | Grafiek van de week | open |
-| 2594 | Automatisch dagverslag | open |
-| 2595 | Verslag per team | open |
-| 2596 | Verzamelrapport per maand | open |
-| 2597 | Klantvriendelijk weekrapport | open |
-| 2598 | Rapportage op vaste tijden | open |
-| 2599 | Vergelijk dag met dag | open |
-| 2600 | Jaaroverzicht van opdrachten | open |
-| 2601 | Storingsticket per kaart | open |
-| 2602 | Foutcode bij inname | open |
-| 2603 | Escalatieladder bij storing | open |
-| 2604 | Incidenttijdlijn opbouwen | open |
-| 2605 | Lezerstoring herkennen | open |
-| 2606 | Schijffout doorgeven | open |
-| 2607 | Stroomuitval herstartlog | open |
-| 2608 | Netwerkstoring melden | open |
-| 2609 | Storingen ordenen op soort | open |
-| 2610 | Ernstniveau per incident | open |
-| 2611 | Herstelactie vastleggen | open |
-| 2612 | Reproduceerstappen bewaren | open |
-| 2613 | Storingsmelding per bericht | open |
-| 2614 | Dashboard voor incidenten | open |
-| 2615 | Wekelijks storingsoverzicht | open |
-| 2616 | Onderhoudsmelding koppelen | open |
-| 2617 | Storing aan de klant melden | open |
-| 2618 | Storingsrapport genereren | open |
-| 2619 | Handmatige storingsnotitie | open |
-| 2620 | Storingshistorie per machine | open |
+| 2581 | Dagrapport van de ingest | af |
+| 2582 | Weekoverzicht per klant | af |
+| 2583 | Maandrapport opstellen | af |
+| 2584 | Rapportuna per draaidag | af |
+| 2585 | Export van het dagrapport | af |
+| 2586 | Rapportage per operator | gedeeltelijk |
+| 2587 | Urenoverzicht per productie | gedeeltelijk |
+| 2588 | Productievoortgang in cijfers | gedeeltelijk |
+| 2589 | Bestandsstatistieken per dag | af |
+| 2590 | Foutstatistieken per week | af |
+| 2591 | Snelheidsrapport per schijf | gedeeltelijk |
+| 2592 | Rapportage naar de leiding | af |
+| 2593 | Grafiek van de week | af |
+| 2594 | Automatisch dagverslag | af |
+| 2595 | Verslag per team | gedeeltelijk |
+| 2596 | Verzamelrapport per maand | gedeeltelijk |
+| 2597 | Klantvriendelijk weekrapport | af |
+| 2598 | Rapportage op vaste tijden | af |
+| 2599 | Vergelijk dag met dag | af |
+| 2600 | Jaaroverzicht van opdrachten | af |
+| 2601 | Storingsticket per kaart | af |
+| 2602 | Foutcode bij inname | af |
+| 2603 | Escalatieladder bij storing | af |
+| 2604 | Incidenttijdlijn opbouwen | af |
+| 2605 | Lezerstoring herkennen | gedeeltelijk |
+| 2606 | Schijffout doorgeven | af |
+| 2607 | Stroomuitval herstartlog | af |
+| 2608 | Netwerkstoring melden | af |
+| 2609 | Storingen ordenen op soort | af |
+| 2610 | Ernstniveau per incident | af |
+| 2611 | Herstelactie vastleggen | af |
+| 2612 | Reproduceerstappen bewaren | af |
+| 2613 | Storingsmelding per bericht | af |
+| 2614 | Dashboard voor incidenten | af |
+| 2615 | Wekelijks storingsoverzicht | gedeeltelijk |
+| 2616 | Onderhoudsmelding koppelen | af |
+| 2617 | Storing aan de klant melden | gedeeltelijk |
+| 2618 | Storingsrapport genereren | af |
+| 2619 | Handmatige storingsnotitie | af |
+| 2620 | Storingshistorie per machine | af |
 | 2622 | Eigen huisstijl in het rapport | open |
 | 2630 | Automatische rapportverzending | open |
 | 2633 | Rapport als PDF en spreadsheet | open |
 | 2641 | Bewijskluis per productie | open |
-| 2661 | Proxyresolutie kiezen | open |
-| 2662 | Halve resolutie preview | open |
-| 2663 | Snelle scrubproxy | open |
-| 2664 | Preview zonder omzetten | open |
-| 2665 | Meerdere proxyformaten | open |
-| 2666 | Proxy naar de cloud zetten | open |
-| 2667 | Reviewlink genereren | open |
-| 2668 | Watermerk op de preview | open |
-| 2669 | Preview op een tablet | open |
-| 2670 | Proxies per scène | open |
-| 2671 | Lichte montageversie | open |
-| 2672 | Proxycache beheren | open |
-| 2673 | Tijdcode in de preview | open |
-| 2674 | Voorvertoning op de set | open |
-| 2675 | Directe proxy bij inname | open |
-| 2676 | Proxykleur behouden | open |
-| 2677 | Soepele previewbuffering | open |
-| 2678 | Proxy opruimen na montage | open |
-| 2679 | Referentiepreview delen | open |
-| 2680 | Preview op afstand bekijken | open |
-| 2861 | Materiaal van derden innemen | open |
-| 2862 | Externe levering registreren | open |
-| 2863 | Kaart van een ander bedrijf | open |
-| 2864 | Droneleverancier-materiaal innemen | open |
-| 2865 | Materiaal uit het buitenland | open |
-| 2866 | Onbekende camera behandelen | open |
-| 2867 | Externe harde schijf innemen | open |
-| 2868 | USB-stick verwerken | open |
-| 2869 | WeTransfer-bijlage innemen | open |
-| 2870 | Materiaal van een tweede unit | open |
-| 2871 | Kleurprofiel van derden | open |
-| 2872 | Verplichte leveringscheck | open |
-| 2873 | Bronherkomst vastleggen | open |
-| 2874 | Leveringsbewijs genereren | open |
-| 2875 | Externe bestanden hernoemen | open |
-| 2876 | Materiaal quarantaine plaatsen | open |
-| 2877 | Onbekende codec accepteren | open |
-| 2878 | Leveringsafwijking melden | open |
-| 2879 | Vertrouwde leverancierslijst | open |
-| 2880 | Materiaal van derden archiveren | open |
+| 2661 | Proxyresolutie kiezen | af |
+| 2662 | Halve resolutie preview | af |
+| 2663 | Snelle scrubproxy | af |
+| 2664 | Preview zonder omzetten | af |
+| 2665 | Meerdere proxyformaten | af |
+| 2666 | Proxy naar de cloud zetten | af |
+| 2667 | Reviewlink genereren | gedeeltelijk |
+| 2668 | Watermerk op de preview | af |
+| 2669 | Preview op een tablet | af |
+| 2670 | Proxies per scène | af |
+| 2671 | Lichte montageversie | af |
+| 2672 | Proxycache beheren | af |
+| 2673 | Tijdcode in de preview | af |
+| 2674 | Voorvertoning op de set | af |
+| 2675 | Directe proxy bij inname | gedeeltelijk |
+| 2676 | Proxykleur behouden | gedeeltelijk |
+| 2677 | Soepele previewbuffering | gedeeltelijk |
+| 2678 | Proxy opruimen na montage | af |
+| 2679 | Referentiepreview delen | af |
+| 2680 | Preview op afstand bekijken | gedeeltelijk |
+| 2861 | Materiaal van derden innemen | af |
+| 2862 | Externe levering registreren | af |
+| 2863 | Kaart van een ander bedrijf | af |
+| 2864 | Droneleverancier-materiaal innemen | af |
+| 2865 | Materiaal uit het buitenland | gedeeltelijk |
+| 2866 | Onbekende camera behandelen | af |
+| 2867 | Externe harde schijf innemen | af |
+| 2868 | USB-stick verwerken | af |
+| 2869 | WeTransfer-bijlage innemen | gedeeltelijk |
+| 2870 | Materiaal van een tweede unit | af |
+| 2871 | Kleurprofiel van derden | gedeeltelijk |
+| 2872 | Verplichte leveringscheck | af |
+| 2873 | Bronherkomst vastleggen | af |
+| 2874 | Leveringsbewijs genereren | af |
+| 2875 | Externe bestanden hernoemen | af |
+| 2876 | Materiaal quarantaine plaatsen | af |
+| 2877 | Onbekende codec accepteren | af |
+| 2878 | Leveringsafwijking melden | af |
+| 2879 | Vertrouwde leverancierslijst | af |
+| 2880 | Materiaal van derden archiveren | af |
 | 2902 | Handmatige update starten | open |
-| 2941 | Diagnosepakket maken | open |
-| 2942 | Logboeken downloaden | open |
-| 2943 | Foutcode opzoeken | open |
-| 2944 | Externe hulp op afstand | open |
-| 2945 | Scherm delen met support | open |
-| 2946 | Automatische foutmelding | open |
-| 2947 | Crashrapport versturen | open |
-| 2948 | Zelfdiagnose bij opstarten | open |
-| 2949 | Netwerkdiagnose uitvoeren | open |
-| 2950 | Schijfdiagnose starten | open |
-| 2951 | Prestatieprofiel meten | open |
-| 2952 | Fout reproduceren | open |
-| 2953 | Interne statuspagina | open |
-| 2954 | Onderhoudsmodus inschakelen | open |
-| 2955 | Veilige modus starten | open |
-| 2956 | Technische samenvatting sturen | open |
-| 2957 | Supportticket aanmaken | open |
-| 2958 | Terugkerende fout herkennen | open |
-| 2959 | Verbinding testen met de server | open |
-| 2960 | Op afstand meekijken | open |
-| 2961 | Ingebouwde uitleg | open |
-| 2962 | Interactieve rondleiding | open |
-| 2963 | Video-uitleg per taak | open |
-| 2964 | Overzicht van sneltoetsen | open |
-| 2965 | Oefenmodus zonder camera | open |
-| 2966 | Cursus voor nieuwe medewerkers | open |
-| 2967 | Kennisbank in de software | open |
-| 2968 | Vragenbank in de software | open |
-| 2969 | Handleiding genereren | open |
-| 2970 | Documentatie per versie | open |
-| 2971 | Kleine tips bij het opstarten | open |
-| 2972 | Nieuwe functies uitgelicht | open |
-| 2973 | Toets na de opleiding | open |
-| 2974 | Oefendraaidag naspelen | open |
-| 2975 | Naslagwerk op de telefoon | open |
-| 2976 | Scenariohulp bij storingen | open |
-| 2977 | Nieuwsbericht binnen de software | open |
-| 2978 | Helpfunctie doorzoeken | open |
-| 2979 | Kortere uitleg bij foutmelding | open |
-| 2980 | Opleidingsvoortgang bijhouden | open |
+| 2941 | Diagnosepakket maken | af |
+| 2942 | Logboeken downloaden | af |
+| 2943 | Foutcode opzoeken | af |
+| 2944 | Externe hulp op afstand | gedeeltelijk |
+| 2945 | Scherm delen met support | gedeeltelijk |
+| 2946 | Automatische foutmelding | gedeeltelijk |
+| 2947 | Crashrapport versturen | gedeeltelijk |
+| 2948 | Zelfdiagnose bij opstarten | af |
+| 2949 | Netwerkdiagnose uitvoeren | gedeeltelijk |
+| 2950 | Schijfdiagnose starten | af |
+| 2951 | Prestatieprofiel meten | af |
+| 2952 | Fout reproduceren | af |
+| 2953 | Interne statuspagina | af |
+| 2954 | Onderhoudsmodus inschakelen | af |
+| 2955 | Veilige modus starten | af |
+| 2956 | Technische samenvatting sturen | gedeeltelijk |
+| 2957 | Supportticket aanmaken | af |
+| 2958 | Terugkerende fout herkennen | af |
+| 2959 | Verbinding testen met de server | gedeeltelijk |
+| 2960 | Op afstand meekijken | gedeeltelijk |
+| 2961 | Ingebouwde uitleg | af |
+| 2962 | Interactieve rondleiding | af |
+| 2963 | Video-uitleg per taak | af |
+| 2964 | Overzicht van sneltoetsen | af |
+| 2965 | Oefenmodus zonder camera | af |
+| 2966 | Cursus voor nieuwe medewerkers | af |
+| 2967 | Kennisbank in de software | af |
+| 2968 | Vragenbank in de software | af |
+| 2969 | Handleiding genereren | af |
+| 2970 | Documentatie per versie | af |
+| 2971 | Kleine tips bij het opstarten | af |
+| 2972 | Nieuwe functies uitgelicht | af |
+| 2973 | Toets na de opleiding | af |
+| 2974 | Oefendraaidag naspelen | af |
+| 2975 | Naslagwerk op de telefoon | af |
+| 2976 | Scenariohulp bij storingen | af |
+| 2977 | Nieuwsbericht binnen de software | af |
+| 2978 | Helpfunctie doorzoeken | af |
+| 2979 | Kortere uitleg bij foutmelding | af |
+| 2980 | Opleidingsvoortgang bijhouden | af |
 
 ---
 

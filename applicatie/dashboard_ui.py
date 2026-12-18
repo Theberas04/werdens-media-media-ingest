@@ -46,7 +46,7 @@ VIEWS = (
     ("users", "Gebruikers"),
     ("audit", "Logboek"),
 )
-APP_VERSION = "0.9.37"
+APP_VERSION = "0.9.38"
 
 #: De documenten die het scherm Documenten toont: (nummer, titel, omschrijving, pad in de bundel).
 #: Wat hier staat hoort in docs/ te liggen en mee te gaan in de bundel en in de ZIP; een test
