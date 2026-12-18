@@ -17,6 +17,22 @@ permissions:
   actions: read
 
 jobs:
+  werkstroom-controle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: De werkstroombestanden zelf controleren
+        run: |
+          # Een fout in een werkstroombestand laat de hele pijplijn stil niets doen: GitHub weigert
+          # het bestand en er start geen enkele taak. Dat is één keer gebeurd (een runner-context
+          # in de env van een hele taak) en kostte een hele uitvoering. Daarom staat deze controle
+          # vooraan, met de som van het gedownloade gereedschap erbij.
+          curl -fsSL --max-time 120 -o actionlint.tgz \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz
+          echo "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757  actionlint.tgz" | sha256sum -c -
+          tar xzf actionlint.tgz actionlint
+          ./actionlint -color .github/workflows/*.yml
+
   windows-build:
     runs-on: windows-latest
     steps:
@@ -134,8 +150,6 @@ jobs:
   make-appliance-iso:
     needs: windows-build
     runs-on: ubuntu-latest
-    env:
-      WERKMAP: ${{ runner.temp }}/appliance
     steps:
       - uses: actions/checkout@v7
       - name: Gereedschap installeren
@@ -144,6 +158,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             xorriso squashfs-tools curl xz-utils qemu-system-x86 ovmf
       - name: Appliance-schijf samenstellen (Deze pc doet alleen de innamesoftware)
+        env:
+          WERKMAP: ${{ runner.temp }}/appliance
         run: |
           bash tools/build_appliance_iso.sh "$PWD/WerdensMediaMediaIngestAppliance.iso"
           test -s WerdensMediaMediaIngestAppliance.iso

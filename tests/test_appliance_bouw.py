@@ -181,6 +181,29 @@ class PijplijnTest(unittest.TestCase):
                 with self.subTest(pad=pad):
                     self.assertTrue((WORTEL / pad).is_file(), f"pijplijn noemt een niet-bestaand bestand: {pad}")
 
+    def test_geen_runner_context_in_de_env_van_een_hele_taak(self):
+        """`${{ runner.* }}` mag alleen in een stap staan, niet in de env van een taak.
+
+        Staat het er toch, dan weigert GitHub het hele werkstroombestand en start er geen enkele
+        taak. Dat is precies één keer gebeurd en kostte een hele uitvoering; deze toets houdt dat
+        dicht, naast de actionlint-controle vooraan in de pijplijn.
+        """
+        regels = self.tekst.splitlines()
+        for nummer, regel in enumerate(regels, start=1):
+            if regel.strip() != "env:" or len(regel) - len(regel.lstrip()) != 4:
+                continue
+            blok: list[str] = []
+            for volgende in regels[nummer:]:
+                if volgende.strip() and len(volgende) - len(volgende.lstrip()) <= 4:
+                    break
+                blok.append(volgende)
+            with self.subTest(regel=nummer):
+                self.assertNotIn("runner.", "\n".join(blok),
+                                 "de runner-context hoort in een stap, niet in een taak-env")
+
+    def test_de_pijplijn_controleert_zichzelf(self):
+        self.assertIn("actionlint", self.tekst)
+
 
 class ApplianceBestandenTest(unittest.TestCase):
     """De inrichting op de schijf zelf."""
