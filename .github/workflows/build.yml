@@ -6,9 +6,10 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Release version (without v), e.g. 0.2.0
-        required: true
-        default: 0.5.0
+        description: Release version (without v), e.g. 0.9.37. Laat leeg om de versie uit de
+          software te gebruiken (applicatie/dashboard_ui.py, APP_VERSION).
+        required: false
+        default: ""
         type: string
 
 permissions:
@@ -90,9 +91,17 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             xorriso grub-pc-bin grub-efi-amd64-bin grub-common mtools \
             syslinux-common qemu-system-x86 ovmf
+      - name: Versie bepalen
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            VERSIE="${{ inputs.version }}"
+          else
+            VERSIE=$(python3 -c "import pathlib,re; print(re.search(r'APP_VERSION = \"([^\"]+)\"', pathlib.Path('applicatie/dashboard_ui.py').read_text(encoding='utf-8')).group(1))")
+          fi
+          if [ -z "$VERSIE" ]; then echo "Geen versie te bepalen; stop."; exit 1; fi
+          echo "VERSION=$VERSIE" >> "$GITHUB_ENV"
+          echo "Versie: $VERSIE"
       - name: Bootbare schijf samenstellen
-        env:
-          VERSION: ${{ inputs.version || 'push' }}
         run: |
           python3 tools/build_iso_tree.py --uit build/isomap --versie "$VERSION"
           bash tools/make_bootable_iso.sh build/WerdensMediaMediaIngest.iso build/isomap "$VERSION"
@@ -130,6 +139,7 @@ jobs:
       contents: write
       actions: read
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           name: windows-release-files
@@ -138,10 +148,22 @@ jobs:
         with:
           name: iso-release-file
           path: release-files
+      - name: Versie bepalen
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            VERSIE="${{ inputs.version }}"
+          else
+            VERSIE=$(python3 -c "import pathlib,re; print(re.search(r'APP_VERSION = \"([^\"]+)\"', pathlib.Path('applicatie/dashboard_ui.py').read_text(encoding='utf-8')).group(1))")
+          fi
+          if [ -z "$VERSIE" ]; then echo "Geen versie te bepalen; stop."; exit 1; fi
+          if ! grep -q "release-v$VERSIE-" README.md; then
+            echo "De badge in README.md noemt niet v$VERSIE; werk de versie bij in de software, de README en het CHANGELOG."; exit 1
+          fi
+          echo "VERSION=$VERSIE" >> "$GITHUB_ENV"
+          echo "Versie: $VERSIE"
       - name: Publish durable Release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ inputs.version }}
         run: |
           tag="v${VERSION}"
           if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
