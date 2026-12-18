@@ -1,0 +1,14 @@
+# Regeleinden in de bestanden die op de appliance-schijf komen.
+#
+# Die bestanden worden door de shell gelezen, en op een Windows-machine uitgepakt zou git er
+# carriage returns in zetten. De shell struikelt daarover: het script start dan niet, en dat merk je
+# pas als de pc in de flight case staat. Daarom staan ze hier vast op regeleinden met alleen een
+# nieuwe regel, wat er ook in de kloon gebeurt. Op Windows (zonder Git Bash) blijven de regeleinden
+# te controleren zonder de shell — zie tests/test_appliance.py.
+*.sh text eol=lf
+deploy/appliance/bash_profile text eol=lf
+deploy/appliance/xinitrc text eol=lf
+deploy/appliance/autologin.conf text eol=lf
+deploy/appliance/mediamount.service text eol=lf
+deploy/appliance/*.rules text eol=lf
+deploy/appliance/LEESMIJ.TXT text eol=lf

@@ -9,7 +9,9 @@ geen netwerk aan.
 """
 from __future__ import annotations
 
+import os
 import re
+import shutil
 import stat
 import subprocess
 import unittest
@@ -50,6 +52,11 @@ class BestandenTest(unittest.TestCase):
 
 class SyntaxTest(unittest.TestCase):
     def test_bash_syntaxcontrole_loopt_zonder_fouten(self) -> None:
+        if shutil.which("bash") is None:
+            self.skipTest(
+                "geen bash op deze machine (Windows zonder Git Bash): de syntaxis van de "
+                "schijfbestanden wordt hier niet gecontroleerd, wel de vorm en de regeleinden."
+            )
         for naam in SCRIPTS:
             with self.subTest(bestand=naam):
                 resultaat = subprocess.run(
@@ -63,13 +70,41 @@ class SyntaxTest(unittest.TestCase):
                 )
 
     def test_scripts_zijn_uitvoerbaar(self) -> None:
+        """De shebang is de dragende toets; het uitvoerbaar-bit alleen waar dat bestaat.
+
+        Op Windows kent het bestandssysteem geen uitvoerbaar-bit: een uitgepakte kloon geeft daar
+        altijd 0o666, hoeveel goedheid er ook in de git-boom zit. Op de schijf zelf zet het
+        bouwscript de rechten goed; hier wordt gecontroleerd wat overdraagbaar is — dat een script
+        dat het systeem *start* met een shebang begint — en op een echt systeem ook de rechten.
+
+        ``bash_profile`` is de uitzondering: dat bestand wordt door de shell *ingelezen* zodra er
+        wordt ingelogd, nooit gestart, en heeft dus geen shebang nodig; een shebang erin zou zelfs
+        misleiden. Voor dat bestand telt alleen de rechten op een systeem dat die kent.
+        """
         for naam in SCRIPTS:
             with self.subTest(bestand=naam):
+                inhoud = (MAP / naam).read_text(encoding="utf-8")
+                if naam != "bash_profile":
+                    self.assertTrue(inhoud.startswith("#!"), f"{naam} begint niet met een shebang-regel.")
+                if os.name == "nt":
+                    continue
                 mode = stat.S_IMODE((MAP / naam).stat().st_mode)
                 self.assertEqual(
                     mode, 0o755,
                     f"{naam} heeft mode {oct(mode)}; verwacht 0o755.",
                 )
+
+    def test_geen_windows_regeleinden_in_de_schijfbestanden(self) -> None:
+        """Een carriage return maakt een shell-script op de schijf onbruikbaar.
+
+        Op Windows uitgepakt zou de shell op ``\\r`` struikelen; daarom staan deze bestanden in
+        ``.gitattributes`` op regeleinden met alleen een nieuwe regel. Deze toets houdt dat dicht,
+        ook als iemand zo'n bestand ooit met een Windows-editor aanpast.
+        """
+        for naam in BESTANDEN:
+            with self.subTest(bestand=naam):
+                ruw = (MAP / naam).read_bytes()
+                self.assertNotIn(b"\r", ruw, f"{naam} bevat een carriage return (Windows-regeleinde).")
 
 
 class SystemdTest(unittest.TestCase):
