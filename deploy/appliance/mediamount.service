@@ -1,0 +1,17 @@
+# systemd-unit die de mediageschijven koppelt.
+#
+# Draait één keer bij het opstarten, nadat het lokale bestandssysteem klaar is.
+# `RemainAfterExit=yes` zorgt dat de unit als actief blijft gelden, ook al is het
+# script klaar; zo blijft de status kloppen en start de unit niet telkens opnieuw.
+
+[Unit]
+Description=Mediageschijven van Werdens Media koppelen
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/werdens-media-ingest/deploy/appliance/mediamount.sh
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,200 @@
+"""Toets op de appliance-bouw: het bouwscript, het opstartmenu, de opstartproef en de pijplijn.
+
+De appliance is de schijf waarmee een pc alleen de innamesoftware doet. Die schijf wordt in de
+pijplijn gebouwd en daar ook echt opgestart; dat kan op deze machine niet (het ophalen van de
+basis-schijf duurt hier uren en er is geen root). Wat hier wél te toetsen is, is getoetst:
+
+* het bouwscript loopt taalkundig door de shell en noemt elke stap die er echt toe doet —
+  en elk bestand dat het uit deploy/appliance/ op de schijf zet, bestaat ook werkelijk;
+* het menu-gereedschap wordt op een nagemaakte schijfboom echt uitgevoerd: het zet de Nederlandse
+  titels, de wachttijd en de seriële console, en laat de regels die het niet kent met rust;
+* de opstartproef eist dat de software in beeld komt (licht scherm met de huisstijlkleur) en heeft
+  zinnige drempels;
+* de pijplijn bouwt de appliance ook, start hem op, en levert hem mee in de release — anders is het
+  bouwen zinloos.
+
+Wat hier niet te toetsen is (en dus in de echte pijplijn-uitvoering bewezen moet worden): dat de
+Deze schijf werkelijk opstart tot in de software. Dat bewijs bestaat uit de schermafdrukken en de
+seriële logboeken van de uitvoering.
+"""
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+WORTEL = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(WORTEL / "tools"))
+
+BOUW = WORTEL / "tools" / "build_appliance_iso.sh"
+MENU = WORTEL / "tools" / "appliance_menu.py"
+PROEF = WORTEL / "tools" / "appliance_boot_test.py"
+PAYLOAD = WORTEL / "deploy" / "appliance"
+PIJPLIJN = WORTEL / ".github" / "workflows" / "build.yml"
+
+
+class BouwscriptTest(unittest.TestCase):
+    """Het script dat de schijf maakt."""
+
+    def test_script_bestaat_en_loopt_door_de_shell(self):
+        self.assertTrue(BOUW.is_file())
+        self.assertTrue(BOUW.stat().st_mode & 0o111, "het bouwscript moet uitvoerbaar zijn")
+        uit = subprocess.run(["bash", "-n", str(BOUW)], capture_output=True, text=True)
+        self.assertEqual(uit.returncode, 0, uit.stderr)
+
+    def test_alle_stappen_staan_er(self):
+        tekst = BOUW.read_text(encoding="utf-8")
+        for stap in ("BASIS_ISO", "SHA256SUMS", "xorriso -osirrox on", "unsquashfs", "mksquashfs",
+                     "fetch_debian_packages.py", "--alles", "appliance_menu.py",
+                     "isohdpfx.bin", "eltorito-alt-boot", "El Torito boot img :   1  BIOS",
+                     "El Torito boot img :   2  UEFI"):
+            with self.subTest(stap=stap):
+                self.assertIn(stap, tekst, f"stap ontbreekt in het bouwscript: {stap}")
+
+    def test_elk_bestand_uit_de_appliance_map_bestaat(self):
+        """Een script dat een bestand op de schijf zet dat er niet is, faalt pas in de pijplijn."""
+        tekst = BOUW.read_text(encoding="utf-8")
+        genoemd = sorted(set(re.findall(r"deploy/appliance/([A-Za-z0-9_.-]+)", tekst)))
+        self.assertGreaterEqual(len(genoemd), 6, f"te weinig appliance-bestanden genoemd: {genoemd}")
+        for naam in genoemd:
+            with self.subTest(bestand=naam):
+                self.assertTrue((PAYLOAD / naam).is_file(), f"ontbreekt: deploy/appliance/{naam}")
+
+    def test_de_app_wordt_zelf_ook_meegekopieerd(self):
+        tekst = BOUW.read_text(encoding="utf-8")
+        self.assertIn("/opt/werdens-media-ingest", tekst)
+        self.assertIn("--exclude=./.git", tekst, "de git-geschiedenis hoort niet op de schijf")
+
+
+class MenuGereedschapTest(unittest.TestCase):
+    """Het aanpassen van het opstartmenu, op een nagemaakte schijfboom."""
+
+    def _maak_schijfboom(self, map_: Path) -> None:
+        (map_ / "boot" / "grub").mkdir(parents=True)
+        (map_ / "isolinux").mkdir(parents=True)
+        (map_ / "boot" / "grub" / "grub.cfg").write_text(
+            "set timeout=30\nset default=\"2\"\n"
+            "menuentry 'Live system (amd64)' {\n"
+            "  linux /live/vmlinuz boot=live components quiet splash\n"
+            "  initrd /live/initrd.img\n"
+            "}\n"
+            "menuentry 'Live system (amd64 failsafe)' {\n"
+            "  linux /live/vmlinuz boot=live components\n"
+            "}\n", encoding="utf-8")
+        (map_ / "isolinux" / "isolinux.cfg").write_text(
+            "timeout 300\nlabel live\n  menu label ^Live system (amd64)\n"
+            "  kernel /live/vmlinuz\n  append initrd=/live/initrd.img boot=live components\n",
+            encoding="utf-8")
+
+    def _draai(self, map_: Path) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(MENU), str(map_)],
+                              capture_output=True, text=True)
+
+    def test_menu_wordt_nederlands_kort_en_met_seriele_console(self):
+        with tempfile.TemporaryDirectory() as tijdelijk:
+            schijf = Path(tijdelijk)
+            self._maak_schijfboom(schijf)
+            uit = self._draai(schijf)
+            self.assertEqual(uit.returncode, 0, uit.stderr + uit.stdout)
+
+            grub = (schijf / "boot" / "grub" / "grub.cfg").read_text(encoding="utf-8")
+            self.assertIn("set timeout=10", grub)
+            self.assertIn('set default="0"', grub)
+            self.assertIn("menuentry 'Start de innamesoftware", grub)
+            self.assertNotIn("menuentry 'Live system", grub)
+            self.assertIn("console=ttyS0,115200", grub)
+            self.assertEqual(grub.count("console=ttyS0,115200"), 2, "elke live-regel moet meekrijgen")
+            # De opstartbestanden en de rest van de regel blijven staan.
+            self.assertIn("linux /live/vmlinuz boot=live components quiet splash console=ttyS0,115200", grub)
+            self.assertIn("initrd /live/initrd.img", grub)
+
+            isolinux = (schijf / "isolinux" / "isolinux.cfg").read_text(encoding="utf-8")
+            self.assertIn("timeout 100", isolinux)
+            self.assertIn("menu label ^Start de innamesoftware", isolinux)
+            self.assertIn("boot=live components console=ttyS0,115200", isolinux)
+
+    def test_een_onbekende_boom_geeft_een_melding_maar_geen_uitzondering(self):
+        with tempfile.TemporaryDirectory() as tijdelijk:
+            uit = self._draai(Path(tijdelijk))
+            self.assertEqual(uit.returncode, 1)
+            self.assertIn("geen opstartmenu", uit.stderr + uit.stdout)
+
+    def test_zonder_argumenten_volgt_uitleg(self):
+        uit = subprocess.run([sys.executable, str(MENU)], capture_output=True, text=True)
+        self.assertEqual(uit.returncode, 2)
+        self.assertIn("Gebruik", uit.stdout)
+
+
+class OpstartproefTest(unittest.TestCase):
+    """De proef die bewijst dat de software werkelijk in beeld komt."""
+
+    def test_proef_bestaat_en_is_in_te_lezen(self):
+        self.assertTrue(PROEF.is_file())
+        uit = subprocess.run([sys.executable, "-c",
+                              f"import sys; sys.path.insert(0, {str(PROEF.parent)!r});"
+                              "import appliance_boot_test as p;"
+                              "print(p.MIN_LICHT, p.MIN_MERK, p.KIOSK_MARKER, sep='|')"],
+                             capture_output=True, text=True)
+        self.assertEqual(uit.returncode, 0, uit.stderr)
+        min_licht, min_merk, marker = uit.stdout.splitlines()[-1].split("|")
+        self.assertTrue(0.2 < float(min_licht) < 0.9, "een zwarte console mag hier niet door komen")
+        self.assertTrue(0 < float(min_merk) < 0.05, "de huisstijlkleur is maar een klein deel")
+        self.assertIn("WERDENS KIOSK", marker)
+
+    def test_proef_eist_bios_en_uefi(self):
+        tekst = PROEF.read_text(encoding="utf-8")
+        self.assertIn('for modus in ("bios", "uefi")', tekst)
+        self.assertIn("APPLIANCE-OPSTARTTEST", tekst)
+
+
+class PijplijnTest(unittest.TestCase):
+    """De pijplijn moet de schijf bouwen, opstarten en meesturen."""
+
+    def setUp(self):
+        self.tekst = PIJPLIJN.read_text(encoding="utf-8")
+
+    def test_de_pijplijn_maakt_en_probeert_de_appliance(self):
+        self.assertIn("make-appliance-iso:", self.tekst)
+        self.assertIn("tools/build_appliance_iso.sh", self.tekst)
+        self.assertIn("tools/appliance_boot_test.py", self.tekst)
+        self.assertIn("squashfs-tools", self.tekst, "unsquashfs/mksquashfs moeten er zijn")
+        self.assertIn("ovmf", self.tekst, "zonder OVMF kan de UEFI-proef niet")
+
+    def test_het_bewijs_van_de_proef_wordt_bewaard(self):
+        self.assertIn("appliance-boot-screenshots", self.tekst)
+        self.assertIn("appliance-*.png", self.tekst)
+        self.assertIn("serieel-appliance-*.log", self.tekst)
+
+    def test_de_schijf_wordt_meegestuurd_in_de_release(self):
+        self.assertIn("appliance-release-file", self.tekst)
+        self.assertIn("release-files/WerdensMediaMediaIngestAppliance.iso", self.tekst)
+        self.assertIn("needs: [windows-build, make-iso, make-appliance-iso]", self.tekst)
+
+    def test_het_bouwscript_van_de_schijf_heet_ook_zo_in_de_pijplijn(self):
+        """De naam in de pijplijn moet bestaan; een typefout valt nu door de mand."""
+        for pad in re.findall(r"tools/[a-z_]+\.(?:py|sh)", self.tekst):
+            if pad.startswith("tools/build_appliance") or pad.startswith("tools/appliance"):
+                with self.subTest(pad=pad):
+                    self.assertTrue((WORTEL / pad).is_file(), f"pijplijn noemt een niet-bestaand bestand: {pad}")
+
+
+class ApplianceBestandenTest(unittest.TestCase):
+    """De inrichting op de schijf zelf."""
+
+    def test_de_kiosk_start_de_app_met_volledig_scherm(self):
+        start = (PAYLOAD / "kiosk-start.sh").read_text(encoding="utf-8")
+        self.assertIn("--kiosk", start, "de kioskmodus van de app moet gebruikt worden")
+
+    def test_het_scherm_start_onze_kiosk_en_geen_bureaublad(self):
+        xinit = (PAYLOAD / "xinitrc").read_text(encoding="utf-8")
+        self.assertIn("kiosk-start.sh", xinit)
+        for bureaublad in ("xfce", "gnome", "kde", "plasma"):
+            self.assertNotIn(bureaublad, xinit.lower(), "de appliance heeft geen bureaublad nodig")
+
+
+if __name__ == "__main__":
+    unittest.main()

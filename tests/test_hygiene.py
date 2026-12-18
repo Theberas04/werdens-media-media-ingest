@@ -29,11 +29,14 @@ TOEGESTAAN = {
 }
 
 #: De mappen die in de wortel horen: de broncode plus de uitgangen van de pijplijn.
+#: ``deploy`` hoort erbij: daarin staat wat er op een machine of schijf gezet wordt als de
+#: software niet uit de bronmap loopt (de appliance-inrichting en de kiosk die de pc opstart).
 TOEGESTANE_MAPPEN = {
     ".github",
     "__pycache__",
     "applicatie",
     "build",
+    "deploy",
     "dist",
     "docs",
     "doorgifte",

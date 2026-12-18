@@ -1,0 +1,25 @@
+# Opstartbestand voor de gebruiker van de schijf (die Debian live zelf aanmaakt).
+#
+# Op tty1 (het scherm dat de klant ziet) starten we meteen X met het kiosk-
+# opstartbestand, zodat de pc zonder bureaublad direct in de innamesoftware
+# staat. Op alle andere tty's (bijvoorbeeld tty2, bereikbaar met Ctrl+Alt+F2)
+# laten we een gewone onderhoudsshell staan, zodat een monteur kan inloggen en
+# de software of het systeem kan nakijken.
+
+# Eerst de gewone gebruikersomgeving (pad, hulpmiddelen) als die er is.
+if [ -f "$HOME/.profile" ]; then
+    . "$HOME/.profile"
+fi
+
+if [ -z "$DISPLAY" ]; then
+    if [ "$(tty)" = "/dev/tty1" ]; then
+        # Start het scherm vol met de innamesoftware. `exec` vervangt de shell,
+        # zodat er geen overbodig proces achterblijft.
+        exec startx /opt/werdens-media-ingest/deploy/appliance/xinitrc
+    else
+        # Onderhoudsshell op de andere consoles.
+        echo "Onderhoudsconsole van de Werdens Media innamesoftware."
+        echo "Het klantscherm draait op tty1 (Ctrl+Alt+F1)."
+        echo "Terug naar het klantscherm: Ctrl+Alt+F1."
+    fi
+fi

@@ -1,0 +1,33 @@
+WERDENS MEDIA - INNAMEPC
+=======================
+
+Wat is deze schijf?
+-------------------
+Dit is de opstartschijf van de innamesoftware van Werdens Media. De pc start
+hiermee op en toont meteen de innamesoftware, scherm vol, zonder bureaublad.
+Er staat niets anders op de pc dan dit programma.
+
+Beeldmateriaal opslaan
+----------------------
+Sluit een schijf aan waarop het label met WMEDI begint (bijvoorbeeld WMEDI-01).
+De pc koppelt zo'n schijf automatisch onder /media/<label>, met lezen en
+schrijven. Schijven zonder dat label worden met rust gelaten. De systeemschijf
+wordt nooit aangeraakt.
+
+Beeldmateriaal versturen
+------------------------
+Het versturen gaat via OneDrive. De instelling daarvoor staat in de app zelf.
+Vraag bij Werdens Media naar het account dat je moet gebruiken als je het niet
+zeker weet.
+
+Eruit komen voor onderhoud
+--------------------------
+Druk op Ctrl+Alt+F2. Je krijgt dan een console. Log daar in als gebruiker `user`
+met het standaardwachtwoord `live` van deze schijf — verander dat als de pc
+buiten de deur komt te staan. Met `sudo` kun je beheertaken doen. Met Ctrl+Alt+F1
+ga je terug naar het klantscherm.
+
+Opnieuw opstarten
+-----------------
+Zet de pc uit en weer aan met de aan-uitknop, of typ `reboot` op de
+onderhoudsconsole. De pc start dan opnieuw op in de innamesoftware.

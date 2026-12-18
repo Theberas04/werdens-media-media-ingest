@@ -131,9 +131,46 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  make-appliance-iso:
+    needs: windows-build
+    runs-on: ubuntu-latest
+    env:
+      WERKMAP: ${{ runner.temp }}/appliance
+    steps:
+      - uses: actions/checkout@v7
+      - name: Gereedschap installeren
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            xorriso squashfs-tools curl xz-utils qemu-system-x86 ovmf
+      - name: Appliance-schijf samenstellen (Deze pc doet alleen de innamesoftware)
+        run: |
+          bash tools/build_appliance_iso.sh "$PWD/WerdensMediaMediaIngestAppliance.iso"
+          test -s WerdensMediaMediaIngestAppliance.iso
+      - name: De appliance echt opstarten (BIOS en UEFI) tot de software in beeld is
+        env:
+          APPLIANCE_BOOT_WACHT: '420'
+        run: python3 tools/appliance_boot_test.py WerdensMediaMediaIngestAppliance.iso appliance-boottest
+      - uses: actions/upload-artifact@v7
+        if: always()
+        continue-on-error: true
+        with:
+          name: appliance-boot-screenshots
+          path: |
+            appliance-boottest/appliance-*.png
+            appliance-boottest/serieel-appliance-*.log
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        with:
+          name: appliance-release-file
+          path: WerdensMediaMediaIngestAppliance.iso
+          if-no-files-found: error
+          retention-days: 7
+
   publish-release:
     if: github.event_name == 'workflow_dispatch'
-    needs: [windows-build, make-iso]
+    needs: [windows-build, make-iso, make-appliance-iso]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -147,6 +184,10 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: iso-release-file
+          path: release-files
+      - uses: actions/download-artifact@v8
+        with:
+          name: appliance-release-file
           path: release-files
       - name: Versie bepalen
         run: |
@@ -167,7 +208,7 @@ jobs:
         run: |
           tag="v${VERSION}"
           if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Werdens Media Media Ingest $tag" --notes "Standalone Windows .exe, ZIP met software/documentatie en een bootbare schijf (BIOS en UEFI) met eigen opstartmenu."
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Werdens Media Media Ingest $tag" --notes "Standalone Windows .exe, ZIP met software/documentatie, een bootbare hulpschijf (BIOS en UEFI) met eigen opstartmenu, en een appliance-schijf waarmee een pc alleen deze software doet."
           fi
-          gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber release-files/WerdensMediaMediaIngest.exe release-files/WerdensMediaIngestDashboard.exe release-files/WerdensMediaMediaIngest.zip release-files/WerdensMediaMediaIngest.iso
+          gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber release-files/WerdensMediaMediaIngest.exe release-files/WerdensMediaIngestDashboard.exe release-files/WerdensMediaMediaIngest.zip release-files/WerdensMediaMediaIngest.iso release-files/WerdensMediaMediaIngestAppliance.iso
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json name,tagName,assets --jq '{name,tagName,assets:[.assets[].name]}'

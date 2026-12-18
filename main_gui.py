@@ -606,15 +606,77 @@ def toon_werkruimtes(accounts_path: str | Path | None = None) -> int:
     return 0
 
 
-def main() -> int:
-    if len(sys.argv) == 3 and sys.argv[1] == "--selftest":
-        return run_selftest(sys.argv[2])
-    if len(sys.argv) == 3 and sys.argv[1] == "--screenshot":
-        return run_screenshots(sys.argv[2])
-    if len(sys.argv) >= 2 and sys.argv[1] == "--werkruimtes":
-        return toon_werkruimtes(sys.argv[2] if len(sys.argv) > 2 else None)
+def kiosk_geometrie(breedte: int, hoogte: int) -> str:
+    """De venstermaat voor de kioskmodus: het hele scherm, linksboven vastgezet.
+
+    Een onbruikbare maat (nul, negatief of geen getal) zou een onzichtbaar venster geven; dan
+    valt de maat in één keer terug op 1024 bij 768, zodat de software altijd zichtbaar blijft.
+    """
+    bruikbaar = (isinstance(breedte, int) and not isinstance(breedte, bool) and breedte > 0
+                 and isinstance(hoogte, int) and not isinstance(hoogte, bool) and hoogte > 0)
+    if not bruikbaar:
+        return "1024x768+0+0"
+    return f"{int(breedte)}x{int(hoogte)}+0+0"
+
+
+def zet_kiosk(root: tk.Tk) -> None:
+    """Zet het venster vast op het hele scherm, zonder titelbalk en zonder afsluitknop.
+
+    Bedoeld voor de appliance: de pc die alleen deze software doet. Er is geen windowmanager
+    nodig; het venster krijgt zelf de schermgrootte en wordt zonder omlijsting getekend, zodat
+    er geen knop is om het weg te klikken. Uit de kiosk komen kan alleen van buiten de app, via
+    de onderhoudsconsole (op de appliance Ctrl+Alt+F2) — dat staat in de documentatie en op de
+    schijf zelf. Lukt het vastzetten niet (een systeem zonder de nodige vensterfuncties), dan
+    gaat de app gewoon door: een halve kiosk is beter dan een pc die niet opstart.
+
+    De app zet zelf zijn eigen maat (het aanmeldscherm 900 bij 620, het dashboard een maat in het
+    midden). Daarom wordt de schermmaat na elke wijziging opnieuw opgelegd: anders staat de kiosk
+    straks in een hoekje van een zwart scherm. Zodra de maat klopt, gebeurt er niets meer, dus
+    dit kan niet blijven herhalen.
+    """
+    doel = kiosk_geometrie(root.winfo_screenwidth(), root.winfo_screenheight())
+
+    def vul_het_scherm(_gebeurtenis=None) -> None:
+        try:
+            if root.geometry() != doel:
+                root.geometry(doel)
+        except tk.TclError:
+            return
+
+    try:
+        root.bind("<Configure>", vul_het_scherm)
+    except tk.TclError:
+        return
+    for instelling, waarde in (("-topmost", True), ("-fullscreen", True)):
+        try:
+            root.attributes(instelling, waarde)
+        except tk.TclError:
+            continue
+    try:
+        root.overrideredirect(True)
+    except tk.TclError:
+        pass
+    try:
+        root.focus_force()
+    except tk.TclError:
+        pass
+    vul_het_scherm()
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Start de app; ``argv`` is de argumentenlijst zonder de programmanaam."""
+    argumenten = list(sys.argv[1:] if argv is None else argv)
+    if len(argumenten) == 2 and argumenten[0] == "--selftest":
+        return run_selftest(argumenten[1])
+    if len(argumenten) == 2 and argumenten[0] == "--screenshot":
+        return run_screenshots(argumenten[1])
+    if argumenten[:1] == ["--werkruimtes"]:
+        return toon_werkruimtes(argumenten[1] if len(argumenten) > 1 else None)
+    kiosk = "--kiosk" in argumenten
     root = tk.Tk()
     root.title("Werdens Media Media Ingest")
+    if kiosk:
+        zet_kiosk(root)
     App(root).start()
     root.mainloop()
     return 0
