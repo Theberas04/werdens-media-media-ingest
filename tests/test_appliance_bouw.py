@@ -38,6 +38,18 @@ PAYLOAD = WORTEL / "deploy" / "appliance"
 PIJPLIJN = WORTEL / ".github" / "workflows" / "build.yml"
 
 
+def werkende_bash() -> str | None:
+    """Het pad naar een bash die ook echt iets doet, of None (zie tests/test_appliance.py)."""
+    pad = shutil.which("bash")
+    if not pad:
+        return None
+    try:
+        proef = subprocess.run([pad, "-c", "echo ok"], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return pad if proef.returncode == 0 and "ok" in proef.stdout else None
+
+
 class BouwscriptTest(unittest.TestCase):
     """Het script dat de schijf maakt."""
 
@@ -50,7 +62,13 @@ class BouwscriptTest(unittest.TestCase):
             self.assertTrue(BOUW.stat().st_mode & 0o111, "het bouwscript moet uitvoerbaar zijn")
         if shutil.which("bash") is None:
             self.skipTest("geen bash op deze machine: alleen bestaan, shebang en regeleinden gecontroleerd")
-        uit = subprocess.run(["bash", "-n", str(BOUW)], capture_output=True, text=True)
+        bash = werkende_bash()
+        if bash is None:
+            self.skipTest(
+                "geen werkende bash op deze machine (op Windows is bash daar vaak het hulpje van "
+                "Windows-Subsystem-for-Linux): alleen bestaan, shebang en regeleinden gecontroleerd"
+            )
+        uit = subprocess.run([bash, "-n", str(BOUW)], capture_output=True, text=True)
         self.assertEqual(uit.returncode, 0, uit.stderr)
 
     def test_alle_stappen_staan_er(self):
@@ -210,6 +228,19 @@ class PijplijnTest(unittest.TestCase):
 
     def test_de_pijplijn_controleert_zichzelf(self):
         self.assertIn("actionlint", self.tekst)
+
+    def test_toetsen_draaien_ook_op_linux(self):
+        """De syntaxis van de schijfbestanden moet op Linux gecontroleerd worden.
+
+        Op Windows kan dat niet betrouwbaar: daar is ``bash`` vaak het hulpje van
+        Windows-Subsystem-for-Linux, dat alles weigert. Zonder deze taak zou de shell-syntaxis in de
+        hele pijplijn niet meer gecontroleerd worden en zou de schijf stuk kunnen zijn zonder dat
+        iemand het merkt.
+        """
+        self.assertIn("toetsen-op-linux", self.tekst)
+        blok = self.tekst.split("toetsen-op-linux", 1)[1]
+        self.assertIn("runs-on: ubuntu-latest", blok)
+        self.assertIn("unittest discover", blok)
 
 
 class ApplianceBestandenTest(unittest.TestCase):
