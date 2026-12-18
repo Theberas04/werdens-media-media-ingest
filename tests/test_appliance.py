@@ -9,6 +9,7 @@ geen netwerk aan.
 """
 from __future__ import annotations
 
+import fnmatch
 import os
 import re
 import shutil
@@ -64,6 +65,29 @@ def werkende_bash() -> str | None:
 
 
 class BestandenTest(unittest.TestCase):
+    def test_elk_appliance_bestand_heeft_de_regeleinden_vastgelegd(self) -> None:
+        """Elk bestand onder deploy/appliance hoort onder een .gitattributes-regel met eol=lf te vallen.
+
+        Zonder zo'n regel zet git bij het uitchecken op Windows carriage returns in het bestand, en de
+        shell of systemd struikelt daarover. Dat is één keer misgegaan met een systemd-dienst: de toets
+        viel om in de Windows-taak en dat kostte een hele pijplijnuitvoering. Deze toets merkt een
+        vergeten bestand meteen, op elke machine.
+        """
+        regels = []
+        for regel in (WORTEL / ".gitattributes").read_text(encoding="utf-8").splitlines():
+            regel = regel.strip()
+            if regel and not regel.startswith("#") and "eol=lf" in regel:
+                regels.append(regel.split()[0])
+        self.assertTrue(regels, ".gitattributes hoort regels met eol=lf te hebben")
+        for pad in sorted(MAP.iterdir()):
+            if not pad.is_file() or pad.name == ".gitkeep":
+                continue
+            patroon = f"deploy/appliance/{pad.name}"
+            with self.subTest(bestand=pad.name):
+                self.assertTrue(
+                    any(fnmatch.fnmatch(patroon, regel) for regel in regels),
+                    f"{patroon} valt onder geen enkele .gitattributes-regel met eol=lf")
+
     def test_alle_bestanden_bestaan_en_zijn_niet_leeg(self) -> None:
         for naam in BESTANDEN:
             pad = MAP / naam
