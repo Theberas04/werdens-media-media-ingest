@@ -58,11 +58,11 @@ jobs:
           Copy-Item dist\WerdensMediaIngestDashboard.exe $bundle\
           Copy-Item README.md $bundle\
           New-Item -ItemType Directory -Force "$bundle\docs" | Out-Null
-          Copy-Item docs\handleiding.pdf, docs\bouwplan.pdf "$bundle\docs\"
+          Copy-Item docs\*.pdf "$bundle\docs\"
           Compress-Archive -Path "$bundle\*" -DestinationPath "$out\WerdensMediaMediaIngest.zip" -CompressionLevel Optimal
           Copy-Item dist\WerdensMediaMediaIngest.exe $out\
           Copy-Item dist\WerdensMediaIngestDashboard.exe $out\
-          python -c "import zipfile; z=zipfile.ZipFile(r'$out\WerdensMediaMediaIngest.zip'); assert z.testzip() is None; namen=z.namelist(); assert 'WerdensMediaMediaIngest.exe' in namen and 'WerdensMediaIngestDashboard.exe' in namen and 'docs/bouwplan.pdf' in namen; print('PACKAGE_ZIP=PASS', len(namen), 'entries')"
+          python -c "import zipfile; z=zipfile.ZipFile(r'$out\WerdensMediaMediaIngest.zip'); assert z.testzip() is None; namen=z.namelist(); assert 'WerdensMediaMediaIngest.exe' in namen and 'WerdensMediaIngestDashboard.exe' in namen and 'docs/bouwplan.pdf' in namen; assert 'docs/meldpunt.pdf' in namen, 'meldpunt.pdf ontbreekt in de ZIP'; assert any(n.startswith('docs/opties-') for n in namen), 'geen optieboeken in de ZIP'; print('PACKAGE_ZIP=PASS', len(namen), 'entries')"
       - uses: actions/upload-artifact@v7
         with:
           name: windows-release-files

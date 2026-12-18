@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import queue
+import re
 import subprocess
 import sys
 import tempfile
@@ -42,7 +43,23 @@ VIEWS = (
     ("users", "Gebruikers"),
     ("audit", "Logboek"),
 )
-APP_VERSION = "0.9.36"
+APP_VERSION = "0.9.37"
+
+#: De documenten die het scherm Documenten toont: (nummer, titel, omschrijving, pad in de bundel).
+#: Wat hier staat hoort in docs/ te liggen en mee te gaan in de bundel en in de ZIP; een test
+#: (`tests/test_documenten.py`) controleert dat elk genoemd bestand bestaat.
+DOCUMENTEN = (
+    ("PDF 01", "Gebruikershandleiding", "Aansluiten, starten en veilig afronden van een ingest.",
+     "docs/handleiding.pdf"),
+    ("PDF 02", "Onderdelenlijst", "Wat je nodig hebt, per onderdeel met aantal, waarvoor en let op.",
+     "docs/onderdelenlijst.pdf"),
+    ("PDF 03", "Ontwerp van de software", "Uitgangspunten, opbouw per module, gegevensstroom, rollen "
+     "en grenzen.", "docs/ontwerp.pdf"),
+    ("PDF 04", "Bouwplan", "Aansluitingen en de opbouw van de pilotopstelling.",
+     "docs/bouwplan.pdf"),
+    ("PDF 05", "Meldpunt en koffers", "Hoe een koffer zijn stand naar de studio stuurt, hoe je hem "
+     "aansluit en waar de grenzen zitten.", "docs/meldpunt.pdf"),
+)
 COLORS = {
     "background": "#f4f7fb",
     "surface": "#ffffff",
@@ -988,23 +1005,73 @@ class MediaIngestDashboard:
                      justify="left").pack(anchor="w")
 
     def _render_documents(self):
-        self._section("Documenten", "Handleiding en onderdelenplan voor de huidige Werdens Media-pilot.")
-        for filename, title, description, relative in (
-            ("PDF 01", "Gebruikershandleiding", "Aansluiten, starten en veilig afronden van een ingest.", "docs/handleiding.pdf"),
-            ("PDF 02", "Onderdelenlijst en bouwplan", "Hardwarekeuzes, aansluitingen en bouwplan voor de pilotopstelling.", "docs/bouwplan.pdf"),
-        ):
-            card = self._card(self.page, padx=22, pady=20)
-            card.pack(fill="x", padx=38, pady=(0, 12))
-            tk.Label(card, text=filename, bg=COLORS["accent_pale"], fg=COLORS["accent_dark"],
-                     font=("Segoe UI", 8, "bold"), padx=9, pady=5).pack(anchor="w")
-            tk.Label(card, text=title, bg=COLORS["surface"], fg=COLORS["text"],
-                     font=("Segoe UI", 14, "bold")).pack(anchor="w", pady=(12, 4))
-            tk.Label(card, text=description, bg=COLORS["surface"], fg=COLORS["muted"],
-                     font=("Segoe UI", 9), wraplength=560, justify="left").pack(anchor="w", pady=(0, 14))
-            self._secondary_button(card, "Open PDF", lambda p=relative: self._open_document(p)).pack(anchor="w")
-        tk.Label(self.page, text="De hardwarekeuze moet nog aan de eigen cameramedia en kaartlezers worden getoetst.",
+        self._section("Documenten",
+                      "Handleiding, ontwerp, meldpunt en de optieboeken van deze pilot. Elk "
+                      "document opent in de PDF-lezer van deze machine.")
+        for nummer, titel, omschrijving, relatief in DOCUMENTEN:
+            self._document_kaart(nummer, titel, omschrijving, relatief)
+        self._section("Optieboeken",
+                      "De boeken met de opties waaruit de software wordt gebouwd, het oudste eerst. "
+                      "Ze staan ook op de installatieschijf.")
+        boeken = self._optieboeken()
+        if not boeken:
+            tk.Label(self.page, text="Geen optieboeken gevonden in deze installatie.",
+                     bg=COLORS["background"], fg=COLORS["muted"], font=("Segoe UI", 9),
+                     wraplength=700, justify="left").pack(anchor="w", padx=38, pady=(0, 12))
+        for nummer, titel, omschrijving, pad in boeken:
+            self._document_kaart(nummer, titel, omschrijving, pad)
+        tk.Label(self.page,
+                 text="De hardwarekeuze moet nog aan de eigen cameramedia en kaartlezers worden getoetst.",
                  bg=COLORS["background"], fg=COLORS["muted"], font=("Segoe UI", 9),
                  wraplength=700, justify="left").pack(anchor="w", padx=38, pady=(0, 24))
+
+    def _document_kaart(self, nummer: str, titel: str, omschrijving: str, relatief: str):
+        """Eén document als kaart, met de knop om het te openen.
+
+        Staat het bestand er niet (een oude installatie, of een bundel zonder documenten), dan zegt
+        de kaart dat met de reden. Een knop die niets doet is erger dan een eerlijke melding.
+        """
+        pad = asset_path(relatief)
+        aanwezig = pad.is_file()
+        card = self._card(self.page, padx=22, pady=20)
+        card.pack(fill="x", padx=38, pady=(0, 12))
+        tk.Label(card, text=nummer, bg=COLORS["accent_pale"], fg=COLORS["accent_dark"],
+                 font=("Segoe UI", 8, "bold"), padx=9, pady=5).pack(anchor="w")
+        tk.Label(card, text=titel, bg=COLORS["surface"], fg=COLORS["text"],
+                 font=("Segoe UI", 14, "bold")).pack(anchor="w", pady=(12, 4))
+        tk.Label(card, text=omschrijving, bg=COLORS["surface"], fg=COLORS["muted"],
+                 font=("Segoe UI", 9), wraplength=560, justify="left").pack(anchor="w", pady=(0, 14))
+        if aanwezig:
+            self._secondary_button(card, "Open PDF",
+                                   lambda p=relatief: self._open_document(p)).pack(anchor="w")
+        else:
+            tk.Label(card, text=f"Niet gevonden in deze installatie: {pad.name}",
+                     bg=COLORS["surface"], fg=COLORS["danger"], font=("Segoe UI", 9),
+                     wraplength=560, justify="left").pack(anchor="w")
+
+    def _optieboeken(self) -> list[tuple[str, str, str, str]]:
+        """De optieboeken die in deze installatie liggen, het oudste boek eerst.
+
+        Er wordt gezocht en niet geteld: een nieuw boek hoort vanzelf op dit scherm te staan zonder
+        dat iemand hier een regel bij schrijft. De volgorde komt uit het eerste nummer in de
+        bestandsnaam (het nummer waarmee het boek begint); het boek zonder nummer is het eerste.
+        """
+        map_ = asset_path("docs")
+        if not map_.is_dir():
+            return []
+
+        def sleutel(pad: Path) -> tuple[int, int, str]:
+            cijfers = re.findall(r"\d+", pad.stem)
+            return (1, int(cijfers[0]), pad.name) if cijfers else (0, 0, pad.name)
+
+        uit = []
+        for pad in sorted(map_.glob("opties-*.pdf"), key=sleutel):
+            naam = re.sub(r"(?<!\d)-(?!\d)", " ", pad.stem.replace("opties-", "").replace("_", " "))
+            titel = f"Optieboek {naam}"
+            uit.append((f"BOEK {len(uit) + 1}", titel,
+                        "Alle opties uit dit boek, met nummer en omschrijving.",
+                        f"docs/{pad.name}"))
+        return uit
 
     def _result_box(self, parent, text: str):
         holder = tk.Frame(parent, bg=COLORS["background"])

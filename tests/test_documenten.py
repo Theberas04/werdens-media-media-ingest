@@ -156,5 +156,30 @@ class MeldpuntTests(unittest.TestCase):
             cel("x" * 200, 150)
 
 
+class DocumentenSchermTests(unittest.TestCase):
+    """Het scherm Documenten noemt documenten bij naam; die moeten er ook echt zijn."""
+
+    def test_elk_document_op_het_scherm_bestaat(self):
+        from applicatie.dashboard_ui import DOCUMENTEN
+
+        self.assertGreaterEqual(len(DOCUMENTEN), 5)
+        for nummer, titel, omschrijving, relatief in DOCUMENTEN:
+            self.assertTrue(relatief.startswith("docs/"), relatief)
+            self.assertTrue((WORTEL / relatief).is_file(), f"bestaat niet: {relatief} ({titel})")
+            self.assertTrue(omschrijving.strip(), f"geen omschrijving bij {nummer}")
+        self.assertIn("docs/meldpunt.pdf", [r for _n, _t, _o, r in DOCUMENTEN])
+
+    def test_de_optieboeken_worden_gevonden_en_op_volgorde_gezet(self):
+        from applicatie.dashboard_ui import MediaIngestDashboard
+
+        boeken = MediaIngestDashboard._optieboeken(object())
+        self.assertEqual(len(boeken), 6, f"verwacht zes boeken, kreeg {boeken}")
+        titels = [titel for _n, titel, _o, _r in boeken]
+        self.assertEqual(titels[0], "Optieboek voor de software")
+        self.assertEqual(titels[-1], "Optieboek 2001-3000")
+        for _n, _t, _o, relatief in boeken:
+            self.assertTrue((WORTEL / relatief).is_file(), f"bestaat niet: {relatief}")
+
+
 if __name__ == "__main__":
     unittest.main()
