@@ -78,6 +78,7 @@ def start_op(iso: Path, uit: Path, modus: str, qemu: str) -> dict:
     verbinding: socket.socket | None = None
     beste: tuple[float, bytes] | None = None
     kiosk_gemeld = False
+    einde_cijfers: dict = {}
     try:
         einde = time.time() + WACHT_SECONDEN
         while time.time() < einde and not monitor.exists() and proces.poll() is None:
@@ -113,6 +114,17 @@ def start_op(iso: Path, uit: Path, modus: str, qemu: str) -> dict:
                 afdruk.write_bytes(beste[1])
                 break
             afdruk.unlink(missing_ok=True)
+
+        # Ook een beeld van hoe het er op het eind voorstaat. Zonder dit blijft er alleen het
+        # "mooiste" beeld van de hele opstart over (het menu), en dan is niet te zien wat er misging —
+        # bijvoorbeeld de console met de fout die de opstart tegenhield.
+        afdruk.unlink(missing_ok=True)
+        verbinding.sendall(f"screendump {afdruk}\n".encode())
+        time.sleep(8)
+        if afdruk.exists() and afdruk.stat().st_size > 2000:
+            eind_png = uit / f"appliance-{modus}-einde.png"
+            _, _, pixels_eind = ppm_naar_png(afdruk, eind_png)
+            einde_cijfers = analyseer(pixels_eind)
         if beste is None:
             return {"modus": modus, "fout": "geen schermafdruk verkregen"}
     finally:
@@ -133,6 +145,9 @@ def start_op(iso: Path, uit: Path, modus: str, qemu: str) -> dict:
     log = serieel.read_text(encoding="utf-8", errors="replace") if serieel.exists() else ""
     cijfers.update({"modus": modus, "beeld": str(png), "breedte": breedte, "hoogte": hoogte,
                     "serieel": str(serieel), "kiosk_gemeld": kiosk_gemeld,
+                    "einde_beeld": str(uit / f"appliance-{modus}-einde.png"),
+                    "einde_licht": einde_cijfers.get("aandeel_licht"),
+                    "einde_merk": einde_cijfers.get("aandeel_merk"),
                     "app_in_beeld": cijfers["aandeel_licht"] >= MIN_LICHT
                                     and cijfers["aandeel_merk"] >= MIN_MERK,
                     "logregels": len(log.splitlines())})
