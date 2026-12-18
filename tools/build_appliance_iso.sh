@@ -63,7 +63,8 @@ if [ -z "$BASIS_ISO" ]; then
     [ -n "$BASIS_URL" ] || fout "kon op $LIVE_MAP geen standaard live-schijf vinden"
     BASIS_URL="$LIVE_MAP/$BASIS_URL"
   fi
-  BASISSOM="$(curl -fsSL --max-time 120 "$(dirname "$BASIS_URL")/SHA256SUMS" | grep "$(basename "$BASIS_URL")" | awk '{print $1}')"
+  BASISSOM="$(curl -fsSL --max-time 120 "$(dirname "$BASIS_URL")/SHA256SUMS" \
+    | awk -v naam="$(basename "$BASIS_URL")" '{ n = $2; sub(/^\*/, "", n); if (n == naam) { print $1; exit } }')"
   BASIS_ISO="$WERKMAP/basis/$(basename "$BASIS_URL")"
   curl -fL --retry 3 --max-time 3600 -o "$BASIS_ISO" "$BASIS_URL" || fout "ophalen van $BASIS_URL mislukte"
   if [ -n "$BASISSOM" ]; then
