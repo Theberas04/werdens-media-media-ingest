@@ -43,24 +43,63 @@ def _vervang_in_bestand(pad: Path, patronen: list[tuple[str, str]]) -> list[str]
     return meldingen
 
 
+def _zorg_voor_instelling(pad: Path, naam: str, waarde: str, uitleg: str) -> str:
+    """Zorgt dat een `set <naam>=<waarde>`-regel in de GRUB-config staat, ook als die er niet is.
+
+    De UEFI-config van de Debian-live-schijf heeft geen `set timeout`-regel. Zonder die regel blijft
+    het menu staan tot iemand op een toets drukt — en in de flight case zit niemand achter het
+    toetsenbord. En zonder `set default` naar de eerste regel start een onbeheerde pc misschien de
+    installatie in plaats van onze software. Staat zo'n regel er niet, dan zetten we hem bovenaan;
+    staat hij er wel, dan krijgt hij onze waarde.
+    """
+    tekst = pad.read_text(encoding="utf-8", errors="replace")
+    patroon = re.compile(rf"^\s*set\s+{naam}=.*$", re.M)
+    if patroon.search(tekst):
+        tekst = patroon.sub(f"set {naam}={waarde}", tekst)
+        melding = f"{pad.name}: {uitleg} op {waarde} gezet"
+    else:
+        tekst = f"set {naam}={waarde}\n" + tekst
+        melding = f"{pad.name}: {uitleg} toegevoegd ({waarde}, er stond er geen)"
+    pad.write_text(tekst, encoding="utf-8")
+    return melding
+
+
+def _startregel_schoon(regel: str) -> str:
+    """Haalt `quiet` en `splash` uit de opstartregel en zet `debug` erbij.
+
+    Op een apparaat dat je niet ziet is een stille opstart een gok: als er iets misgaat, staat er
+    niets in het logboek en is de storing niet te vinden. Met `debug` vertelt het opstartsysteem wat
+    het doet, en dat is precies wat de opstartproef in de pijplijn leest.
+    """
+    delen = [deel for deel in regel.split() if deel not in ("quiet", "splash", "loglevel=0")]
+    if "debug" not in delen:
+        delen.append("debug")
+    return " ".join(delen)
+
+
 def menu_grub(pad: Path) -> list[str]:
-    return _vervang_in_bestand(pad, [
-        (r"^set timeout=.*$", f"set timeout={WACHTTIJD}"),
-        (r"^set default=.*$", 'set default="0"'),
-        (r"menuentry 'Live system \(amd64\)'", f"menuentry '{TITEL_LIVE}'"),
-        (r"menuentry 'Live system \(amd64 failsafe\)'", f"menuentry '{TITEL_FAILSAFE}'"),
-        (r"menuentry 'Install'|menuentry 'Debian installer'", f"menuentry '{TITEL_INSTALLER}'"),
-        (r"^(\s*linux\s+\S+(?:.*)boot=live(?:.*))$", rf"\1 {SERIELE_CONSOLE}"),
+    meldingen = _vervang_in_bestand(pad, [
+        (r"""menuentry ['"]Live system \(amd64\)['"]""", f'menuentry "{TITEL_LIVE}"'),
+        (r"""menuentry ['"]Live system \(amd64 failsafe\)['"]""", f'menuentry "{TITEL_FAILSAFE}"'),
+        (r"""menuentry ['"](?:Install|Debian installer)['"]""", f'menuentry "{TITEL_INSTALLER}"'),
     ])
+    meldingen.append(_zorg_voor_instelling(pad, "timeout", str(WACHTTIJD), "wachttijd"))
+    meldingen.append(_zorg_voor_instelling(pad, "default", '"0"', "standaardkeuze"))
+    return meldingen
 
 
 def menu_isolinux(pad: Path) -> list[str]:
+    """Alleen de teksten en de wachttijd van het isolinux-menu.
+
+    De opstartregel zelf wordt niet hier aangepast maar door ``_voeg_serial_toe_in_cmdline``: dat is
+    één plek die zowel de console toevoegt als `quiet`/`splash` opruimt en `debug` erbij zet. Toen
+    dat hier ook gebeurde, werd die tweede stap overgeslagen.
+    """
     return _vervang_in_bestand(pad, [
-        (r"^timeout \d+$", f"timeout {WACHTTIJD * 10}"),
-        (r"^label live$", "label live"),
-        (r"^(\s*append\s+.*boot=live(?:.*))$", rf"\1 {SERIELE_CONSOLE}"),
-        (r"^(\s*menu label \^?)Live system \(amd64\)$", rf"\1{TITEL_LIVE}"),
-        (r"^(\s*menu label \^?)Live system \(amd64 failsafe\)$", rf"\1{TITEL_FAILSAFE}"),
+        (r"^\s*timeout \d+\s*$", f"timeout {WACHTTIJD * 10}"),
+        (r"^(\s*menu label \^?)Live system \(amd64\)$", rf"\g<1>{TITEL_LIVE}"),
+        (r"^(\s*menu label \^?)Live system \(amd64 failsafe\)$", rf"\g<1>{TITEL_FAILSAFE}"),
+        (r"^(\s*menu label \^?)(?:Install|Debian installer)$", rf"\g<1>{TITEL_INSTALLER}"),
     ])
 
 
@@ -71,6 +110,7 @@ def _voeg_serial_toe_in_cmdline(pad: Path) -> str:
     geraakt = 0
     for i, regel in enumerate(regels):
         if "boot=live" in regel and SERIELE_CONSOLE not in regel:
+            regel = _startregel_schoon(regel)
             regels[i] = regel.rstrip() + " " + SERIELE_CONSOLE
             geraakt += 1
     if geraakt:

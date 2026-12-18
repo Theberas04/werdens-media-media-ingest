@@ -19,7 +19,12 @@ WORTEL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(WORTEL))
 sys.path.insert(0, str(WORTEL / "tools"))
 
-import main_gui  # noqa: E402
+try:
+    import main_gui  # noqa: E402
+except ImportError as fout:  # bijvoorbeeld een machine zonder tkinter
+    # Geen fout maar een eerlijke overslag: op zo'n machine is de kioskmodus niet te toetsen, en
+    # in de pijplijn (waar tkinter wél staat) draaien deze toetsen gewoon.
+    raise unittest.SkipTest(f"main_gui is hier niet te laden: {fout}") from fout
 
 
 class _NepVenster:

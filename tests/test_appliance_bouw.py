@@ -129,18 +129,43 @@ class MenuGereedschapTest(unittest.TestCase):
             grub = (schijf / "boot" / "grub" / "grub.cfg").read_text(encoding="utf-8")
             self.assertIn("set timeout=10", grub)
             self.assertIn('set default="0"', grub)
-            self.assertIn("menuentry 'Start de innamesoftware", grub)
-            self.assertNotIn("menuentry 'Live system", grub)
+            self.assertIn("Start de innamesoftware", grub)
+            self.assertNotIn("Live system", grub)
             self.assertIn("console=ttyS0,115200", grub)
             self.assertEqual(grub.count("console=ttyS0,115200"), 2, "elke live-regel moet meekrijgen")
+            self.assertNotIn("quiet", grub, "een stille opstart is op zo'n apparaat niet te onderzoeken")
+            self.assertNotIn(" splash", grub)
+            self.assertIn("debug", grub, "de opstart hoort te vertellen wat hij doet")
+
             # De opstartbestanden en de rest van de regel blijven staan.
-            self.assertIn("linux /live/vmlinuz boot=live components quiet splash console=ttyS0,115200", grub)
+            self.assertIn("linux /live/vmlinuz boot=live components debug console=ttyS0,115200", grub)
             self.assertIn("initrd /live/initrd.img", grub)
 
             isolinux = (schijf / "isolinux" / "isolinux.cfg").read_text(encoding="utf-8")
             self.assertIn("timeout 100", isolinux)
             self.assertIn("menu label ^Start de innamesoftware", isolinux)
-            self.assertIn("boot=live components console=ttyS0,115200", isolinux)
+            self.assertIn("boot=live components debug console=ttyS0,115200", isolinux)
+
+    def test_menu_krijgt_een_wachttijd_ook_als_die_er_niet_staat(self):
+        """De UEFI-config van Debian heeft geen `set timeout`; zonder regel blijft het menu staan.
+
+        Dat is één keer misgegaan in de pijplijn: de UEFI-kant bleef in het menu hangen tot de
+        opstartproef afliep. Een apparaat zonder toetsenbord moet vanzelf starten, dus de regel
+        wordt toegevoegd als hij ontbreekt.
+        """
+        with tempfile.TemporaryDirectory() as tijdelijk:
+            schijf = Path(tijdelijk)
+            self._maak_schijfboom(schijf)
+            (schijf / "boot" / "grub" / "grub.cfg").write_text(
+                "menuentry 'Live system (amd64)' {\n"
+                "  linux /live/vmlinuz boot=live components\n"
+                "}\n", encoding="utf-8")
+            uit = self._draai(schijf)
+            self.assertEqual(uit.returncode, 0, uit.stderr + uit.stdout)
+            grub = (schijf / "boot" / "grub" / "grub.cfg").read_text(encoding="utf-8")
+            self.assertIn("set timeout=10", grub)
+            self.assertIn('set default="0"', grub)
+            self.assertIn("wachttijd toegevoegd", uit.stdout)
 
     def test_een_onbekende_boom_geeft_een_melding_maar_geen_uitzondering(self):
         with tempfile.TemporaryDirectory() as tijdelijk:
