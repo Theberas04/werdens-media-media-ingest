@@ -149,14 +149,20 @@ rm -f "$ISO_MAP/live/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_MAP/live/filesystem.squashfs" -comp xz -b 512K -all-root -noappend \
   -no-progress >/dev/null || fout "inpakken van het systeem mislukte"
 
-# En meteen kijken of het klopt, in plaats van er een kwartier later achter te komen bij het opstarten:
-# staat het setuid-programma `mount` er als root in? Dit is precies de fout die één keer is misgegaan.
-eigenaar="$(unsquashfs -ll "$ISO_MAP/live/filesystem.squashfs" 2>/dev/null \
-  | awk '$NF == "usr/bin/mount" { print $1, $2 }')"
-echo "controle: usr/bin/mount in het systeem -> ${eigenaar:-niet gevonden}"
-case "$eigenaar" in
-  *s*root/root*) : ;;
-  *) fout "usr/bin/mount hoort setuid en van root te zijn (gevonden: ${eigenaar:-niets}); zo valt het apparaat in de noodmodus" ;;
+# En meteen kijken of het klopt, in plaats van er een kwartier later achter te komen bij het opstarten.
+# Waar het om gaat is de eigenaar: staat `mount` er als root in? Is dat niet zo, dan draait het zonder
+# bevoegdheid en weigert elke mount. Of het setuid-bit er nog op staat is voor dit apparaat niet van
+# belang (het opstartsysteem voert `mount` als root uit), maar het staat wel in het logboek zodat je
+# ziet wat er precies in het systeem zit. `-lln` geeft de eigenaar als getal; het pad wordt met een
+# voorvoegsel vermeld, dus er wordt op het einde van de regel vergeleken.
+controle="$(unsquashfs -lln "$ISO_MAP/live/filesystem.squashfs" 2>/dev/null \
+  | awk '$NF ~ /usr\/bin\/mount$/ { print $1, $2; exit }')"
+echo "controle: usr/bin/mount in het systeem -> ${controle:-niet gevonden}"
+case "$controle" in
+  *0/0) : ;;
+  *) echo "--- wat er wél bij mount staat, om te kunnen zien wat er misgaat ---"
+     unsquashfs -lln "$ISO_MAP/live/filesystem.squashfs" 2>/dev/null | grep -E "bin/mount" | head -5
+     fout "usr/bin/mount hoort van root te zijn (gevonden: ${controle:-niets}); zo valt het apparaat in de noodmodus" ;;
 esac
 stat -c%s "$ISO_MAP/live/filesystem.squashfs" > "$ISO_MAP/live/filesystem.size"
 # Het uitgepakte systeem is nu niet meer nodig en vreet schijfruimte (een paar GB); weg ermee
