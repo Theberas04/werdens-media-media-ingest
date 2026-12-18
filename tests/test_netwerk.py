@@ -7,6 +7,7 @@ een snellere verbinding, en dat de echte meting op een schijf ook echt meet en e
 from __future__ import annotations
 
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -123,8 +124,20 @@ class MetingTests(unittest.TestCase):
             self.assertEqual(resten, [], "het proefbestand moet opgeruimd worden")
 
     def test_een_veel_te_lage_meting_krijgt_let_op(self):
+        """Een meting ver onder de verwachting krijgt 'let op' — op elke machine hetzelfde.
+
+        De wachter doet hier zelf een vaste tijd. Zonder dat hangt de uitkomst af van hoe snel de
+        machine schrijft: op een snelle machine (of in het geheugen) zet je vier megabyte zo weg dat
+        de meting *boven* de drempel uitkomt en deze toets omvalt op iets wat niets met de software
+        te maken heeft. Met een wachter die minstens een seconde doet, is de uitkomst op elke
+        machine dezelfde.
+        """
+        def trage_schrijver(doel, blok, aantal):
+            netwerk._schrijf_proef(doel, blok, aantal)
+            time.sleep(1.5)
+
         with tempfile.TemporaryDirectory() as map_:
-            uitslag = netwerk.controleer_pad(map_, "25 GbE", proef_mb=4)
+            uitslag = netwerk.controleer_pad(map_, "25 GbE", proef_mb=4, schrijver=trage_schrijver)
             self.assertEqual(uitslag["oordeel"], "let op")
             self.assertLess(uitslag["deel_van_verwacht"], netwerk.TRAAG_DREMPEL)
             self.assertTrue(any("25 GbE" in w for w in uitslag["waarschuwingen"]))
