@@ -1,0 +1,18 @@
+[Unit]
+Description=Toestandrapport bij een noodstart van het apparaat (Werdens Media)
+Documentation=file:/usr/share/appliance/appliance-toestand.sh
+# Alleen in de noodmodus: dan staat er iets op het scherm waar een monteur iets aan heeft, en is er
+# anders niets te zien op een machine zonder toetsenbord. Bij een gezonde opstart gebeurt er niets.
+DefaultDependencies=no
+After=local-fs.target
+ConditionPathExists=/usr/share/appliance/appliance-toestand.sh
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /usr/share/appliance/appliance-toestand.sh
+StandardOutput=journal+console
+StandardError=journal+console
+TimeoutStartSec=90
+
+[Install]
+WantedBy=emergency.target

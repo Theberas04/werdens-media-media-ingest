@@ -117,6 +117,16 @@ if [ -f deploy/appliance/99-werdens-media.rules ]; then
   install -m 644 deploy/appliance/99-werdens-media.rules "$ROOTFS/etc/udev/rules.d/99-werdens-media.rules"
 fi
 
+# Het toestandrapport: staat het apparaat in de noodmodus, dan vertelt het zelf op de seriële console
+# wat er mis is. Zonder dat is een storing op een machine zonder toetsenbord niet te vinden - dat is
+# precies waar het zoeken naar de huidige storing op stukliep.
+mkdir -p "$ROOTFS/usr/share/appliance" "$ROOTFS/etc/systemd/system/emergency.target.wants"
+install -m 755 deploy/appliance/appliance-toestand.sh "$ROOTFS/usr/share/appliance/appliance-toestand.sh"
+install -m 644 deploy/appliance/appliance-toestand.service \
+  "$ROOTFS/etc/systemd/system/appliance-toestand.service"
+ln -sf ../appliance-toestand.service \
+  "$ROOTFS/etc/systemd/system/emergency.target.wants/appliance-toestand.service"
+
 zeg "7/9 Documentatie en optieboeken op de schijf"
 mkdir -p "$ISO_MAP/documenten" "$ISO_MAP/optieboeken"
 cp -f docs/handleiding.pdf "$ISO_MAP/documenten/" 2>/dev/null || echo "LET OP: docs/handleiding.pdf ontbreekt"
