@@ -1,3 +1,41 @@
+## 0.9.39 — een beheerder kiest de website van de koffer, met een echte verbindingstest
+
+**Het doel van de flightcase is nu de website van het studio-dashboard.** Tot nu toe stond er op de
+koffer een *meldadres*: een kaal adres waarnaar hij zijn stand stuurde. Dat is nu één ding met een
+duidelijke naam geworden: de koffer stuurt zijn stand naar **de website van het studio-dashboard op
+een eigen adres**. Een kaal adres of een adres met poort krijgt automatisch het standaardpad `/meld`
+en de meldpoort, en een volledige url (met of zonder pad) blijft zoals hij is. De instellingensleutel
+blijft `koffer_meld_adres`, dus bestaande installaties verliezen niets.
+
+**Alleen een beheerder mag dat doel zetten.** Er is een eigen recht bijgekomen (`koffer_doel`, alleen
+bij de beheerder). Wie het toch probeert te bewaren krijgt een `PermissionError` met de regel "Alleen
+een beheerder mag het doel van deze koffer wijzigen." — die weigering zit in de opslaglaag
+(`applicatie/app_settings.py`), niet alleen op het scherm, zodat elke weg die deze instellingen
+bewaart dezelfde regel volgt. Op het scherm staan het adres en de gedeelde sleutel voor andere rollen
+op alleen-lezen met dezelfde regel eronder.
+
+**Een knop die de verbinding echt test.** Naast het doel staat nu *Verbinding testen*. Die stuurt één
+echt proefbericht (herkenbaar als `proefmelding`) via `meld_status` naar de ingestelde website en toont
+de werkelijke uitkomst: de gebruikte url, de HTTP-code en, als het misging, de reden in gewone taal.
+Er wordt geen succes verzonnen — de uitslag die op het scherm staat, is wat de website terugmeldde.
+
+* `applicatie/accounts.py`: nieuw recht `KOFFER_DOEL` (`koffer_doel`), alleen bij de beheerder.
+* `applicatie/app_settings.py`: `update()` toetst het recht voor `koffer_meld_adres` en
+  `koffer_meld_sleutel` en weigert een niet-beheerder met `PermissionError`.
+* `applicatie/dashboard_ui.py`: het flightcase-blok heet nu naar de website van het studio-dashboard,
+  de velden zijn voor een niet-beheerder alleen-lezen, en de knop *Verbinding testen* met de uitslag
+  eronder is erbij gekomen.
+* `werdens_media_ingest.py`: `--koffer meld` gebruikt zonder `--koffer-meld-adres` het adres uit de
+  instellingen, dus hetzelfde doel als het scherm.
+* `main_gui.py`: de schermafdrukmodus zet het veld, stuurt een echt proefbericht naar een lokaal
+  meldpunt en legt de kaart vast (`dashboard-instellingen-flightcase.png`).
+
+**Eerlijk over de grens.** De knop test alleen de verbinding naar de website: dat een bericht
+aankomt, bewijst niet dat het studio-dashboard er ook naar kijkt. De weigering van een niet-beheerder
+is op de host en in de opslaglaag bewezen; het echt zien van de uitgeschakelde velden vraagt een
+schermafdruk uit de Windows-pijplijn (op de Linux-machine van de bouwer is geen tkinter). De proef op
+de opdrachtregel (`--koffer meld` naar een lokaal draaiend proefservertje) is wel echt gedraaid.
+
 ## 0.9.38 — de koffer meldt waar hij staat, en zes groepen uit het zesde boek
 
 **De flightcase meldt zijn eigen plaats.** Het dashboard wist wat een koffer deed en hoe vers dat

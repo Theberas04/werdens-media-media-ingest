@@ -3,7 +3,7 @@
 Een compacte Werdens Media-pilot voor het gecontroleerd innemen van camerakaarten. Er zijn twee manieren om mee te werken: een **desktopdashboard** met kiesbare functies en een **opdrachtregelversie** voor scriptgebruik. Beide kopiëren een kaart naar twee onafhankelijke bestemmingen, vergelijken de inhoud met SHA-256 en bewaren per kopie een controleerbaar manifest. De bronkaart wordt niet gewist of gewijzigd.
 
 [![Build en tests](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml)
-[![Release v0.9.38](https://img.shields.io/badge/release-v0.9.38-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
+[![Release v0.9.39](https://img.shields.io/badge/release-v0.9.39-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
 [![Licentie: alle rechten voorbehouden](https://img.shields.io/badge/licentie-alle%20rechten%20voorbehouden-55657f)](#licentie)
 
 [![Aanmelden met een rol](docs/screenshots/dashboard-aanmelden.png)](docs/screenshots/dashboard-aanmelden.png)
@@ -350,9 +350,10 @@ De innamesoftware wordt ingebouwd in een flightcase: een pc met kaartlezers en S
 **2. Via het meldpunt in de studio.** De koffer stuurt zijn status naar de studio toe, want die richting werkt altijd: de koffer staat bij de productie, maar de studio is bereikbaar (een VPN, een doorgestuurde poort, of een share die naar de cloud synchroniseert). Op de studiomachine zet je het meldpunt aan; elke koffer meldt zich daar en het dashboard toont alle koffers op één scherm.
 
 - **Het meldpunt zet er zijn eigen tijdstip bij.** Het uur van een koffer op een vreemd netwerk kan verkeerd staan, en de klok van de studio is de klok waarnaar je kijkt. Een bericht zonder leesbaar tijdstip heet verouderd, nooit "net binnen"; alles ouder dan vijf minuten kleurt rood.
-- **Op de koffer instellen:** *Meldadres van het meldpunt in de studio* (bijvoorbeeld `192.168.1.100` of `studio.example:8090`) en, als je het meldpunt dichtzet, dezelfde *gedeelde sleutel*. Staat er niets ingevuld, dan blijft de status lokaal.
+- **Waar deze koffer zijn stand naartoe stuurt, is de website van het studio-dashboard.** Op de koffer stel je in bij welke website hij hoort: de website van het studio-dashboard op een eigen adres (bijvoorbeeld `192.168.1.100`, `studio.example:8090` of een volledige url met een eigen pad). Een kaal adres krijgt automatisch het standaardpad `/meld` en de meldpoort; staat er niets ingevuld, dan blijft de status lokaal. **Alleen een beheerder mag dit doel (en de bijbehorende gedeelde sleutel) wijzigen** — voor andere rollen staan die velden op alleen-lezen, en de opslaglaag weigert de wijziging ook.
+- **Verbinding testen.** Naast het doel staat de knop *Verbinding testen*: die stuurt één echt proefbericht (herkenbaar als proefmelding) naar de ingestelde website en toont de echte uitkomst — de gebruikte url, de HTTP-code en, als het misgaat, de reden in gewone taal. Geen verzonnen succes.
 - **In de studio instellen:** *Poort van het meldpunt* (standaard 8090) en *Map waarin het meldpunt de standen bewaart*. Zet die map op een share als een tweede scherm of een telefoon dezelfde standen moet zien.
-- **Op de opdrachtregel:** `--koffer meld` (één keer melden), `--koffer meldpunt` (het meldpunt starten) en `--koffer meldpunt-lees` (tonen wat er binnenkwam), met `--koffer-meld-adres`, `--koffer-meld-sleutel`, `--koffer-meldpunt-pad` en `--koffer-meldpunt-poort`.
+- **Op de opdrachtregel:** `--koffer meld` (één keer melden), `--koffer meldpunt` (het meldpunt starten) en `--koffer meldpunt-lees` (tonen wat er binnenkwam), met `--koffer-meld-adres`, `--koffer-meld-sleutel`, `--koffer-meldpunt-pad` en `--koffer-meldpunt-poort`. Zonder `--koffer-meld-adres` gebruikt `--koffer meld` het adres uit de instellingen, dus hetzelfde doel als het scherm.
 - **Waar de koffer staat.** Op de koffer vul je de plaats in: de naam (bijvoorbeeld `Set 2 — Studio
   Hilversum`), het adres en, als je ze hebt, de coördinaten. Die plaats reist mee in elk statusbericht,
   ook in het bericht naar het meldpunt, zodat de studio ziet waar elke koffer staat zonder dat iemand
@@ -472,7 +473,7 @@ De pijplijn bewijst het opstarten elke bouw: de schijf wordt in QEMU opgestart m
 - Bij een fout of stroomonderbreking: start dezelfde opdracht opnieuw. De ingest gaat verder bij het laatste gecontroleerde bestand; behandel de uitkomst pas als definitief bij `verified`. De eerste bestemming kan al afgerond zijn voordat de tweede klaar is.
 - Test eerst met niet-kritische bestanden. Deze pilot is nog niet gevalideerd met fysieke camera's, kaarten of kaartlezers en is niet bedoeld als bewezen productieworkflow.
 
-## Wat de software doet (v0.9.38)
+## Wat de software doet (v0.9.39)
 
 **Innemen.** Aanmelden met rollen en rechten (twee-persoonscontrole, rechten per machine en per
 tijdvenster, een gastaccount dat alleen mag lezen, sleutelhanger of pincode), de volledige

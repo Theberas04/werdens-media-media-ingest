@@ -938,11 +938,22 @@ def _koffer_opdracht(parser, args) -> None:
         from applicatie.koffermeldpunt import meld_status
 
         adres = (args.koffer_meld_adres or "").strip()
+        sleutel = args.koffer_meld_sleutel or ""
+        if not adres or not sleutel:
+            # Zonder adres (of sleutel) op de opdrachtregel geldt wat er in de instellingen staat:
+            # zo gebruikt `--koffer meld` hetzelfde doel als het kofferscherm, waar een beheerder de
+            # website van het studio-dashboard instelt.
+            from applicatie.app_settings import SettingsStore
+
+            bewaard = SettingsStore.load()
+            adres = adres or str(bewaard.get("koffer_meld_adres") or "").strip()
+            sleutel = sleutel or str(bewaard.get("koffer_meld_sleutel") or "")
         if not adres:
-            parser.exit(2, "FOUT: geef met --koffer-meld-adres het adres van het meldpunt op\n")
+            parser.exit(2, "FOUT: geef met --koffer-meld-adres het adres van het meldpunt op, of "
+                           "stel de website van het studio-dashboard in bij de instellingen\n")
         status = bouw_status(machine=machine, versie=versie, schijven=schijven)
         schrijf_status(pad, status)
-        uitkomst = meld_status(status, adres, sleutel=args.koffer_meld_sleutel or "")
+        uitkomst = meld_status(status, adres, sleutel=sleutel)
         print(json.dumps(uitkomst, ensure_ascii=False))
         if not uitkomst.get("gemeld"):
             parser.exit(1, f"FOUT: melden lukte niet: {uitkomst.get('reden')}\n")
@@ -1418,7 +1429,8 @@ def main() -> None:
     parser.add_argument("--koffer-schijf", nargs="*", default=[], metavar="PAD",
                         help="Bestemmingen om de vrije ruimte van te meten in de status")
     parser.add_argument("--koffer-meld-adres",
-                        help="Adres van het meldpunt in de studio (bij --koffer meld)")
+                        help="Website van het studio-dashboard waar deze koffer zijn stand naartoe "
+                             "stuurt (bij --koffer meld); leeg betekent: wat er in de instellingen staat")
     parser.add_argument("--koffer-meld-sleutel",
                         help="Gedeelde sleutel van het meldpunt (leeg laten als het meldpunt openstaat)")
     parser.add_argument("--koffer-meldpunt-pad",

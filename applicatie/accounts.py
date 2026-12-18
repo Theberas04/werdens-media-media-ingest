@@ -38,6 +38,10 @@ SETTINGS_MANAGE = "settings.manage"
 USERS_MANAGE = "users.manage"
 AUDIT_VIEW = "audit.view"
 
+#: Het recht om het doel (de website) en de gedeelde sleutel van deze koffer te zetten. Dat is
+#: de plek waarnaar de koffer praat; alleen een beheerder hoort te bepalen waar dat naartoe gaat.
+KOFFER_DOEL = "koffer_doel"
+
 # Rechten per rol. De beheerder heeft bewust alles.
 ROLES: dict[str, dict] = {
     "beheerder": {
@@ -45,7 +49,7 @@ ROLES: dict[str, dict] = {
         "description": "Alle instellingen, gebruikers en rechten.",
         "capabilities": frozenset({
             INGEST_START, VERIFY_RUN, DOCUMENTS_OPEN, ONEDRIVE_UPLOAD,
-            ONEDRIVE_CONFIGURE, SETTINGS_MANAGE, USERS_MANAGE, AUDIT_VIEW,
+            ONEDRIVE_CONFIGURE, SETTINGS_MANAGE, USERS_MANAGE, AUDIT_VIEW, KOFFER_DOEL,
         }),
     },
     "operator": {
