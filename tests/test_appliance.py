@@ -29,6 +29,8 @@ BESTANDEN = [
     "autologin.conf",
     "mediamount.sh",
     "mediamount.service",
+    "appliance-toestand.sh",
+    "appliance-toestand.service",
     "99-werdens-media.rules",
     "LEESMIJ.TXT",
 ]
@@ -39,6 +41,7 @@ SCRIPTS = [
     "kiosk-start.sh",
     "bash_profile",
     "mediamount.sh",
+    "appliance-toestand.sh",
 ]
 
 

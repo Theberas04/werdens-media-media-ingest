@@ -94,6 +94,22 @@ class BouwscriptTest(unittest.TestCase):
         self.assertIn("/opt/werdens-media-ingest", tekst)
         self.assertIn("--exclude=./.git", tekst, "de git-geschiedenis hoort niet op de schijf")
 
+    def test_het_toestandrapport_hangt_aan_de_noodmodus(self):
+        """Het rapport hoort af te gaan als het systeem in de noodmodus staat, en niet eerder.
+
+        Het hangt daarom aan emergency.target: bij een gezonde opstart merkt de gebruiker er niets van,
+        en staat het apparaat wel in de noodmodus, dan vertelt het zelf op de seriële console wat er
+        mis is. Dat is precies wat er bij het zoeken naar de huidige storing ontbrak.
+        """
+        tekst = BOUW.read_text(encoding="utf-8")
+        self.assertIn("emergency.target.wants/appliance-toestand.service", tekst)
+        dienst = (PAYLOAD / "appliance-toestand.service").read_text(encoding="utf-8")
+        self.assertIn("WantedBy=emergency.target", dienst)
+        self.assertIn("/usr/share/appliance/appliance-toestand.sh", dienst)
+        script = (PAYLOAD / "appliance-toestand.sh").read_text(encoding="utf-8")
+        self.assertIn("/dev/console", script, "het rapport moet op de console komen")
+        self.assertIn("dmesg", script, "kernelmeldingen zijn nodig om een mountfout te vinden")
+
 
 class MenuGereedschapTest(unittest.TestCase):
     """Het aanpassen van het opstartmenu, op een nagemaakte schijfboom."""
