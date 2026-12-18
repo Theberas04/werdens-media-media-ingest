@@ -13,6 +13,7 @@ import tempfile
 import threading
 import time
 import traceback
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import tkinter as tk
@@ -20,6 +21,8 @@ import tkinter as tk
 from applicatie.accounts import AccountsStore, app_data_dir, werkruimte_tabel
 from applicatie.app_settings import SETTINGS_NAME, SettingsStore
 from applicatie.dashboard_ui import APP_VERSION, asset_path, MediaIngestDashboard
+from applicatie.koffermeldpunt import Meldpunt
+from applicatie.kofferstatus import schrijf_status, statushaam
 from applicatie.login_ui import LoginWindow
 from applicatie.notifications import Melder
 from doorgifte.onedrive import UploadQueue
@@ -454,6 +457,35 @@ def run_screenshots(out_dir: str | Path) -> int:
     dashboard.show_view("audit")
     capture("logboek")
 
+    # De flightcase in de studio. Het meldpunt wordt aangezet en er worden twee standen klaargezet,
+    # zodat dit scherm laat zien wat het hoort te laten zien: een koffer met een vers bericht en een
+    # koffer waarvan het bericht oud is. Zonder dat is de afbeelding een leeg scherm en daar leer je
+    # niets van. De poort wordt door het systeem gekozen (0), zodat een bezette 8090 de ronde niet
+    # laat omvallen.
+    dashboard.show_view("koffer")
+    try:
+        bewaarmap = dashboard._meldpunt_pad()
+        nu = datetime.now(timezone.utc).replace(microsecond=0)
+        for naam, ouder, activiteit in (("SET-02", 25, "innemen"), ("SET-03", 4200, "rust")):
+            moment = (nu - timedelta(seconds=ouder)).isoformat()
+            schrijf_status(bewaarmap / statushaam(naam), {
+                "machine": naam, "versie": APP_VERSION, "activiteit": activiteit,
+                "kaart": "A001", "productie": "Pilot draaidag 1",
+                "voortgang": {"percent": 42, "mbps": 610}, "temperatuur": 51,
+                "tijd": moment, "ontvangen": moment,
+                "schijven": [{"naam": "SSD-A", "meetbaar": True, "vrij_procent": 62,
+                              "oordeel": "ruim"}],
+                "waarschuwingen": [],
+            })
+        dashboard._meldpunt_dienst = Meldpunt(bewaarmap, poort=0, host="127.0.0.1").start()
+        print(f"MELDPUNT {dashboard._meldpunt_dienst.poort} voor de schermafdruk", flush=True)
+    except OSError as fout:
+        print(f"LET OP: meldpunt voor de schermafdruk niet gestart: {fout}", flush=True)
+    dashboard.show_view("koffer")
+    capture("koffer")
+    dashboard.show_view("documents")
+    capture("documenten")
+
     app.toon_dashboard(app.store.authenticate(
         next(u["id"] for u in app.store.selectable() if u["display_name"] == "Sanne Camera"),
         "Operator-Wachtwoord-1"))
@@ -532,6 +564,9 @@ def run_screenshots(out_dir: str | Path) -> int:
     capture("herstel", scroll_bottom=True, lees_verder=True)
 
     root.attributes("-topmost", False)
+    dienst = getattr(app.dashboard, "_meldpunt_dienst", None)
+    if dienst is not None:
+        dienst.stop()
     app.queue.save()
     root.destroy()
     shutil.rmtree(data, ignore_errors=True)
