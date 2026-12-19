@@ -7,6 +7,7 @@ de schijf van een klant te zetten.
 """
 from __future__ import annotations
 
+import re
 import unittest
 from pathlib import Path
 
@@ -27,12 +28,35 @@ class GeenDocumentenTest(unittest.TestCase):
         self.assertEqual(tuple(DOCUMENTEN_PADEN), (),
                          "er mag niet meer naar documentbestanden verwezen worden")
 
-    def test_de_schijf_bouwer_controleert_op_documenten(self):
-        """De bouw van de appliance-schijf moet een teruggekomen document laten mislukken."""
+    def test_de_controle_op_documenten_is_precies(self):
+        """De bouwcontrole pakt onze documenten en laat de PDF's van het systeem zelf met rust.
+
+        De eerste versie keek naar elke PDF in het systeem. Daarmee mislukte de bouw op de
+        testpagina's van het afdrukprogramma (cups), die in elk Debian-systeem zitten en er horen
+        te zijn. Het patroon staat daarom los in de bouw en wordt hier op echte paden getoetst.
+        """
         script = (REPO / "tools" / "build_appliance_iso.sh").read_text(encoding="utf-8")
-        self.assertIn("er zit nog een document in het systeem van de schijf", script)
-        self.assertIn(r"$NF ~ /\.pdf$/", script)
-        self.assertIn("unsquashfs -lln", script)
+        app_map = re.search(r'^APP_MAP="([^"]*)"', script, re.M).group(1)
+        ruw = re.search(r'^DOC_PATROON="(.*)"$', script, re.M).group(1)
+        patroon = ruw.replace("${APP_MAP}", re.escape(app_map))
+
+        van_het_systeem_zelf = [
+            "squashfs-root/usr/share/cups/data/classified.pdf",
+            "squashfs-root/usr/share/cups/data/default-testpage.pdf",
+            "squashfs-root/usr/share/cups/data/form_english.pdf",
+        ]
+        onze_documenten = [
+            f"squashfs-root{app_map}/docs/handleiding.pdf",
+            f"squashfs-root{app_map}/naslag/ iets/anders.pdf",
+            "squashfs-root/home/user/opties-250-uitbreidingen.pdf",
+            "squashfs-root/tmp/meldpunt.pdf",
+        ]
+        for pad in van_het_systeem_zelf:
+            self.assertIsNone(re.search(patroon, pad),
+                              f"{pad} hoort de bouw niet te laten mislukken")
+        for pad in onze_documenten:
+            self.assertIsNotNone(re.search(patroon, pad),
+                                 f"{pad} hoort de bouw juist wél te laten mislukken")
 
     def test_de_leesmij_beloofd_geen_documenten(self):
         """Wat op de schijf staat mag geen documenten of optieboeken beloven."""

@@ -165,14 +165,23 @@ esac
 # terugkomt in docs/ zou zo op de schijf van de klant belanden zonder dat iemand het merkt. De
 # documenten zijn op verzoek van de eigenaar uit de software gehaald; deze controle maakt dat
 # blijvend waar in plaats van een afspraak die je moet onthouden.
-pdfs="$(unsquashfs -lln "$ISO_MAP/live/filesystem.squashfs" 2>/dev/null \
-  | awk '$NF ~ /\.pdf$/ { print $NF }' | head -5)"
+#
+# Welke bestanden tellen mee: elke PDF onder de programmamap van de software (${APP_MAP}) en onze
+# eigen documentnamen, waar ze ook staan. Het systeem bevat zelf ook PDF's die er horen te zijn -
+# de testpagina's van het afdrukprogramma (cups) in /usr/share/cups/data - en die mogen deze
+# controle niet laten afgaan, anders mislukt elke bouw op andermans documenten. De eerste versie
+# van deze controle deed dat wel; daarom staat het patroon hier los en wordt het getoetst.
+DOC_PATROON="${APP_MAP}/.*\.pdf$|/(handleiding|ontwerp|bouwplan|onderdelenlijst|meldpunt|opties-[A-Za-z0-9-]+)\.pdf$"
+alle_pdfs="$(unsquashfs -lln "$ISO_MAP/live/filesystem.squashfs" 2>/dev/null \
+  | awk '$NF ~ /\.pdf$/ { print $NF }' | grep -vE '^$' || true)"
+pdfs="$(printf '%s\n' "$alle_pdfs" | grep -E "$DOC_PATROON" | head -5 || true)"
+overig="$(printf '%s\n' "$alle_pdfs" | grep -vcE "$DOC_PATROON" || true)"
 if [ -n "$pdfs" ]; then
   echo "--- de documenten die er wél in zitten ---"
   echo "$pdfs"
   fout "er zit nog een document in het systeem van de schijf"
 fi
-echo "controle: documenten in het systeem -> geen"
+echo "controle: documenten in het systeem -> geen (PDF's van het systeem zelf: ${overig:-0}, getolereerd)"
 
 stat -c%s "$ISO_MAP/live/filesystem.squashfs" > "$ISO_MAP/live/filesystem.size"
 # Het uitgepakte systeem is nu niet meer nodig en vreet schijfruimte (een paar GB); weg ermee
