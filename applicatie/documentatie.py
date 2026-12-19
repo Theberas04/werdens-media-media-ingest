@@ -11,8 +11,10 @@ in plaats van een gegokte waarde:
   hergebruikt: de handleiding en de schermen van het dashboard, de eerste-keer-
   rondleiding en de fouttaal uit :mod:`werkspoor.bediening`, en de oefenkaart,
   de cursus, de vragen, de foutcodes en het CHANGELOG uit :mod:`naslag.opleiding`.
-* **Verwijzen naar documenten gebeurt naar de bestanden die er echt zijn**
-  (:data:`DOCUMENTEN_PADEN` en de optieboeken), niet naar verzonnen bestanden.
+* **Verwijzen naar documenten gebeurt nooit naar bestanden die er niet zijn.** De
+  PDF-documenten zijn op verzoek van de eigenaar uit de software gehaald;
+  :data:`DOCUMENTEN_PADEN` is daarom leeg, en de functies die documenten noemen melden
+  eerlijk dat er geen document is in plaats van naar verdwenen bestanden te wijzen.
 
 De vaste vorm van elke functie is ``{"nummer", "status", "bewijs", "reden"}`` plus
 eigen velden: ``status`` is ``goed``, ``afwijking`` of ``niet vast te stellen``,
@@ -31,14 +33,11 @@ from werkspoor import bediening
 #: De map waarin deze module staat; de hulpbestanden worden hiernaast gezocht.
 REPO = Path(__file__).resolve().parents[1]
 
-#: De documenten die er echt zijn en waarnaar deze module verwijst.
-DOCUMENTEN_PADEN: tuple[str, ...] = (
-    "docs/handleiding.pdf",
-    "docs/ontwerp.pdf",
-    "docs/meldpunt.pdf",
-    "docs/onderdelenlijst.pdf",
-    "docs/bouwplan.pdf",
-)
+#: De documenten waar deze module naar verwijst. Die is leeg: de PDF-documenten zijn op
+#: verzoek van de eigenaar uit de software en van de schijven gehaald. Er wordt daarom
+#: nergens naar een document verwezen; de functies melden eerlijk dat er geen document is
+#: in plaats van naar een bestand te wijzen dat niet bestaat.
+DOCUMENTEN_PADEN: tuple[str, ...] = ()
 
 #: De twintig opties van groep EU, in nummervolgorde. De titel is de titel uit het
 #: optieboek; de naam is de functie die het echte werk doet.
@@ -307,7 +306,9 @@ def handleiding_genereren(machine: dict | None = None) -> dict:
     instellingenhoofdstuk voor de opgegeven machine.
     HOE: de hoofdstukken komen uit ``opleiding.gebruikershandleiding`` (de echte
     schermen); de machinegegevens worden ingevuld waar ze zijn opgegeven. Wat niet
-    is meegegeven heet 'onbekend', zodat er niets wordt gegokt.
+    is meegegeven heet 'onbekend', zodat er niets wordt gegokt. Deze handleiding
+    wordt in de software zelf samengesteld; er hoort geen los PDF-document meer
+    bij, want dat is op verzoek van de eigenaar uit de software gehaald.
     """
     machine = machine or {}
     uit = opleiding.gebruikershandleiding()
@@ -317,9 +318,11 @@ def handleiding_genereren(machine: dict | None = None) -> dict:
     instellingen = [{"punt": naam, "waarde": machine.get(sleutel) or "onbekend"}
                     for naam, sleutel in velden]
     bewijs = hoofdstukken + [f"instelling {p['punt']}: {p['waarde']}" for p in instellingen]
+    bewijs.append("los document op schijf: geen (de PDF's zijn op verzoek van de eigenaar "
+                  "uit de software gehaald)")
     onbekend = [p["punt"] for p in instellingen if p["waarde"] == "onbekend"]
     reden = "" if not onbekend else "Nog onbekend voor deze machine: " + ", ".join(onbekend) + "."
-    return _uitkomst(2969, "goed", bewijs, reden, document="docs/handleiding.pdf",
+    return _uitkomst(2969, "goed", bewijs, reden, document="",
                      hoofdstukken=uit["hoofdstukken"], instellingen=instellingen)
 
 
@@ -332,18 +335,24 @@ def _versies_uit_changelog() -> list[str]:
 def documentatie_per_versie(versie: str | None = None) -> dict:
     """2970 — Welke documentatie bij welke softwareversie hoort.
 
-    WAT: zegt of de documentatie bij de opgevraagde versie hoort en welke
-    documenten er werkelijk zijn.
+    WAT: zegt of de documentatie bij de opgevraagde versie hoort en meldt dat er
+    geen los document meer is.
     HOE: het versienummer komt uit de software (``dashboard_ui.APP_VERSION``) en de
     beschikbare versies uit het CHANGELOG. Een versie die daar niet in staat levert
-    'niet vast te stellen'. Er wordt alleen naar bestaande documenten verwezen.
+    'niet vast te stellen'. De PDF-documenten zijn op verzoek van de eigenaar uit de
+    software gehaald; de uitkomst meldt daarom dat er geen document is in plaats van
+    naar een bestand te verwijzen.
     """
     huidige = _versie()
     gevraagd = str(versie).strip() if versie else huidige
     bekend = _versies_uit_changelog()
     bewijs = [f"versie in de software: {huidige}", f"opgevraagde versie: {gevraagd}"]
-    for relatief in DOCUMENTEN_PADEN:
-        bewijs.append(f"document: {relatief} ({'aanwezig' if _bestaat(relatief) else 'ontbreekt'})")
+    if DOCUMENTEN_PADEN:
+        for relatief in DOCUMENTEN_PADEN:
+            bewijs.append(f"document: {relatief} "
+                          f"({'aanwezig' if _bestaat(relatief) else 'ontbreekt'})")
+    else:
+        bewijs.append("documenten: geen (op verzoek van de eigenaar uit de software gehaald)")
     if gevraagd == huidige:
         return _uitkomst(2970, "goed", bewijs, "", versie=huidige, actueel=True)
     if gevraagd in bekend:

@@ -84,12 +84,10 @@ jobs:
           Copy-Item dist\WerdensMediaMediaIngest.exe $bundle\
           Copy-Item dist\WerdensMediaIngestDashboard.exe $bundle\
           Copy-Item README.md $bundle\
-          New-Item -ItemType Directory -Force "$bundle\docs" | Out-Null
-          Copy-Item docs\*.pdf "$bundle\docs\"
           Compress-Archive -Path "$bundle\*" -DestinationPath "$out\WerdensMediaMediaIngest.zip" -CompressionLevel Optimal
           Copy-Item dist\WerdensMediaMediaIngest.exe $out\
           Copy-Item dist\WerdensMediaIngestDashboard.exe $out\
-          python -c "import zipfile; z=zipfile.ZipFile(r'$out\WerdensMediaMediaIngest.zip'); assert z.testzip() is None; namen=z.namelist(); assert 'WerdensMediaMediaIngest.exe' in namen and 'WerdensMediaIngestDashboard.exe' in namen and 'docs/bouwplan.pdf' in namen; assert 'docs/meldpunt.pdf' in namen, 'meldpunt.pdf ontbreekt in de ZIP'; assert any(n.startswith('docs/opties-') for n in namen), 'geen optieboeken in de ZIP'; print('PACKAGE_ZIP=PASS', len(namen), 'entries')"
+          python -c "import zipfile; z=zipfile.ZipFile(r'$out\WerdensMediaMediaIngest.zip'); assert z.testzip() is None; namen=z.namelist(); assert 'WerdensMediaMediaIngest.exe' in namen and 'WerdensMediaIngestDashboard.exe' in namen; print('PACKAGE_ZIP=PASS', len(namen), 'entries')"
       - uses: actions/upload-artifact@v7
         with:
           name: windows-release-files
@@ -135,7 +133,6 @@ jobs:
           grep -q "El Torito boot img :   1  BIOS" el-torito.txt
           grep -q "El Torito boot img :   2  UEFI" el-torito.txt
           xorriso -indev build/WerdensMediaMediaIngest.iso -ls /software
-          xorriso -indev build/WerdensMediaMediaIngest.iso -ls /optieboeken
           cp build/WerdensMediaMediaIngest.iso WerdensMediaMediaIngest.iso
           test -s WerdensMediaMediaIngest.iso
       - name: De schijf echt opstarten (BIOS en UEFI)
@@ -234,7 +231,7 @@ jobs:
         run: |
           tag="v${VERSION}"
           if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Werdens Media Media Ingest $tag" --notes "Standalone Windows .exe, ZIP met software/documentatie, een bootbare hulpschijf (BIOS en UEFI) met eigen opstartmenu, en een appliance-schijf waarmee een pc alleen deze software doet."
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Werdens Media Media Ingest $tag" --notes "Standalone Windows .exe, ZIP met de software, een bootbare hulpschijf (BIOS en UEFI) met eigen opstartmenu, en een appliance-schijf waarmee een pc alleen deze software doet."
           fi
           gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber release-files/WerdensMediaMediaIngest.exe release-files/WerdensMediaIngestDashboard.exe release-files/WerdensMediaMediaIngest.zip release-files/WerdensMediaMediaIngest.iso release-files/WerdensMediaMediaIngestAppliance.iso
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json name,tagName,assets --jq '{name,tagName,assets:[.assets[].name]}'

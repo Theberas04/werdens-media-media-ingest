@@ -127,16 +127,12 @@ install -m 644 deploy/appliance/appliance-toestand.service \
 ln -sf ../appliance-toestand.service \
   "$ROOTFS/etc/systemd/system/emergency.target.wants/appliance-toestand.service"
 
-zeg "7/9 Documentatie en optieboeken op de schijf"
-mkdir -p "$ISO_MAP/documenten" "$ISO_MAP/optieboeken"
-cp -f docs/handleiding.pdf "$ISO_MAP/documenten/" 2>/dev/null || echo "LET OP: docs/handleiding.pdf ontbreekt"
-cp -f docs/ontwerp.pdf docs/bouwplan.pdf docs/onderdelenlijst.pdf docs/meldpunt.pdf "$ISO_MAP/documenten/" 2>/dev/null || true
-cp -f docs/opties-*.pdf "$ISO_MAP/optieboeken/" 2>/dev/null || true
-cp -f docs/appliance.md "$ISO_MAP/documenten/appliance.md" 2>/dev/null || true
+zeg "7/9 LEESMIJ.TXT op de schijf"
+# De documenten en de optieboeken (de PDF's) staan niet meer op de schijf: die zijn op verzoek
+# van de eigenaar uit de software en van de schijven gehaald. Alleen de LEESMIJ.TXT blijft.
 if [ -f deploy/appliance/LEESMIJ.TXT ]; then
   install -m 644 deploy/appliance/LEESMIJ.TXT "$ISO_MAP/LEESMIJ.TXT"
 fi
-echo "documenten: $(ls -1 "$ISO_MAP/documenten" | wc -l), optieboeken: $(ls -1 "$ISO_MAP/optieboeken" | wc -l)"
 
 zeg "8/9 Het systeem opnieuw inpakken en de schijf samenstellen"
 rm -f "$ISO_MAP/live/filesystem.squashfs"

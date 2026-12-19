@@ -3,7 +3,7 @@
 Een compacte Werdens Media-pilot voor het gecontroleerd innemen van camerakaarten. Er zijn twee manieren om mee te werken: een **desktopdashboard** met kiesbare functies en een **opdrachtregelversie** voor scriptgebruik. Beide kopiëren een kaart naar twee onafhankelijke bestemmingen, vergelijken de inhoud met SHA-256 en bewaren per kopie een controleerbaar manifest. De bronkaart wordt niet gewist of gewijzigd.
 
 [![Build en tests](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Theberas04/werdens-media-media-ingest/actions/workflows/build.yml)
-[![Release v0.9.39](https://img.shields.io/badge/release-v0.9.39-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
+[![Release v0.9.40](https://img.shields.io/badge/release-v0.9.40-20a982)](https://github.com/Theberas04/werdens-media-media-ingest/releases/latest)
 [![Licentie: alle rechten voorbehouden](https://img.shields.io/badge/licentie-alle%20rechten%20voorbehouden-55657f)](#licentie)
 
 [![Aanmelden met een rol](docs/screenshots/dashboard-aanmelden.png)](docs/screenshots/dashboard-aanmelden.png)
@@ -443,8 +443,8 @@ Open [de nieuwste GitHub Release](https://github.com/Theberas04/werdens-media-me
 
 - `WerdensMediaIngestDashboard.exe` — Windows-desktopdashboard met de vier werkruimtes hierboven.
 - `WerdensMediaMediaIngest.exe` — opdrachtregelversie voor ingest en controle.
-- `WerdensMediaMediaIngest.zip` — beide programma's plus PDF-handleiding en bouwplan.
-- `WerdensMediaMediaIngest.iso` — **bootbare hulpschijf** met een eigen opstartmenu; start op met BIOS én UEFI en is ook met `dd` naar een USB-stick te schrijven. Bevat de software, de documentatie, de optieboeken en de schermafdrukken.
+- `WerdensMediaMediaIngest.zip` — beide programma's plus de README.
+- `WerdensMediaMediaIngest.iso` — **bootbare hulpschijf** met een eigen opstartmenu; start op met BIOS én UEFI en is ook met `dd` naar een USB-stick te schrijven. Bevat de software en de schermafdrukken.
 - `WerdensMediaMediaIngestAppliance.iso` — **appliance-schijf**: een pc die hiermee opstart staat meteen in alleen deze software, scherm vol, zonder bureaublad. Voor de innamemachine in de flight case. Zie [de appliance](docs/appliance.md).
 
 ## Bootbare schijf
@@ -539,29 +539,14 @@ nu loopt het via de map die de OneDrive-app synchroniseert.
 
 ## Documenten
 
-Alles staat in `docs/` en zit ook op de bootbare schijf.
+De documenten — de gebruikershandleiding, het ontwerp, de onderdelenlijst, het meldpunt, het
+bouwplan en de zeven optieboeken — zijn op verzoek van de eigenaar uit de software en van de
+schijven gehaald. Ze staan niet meer in de repository en niet meer in het ZIP-pakket of op de
+opstartschijven. Het scherm **Documenten** in het dashboard blijft bestaan maar zegt zelf dat er
+geen document is, in plaats van naar ontbrekende bestanden te verwijzen.
 
-- [Gebruikershandleiding (PDF)](docs/handleiding.pdf)
-- [Ontwerp (PDF)](docs/ontwerp.pdf) — uitgangspunten, opbouw per module, gegevensstroom, rollen, beveiliging, grenzen en een paar sfeerbeelden
-- [Onderdelenlijst (PDF)](docs/onderdelenlijst.pdf) — welke hardware er nodig is, per onderdeel met aantal, waarvoor en let op
-- [Meldpunt en koffers (PDF)](docs/meldpunt.pdf) — hoe een koffer zijn stand naar de studio stuurt, wat er over de lijn gaat, aansluiten in zeven stappen en de grenzen
-- [Bouwplan (PDF)](docs/bouwplan.pdf)
-
-De optieboeken lopen op elkaar door: elk boek nummert verder waar het vorige ophield.
-
-- [Opties voor de software (50)](docs/opties-voor-de-software.pdf) — 1 tot en met 50
-- [Uitbreidingen (250)](docs/opties-250-uitbreidingen.pdf) — 1 tot en met 250
-- [Uitbreidingen (500)](docs/opties-500-uitbreidingen.pdf) — 1 tot en met 500
-- [Optieboek 501–1000 (PDF)](docs/opties-501-1000.pdf)
-- [Optieboek 1001–2000 (PDF)](docs/opties-1001-2000.pdf) — duizend nieuwe opties in vijftig groepen
-- [Optieboek 2001–3000 (PDF)](docs/opties-2001-3000.pdf) — duizend opties over de software zelf, in vijftig groepen
-- [Optieboek 3001–4000 (PDF)](docs/opties-3001-4000.pdf) — duizend opties over het werk na de inname, in vijftig groepen
-
-[![Omslag van optieboek 1001–2000](docs/screenshots/opties-1001-2000-omslag.png)](docs/opties-1001-2000.pdf)
-
-[![Omslag van optieboek 2001–3000](docs/screenshots/opties-2001-3000-omslag.png)](docs/opties-2001-3000.pdf)
-
-[![Omslag van optieboek 3001–4000](docs/screenshots/opties-3001-4000-omslag.png)](docs/opties-3001-4000.pdf)
+De hulpmiddelen die de documenten en de optieboeken maken blijven wel staan; zie *Testen en
+preview opnieuw maken* hieronder.
 
 ## Testen en preview opnieuw maken
 

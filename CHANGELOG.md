@@ -1,3 +1,22 @@
+## 0.9.40 — de documenten zijn uit de software en van de schijven gehaald
+
+**De documenten zitten niet meer in de software en niet meer op de schijven.** Op verzoek van de
+eigenaar zijn de twaalf PDF's — de gebruikershandleiding, het ontwerp, de onderdelenlijst, het
+meldpunt, het bouwplan en de zeven optieboeken — uit `docs/` gehaald, met elke verwijzing erlangs.
+Het scherm **Documenten** in het dashboard blijft bestaan maar meldt eerlijk dat er geen document
+is, en de schijf-bouwers zetten ze niet meer op de ISO. De hulpmiddelen die de documenten maken
+(`tools/make_*`) blijven staan, net als de optiegegevens zelf.
+
+* `docs/`: de twaalf PDF's zijn verwijderd.
+* `applicatie/documentatie.py`: `DOCUMENTEN_PADEN` is leeg; de module meldt in plaats van naar
+  ontbrekende bestanden te verwijzen dat er geen document is.
+* `applicatie/dashboard_ui.py`: het scherm Documenten blijft bestaan maar toont eerlijk dat er geen
+  documenten zijn; `APP_VERSION` is 0.9.40.
+* `tools/build_appliance_iso.sh` en `tools/build_iso_tree.py`: de documenten en de optieboeken
+  worden niet meer op de schijf gezet.
+* `.github/workflows/build.yml`: de controles op documenten in de ZIP en op `/optieboeken` in de
+  ISO zijn vervallen; de overige controles blijven.
+
 ## 0.9.39 — een beheerder kiest de website van de koffer, met een echte verbindingstest
 
 **Het doel van de flightcase is nu de website van het studio-dashboard.** Tot nu toe stond er op de

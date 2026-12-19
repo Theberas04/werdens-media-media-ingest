@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Bouwt de inhoudsmap voor de bootbare Werdens Media-schijf.
 
-De map krijgt de Windows-software, de documentatie, de optieboeken en het
-opstartmenu. Daarna maakt tools/make_bootable_iso.sh er een hybride ISO van.
+De map krijgt de Windows-software, de schermafbeeldingen en het opstartmenu. Daarna maakt
+tools/make_bootable_iso.sh er een hybride ISO van. De documenten en de optieboeken (de PDF's)
+staan er niet meer op: die zijn op verzoek van de eigenaar uit de software en van de schijven
+gehaald.
 """
 from __future__ import annotations
 
@@ -24,18 +26,15 @@ KOP = """\
 
 WAT STAAT ER OP DEZE SCHIJF
   /software      de Windows-programma's (.exe) en het ZIP-pakket
-  /documenten    gebruikershandleiding en onderdelenplan (PDF)
-  /optieboeken   de optieboeken met alle uitbreidingen (PDF)
   /beelden       schermafbeeldingen van het dashboard
 
 WAT DIT OPSTARTMENU WEL EN NIET DOET
-  Wel:  deze computer opstarten vanaf de interne schijf, de documentatie
-        lezen op een machine die niet meer opstart, en de bestanden
-        bekijken of kopieren.
+  Wel:  deze computer opstarten vanaf de interne schijf, de bestanden
+        bekijken of kopieren, en de uitleg op de schijf zelf lezen.
   Niet: het innemen zelf start niet vanuit dit menu. De software is een
         Windows-programma en moet in Windows worden gestart. Deze schijf
-        is bedoeld om software en documentatie altijd bij de hand te
-        hebben, ook als een computer niet meer opstart.
+        is bedoeld om de software altijd bij de hand te hebben, ook als
+        een computer niet meer opstart.
 
 VEILIG GEBRUIK
   - De bronkaart wordt nooit gewist of gewijzigd.
@@ -153,7 +152,7 @@ menuentry "Wat dit opstartmenu wel en niet doet" {{
   sleep 120
 }}
 
-menuentry "Inhoud van deze schijf (software en documenten)" {{
+menuentry "Inhoud van deze schijf (software en beelden)" {{
   cat ($root)/INHOUD.TXT
   echo
   echo "Druk op Escape om terug te gaan naar het menu."
@@ -180,18 +179,11 @@ def hoofdbestanddelen(versie: str, staging: Path) -> dict:
         "software/WerdensMediaMediaIngest.exe": ROOT / "dist" / "WerdensMediaMediaIngest.exe",
         "software/WerdensMediaIngestDashboard.exe": ROOT / "dist" / "WerdensMediaIngestDashboard.exe",
         "software/WerdensMediaMediaIngest.zip": ROOT / "dist" / "WerdensMediaMediaIngest.zip",
-        "documenten/handleiding.pdf": ROOT / "docs" / "handleiding.pdf",
-        "documenten/bouwplan.pdf": ROOT / "docs" / "bouwplan.pdf",
-        "documenten/onderdelenlijst.pdf": ROOT / "docs" / "onderdelenlijst.pdf",
-        "documenten/ontwerp.pdf": ROOT / "docs" / "ontwerp.pdf",
-        "documenten/meldpunt.pdf": ROOT / "docs" / "meldpunt.pdf",
     }
     gevonden = {}
     for doel, bron in gezocht.items():
         if bron.is_file():
             gevonden[doel] = bron
-    for boek in sorted((ROOT / "docs").glob("opties-*.pdf")):
-        gevonden[f"optieboeken/{boek.name}"] = boek
     for beeld in sorted((ROOT / "docs" / "screenshots").glob("dashboard-*.png")):
         gevonden[f"beelden/{beeld.name}"] = beeld
     return gevonden
