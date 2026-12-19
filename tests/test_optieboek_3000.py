@@ -101,12 +101,10 @@ class Optieboek3000Test(unittest.TestCase):
             self.assertTrue(waarom.strip())
             self.assertIn(letter, [l for l, _t, _i in groepen()])
 
-    def test_documenten_staan_in_de_repo(self):
-        for naam in ("opties-2001-3000.pdf", "opties-2001-3000.html"):
-            pad = WORTEL / "docs" / naam
-            self.assertTrue(pad.is_file(), f"{naam} ontbreekt")
-            self.assertGreater(pad.stat().st_size, 1000, f"{naam} is leeg")
-        self.assertTrue((WORTEL / "docs" / "opties-2001-3000.pdf").read_bytes().startswith(b"%PDF"))
+    def test_het_optieboek_html_staat_in_de_repo(self):
+        pad = WORTEL / "docs" / "opties-2001-3000.html"
+        self.assertTrue(pad.is_file(), "opties-2001-3000.html ontbreekt")
+        self.assertGreater(pad.stat().st_size, 1000, "opties-2001-3000.html is leeg")
 
 
 if __name__ == "__main__":

@@ -46,23 +46,13 @@ VIEWS = (
     ("users", "Gebruikers"),
     ("audit", "Logboek"),
 )
-APP_VERSION = "0.9.39"
+APP_VERSION = "0.9.40"
 
 #: De documenten die het scherm Documenten toont: (nummer, titel, omschrijving, pad in de bundel).
-#: Wat hier staat hoort in docs/ te liggen en mee te gaan in de bundel en in de ZIP; een test
-#: (`tests/test_documenten.py`) controleert dat elk genoemd bestand bestaat.
-DOCUMENTEN = (
-    ("PDF 01", "Gebruikershandleiding", "Aansluiten, starten en veilig afronden van een ingest.",
-     "docs/handleiding.pdf"),
-    ("PDF 02", "Onderdelenlijst", "Wat je nodig hebt, per onderdeel met aantal, waarvoor en let op.",
-     "docs/onderdelenlijst.pdf"),
-    ("PDF 03", "Ontwerp van de software", "Uitgangspunten, opbouw per module, gegevensstroom, rollen "
-     "en grenzen.", "docs/ontwerp.pdf"),
-    ("PDF 04", "Bouwplan", "Aansluitingen en de opbouw van de pilotopstelling.",
-     "docs/bouwplan.pdf"),
-    ("PDF 05", "Meldpunt en koffers", "Hoe een koffer zijn stand naar de studio stuurt, hoe je hem "
-     "aansluit en waar de grenzen zitten.", "docs/meldpunt.pdf"),
-)
+#: Die is leeg: de PDF-documenten zijn op verzoek van de eigenaar uit de software en van de
+#: schijven gehaald. Het scherm Documenten blijft bestaan maar toont eerlijk dat er geen document
+#: is, in plaats van naar bestanden te verwijzen die er niet meer zijn.
+DOCUMENTEN = ()
 #: De kaarten op het overzicht: (werkruimte, titel, uitleg, knoptekst). Een kaart verschijnt alleen
 #: als de rol die werkruimte mag; dat filtert het scherm zelf.
 OVERZICHTSKAARTEN = (
@@ -79,7 +69,8 @@ OVERZICHTSKAARTEN = (
      "De flightcase: wat deze machine doet, wat de koffers op locatie melden en hoe vers dat is.",
      "Koffers openen"),
     ("documents", "Documenten",
-     "Handleiding, ontwerp, meldpunt en de optieboeken van deze pilot, vanuit de app.",
+     "De documenten van deze pilot, vanuit de app. Ze zijn op verzoek van de eigenaar uit de "
+     "software gehaald; dit scherm meldt dat zelf.",
      "Documenten openen"),
 )
 
@@ -1207,16 +1198,24 @@ class MediaIngestDashboard:
 
     def _render_documents(self):
         self._section("Documenten",
-                      "Handleiding, ontwerp, meldpunt en de optieboeken van deze pilot. Elk "
-                      "document opent in de PDF-lezer van deze machine.")
+                      "Hier stonden de handleiding, het ontwerp, de onderdelenlijst, het meldpunt, "
+                      "het bouwplan en de optieboeken van deze pilot. Die zijn op verzoek van de "
+                      "eigenaar uit de software en van de schijven gehaald; er staan hier dus geen "
+                      "documenten meer.")
+        if not DOCUMENTEN:
+            tk.Label(self.page,
+                     text="Er staan geen documenten in deze installatie; ze zijn uit de software "
+                          "gehaald.",
+                     bg=COLORS["background"], fg=COLORS["muted"], font=("Segoe UI", 9),
+                     wraplength=700, justify="left").pack(anchor="w", padx=38, pady=(0, 12))
         for nummer, titel, omschrijving, relatief in DOCUMENTEN:
             self._document_kaart(nummer, titel, omschrijving, relatief)
         self._section("Optieboeken",
-                      "De boeken met de opties waaruit de software wordt gebouwd, het oudste eerst. "
-                      "Ze staan ook op de installatieschijf.")
+                      "Hier stonden de boeken met de opties waaruit de software wordt gebouwd, het "
+                      "oudste eerst. Die zijn eveneens uit de software en van de schijven gehaald.")
         boeken = self._optieboeken()
         if not boeken:
-            tk.Label(self.page, text="Geen optieboeken gevonden in deze installatie.",
+            tk.Label(self.page, text="Geen optieboeken in deze installatie.",
                      bg=COLORS["background"], fg=COLORS["muted"], font=("Segoe UI", 9),
                      wraplength=700, justify="left").pack(anchor="w", padx=38, pady=(0, 12))
         for nummer, titel, omschrijving, pad in boeken:

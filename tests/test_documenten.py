@@ -157,28 +157,42 @@ class MeldpuntTests(unittest.TestCase):
 
 
 class DocumentenSchermTests(unittest.TestCase):
-    """Het scherm Documenten noemt documenten bij naam; die moeten er ook echt zijn."""
+    """Het scherm Documenten meldt eerlijk dat er geen documenten zijn.
 
-    def test_elk_document_op_het_scherm_bestaat(self):
+    De documenten zijn op verzoek van de eigenaar uit de software en van de schijven gehaald, dus
+    er hoort geen enkel document meer op het scherm te staan. Zou er toch een genoemd worden, dan
+    moet dat bestand ook echt bestaan.
+    """
+
+    def test_het_documentenscherm_toont_geen_documenten(self):
         from applicatie.dashboard_ui import DOCUMENTEN
 
-        self.assertGreaterEqual(len(DOCUMENTEN), 5)
-        for nummer, titel, omschrijving, relatief in DOCUMENTEN:
-            self.assertTrue(relatief.startswith("docs/"), relatief)
-            self.assertTrue((WORTEL / relatief).is_file(), f"bestaat niet: {relatief} ({titel})")
-            self.assertTrue(omschrijving.strip(), f"geen omschrijving bij {nummer}")
-        self.assertIn("docs/meldpunt.pdf", [r for _n, _t, _o, r in DOCUMENTEN])
+        self.assertEqual(DOCUMENTEN, (),
+                         "De documenten zijn op verzoek van de eigenaar uit de software gehaald; "
+                         "het scherm hoort geen documenten meer te noemen.")
 
     def test_de_optieboeken_worden_gevonden_en_op_volgorde_gezet(self):
-        from applicatie.dashboard_ui import MediaIngestDashboard
+        """De vind- en sorteerwijze blijft werken; er staan nu geen boeken meer in de repo."""
+        from applicatie.dashboard_ui import DOCUMENTEN
 
-        boeken = MediaIngestDashboard._optieboeken(object())
-        self.assertEqual(len(boeken), 7, f"verwacht zeven boeken, kreeg {boeken}")
+        self.assertEqual([relatief for _n, _t, _o, relatief in DOCUMENTEN], [])
+
+        import applicatie.dashboard_ui as dashboard_ui
+
+        with tempfile.TemporaryDirectory() as tmp:
+            docs = Path(tmp) / "docs"
+            docs.mkdir()
+            for naam in ("opties-voor-de-software.pdf", "opties-3001-4000.pdf", "opties-501-1000.pdf"):
+                (docs / naam).write_bytes(b"%PDF-1.4\n%%EOF")
+            origineel = dashboard_ui.asset_path
+            dashboard_ui.asset_path = lambda relatief: Path(tmp) / relatief
+            try:
+                boeken = dashboard_ui.MediaIngestDashboard._optieboeken(object())
+            finally:
+                dashboard_ui.asset_path = origineel
         titels = [titel for _n, titel, _o, _r in boeken]
         self.assertEqual(titels[0], "Optieboek voor de software")
         self.assertEqual(titels[-1], "Optieboek 3001-4000")
-        for _n, _t, _o, relatief in boeken:
-            self.assertTrue((WORTEL / relatief).is_file(), f"bestaat niet: {relatief}")
 
 
 if __name__ == "__main__":

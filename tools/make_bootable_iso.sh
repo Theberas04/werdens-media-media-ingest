@@ -2,8 +2,8 @@
 # Bouwt de bootbare Werdens Media Media Ingest-schijf (hybride ISO).
 #
 # Resultaat: een ISO die zowel met BIOS als met UEFI opstart, met een eigen
-# opstartmenu in Werdens Media-huisstijl. Op de schijf staan de Windows-software,
-# de documentatie en de optieboeken; het menu kan ook de computer gewoon van de
+# opstartmenu in Werdens Media-huisstijl. Op de schijf staan de Windows-software
+# en de schermafbeeldingen; het menu kan ook de computer gewoon van de
 # interne schijf laten opstarten.
 #
 # Gebruik: tools/make_bootable_iso.sh <uitvoer.iso> <staging-map> [titel-versie]

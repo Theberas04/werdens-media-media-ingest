@@ -91,7 +91,8 @@ def gebruikershandleiding() -> dict:
                   "gewijzigde en niet-geregistreerde bestanden komen naar boven.",
         "onedrive": "Hier staat de uploadwachtrij naar OneDrive: wat klaarstaat, wat mislukte "
                     "en wat opnieuw geprobeerd moet worden.",
-        "documents": "Hier staan de documenten, de optieboeken en het afleverbewijs bij elkaar.",
+        "documents": "Hier zaten de documenten, de optieboeken en het afleverbewijs bij elkaar. "
+                     "De documenten zijn op verzoek van de eigenaar uit de software gehaald.",
         "settings": "Hier stel je per machine in: de OneDrive-map, de bestandsfilters, het "
                     "doorvoerplafond en de meldingen.",
         "users": "Hier beheer je als beheerder de gebruikers, hun rol, hun functietitel en hun "

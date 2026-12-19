@@ -16,7 +16,10 @@ laag bovenop:
 * een opstartdienst (`mediamount`) die schijven met een label dat met `WMEDI` begint automatisch
   onder `/media/<label>` koppelt, met lezen en schrijven, zodat het innemen niet vastloopt op een
   schijf die nog niet gekoppeld is;
-* de documentatie en alle optieboeken, en `LEESMIJ.TXT` in de wortel van de schijf.
+* `LEESMIJ.TXT` in de wortel van de schijf.
+
+De documenten en de optieboeken staan niet meer op de schijf; die zijn op verzoek van de eigenaar
+uit de software en van de schijven gehaald.
 
 Er is geen bureaublad, geen vensterbeheer, geen browser en geen kantoorpakket. Wat je ziet is de
 software.

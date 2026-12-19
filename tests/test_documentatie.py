@@ -139,7 +139,7 @@ class HandleidingTest(unittest.TestCase):
         self.assertEqual(uit["nummer"], 2969)
         self.assertEqual(len(uit["hoofdstukken"]),
                          len(opleiding.gebruikershandleiding()["hoofdstukken"]))
-        self.assertEqual(uit["document"], "docs/handleiding.pdf")
+        self.assertEqual(uit["document"], "")
         self.assertTrue(all(punt["waarde"] == "onbekend" for punt in uit["instellingen"]))
         self.assertTrue(uit["reden"])
 
@@ -158,12 +158,19 @@ class VersieTest(unittest.TestCase):
         self.assertTrue(uit["actueel"])
         self.assertEqual(uit["versie"], documentatie._versie())
 
-    def test_documentatie_per_versie_verwijst_naar_echte_documenten(self):
+    def test_documentatie_per_versie_noemt_geen_ontbrekende_documenten(self):
+        """De documenten zijn uit de software gehaald; er wordt naar geen enkel bestand verwezen.
+
+        Wat de module als document opvoert moet er ook echt zijn; is er geen document, dan meldt
+        de uitkomst dat met zoveel woorden in plaats van een verdwenen bestand te noemen.
+        """
         uit = documentatie.documentatie_per_versie()
+        self.assertEqual(documentatie.DOCUMENTEN_PADEN, ())
         for feit in uit["bewijs"]:
             if feit.startswith("document: docs/"):
                 pad = feit.split(" ", 1)[1].split(" ")[0]
                 self.assertTrue((documentatie.REPO / pad).is_file(), pad)
+        self.assertTrue(any("geen" in feit for feit in uit["bewijs"]))
 
     def test_documentatie_per_versie_onbekend_blijft_onbekend(self):
         uit = documentatie.documentatie_per_versie("9.9.9")
