@@ -160,6 +160,20 @@ case "$controle" in
      unsquashfs -lln "$ISO_MAP/live/filesystem.squashfs" 2>/dev/null | grep -E "bin/mount" | head -5
      fout "usr/bin/mount hoort van root te zijn (gevonden: ${controle:-niets}); zo valt het apparaat in de noodmodus" ;;
 esac
+
+# En hetzelfde voor de documenten. De hele projectmap gaat het systeem in, dus een PDF die ooit
+# terugkomt in docs/ zou zo op de schijf van de klant belanden zonder dat iemand het merkt. De
+# documenten zijn op verzoek van de eigenaar uit de software gehaald; deze controle maakt dat
+# blijvend waar in plaats van een afspraak die je moet onthouden.
+pdfs="$(unsquashfs -lln "$ISO_MAP/live/filesystem.squashfs" 2>/dev/null \
+  | awk '$NF ~ /\.pdf$/ { print $NF }' | head -5)"
+if [ -n "$pdfs" ]; then
+  echo "--- de documenten die er wél in zitten ---"
+  echo "$pdfs"
+  fout "er zit nog een document in het systeem van de schijf"
+fi
+echo "controle: documenten in het systeem -> geen"
+
 stat -c%s "$ISO_MAP/live/filesystem.squashfs" > "$ISO_MAP/live/filesystem.size"
 # Het uitgepakte systeem is nu niet meer nodig en vreet schijfruimte (een paar GB); weg ermee
 # voordat de nieuwe schijf wordt samengesteld.
